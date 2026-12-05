@@ -26,7 +26,8 @@
 	Atributi na ReplicatedStorage.DetaljiOkoIgraca.Savijanje (svi opcioni):
 	  Ukljuceno (bool), Jacina (broj, 1 = normalno), MaksAktivnih (broj), Proba (bool: ne sakriva
 	  obične iglice, crta tačke kostiju; samo za proveru poravnanja u Studiju), SnegSaGrane (bool),
-	  DetaljKrug (broj, studova od debla, podrazumevano 60; 0 = nivo 4 samo pri dodiru).
+	  DetaljKrug (broj, studova od debla, podrazumevano 100; 0 = nivo 4 samo pri dodiru),
+	  Pretapanje (broj, sekundi: kopija se postepeno pojavi/nestane; 0 = bez pretapanja).
 
 	U konzoli klijenta: print(_G.GRANJE.izvestaj())
 ]]
@@ -55,7 +56,7 @@ end
 
 local CFG = {
 	vrste = { Mlada = true, Obicna = true, Velika = true },
-	maksAktivnih = atr("MaksAktivnih", 4),
+	maksAktivnih = atr("MaksAktivnih", 6),
 	jacina = atr("Jacina", 1),
 	pomak = 3.2, -- studova, najveći pomak vrha grane (pri skali 1)
 	spusti = 0.5, -- grana se malo i spusti
@@ -67,7 +68,8 @@ local CFG = {
 	domet = { Mlada = 4.4, Obicna = 9.4, Velika = 18.9 },
 	proveraSvakih = 0.15, -- sekundi između traženja bliskih jela
 	traziKrug = 26, -- najveći domet (Velika 18.9 * 1.25 + 2)
-	detaljKrug = atr("DetaljKrug", 60), -- nivo 4: menja se uvek unutar ovog kruga
+	detaljKrug = atr("DetaljKrug", 100), -- nivo 4: menja se uvek unutar ovog kruga
+	pretapanje = atr("Pretapanje", 0.6), -- sekundi pretapanja obične jele u detaljnu i nazad
 	zadrzi = 1.15, -- već zamenjena jela ostaje dok je bliže od detaljKrug * zadrzi
 	smiren = 0.03, -- ispod ovog pomaka grana se smatra mirnom
 	snegPauza = 1.6,
@@ -289,7 +291,7 @@ task.spawn(function()
 	end
 	for vrsta in pairs(SABLONI) do
 		bazen[vrsta] = bazen[vrsta] or {}
-		local treba = atr("MaksAktivnih", 4) + CFG.rezervaBazena
+		local treba = atr("MaksAktivnih", 6) + CFG.rezervaBazena
 		while #bazen[vrsta] < treba do
 			table.insert(bazen[vrsta], novaKopija(vrsta))
 			task.wait() -- po jedna kopija u frejmu, da start ne zastane
@@ -343,6 +345,8 @@ local function ukljuci(z)
 	end
 	local rel = k.iglice.CFrame:Inverse() * k.model:GetPivot()
 	k.model:PivotTo(st.CFrame * rel)
+	-- pretapanje: kopija kreće nevidljiva i postepeno se pojavi preko obične jele
+	k.iglice.Transparency = CFG.pretapanje > 0 and 1 or s.iglice.Transparency
 	if k.model.Parent ~= Svet then
 		k.model.Parent = Svet
 	end
@@ -388,6 +392,7 @@ local function ukljuci(z)
 		sakrijFrejm = frejm + CFG.frejmovaPre, -- obična jela se sakriva od ovog frejma
 		sakrivena = false,
 		proba = proba,
+		vid = CFG.pretapanje > 0 and 0 or 1, -- 0 = kopija nevidljiva, 1 = potpuno vidljiva
 	}
 end
 
@@ -406,7 +411,7 @@ local function iskljuci(a, odmah)
 		vrati(a.kopija)
 	else
 		-- kopija ostaje još par frejmova, dok se obična jela ne nacrta
-		odlaze[#odlaze + 1] = { kopija = a.kopija, frejm = frejm + CFG.frejmovaPre }
+		odlaze[#odlaze + 1] = { kopija = a.kopija, frejm = frejm + CFG.frejmovaPre, vid = 1 }
 	end
 end
 
@@ -460,17 +465,25 @@ RunService.Heartbeat:Connect(function(dt)
 	for i = #odlaze, 1, -1 do
 		local o = odlaze[i]
 		if frejm >= o.frejm then
-			vrati(o.kopija)
-			table.remove(odlaze, i)
+			-- pretapanje: kopija postepeno nestaje, obična jela se već vidi ispod nje
+			if CFG.pretapanje > 0 and o.vid > 0 then
+				o.vid = math.max(0, o.vid - dt / CFG.pretapanje)
+				local baza = SABLONI[o.kopija.vrsta].iglice.Transparency
+				o.kopija.iglice.Transparency = baza + (1 - baza) * (1 - o.vid)
+			else
+				vrati(o.kopija)
+				table.remove(odlaze, i)
+			end
 		end
 	end
 
 	local sad = os.clock()
 	if sad >= sledecaProvera then
 		sledecaProvera = sad + CFG.proveraSvakih
-		CFG.maksAktivnih = atr("MaksAktivnih", 4)
+		CFG.maksAktivnih = atr("MaksAktivnih", 6)
+		CFG.pretapanje = atr("Pretapanje", 0.6)
 		CFG.jacina = atr("Jacina", 1)
-		CFG.detaljKrug = atr("DetaljKrug", 60)
+		CFG.detaljKrug = atr("DetaljKrug", 100)
 		for _, a in pairs(aktivne) do
 			a.trazena = false
 		end
@@ -518,8 +531,14 @@ RunService.Heartbeat:Connect(function(dt)
 			continue
 		end
 		-- obična jela se sakrije tek kad je kopija već nacrtana (par frejmova + mesh preuzet)
-		if not a.sakrivena and not a.proba and frejm >= a.sakrijFrejm
-			and (meshSpreman(k.iglice) or sad - a.pocetak > CFG.cekajMesh) then
+		local spremna = meshSpreman(k.iglice) or sad - a.pocetak > CFG.cekajMesh
+		-- pretapanje: kopija se postepeno pojavi preko obične jele (tek kad je mesh preuzet)
+		if a.vid < 1 and spremna and frejm >= a.sakrijFrejm then
+			a.vid = CFG.pretapanje > 0 and math.min(1, a.vid + dt / CFG.pretapanje) or 1
+			local baza = SABLONI[a.zapis.vrsta].iglice.Transparency
+			k.iglice.Transparency = baza + (1 - baza) * (1 - a.vid)
+		end
+		if not a.sakrivena and not a.proba and a.vid >= 1 and frejm >= a.sakrijFrejm and spremna then
 			for _, p in ipairs(a.staticne) do
 				if p.Parent then
 					p.LocalTransparencyModifier = 1
