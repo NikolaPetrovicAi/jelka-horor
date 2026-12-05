@@ -6,7 +6,7 @@
 	- Izdrzljivost 0..100: trčanje troši, skok troši malo, oporavak posle kratke pauze.
 	  Na 0 = iscrpljen: nema trčanja dok se ne vrati na IscrpljenDo, hod malo sporiji.
 	  Umaranje je ISTO na svim podlogama (Nikola 4.12.).
-	- Dubok sneg menja samo brzinu: staze/baza 100%, sneg u šumi 90%, smetovi (Smet_*) 65%.
+	- Brzina je ista na svim podlogama (Nikola 5.12.); podloga se samo prijavljuje kao atribut.
 	- Traka izdržljivosti na dnu ekrana (sakrije se kad je puna).
 
 	Atributi na Humanoidu (čitaju ih SatKoraka, kamera i Animate skripta):
@@ -183,7 +183,6 @@ local function podlogaIspod(hum, root)
 	return "Other"
 end
 
-local MNOZILAC = { Path = "SnegStaza", Snow = "SnegSuma", Drift = "SnegSmet", Other = "SnegOstalo" }
 
 ------------------------------------------------------------------ traka izdržljivosti (HUD)
 local gui = Instance.new("ScreenGui")
@@ -245,7 +244,6 @@ local izdrz = P.IzdrzljivostMax
 local iscrpljen = false
 local pauzaDo = 0
 local podloga = "Path"
-local snegMn = 1
 local mirovanje = 0
 local punoOd = 0
 
@@ -293,8 +291,6 @@ RunService.Heartbeat:Connect(function(dt)
 			podloga = p
 		end
 	end
-	local cilj = P[MNOZILAC[podloga]] or 1
-	snegMn += (cilj - snegMn) * math.min(1, dt * P.SnegPrelaz)
 
 	-- prekidač za trčanje se gasi kad igrač stoji duže od 1 s
 	if krece then
@@ -330,7 +326,7 @@ RunService.Heartbeat:Connect(function(dt)
 	if type(mn) ~= "number" then
 		mn = 1
 	end
-	local ciljBrz = (trci and P.BrzinaTrk or P.BrzinaHod) * snegMn * mn
+	local ciljBrz = (trci and P.BrzinaTrk or P.BrzinaHod) * mn
 	if iscrpljen then
 		ciljBrz *= P.IscrpljenBrzina
 	end

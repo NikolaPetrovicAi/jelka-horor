@@ -67,15 +67,12 @@ local PRAG_PADA = 18 -- brzina naniže od koje se doskok računa
 local likovi = {} -- lik -> stanje
 local lokalno = nil -- stanje lokalnog lika
 
-local function duzinaKoraka(brzina, podloga)
+local function duzinaKoraka(brzina)
 	local t = math.clamp((brzina - P.BrzinaHod) / math.max(P.BrzinaTrk - P.BrzinaHod, 1), 0, 1)
 	local d = P.KorakHod + (P.KorakTrk - P.KorakHod) * t
 	if brzina < P.BrzinaHod then
 		-- sporije od hoda: kraći korak, ali ne ispod 60% (inače ritam postane prebrz)
 		d *= math.max(0.6, brzina / P.BrzinaHod)
-	end
-	if podloga == "Drift" then
-		d *= P.KorakSmet
 	end
 	return d
 end
@@ -187,8 +184,7 @@ local function korakSata(st, dt, kamPoz)
 		st.minVy = 0
 	end
 
-	local podloga = st.lokalni and st.hum:GetAttribute("Podloga") or nil
-	st.duzina = duzinaKoraka(math.max(hor, 1), podloga)
+	st.duzina = duzinaKoraka(math.max(hor, 1))
 
 	if not tlo or hor < MIN_BRZINA then
 		st.stajao += dt

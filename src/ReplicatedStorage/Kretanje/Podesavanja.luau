@@ -23,20 +23,15 @@ P.OporavakStoji = 22 -- po sekundi kad stojiš
 P.OporavakPauza = 1.0 -- s posle trčanja pre nego što počne oporavak
 P.IscrpljenDo = 30 -- kad padne na 0, trčanje je zaključano dok se ne vrati na ovoliko
 P.IscrpljenBrzina = 0.92 -- hod je malo sporiji dok si iscrpljen
--- Nikola 4.12.: umaranje je ISTO svuda (dubok sneg menja samo brzinu i korak, ne umor)
+-- Nikola 4.12.: umaranje je ISTO svuda.
+-- Nikola 5.12.: brzina je ISTA svuda (staza, šuma, smetovi) — sneg više ne usporava.
 
------------------------------------------------------------------- dubok sneg (množilac brzine)
-P.SnegStaza = 1.00 -- staze (Mapa.Teren.Staze) i baza
-P.SnegSuma = 0.90 -- običan sneg (Material Snow) van staza i baze
-P.SnegSmet = 0.65 -- unutar modela Smet_*
-P.SnegOstalo = 1.00 -- kamen, drvo, podovi kuća...
-P.RadijusBaze = 320 -- od centra (0,0): utaban sneg baze
-P.SnegPrelaz = 4 -- koliko brzo (1/s) množilac prelazi između podloga (da nema trzaja)
+------------------------------------------------------------------ podloga (samo za atribut Podloga: otisci, kamera)
+P.RadijusBaze = 320 -- od centra (0,0): utaban sneg baze = "Path"
 
 ------------------------------------------------------------------ sat koraka
 P.KorakHod = 5.6 -- dužina jednog koraka pri 12 (≈2,1 koraka/s)
 P.KorakTrk = 7.2 -- pri 20 (≈2,8 koraka/s)
-P.KorakSmet = 0.85 -- u smetu korak je kraći (ritam ostaje "težak")
 
 ------------------------------------------------------------------ kamera (srednje = Jacina 1)
 P.Jacina = 1.0 -- glavni množilac ljuljanja (0 = ništa, 1 = srednje, 2 = jako)
