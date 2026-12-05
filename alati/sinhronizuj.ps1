@@ -9,6 +9,17 @@ $env:Path = "$env:USERPROFILE\.rokit\bin;$env:Path"
 
 Write-Host "Jelka Horor: Rojo + automatsko povlacenje sa GitHub-a" -ForegroundColor Cyan
 git pull --ff-only origin main
+# Skripte moraju imati LF kraj reda (inace Studio dobija \r u kodu). Jednom prepise radne fajlove.
+if ((git config core.autocrlf) -ne 'false') {
+    if (-not (git status --porcelain)) {
+        git config core.autocrlf false
+        git rm -q --cached -r .
+        git reset -q --hard HEAD
+        Write-Host "Krajevi redova podeseni na LF." -ForegroundColor Green
+    } else {
+        Write-Host "Ima lokalnih izmena, krajeve redova ne diram." -ForegroundColor Yellow
+    }
+}
 $rojo = Start-Process -FilePath "rojo" -ArgumentList "serve" -NoNewWindow -PassThru
 try {
     while (-not $rojo.HasExited) {
