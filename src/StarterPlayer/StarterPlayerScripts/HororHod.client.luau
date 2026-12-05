@@ -106,9 +106,12 @@ end
 
 local rad = math.rad
 local Z = H.ZNAK
+-- Okret zadat u osama RODITELJSKOG dela (X desno, Y gore, -Z napred), oko zgloba.
+-- C0 zgloba može biti zarotiran (npr. levo rame kod nekih tela), pa se okret prevodi u prostor zgloba.
 local function okreni(m: Motor6D?, rx: number, ry: number, rz: number)
 	if m and (rx ~= 0 or ry ~= 0 or rz ~= 0) then
-		m.Transform = m.Transform * CFrame.Angles(rx, ry, rz)
+		local rot = m.C0.Rotation
+		m.Transform = rot:Inverse() * CFrame.Angles(rx, ry, rz) * rot * m.Transform
 	end
 end
 local function prigusi(m: Motor6D?, k: number)
@@ -161,7 +164,8 @@ RunService.PreSimulation:Connect(function(dt)
 		local roll = (naZemlji and hod > 0.1) and rad(v.ljuljanje * math.cos(ugao) * hod) or 0
 		roll -= rad(4 * sep)
 		if roll ~= 0 or sep > 0 then
-			s.root.Transform = s.root.Transform * CFrame.new(0, -H.PROPAD_SEPANJE * sep, 0) * CFrame.Angles(0, 0, roll)
+			local rot = s.root.C0.Rotation
+			s.root.Transform = rot:Inverse() * CFrame.new(0, -H.PROPAD_SEPANJE * sep, 0) * CFrame.Angles(0, 0, roll) * rot * s.root.Transform
 		end
 
 		-- struk i glava
