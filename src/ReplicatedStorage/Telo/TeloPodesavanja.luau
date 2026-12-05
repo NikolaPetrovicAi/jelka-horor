@@ -41,7 +41,7 @@ P.ALAT = "rbxassetid://507768375"       -- Roblox R15 toolnone (drži alat)
 P.HOD = 12
 P.TRCANJE = 20
 -- Brzina pri kojoj animacija ne kliza (meri se u Studiju; početne vrednosti su procena).
-P.PRIRODNO = {walk = 10, run = 18, umorWalk = 7}
+P.PRIRODNO = {walk = 18, run = 23, umorWalk = 14} -- 5.12. izmereno prema SatKoraka (umorWalk još procena)
 P.MIN_SKALA, P.MAX_SKALA = 0.45, 1.6
 
 -- Umor (atribut Humanoida "Umor" 0..1 iz niti kretanja): od PRAG raste težina umornog hoda.
@@ -67,6 +67,7 @@ P.DALJINA_DETALJA = 150   -- dalje od ovoga se nagib/glava ne računaju za druge
 
 -- Telo u prvom licu
 P.PRVO_LICE_PRAG = 1.5               -- kamera bliže glavi od ovoga = prvo lice
-P.PRVO_LICE_POMAK = Vector3.new(0, 0, -0.6) -- kamera malo napred da se ne vidi unutrašnjost vrata
+P.PRVO_LICE_POMAK = Vector3.new(0, 0, -1.0) -- kamera napred da ramena ne prekrivaju pogled dole
+P.PRVO_LICE_SAKRIJ = {UpperTorso = true} -- delovi tela sakriveni u prvom licu (grudi i ramena zaklanjaju noge)
 
 return P

@@ -14,12 +14,18 @@ local kamera = workspace.CurrentCamera
 local delovi: {[BasePart]: boolean} = {} -- deo -> true ako ostaje sakriven (glava, kapa, kosa)
 
 local function naGlavi(deo: BasePart): boolean
-	if deo == glava then return true end
+	if deo == glava or P.PRVO_LICE_SAKRIJ[deo.Name] then return true end
 	if deo:FindFirstAncestorOfClass("Accessory") then
 		for _, w in deo:GetChildren() do
-			if (w:IsA("Weld") or w:IsA("WeldConstraint") or w:IsA("RigidConstraint"))
+			if (w:IsA("Weld") or w:IsA("WeldConstraint"))
 				and ((w :: any).Part0 == glava or (w :: any).Part1 == glava) then
 				return true
+			end
+			if w:IsA("RigidConstraint") then -- novi avatari: dodatak vezan preko Attachment-a
+				local a0, a1 = (w :: any).Attachment0, (w :: any).Attachment1
+				if (a0 and a0.Parent == glava) or (a1 and a1.Parent == glava) then
+					return true
+				end
 			end
 		end
 		local acc = deo:FindFirstAncestorOfClass("Accessory") :: Accessory

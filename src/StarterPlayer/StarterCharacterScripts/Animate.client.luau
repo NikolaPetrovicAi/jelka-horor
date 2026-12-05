@@ -71,7 +71,7 @@ for ime in T do tezina[ime] = 0 end
 local function postavi(ime: string, w: number, dt: number)
 	local tr = T[ime]
 	local novo = tezina[ime] + (w - tezina[ime]) * (1 - math.exp(-dt * P.PRELAZ))
-	if novo < 0.01 and w == 0 then novo = 0 end
+	if novo < 0.01 and w < 0.01 then novo = 0 end
 	tezina[ime] = novo
 	if novo > 0 then
 		if not tr.IsPlaying then
@@ -143,7 +143,7 @@ RunService.Heartbeat:Connect(function(dt)
 	elseif stanje == S.Freefall or stanje == S.Jumping or stanje == S.FallingDown then
 		w.fall = skok.IsPlaying and 0 or 1
 	elseif hor > 0.5 then
-		local t = math.clamp((hor - P.HOD) / (P.TRCANJE - P.HOD), 0, 1)
+		local t = math.clamp((hor - P.HOD - 0.5) / (P.TRCANJE - P.HOD - 0.5), 0, 1) -- 0.5 mrtva zona: na 12 svira samo hod
 		local hodTezina = 1 - t
 		w.walk = hodTezina * (1 - u)
 		w.umorWalk = hodTezina * u
