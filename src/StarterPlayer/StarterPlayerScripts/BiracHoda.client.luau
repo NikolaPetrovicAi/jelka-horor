@@ -173,19 +173,40 @@ reset.Activated:Connect(function()
 	ispisi()
 end)
 
--- Prvo / treće lice, da se hod vidi spolja
-local stariMin = LP.CameraMinZoomDistance
-local treceLice = false
-local pogled = dugme("View: switch to 3rd person", PLAVA)
+-- Pogled: prvo / treće lice (dugme menja oba smera, zum točkićem ostaje u tom opsegu)
+local stariMin, stariMax = LP.CameraMinZoomDistance, LP.CameraMaxZoomDistance
+local pogledi = {"free", "3rd", "1st"}
+local pogledBroj = 1
+local pogled = dugme("View: free (mouse wheel)", PLAVA)
 pogled.Activated:Connect(function()
-	treceLice = not treceLice
-	if treceLice then
-		LP.CameraMinZoomDistance = math.min(10, LP.CameraMaxZoomDistance)
-		pogled.Text = "View: switch to 1st person"
+	pogledBroj = pogledBroj % #pogledi + 1
+	local p = pogledi[pogledBroj]
+	if p == "3rd" then
+		LP.CameraMaxZoomDistance = math.max(stariMax, 10)
+		LP.CameraMinZoomDistance = 10
+		pogled.Text = "View: 3rd person"
+	elseif p == "1st" then
+		LP.CameraMinZoomDistance = 0.5
+		LP.CameraMaxZoomDistance = 0.5
+		pogled.Text = "View: 1st person"
 	else
-		LP.CameraMinZoomDistance = stariMin
-		pogled.Text = "View: switch to 3rd person"
+		LP.CameraMinZoomDistance, LP.CameraMaxZoomDistance = stariMin, stariMax
+		pogled.Text = "View: free (mouse wheel)"
 	end
+end)
+natpis("1st person: while this panel is open the mouse is free so you can click. Press F8 to hide it and look around.", 11).Size = UDim2.new(1, -8, 0, 44)
+
+-- U prvom licu Roblox zaključava miš u centar; vidljivo dugme sa Modal = true ga oslobađa dok je panel otvoren
+local slobodanMis = Instance.new("TextButton")
+slobodanMis.Name = "SlobodanMis"
+slobodanMis.Modal = true
+slobodanMis.BackgroundTransparency = 1
+slobodanMis.Text = ""
+slobodanMis.Size = UDim2.fromOffset(1, 1)
+slobodanMis.Position = UDim2.fromOffset(0, 0)
+slobodanMis.Parent = gui
+okvir:GetPropertyChangedSignal("Visible"):Connect(function()
+	slobodanMis.Visible = okvir.Visible
 end)
 
 -- Osnovna animacija ispod sloja (sklopljeno, za kasnije)
