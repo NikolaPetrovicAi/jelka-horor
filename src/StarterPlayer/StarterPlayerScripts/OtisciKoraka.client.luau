@@ -150,11 +150,16 @@ local function snegIspod(p)
 		local h, n = Visina.visina(pos.X, pos.Z)
 		if h then
 			local st = Visina.staza and Visina.staza(pos.X, pos.Z)
-			if st then
-				-- Nikola 5.12.: na 4 staze se ne ostavljaju otisci (atribut NaStazama = true ih vraća)
-				if Folder:GetAttribute("NaStazama") ~= true then
+			-- Nikola 5.12.: na 4 staze se ne ostavljaju otisci (atribut NaStazama = true ih vraća);
+			-- ni uz samu ivicu trake (0,8 studa), da otisak ne viri na stazu
+			if Folder:GetAttribute("NaStazama") ~= true and Visina.staza then
+				local x, z = pos.X, pos.Z
+				if st or Visina.staza(x + 0.8, z) or Visina.staza(x - 0.8, z)
+					or Visina.staza(x, z + 0.8) or Visina.staza(x, z - 0.8) then
 					return nil
 				end
+			end
+			if st then
 				h += st
 			end
 			pos, nor = Vector3.new(pos.X, h, pos.Z), n
