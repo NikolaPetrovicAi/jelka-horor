@@ -150,7 +150,7 @@ P.UMOR_PRAG = 0.55
 P.UMOR_MAX_TEZINA = 0.85
 
 -- Sinhronizacija sa SatKoraka: gde je u animaciji (0..1) trenutak kad LEVO stopalo udara.
-P.FAZA_POMAK = {walk = 0, run = 0, umorWalk = 0}
+P.FAZA_POMAK = {walk = 0.09, run = 0.12, umorWalk = 0} -- 5.12. Werewolf: dodir stopala ~75 ms posle udarca sata
 P.FAZA_SNAGA = 0.25  -- najviše ±25 % ispravke brzine da bi stopalo pratilo sat
 
 P.PRELAZ = 8          -- brzina pretapanja težina (veće = brže)
