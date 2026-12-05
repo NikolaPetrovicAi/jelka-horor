@@ -12,6 +12,11 @@
 	  - Kad igrač ode i grane se smire, vraća se obična jela, a kopija ide nazad u bazen.
 	  - Na prvi dodir grane spadne malo snega.
 	  - Najviše CFG.maksAktivnih jela je "živo" u isto vreme.
+	  - Bez treptanja (5.12.): šabloni se učitaju unapred (PreloadAsync), kopije u bazenu stalno stoje
+	    u svetu daleko iznad mape (ne Parent = nil), obična jela se sakrije tek kad je kopija nacrtana
+	    (CFG.frejmovaPre frejmova + mesh preuzet), a pri povratku se kopija skloni tek CFG.frejmovaPre
+	    frejmova posle vraćanja obične jele. Aktivna jela ostaje bar CFG.minVreme s i ustupa mesto
+	    samo jeli koja je bar CFG.prednost bliža (nema menjanja tamo-vamo).
 	  - Nivo 4 (5.12.): ako šablon ima iglice čije ime sadrži "_N4" (detaljna jela od 3D grančica),
 	    ta vrsta se menja UVEK kad je jela bliže od DetaljKrug studova (ne samo pri dodiru),
 	    da bi najbliže jele izgledale detaljno. Ostale vrste rade kao ranije (samo pri dodiru).
@@ -27,6 +32,7 @@
 ]]
 
 local Players = game:GetService("Players")
+local ContentProvider = game:GetService("ContentProvider")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -65,7 +71,14 @@ local CFG = {
 	zadrzi = 1.15, -- već zamenjena jela ostaje dok je bliže od detaljKrug * zadrzi
 	smiren = 0.03, -- ispod ovog pomaka grana se smatra mirnom
 	snegPauza = 1.6,
+	frejmovaPre = 3, -- toliko frejmova se kopija i obična jela vide zajedno pri zameni
+	cekajMesh = 2, -- najduže sekundi čeka da se mesh kopije preuzme pre sakrivanja obične jele
+	minVreme = 2, -- sekundi: aktivna jela ostaje bar ovoliko
+	prednost = 1.15, -- nova jela zamenjuje aktivnu samo ako je ovoliko puta bliža (ocena)
+	rezervaBazena = 1, -- kopija po vrsti unapred, pored MaksAktivnih
 }
+
+local SAKRIVENO = CFrame.new(0, 10000, 0) -- kopije u bazenu stoje ovde (u svetu, daleko iznad mape, van vidika)
 
 local igrac = Players.LocalPlayer
 
@@ -234,6 +247,9 @@ local function novaKopija(vrsta)
 		end
 	end
 	ig.CastShadow = s.iglice.CastShadow
+	-- odmah u svet, daleko iznad mape: Roblox je tako pripremi za crtanje pre prve upotrebe
+	m:PivotTo(SAKRIVENO)
+	m.Parent = Svet
 	return { vrsta = vrsta, model = m, iglice = ig, kosti = kosti, poz = poz }
 end
 
@@ -246,15 +262,58 @@ local function uzmi(vrsta)
 end
 
 local function vrati(k)
-	k.model.Parent = nil
+	for _, b in ipairs(k.kosti) do
+		b.kost.Transform = CFrame.identity
+	end
+	for _, d in ipairs(k.model:GetChildren()) do
+		if d.Name == "ProbaTacka" then
+			d:Destroy()
+		end
+	end
+	k.model:PivotTo(SAKRIVENO) -- ostaje u svetu (ne Parent = nil), da sledeći put odmah bude nacrtana
 	bazen[k.vrsta] = bazen[k.vrsta] or {}
 	table.insert(bazen[k.vrsta], k)
+end
+
+-- Učitavanje unapred: mesh i slike šablona, pa po MaksAktivnih + rezerva kopija po vrsti
+task.spawn(function()
+	local spisak = {}
+	for _, s in pairs(SABLONI) do
+		spisak[#spisak + 1] = s.model
+	end
+	local ok, greska = pcall(function()
+		ContentProvider:PreloadAsync(spisak)
+	end)
+	if not ok then
+		warn("[GranjeSavija] PreloadAsync: " .. tostring(greska))
+	end
+	for vrsta in pairs(SABLONI) do
+		bazen[vrsta] = bazen[vrsta] or {}
+		local treba = atr("MaksAktivnih", 4) + CFG.rezervaBazena
+		while #bazen[vrsta] < treba do
+			table.insert(bazen[vrsta], novaKopija(vrsta))
+			task.wait() -- po jedna kopija u frejmu, da start ne zastane
+		end
+	end
+end)
+
+-- da li je mesh kopije preuzet (ako ne može da se proveri, smatra se da jeste)
+local function meshSpreman(ig)
+	local ok, st = pcall(function()
+		return ContentProvider:GetAssetFetchStatus(ig.MeshId)
+	end)
+	if not ok or st == nil then
+		return true
+	end
+	return st == Enum.AssetFetchStatus.Success or st == Enum.AssetFetchStatus.Failure
+		or st == Enum.AssetFetchStatus.TimedOut
 end
 
 ----------------------------------------------------------------------------------------------------
 -- Aktivne jele
 ----------------------------------------------------------------------------------------------------
 local aktivne = {} -- zapis indeksa -> stanje
+local frejm = 0 -- broj Heartbeat frejmova
 
 local function obicneIglice(model)
 	local l = {}
@@ -275,10 +334,8 @@ local function ukljuci(z)
 	local st = staticne[1]
 	local k = uzmi(z.vrsta)
 	local sk = st.Size.Magnitude / s.velicina
-	if math.abs(sk - 1) > 0.001 then
+	if math.abs(k.model:GetScale() - sk) > 0.001 then
 		k.model:ScaleTo(sk)
-	elseif k.model:GetScale() ~= 1 then
-		k.model:ScaleTo(1)
 	end
 	for b, p in pairs(k.poz) do
 		b.Position = p * sk -- isto što i ScaleTo, za svaki slučaj
@@ -286,13 +343,11 @@ local function ukljuci(z)
 	end
 	local rel = k.iglice.CFrame:Inverse() * k.model:GetPivot()
 	k.model:PivotTo(st.CFrame * rel)
-	k.model.Parent = Svet
-	local proba = atr("Proba", false)
-	if not proba then
-		for _, p in ipairs(staticne) do
-			p.LocalTransparencyModifier = 1
-		end
+	if k.model.Parent ~= Svet then
+		k.model.Parent = Svet
 	end
+	local proba = atr("Proba", false)
+	-- obična jela se NE sakriva ovde: sakrije se u petlji tek kad je kopija sigurno nacrtana
 	-- stanje kostiju (u miru, Transform = identitet)
 	local centar = Vector3.new(z.x, 0, z.z)
 	for _, b in ipairs(k.kosti) do
@@ -322,24 +377,37 @@ local function ukljuci(z)
 			t.Parent = k.model
 		end
 	end
-	return { zapis = z, kopija = k, staticne = staticne, sk = sk, snegVreme = 0, trazena = true }
+	return {
+		zapis = z,
+		kopija = k,
+		staticne = staticne,
+		sk = sk,
+		snegVreme = 0,
+		trazena = true,
+		pocetak = os.clock(),
+		sakrijFrejm = frejm + CFG.frejmovaPre, -- obična jela se sakriva od ovog frejma
+		sakrivena = false,
+		proba = proba,
+	}
 end
 
-local function iskljuci(a)
+local odlaze = {} -- kopije koje čekaju da se obična jela ponovo nacrta: {kopija, frejm}
+
+-- odmah = true kad obične jele više nema (npr. streaming), pa nema šta da se čeka
+local function iskljuci(a, odmah)
+	local vidljiva = false
 	for _, p in ipairs(a.staticne) do
 		if p.Parent then
 			p.LocalTransparencyModifier = 0
+			vidljiva = true
 		end
 	end
-	for _, d in ipairs(a.kopija.model:GetChildren()) do
-		if d.Name == "ProbaTacka" then
-			d:Destroy()
-		end
+	if odmah or not vidljiva or not a.sakrivena then
+		vrati(a.kopija)
+	else
+		-- kopija ostaje još par frejmova, dok se obična jela ne nacrta
+		odlaze[#odlaze + 1] = { kopija = a.kopija, frejm = frejm + CFG.frejmovaPre }
 	end
-	for _, b in ipairs(a.kopija.kosti) do
-		b.kost.Transform = CFrame.identity
-	end
-	vrati(a.kopija)
 end
 
 local function trazi(pos)
@@ -386,6 +454,16 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 	local pos = hrp.Position
 	debug.profilebegin("GranjeSavija")
+	frejm += 1
+
+	-- kopije koje odlaze: sklanjaju se tek kad se obična jela već par frejmova vidi
+	for i = #odlaze, 1, -1 do
+		local o = odlaze[i]
+		if frejm >= o.frejm then
+			vrati(o.kopija)
+			table.remove(odlaze, i)
+		end
+	end
 
 	local sad = os.clock()
 	if sad >= sledecaProvera then
@@ -401,16 +479,28 @@ RunService.Heartbeat:Connect(function(dt)
 		for _, a in pairs(aktivne) do
 			n += 1
 		end
-		for i = 1, math.min(#l, CFG.maksAktivnih) do
-			local z = l[i].o
-			local a = aktivne[z]
+		local maks = CFG.maksAktivnih
+		-- granica: ocena poslednje jele koja bi ušla u prvih maks
+		local granica = math.huge
+		if #l > maks then
+			granica = l[maks].d
+		end
+		local noviZvani = 0
+		for i, e in ipairs(l) do
+			local a = aktivne[e.o]
 			if a then
-				a.trazena = true
-			elseif n < CFG.maksAktivnih and l[i].d < 1 then
-				local ok, nova = pcall(ukljuci, z)
+				-- aktivna ostaje ako je u prvih maks, ako je skoro uključena,
+				-- ili ako sledeća nije bar CFG.prednost puta bliža
+				if i <= maks or sad - a.pocetak < CFG.minVreme or e.d <= granica * CFG.prednost then
+					a.trazena = true
+				end
+			elseif i <= maks and n < maks and e.d < 1 and noviZvani < 1 then
+				-- najviše jedna nova zamena po proveri
+				local ok, nova = pcall(ukljuci, e.o)
 				if ok and nova then
-					aktivne[z] = nova
+					aktivne[e.o] = nova
 					n += 1
+					noviZvani += 1
 				elseif not ok then
 					warn("[GranjeSavija] " .. tostring(nova))
 				end
@@ -423,9 +513,19 @@ RunService.Heartbeat:Connect(function(dt)
 	for z, a in pairs(aktivne) do
 		local k = a.kopija
 		if z.model == nil or z.model.Parent == nil or k.iglice.Parent == nil then
-			iskljuci(a)
+			iskljuci(a, true)
 			aktivne[z] = nil
 			continue
+		end
+		-- obična jela se sakrije tek kad je kopija već nacrtana (par frejmova + mesh preuzet)
+		if not a.sakrivena and not a.proba and frejm >= a.sakrijFrejm
+			and (meshSpreman(k.iglice) or sad - a.pocetak > CFG.cekajMesh) then
+			for _, p in ipairs(a.staticne) do
+				if p.Parent then
+					p.LocalTransparencyModifier = 1
+				end
+			end
+			a.sakrivena = true
 		end
 		local rsk = math.sqrt(a.sk)
 		local pomak = CFG.pomak * rsk * CFG.jacina
@@ -484,7 +584,7 @@ RunService.Heartbeat:Connect(function(dt)
 				brojKostiju += 1
 			end
 		end
-		if mirno and not a.trazena then
+		if mirno and not a.trazena and (a.sakrivena or a.proba or sad - a.pocetak > CFG.cekajMesh) then
 			iskljuci(a)
 			aktivne[z] = nil
 		end
@@ -507,8 +607,8 @@ _G.GRANJE = {
 			s[#s + 1] = v
 		end
 		return string.format(
-			"GranjeSavija: šabloni [%s], aktivnih jela %d, kostiju pomereno ovog frejma %d, u bazenu %d",
-			table.concat(s, ","), n, brojKostiju, b
+			"GranjeSavija: šabloni [%s], aktivnih jela %d, kostiju pomereno ovog frejma %d, u bazenu %d, odlaze %d",
+			table.concat(s, ","), n, brojKostiju, b, #odlaze
 		)
 	end,
 	aktivne = aktivne,
