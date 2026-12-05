@@ -101,6 +101,20 @@ local function skala(brzina: number, prirodno: number): number
 	return math.clamp(brzina / prirodno, P.MIN_SKALA, P.MAX_SKALA)
 end
 
+-- Brzina hoda/trka/umornog hoda: iz SatKoraka (ciklus animacije = KORAKA_U_CIKLUSU koraka sata),
+-- a dok to nije spremno, iz PRIRODNO tabele.
+local function skalaKoraka(ime: string, brzina: number): number
+	local tr = T[ime]
+	if P.PRIRODNO_AUTO and SatKoraka and SatKoraka.DuzinaKoraka and tr.Length > 0 then
+		local ok, d = pcall(SatKoraka.DuzinaKoraka)
+		if ok and type(d) == "number" and d > 0 then
+			local koraka = (P.KORAKA_U_CIKLUSU and P.KORAKA_U_CIKLUSU[ime]) or 2
+			return math.clamp(tr.Length * brzina / (koraka * d), P.MIN_SKALA, P.MAX_SKALA)
+		end
+	end
+	return skala(brzina, P.PRIRODNO[ime])
+end
+
 -- Skok: jednokratno, pa pad
 local stanje = humanoid:GetState()
 humanoid.StateChanged:Connect(function(_, novo)
@@ -148,9 +162,9 @@ RunService.Heartbeat:Connect(function(dt)
 		w.walk = hodTezina * (1 - u)
 		w.umorWalk = hodTezina * u
 		w.run = t
-		brzinaTr(T.walk, skala(hor, P.PRIRODNO.walk) * ispravkaFaze("walk"))
-		brzinaTr(T.run, skala(hor, P.PRIRODNO.run) * ispravkaFaze("run"))
-		brzinaTr(T.umorWalk, skala(hor, P.PRIRODNO.umorWalk) * ispravkaFaze("umorWalk"))
+		brzinaTr(T.walk, skalaKoraka("walk", hor) * ispravkaFaze("walk"))
+		brzinaTr(T.run, skalaKoraka("run", hor) * ispravkaFaze("run"))
+		brzinaTr(T.umorWalk, skalaKoraka("umorWalk", hor) * ispravkaFaze("umorWalk"))
 	else
 		local stav = 1 - u
 		if idleBroj == 2 then w.idle2 = stav else w.idle = stav end

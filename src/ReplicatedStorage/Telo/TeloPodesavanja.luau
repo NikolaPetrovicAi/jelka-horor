@@ -32,7 +32,7 @@ P.PAKETI = {
 	},
 }
 
-P.GLAVNI_PAKET = "Rthro"   -- Nikolin izbor
+P.GLAVNI_PAKET = "Werewolf" -- Nikola 5.12.: pogrbljen hod (ranije "Rthro")
 P.UMORNI_PAKET = "Elder"   -- meša se kad je Umor visok
 P.SEDENJE = "rbxassetid://2506281703"   -- Roblox R15 sit
 P.ALAT = "rbxassetid://507768375"       -- Roblox R15 toolnone (drži alat)
@@ -41,7 +41,11 @@ P.ALAT = "rbxassetid://507768375"       -- Roblox R15 toolnone (drži alat)
 P.HOD = 12
 P.TRCANJE = 20
 -- Brzina pri kojoj animacija ne kliza (meri se u Studiju; početne vrednosti su procena).
-P.PRIRODNO = {walk = 18, run = 23, umorWalk = 14} -- 5.12. izmereno prema SatKoraka (umorWalk još procena)
+P.PRIRODNO = {walk = 18, run = 23, umorWalk = 14} -- rezerva (Rthro, 5.12.); koristi se samo dok SatKoraka/Length nisu spremni
+-- AUTO: brzina animacije se računa iz dužine ciklusa (track.Length) i dužine koraka iz SatKoraka,
+-- tako da jedan ciklus animacije = dva koraka sata. Radi za svaki paket bez merenja.
+P.PRIRODNO_AUTO = true
+P.KORAKA_U_CIKLUSU = {walk = 2, run = 2, umorWalk = 2} -- ako animacija ima samo jedan korak po ciklusu, staviti 1
 P.MIN_SKALA, P.MAX_SKALA = 0.45, 1.6
 
 -- Umor (atribut Humanoida "Umor" 0..1 iz niti kretanja): od PRAG raste težina umornog hoda.
