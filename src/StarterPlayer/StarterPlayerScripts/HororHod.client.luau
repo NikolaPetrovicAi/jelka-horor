@@ -31,18 +31,30 @@ for _, k in KLJUCEVI do NULA[k] = 0 end
 NULA.zamahRuku = 1
 NULA.trk = 1
 
+-- Zglob tela: Motor6D (staro) ili AnimationConstraint (novija Roblox tela). Oba imaju Transform.
+type Zglob = any
+local function jeZglob(m: Instance?): boolean
+	return m ~= nil and (m:IsA("Motor6D") or m:IsA("AnimationConstraint"))
+end
+-- Rotacija okvira zgloba u roditeljskom delu (Motor6D.C0 ili Attachment0 kod AnimationConstraint)
+local function okvirZgloba(m: Zglob): CFrame
+	if m:IsA("Motor6D") then return m.C0.Rotation end
+	local a0 = m.Attachment0
+	return a0 and a0.CFrame.Rotation or CFrame.identity
+end
+
 type Stanje = {
 	koren: BasePart, hum: Humanoid,
-	root: Motor6D, struk: Motor6D?, vrat: Motor6D?,
-	lRame: Motor6D?, dRame: Motor6D?, lLakat: Motor6D?, dLakat: Motor6D?,
+	root: Zglob, struk: Zglob?, vrat: Zglob?,
+	lRame: Zglob?, dRame: Zglob?, lLakat: Zglob?, dLakat: Zglob?,
 	v: {[string]: number}, seme: number,
 }
 local likovi: {[Model]: Stanje} = {}
 
-local function motor(lik: Model, deo: string, ime: string): Motor6D?
+local function motor(lik: Model, deo: string, ime: string): Zglob?
 	local d = lik:FindFirstChild(deo)
 	local m = d and d:FindFirstChild(ime)
-	return (m and m:IsA("Motor6D")) and m or nil
+	return jeZglob(m) and m or nil
 end
 
 local function dodajLik(lik: Model)
@@ -52,7 +64,7 @@ local function dodajLik(lik: Model)
 		local donji = lik:WaitForChild("LowerTorso", 10)
 		local root = donji and donji:WaitForChild("Root", 10)
 		lik:WaitForChild("RightLowerArm", 10)
-		if not (hum and koren and root and root:IsA("Motor6D")) or not lik.Parent then return end
+		if not (hum and koren and root and jeZglob(root)) or not lik.Parent then return end
 		if hum.RigType ~= Enum.HumanoidRigType.R15 then return end
 		local v = table.clone(NULA)
 		likovi[lik] = {
@@ -93,13 +105,13 @@ local rad = math.rad
 local Z = H.ZNAK
 -- Okret zadat u osama RODITELJSKOG dela (X desno, Y gore, -Z napred), oko zgloba.
 -- C0 zgloba može biti zarotiran (npr. levo rame kod nekih tela), pa se okret prevodi u prostor zgloba.
-local function okreni(m: Motor6D?, rx: number, ry: number, rz: number)
+local function okreni(m: Zglob?, rx: number, ry: number, rz: number)
 	if m and (rx ~= 0 or ry ~= 0 or rz ~= 0) then
-		local rot = m.C0.Rotation
+		local rot = okvirZgloba(m)
 		m.Transform = rot:Inverse() * CFrame.Angles(rx, ry, rz) * rot * m.Transform
 	end
 end
-local function prigusi(m: Motor6D?, k: number)
+local function prigusi(m: Zglob?, k: number)
 	if m and k < 0.999 then
 		m.Transform = CFrame.identity:Lerp(m.Transform, math.max(k, 0))
 	end
@@ -149,7 +161,7 @@ RunService.PreSimulation:Connect(function(dt)
 		local roll = (naZemlji and hod > 0.1) and rad(v.ljuljanje * math.cos(ugao) * hod) or 0
 		roll -= rad(4 * sep)
 		if roll ~= 0 or sep > 0 then
-			local rot = s.root.C0.Rotation
+			local rot = okvirZgloba(s.root)
 			s.root.Transform = rot:Inverse() * CFrame.new(0, -H.PROPAD_SEPANJE * sep, 0) * CFrame.Angles(0, 0, roll) * rot * s.root.Transform
 		end
 
