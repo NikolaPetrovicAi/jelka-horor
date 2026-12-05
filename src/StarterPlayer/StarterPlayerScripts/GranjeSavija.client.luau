@@ -12,12 +12,16 @@
 	  - Kad igrač ode i grane se smire, vraća se obična jela, a kopija ide nazad u bazen.
 	  - Na prvi dodir grane spadne malo snega.
 	  - Najviše CFG.maksAktivnih jela je "živo" u isto vreme.
+	  - Nivo 4 (5.12.): ako šablon ima iglice čije ime sadrži "_N4" (detaljna jela od 3D grančica),
+	    ta vrsta se menja UVEK kad je jela bliže od DetaljKrug studova (ne samo pri dodiru),
+	    da bi najbliže jele izgledale detaljno. Ostale vrste rade kao ranije (samo pri dodiru).
 
 	Zavisi od: ReplicatedStorage.DetaljiOkoIgraca.IndeksPrirode (zna gde je koje drvo).
 
 	Atributi na ReplicatedStorage.DetaljiOkoIgraca.Savijanje (svi opcioni):
 	  Ukljuceno (bool), Jacina (broj, 1 = normalno), MaksAktivnih (broj), Proba (bool: ne sakriva
-	  obične iglice, crta tačke kostiju; samo za proveru poravnanja u Studiju), SnegSaGrane (bool).
+	  obične iglice, crta tačke kostiju; samo za proveru poravnanja u Studiju), SnegSaGrane (bool),
+	  DetaljKrug (broj, studova od debla, podrazumevano 60; 0 = nivo 4 samo pri dodiru).
 
 	U konzoli klijenta: print(_G.GRANJE.izvestaj())
 ]]
@@ -57,6 +61,8 @@ local CFG = {
 	domet = { Mlada = 4.4, Obicna = 9.4, Velika = 18.9 },
 	proveraSvakih = 0.15, -- sekundi između traženja bliskih jela
 	traziKrug = 26, -- najveći domet (Velika 18.9 * 1.25 + 2)
+	detaljKrug = atr("DetaljKrug", 60), -- nivo 4: menja se uvek unutar ovog kruga
+	zadrzi = 1.15, -- već zamenjena jela ostaje dok je bliže od detaljKrug * zadrzi
 	smiren = 0.03, -- ispod ovog pomaka grana se smatra mirnom
 	snegPauza = 1.6,
 }
@@ -100,7 +106,12 @@ for vrsta in pairs(CFG.vrste) do
 			end
 		end
 		if ig and imaKosti then
-			SABLONI[vrsta] = { model = m, iglice = ig, velicina = ig.Size.Magnitude }
+			SABLONI[vrsta] = {
+				model = m,
+				iglice = ig,
+				velicina = ig.Size.Magnitude,
+				nivo4 = string.find(ig.Name, "_N4", 1, true) ~= nil,
+			}
 		else
 			warn("[GranjeSavija] šablon " .. vrsta .. " nema MeshPart sa kostima Grana_*")
 		end
@@ -335,7 +346,8 @@ local function trazi(pos)
 	if not atr("Ukljuceno", true) or next(SABLONI) == nil then
 		return {}
 	end
-	local kand = Indeks.uKrugu(pos.X, pos.Z, CFG.traziKrug, function(o)
+	local krug4 = CFG.detaljKrug * CFG.zadrzi
+	local kand = Indeks.uKrugu(pos.X, pos.Z, math.max(CFG.traziKrug, krug4), function(o)
 		return SABLONI[o.vrsta] ~= nil and o.model ~= nil and o.model.Parent ~= nil
 	end)
 	local l = {}
@@ -344,8 +356,13 @@ local function trazi(pos)
 		local d = math.sqrt(dx * dx + dz * dz)
 		-- domet granja: poluprečnik donjeg granja * skala + lik
 		local domet = (CFG.domet[o.vrsta] or o.R) * (o.sk or 1) + 2
-		if d < domet then
-			l[#l + 1] = { o = o, d = d / domet }
+		if SABLONI[o.vrsta].nivo4 and CFG.detaljKrug > 0 then
+			-- nivo 4: uvek unutar kruga (ocena < 1 = ulazi, do zadrzi = ostaje ako je već zamenjena)
+			domet = math.max(domet, CFG.detaljKrug)
+		end
+		local ocena = d / domet
+		if ocena < CFG.zadrzi then
+			l[#l + 1] = { o = o, d = ocena }
 		end
 	end
 	table.sort(l, function(a, b)
@@ -375,6 +392,7 @@ RunService.Heartbeat:Connect(function(dt)
 		sledecaProvera = sad + CFG.proveraSvakih
 		CFG.maksAktivnih = atr("MaksAktivnih", 4)
 		CFG.jacina = atr("Jacina", 1)
+		CFG.detaljKrug = atr("DetaljKrug", 60)
 		for _, a in pairs(aktivne) do
 			a.trazena = false
 		end
@@ -388,7 +406,7 @@ RunService.Heartbeat:Connect(function(dt)
 			local a = aktivne[z]
 			if a then
 				a.trazena = true
-			elseif n < CFG.maksAktivnih then
+			elseif n < CFG.maksAktivnih and l[i].d < 1 then
 				local ok, nova = pcall(ukljuci, z)
 				if ok and nova then
 					aktivne[z] = nova
