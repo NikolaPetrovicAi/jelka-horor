@@ -22,7 +22,17 @@ task.spawn(function()
 	end
 end)
 
-local paket = P.PAKETI[P.GLAVNI_PAKET]
+local Players = game:GetService("Players")
+local igrac = Players.LocalPlayer
+
+-- Glavni paket: atribut igrača "PaketHoda" (birač u Studiju) ili P.GLAVNI_PAKET
+local function izabraniPaket(): string
+	local a = igrac and igrac:GetAttribute(P.ATRIBUT_PAKETA or "PaketHoda")
+	if type(a) == "string" and P.PAKETI[a] and P.PAKETI[a].walk then return a end
+	return P.GLAVNI_PAKET
+end
+local imePaketa = izabraniPaket()
+local paket = P.PAKETI[imePaketa]
 local umorni = P.PAKETI[P.UMORNI_PAKET]
 
 local function ucitaj(id: string, prioritet: Enum.AnimationPriority, petlja: boolean): AnimationTrack
@@ -53,6 +63,18 @@ local T = {
 }
 local skok = ucitaj(paket.jump, Action, false)
 local alat = ucitaj(P.ALAT, Idle, true)
+
+-- Trake koje dolaze iz glavnog paketa (menjaju se kad se izabere drugi paket)
+local IZ_PAKETA = {
+	idle = function(p) return p.idle[1] end,
+	idle2 = function(p) return p.idle[2] or p.idle[1] end,
+	walk = function(p) return p.walk end,
+	run = function(p) return p.run end,
+	climb = function(p) return p.climb or P.PAKETI[P.GLAVNI_PAKET].climb end,
+	swim = function(p) return p.swim or p.walk end,
+	swimidle = function(p) return p.swimidle or p.idle[1] end,
+	fall = function(p) return p.fall or P.PAKETI[P.GLAVNI_PAKET].fall end,
+}
 
 -- AdjustSpeed/AdjustWeight se šalju drugim igračima, pa ih zovemo samo kad se vrednost primetno promeni
 local poslato: {[AnimationTrack]: {number}} = {}
@@ -130,10 +152,48 @@ lik.ChildRemoved:Connect(function(c) if c:IsA("Tool") and not lik:FindFirstChild
 
 -- Povremeno druga idle varijanta (gleda oko sebe)
 local idleBroj = 1
-T.idle.DidLoop:Connect(function()
-	idleBroj = (math.random() < 0.15) and 2 or 1
-end)
-T.idle2.DidLoop:Connect(function() idleBroj = 1 end)
+local idleVeze: {RBXScriptConnection} = {}
+local function vezaIdle()
+	for _, c in idleVeze do c:Disconnect() end
+	idleVeze = {
+		T.idle.DidLoop:Connect(function()
+			idleBroj = (math.random() < 0.15) and 2 or 1
+		end),
+		T.idle2.DidLoop:Connect(function() idleBroj = 1 end),
+	}
+end
+vezaIdle()
+
+-- Promena glavnog paketa uživo (birač hoda u Studiju)
+local function promeniPaket(ime: string)
+	local novi = P.PAKETI[ime]
+	if not novi or not novi.walk or ime == imePaketa then return end
+	imePaketa = ime
+	for kljuc, izvor in IZ_PAKETA do
+		local stara = T[kljuc]
+		local tr = ucitaj(izvor(novi), stara.Priority, true)
+		local w = tezina[kljuc]
+		if w > 0 then
+			tr:Play(0.15, math.max(w, 0.01), stara.Speed)
+			poslato[tr] = {stara.Speed, math.max(w, 0.01)}
+		end
+		stara:Stop(0.15)
+		poslato[stara] = nil
+		T[kljuc] = tr
+		task.delay(0.3, function() stara:Destroy() end)
+	end
+	local stariSkok = skok
+	skok = ucitaj(novi.jump or P.PAKETI[P.GLAVNI_PAKET].jump, Action, false)
+	stariSkok:Stop(0)
+	stariSkok:Destroy()
+	vezaIdle()
+	print("[Animate] Walk pack: " .. ime)
+end
+if igrac then
+	igrac:GetAttributeChangedSignal(P.ATRIBUT_PAKETA or "PaketHoda"):Connect(function()
+		promeniPaket(izabraniPaket())
+	end)
+end
 
 local S = Enum.HumanoidStateType
 RunService.Heartbeat:Connect(function(dt)

@@ -26,14 +26,111 @@ P.PAKETI = {
 		climb = "rbxassetid://1083182000",
 		swim = "rbxassetid://1083222527", swimidle = "rbxassetid://1083225406",
 	},
-	Elder = { -- koristi se samo za umoran hod / umoran stav
+	-- Ostali Roblox paketi (vlasnik Roblox, ID-jevi iz docs "Use animations", 5.12.) za biranje u BiracHoda
+	Astronaut = {
+		idle = {"rbxassetid://891621366", "rbxassetid://891633237"},
+		walk = "rbxassetid://891636393", run = "rbxassetid://891636393",
+		jump = "rbxassetid://891627522", fall = "rbxassetid://891617961",
+		climb = "rbxassetid://891609353",
+		swim = "rbxassetid://891639666", swimidle = "rbxassetid://891663592",
+	},
+	Bubbly = {
+		idle = {"rbxassetid://910004836", "rbxassetid://910009958"},
+		walk = "rbxassetid://910034870", run = "rbxassetid://910025107",
+		jump = "rbxassetid://910016857", fall = "rbxassetid://910001910",
+		climb = "rbxassetid://909997997",
+		swim = "rbxassetid://910028158", swimidle = "rbxassetid://910030921",
+	},
+	Cartoony = {
+		idle = {"rbxassetid://742637544", "rbxassetid://742638445"},
+		walk = "rbxassetid://742640026", run = "rbxassetid://742638842",
+		jump = "rbxassetid://742637942", fall = "rbxassetid://742637151",
+		climb = "rbxassetid://742636889",
+		swim = "rbxassetid://742639220", swimidle = "rbxassetid://742639812",
+	},
+	Levitation = {
+		idle = {"rbxassetid://616006778", "rbxassetid://616008087"},
+		walk = "rbxassetid://616013216", run = "rbxassetid://616010382",
+		jump = "rbxassetid://616008936", fall = "rbxassetid://616005863",
+		climb = "rbxassetid://616003713",
+		swim = "rbxassetid://616011509", swimidle = "rbxassetid://616012453",
+	},
+	Mage = {
+		idle = {"rbxassetid://707742142", "rbxassetid://707855907"},
+		walk = "rbxassetid://707897309", run = "rbxassetid://707861613",
+		jump = "rbxassetid://707853694", fall = "rbxassetid://707829716",
+		climb = "rbxassetid://707826056",
+		swim = "rbxassetid://707876443", swimidle = "rbxassetid://707894699",
+	},
+	Ninja = {
+		idle = {"rbxassetid://656117400", "rbxassetid://656118341"},
+		walk = "rbxassetid://656121766", run = "rbxassetid://656118852",
+		jump = "rbxassetid://656117878", fall = "rbxassetid://656115606",
+		climb = "rbxassetid://656114359",
+		swim = "rbxassetid://656119721", swimidle = "rbxassetid://656121397",
+	},
+	Pirate = {
+		idle = {"rbxassetid://750781874", "rbxassetid://750782770"},
+		walk = "rbxassetid://750785693", run = "rbxassetid://750783738",
+		jump = "rbxassetid://750782230", fall = "rbxassetid://750780242",
+		climb = "rbxassetid://750779899",
+		swim = "rbxassetid://750784579", swimidle = "rbxassetid://750785176",
+	},
+	Robot = {
+		idle = {"rbxassetid://616088211", "rbxassetid://616089559"},
+		walk = "rbxassetid://616095330", run = "rbxassetid://616091570",
+		jump = "rbxassetid://616090535", fall = "rbxassetid://616087089",
+		climb = "rbxassetid://616086039",
+		swim = "rbxassetid://616092998", swimidle = "rbxassetid://616094091",
+	},
+	Stylish = {
+		idle = {"rbxassetid://616136790", "rbxassetid://616138447"},
+		walk = "rbxassetid://616146177", run = "rbxassetid://616140816",
+		jump = "rbxassetid://616139451", fall = "rbxassetid://616134815",
+		climb = "rbxassetid://616133594",
+		swim = "rbxassetid://616143378", swimidle = "rbxassetid://616144772",
+	},
+	Superhero = {
+		idle = {"rbxassetid://616111295", "rbxassetid://616113536"},
+		walk = "rbxassetid://616122287", run = "rbxassetid://616117076",
+		jump = "rbxassetid://616115533", fall = "rbxassetid://616108001",
+		climb = "rbxassetid://616104706",
+		swim = "rbxassetid://616119360", swimidle = "rbxassetid://616120861",
+	},
+	Toy = {
+		idle = {"rbxassetid://782841498", "rbxassetid://782845736"},
+		walk = "rbxassetid://782843345", run = "rbxassetid://782842708",
+		jump = "rbxassetid://782847020", fall = "rbxassetid://782846423",
+		climb = "rbxassetid://782843869",
+		swim = "rbxassetid://782844582", swimidle = "rbxassetid://782845186",
+	},
+	Vampire = {
+		idle = {"rbxassetid://1083445855", "rbxassetid://1083450166"},
+		walk = "rbxassetid://1083473930", run = "rbxassetid://1083462077",
+		jump = "rbxassetid://1083455352", fall = "rbxassetid://1083443587",
+		climb = "rbxassetid://1083439238",
+		swim = "rbxassetid://1083464683", swimidle = "rbxassetid://1083467779",
+	},
+	Zombie = {
+		idle = {"rbxassetid://616158929", "rbxassetid://616160636"},
+		walk = "rbxassetid://616168032", run = "rbxassetid://616163682",
+		jump = "rbxassetid://616161997", fall = "rbxassetid://616157476",
+		climb = "rbxassetid://616156119",
+		swim = "rbxassetid://616165109", swimidle = "rbxassetid://616166655",
+	},
+	Elder = { -- umoran hod / umoran stav (ima i u biraču)
 		idle = {"rbxassetid://845397899", "rbxassetid://845400520"},
 		walk = "rbxassetid://845403856", run = "rbxassetid://845386501",
+		jump = "rbxassetid://845398858", fall = "rbxassetid://845396048",
+		climb = "rbxassetid://845392038",
+		swim = "rbxassetid://845401742", swimidle = "rbxassetid://845403127",
 	},
 }
 
 P.GLAVNI_PAKET = "Werewolf" -- Nikola 5.12.: pogrbljen hod (ranije "Rthro")
 P.UMORNI_PAKET = "Elder"   -- meša se kad je Umor visok
+-- Biranje hoda (samo Studio, panel BiracHoda, taster F8): atribut igrača "PaketHoda" menja glavni paket uživo.
+P.ATRIBUT_PAKETA = "PaketHoda"
 P.SEDENJE = "rbxassetid://2506281703"   -- Roblox R15 sit
 P.ALAT = "rbxassetid://507768375"       -- Roblox R15 toolnone (drži alat)
 
