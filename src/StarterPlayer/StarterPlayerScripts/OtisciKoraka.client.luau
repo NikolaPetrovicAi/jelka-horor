@@ -13,13 +13,14 @@
 	- Otisak prati nagib tla (normala) i smer lika, malo nasumično okrenut.
 	- Posle Trajanje sekundi sneg ga polako zatrpa (spljošti se za Nestajanje sekundi), pa nestaje.
 	- Samo na snegu: tlo = vidljivi delovi u workspace.Mapa.Teren sa materijalom Snow.
-	  Deo sa atributom BezTragova = true se preskače.
+	  Deo sa atributom BezTragova = true se preskače. Na 4 staze (trake iz VisinaSnega.staza) nema
+	  otisaka, osim ako je atribut NaStazama = true.
 
 	Modeli: ReplicatedStorage.DetaljiOkoIgraca.Otisci (Folder) sa MeshPart-ovima Otisak_* (traži se po prefiksu).
 	Atributi na tom folderu (svi opcioni):
 	  Ukljuceno (bool, true), Trajanje (90), Nestajanje (12), MaxPoIgracu (250), MaxUkupno (900),
 	  Daljina (220: dalje od kamere se ne prave), MinKorak (3.0 studa), BrzinaTrk (19), BrzinaDoskok (28),
-	  Okret (rad, math.pi: ako su prsti okrenuti unazad, stavi 0)
+	  Okret (rad, math.pi: ako su prsti okrenuti unazad, stavi 0), NaStazama (bool, false)
 	Atribut CentarY na svakom modelu = visina sredine modela iznad tla (postavlja ga Postavi_Sneg.luau).
 ]]
 
@@ -150,6 +151,10 @@ local function snegIspod(p)
 		if h then
 			local st = Visina.staza and Visina.staza(pos.X, pos.Z)
 			if st then
+				-- Nikola 5.12.: na 4 staze se ne ostavljaju otisci (atribut NaStazama = true ih vraća)
+				if Folder:GetAttribute("NaStazama") ~= true then
+					return nil
+				end
 				h += st
 			end
 			pos, nor = Vector3.new(pos.X, h, pos.Z), n
