@@ -1,0 +1,497 @@
+--!nocheck
+--[[
+	GranjeSavija  (LocalScript u StarterPlayer.StarterPlayerScripts)
+
+	Granje jelki se razmiče oko igrača. Radi samo na telefonu igrača (klijent), ništa ne šalje serveru.
+
+	Kako radi:
+	  - Sva drveća na mapi ostaju obična i nepomična.
+	  - Kad igrač priđe Mladoj, Običnoj ili Velikoj jeli, skripta joj sakrije iglice (samo kod sebe)
+	    i na isto mesto stavi kopiju iglica SA KOSTIMA (ReplicatedStorage.DetaljiOkoIgraca.Savijanje.<Vrsta>).
+	  - 12 kostiju po jeli (donji pojas grana) se guraju od igrača i vraćaju kao opruga.
+	  - Kad igrač ode i grane se smire, vraća se obična jela, a kopija ide nazad u bazen.
+	  - Na prvi dodir grane spadne malo snega.
+	  - Najviše CFG.maksAktivnih jela je "živo" u isto vreme.
+
+	Zavisi od: ReplicatedStorage.DetaljiOkoIgraca.IndeksPrirode (zna gde je koje drvo).
+
+	Atributi na ReplicatedStorage.DetaljiOkoIgraca.Savijanje (svi opcioni):
+	  Ukljuceno (bool), Jacina (broj, 1 = normalno), MaksAktivnih (broj), Proba (bool: ne sakriva
+	  obične iglice, crta tačke kostiju; samo za proveru poravnanja u Studiju), SnegSaGrane (bool).
+
+	U konzoli klijenta: print(_G.GRANJE.izvestaj())
+]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Koren = ReplicatedStorage:WaitForChild("DetaljiOkoIgraca")
+local Sablon = Koren:WaitForChild("Savijanje", 30)
+if not Sablon then
+	warn("[GranjeSavija] nema ReplicatedStorage.DetaljiOkoIgraca.Savijanje, skripta ne radi")
+	return
+end
+local Indeks = require(Koren:WaitForChild("IndeksPrirode"))
+Indeks.pokreni()
+
+local function atr(ime, rez)
+	local v = Sablon:GetAttribute(ime)
+	if v == nil then
+		return rez
+	end
+	return v
+end
+
+local CFG = {
+	vrste = { Mlada = true, Obicna = true, Velika = true },
+	maksAktivnih = atr("MaksAktivnih", 4),
+	jacina = atr("Jacina", 1),
+	pomak = 3.2, -- studova, najveći pomak vrha grane (pri skali 1)
+	spusti = 0.5, -- grana se malo i spusti
+	dodir = 1.6, -- poluprečnik lika
+	dodirSk = 2.6, -- + ovoliko * sqrt(skala)
+	opruga = 55, -- krutost
+	trenje = 7, -- prigušenje (manje = više se njiše)
+	-- poluprečnik donjeg granja pri skali 1 (iz Blendera, rig_granje.py)
+	domet = { Mlada = 4.4, Obicna = 9.4, Velika = 18.9 },
+	proveraSvakih = 0.15, -- sekundi između traženja bliskih jela
+	traziKrug = 26, -- najveći domet (Velika 18.9 * 1.25 + 2)
+	smiren = 0.03, -- ispod ovog pomaka grana se smatra mirnom
+	snegPauza = 1.6,
+}
+
+local igrac = Players.LocalPlayer
+
+----------------------------------------------------------------------------------------------------
+-- Šabloni
+----------------------------------------------------------------------------------------------------
+local function nadjiIglice(model)
+	local najbolji, broj = nil, -1
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("MeshPart") then
+			local n = 0
+			for _, b in ipairs(d:GetDescendants()) do
+				if b:IsA("Bone") then
+					n += 1
+				end
+			end
+			if string.find(d.Name, "Iglice") then
+				n += 1000
+			end
+			if n > broj then
+				najbolji, broj = d, n
+			end
+		end
+	end
+	return najbolji
+end
+
+local SABLONI = {} -- vrsta -> {model, iglice, velicina}
+for vrsta in pairs(CFG.vrste) do
+	local m = Sablon:FindFirstChild(vrsta)
+	if m and m:IsA("Model") then
+		local ig = nadjiIglice(m)
+		local imaKosti = false
+		for _, b in ipairs(m:GetDescendants()) do
+			if b:IsA("Bone") and string.sub(b.Name, 1, 6) == "Grana_" then
+				imaKosti = true
+				break
+			end
+		end
+		if ig and imaKosti then
+			SABLONI[vrsta] = { model = m, iglice = ig, velicina = ig.Size.Magnitude }
+		else
+			warn("[GranjeSavija] šablon " .. vrsta .. " nema MeshPart sa kostima Grana_*")
+		end
+	end
+end
+
+----------------------------------------------------------------------------------------------------
+-- Sneg sa grane (mali pad kad igrač prvi put dotakne granu)
+----------------------------------------------------------------------------------------------------
+local function tekstura(atribut, rezerva)
+	local t = Koren:GetAttribute(atribut)
+	if typeof(t) == "string" and t ~= "" then
+		return t
+	end
+	return rezerva
+end
+local Svet = Instance.new("Folder")
+Svet.Name = "GranjeSavija_Lokalno"
+Svet.Parent = workspace
+
+local snegDeo = Instance.new("Part")
+snegDeo.Name = "SnegSaGrane"
+snegDeo.Size = Vector3.new(2, 0.5, 2)
+snegDeo.Transparency = 1
+snegDeo.Anchored = true
+snegDeo.CanCollide = false
+snegDeo.CanTouch = false
+snegDeo.CanQuery = false
+snegDeo.CastShadow = false
+snegDeo.CFrame = CFrame.new(0, 10000, 0)
+snegDeo.Parent = Svet
+
+local grumen = Instance.new("ParticleEmitter")
+grumen.Texture = tekstura("TeksturaPahulje", "rbxasset://textures/particles/sparkles_main.dds")
+grumen.Enabled = false
+grumen.Shape = Enum.ParticleEmitterShape.Box
+grumen.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+grumen.EmissionDirection = Enum.NormalId.Bottom
+grumen.Speed = NumberRange.new(0.5, 2.5)
+grumen.SpreadAngle = Vector2.new(40, 40)
+grumen.Acceleration = Vector3.new(0, -22, 0)
+grumen.Drag = 0.6
+grumen.Lifetime = NumberRange.new(1, 1.8)
+grumen.Rotation = NumberRange.new(0, 360)
+grumen.RotSpeed = NumberRange.new(-120, 120)
+grumen.Size = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 0.26, 0.1),
+	NumberSequenceKeypoint.new(1, 0.2, 0.08),
+})
+grumen.Transparency = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 0.1),
+	NumberSequenceKeypoint.new(0.85, 0.25),
+	NumberSequenceKeypoint.new(1, 1),
+})
+grumen.LightInfluence = 1
+grumen.Parent = snegDeo
+
+local prah = Instance.new("ParticleEmitter")
+prah.Texture = tekstura("TeksturaPrah", "rbxasset://textures/particles/smoke_main.dds")
+prah.Enabled = false
+prah.Shape = Enum.ParticleEmitterShape.Box
+prah.EmissionDirection = Enum.NormalId.Bottom
+prah.Speed = NumberRange.new(0.3, 1.5)
+prah.SpreadAngle = Vector2.new(60, 60)
+prah.Acceleration = Vector3.new(0, -4, 0)
+prah.Drag = 1.5
+prah.Lifetime = NumberRange.new(1.5, 2.5)
+prah.Rotation = NumberRange.new(0, 360)
+prah.Size = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 0.8, 0.3),
+	NumberSequenceKeypoint.new(1, 2.4, 0.5),
+})
+prah.Transparency = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 0.6),
+	NumberSequenceKeypoint.new(1, 1),
+})
+prah.Color = ColorSequence.new(Color3.fromRGB(235, 240, 248))
+prah.LightInfluence = 1
+prah.Parent = snegDeo
+
+local function snegNa(tacka, jak)
+	if not atr("SnegSaGrane", true) then
+		return
+	end
+	snegDeo.CFrame = CFrame.new(tacka)
+	grumen:Emit(math.floor(6 + 14 * jak))
+	prah:Emit(math.random(2, 4))
+end
+
+----------------------------------------------------------------------------------------------------
+-- Bazen kopija
+----------------------------------------------------------------------------------------------------
+local bazen = {} -- vrsta -> lista slobodnih kopija
+
+local function novaKopija(vrsta)
+	local s = SABLONI[vrsta]
+	local m = s.model:Clone()
+	local ig = nadjiIglice(m)
+	local kosti = {}
+	for _, d in ipairs(m:GetDescendants()) do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanTouch = false
+			d.CanQuery = false
+			if d ~= ig then
+				d.Transparency = 1 -- pomoćni delovi iz uvoza (koren armature)
+			end
+		elseif d:IsA("Bone") then
+			if string.sub(d.Name, 1, 6) == "Grana_" then
+				kosti[#kosti + 1] = { kost = d }
+			end
+		end
+	end
+	-- mere kostiju pri skali 1 (Position u odnosu na roditelja)
+	local poz = {}
+	for _, d in ipairs(m:GetDescendants()) do
+		if d:IsA("Bone") then
+			poz[d] = d.Position
+		end
+	end
+	ig.CastShadow = s.iglice.CastShadow
+	return { vrsta = vrsta, model = m, iglice = ig, kosti = kosti, poz = poz }
+end
+
+local function uzmi(vrsta)
+	local l = bazen[vrsta]
+	if l and #l > 0 then
+		return table.remove(l)
+	end
+	return novaKopija(vrsta)
+end
+
+local function vrati(k)
+	k.model.Parent = nil
+	bazen[k.vrsta] = bazen[k.vrsta] or {}
+	table.insert(bazen[k.vrsta], k)
+end
+
+----------------------------------------------------------------------------------------------------
+-- Aktivne jele
+----------------------------------------------------------------------------------------------------
+local aktivne = {} -- zapis indeksa -> stanje
+
+local function obicneIglice(model)
+	local l = {}
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("MeshPart") and string.find(d.Name, "Iglice") then
+			l[#l + 1] = d
+		end
+	end
+	return l
+end
+
+local function ukljuci(z)
+	local s = SABLONI[z.vrsta]
+	local staticne = obicneIglice(z.model)
+	if #staticne == 0 then
+		return nil
+	end
+	local st = staticne[1]
+	local k = uzmi(z.vrsta)
+	local sk = st.Size.Magnitude / s.velicina
+	if math.abs(sk - 1) > 0.001 then
+		k.model:ScaleTo(sk)
+	elseif k.model:GetScale() ~= 1 then
+		k.model:ScaleTo(1)
+	end
+	for b, p in pairs(k.poz) do
+		b.Position = p * sk -- isto što i ScaleTo, za svaki slučaj
+		b.Transform = CFrame.identity
+	end
+	local rel = k.iglice.CFrame:Inverse() * k.model:GetPivot()
+	k.model:PivotTo(st.CFrame * rel)
+	k.model.Parent = Svet
+	local proba = atr("Proba", false)
+	if not proba then
+		for _, p in ipairs(staticne) do
+			p.LocalTransparencyModifier = 1
+		end
+	end
+	-- stanje kostiju (u miru, Transform = identitet)
+	local centar = Vector3.new(z.x, 0, z.z)
+	for _, b in ipairs(k.kosti) do
+		local w = b.kost.WorldCFrame
+		local glava = w.Position
+		local rad = Vector3.new(glava.X, 0, glava.Z) - centar
+		local rh = rad.Magnitude
+		b.mir = w.Rotation
+		b.glava = glava
+		b.osa = rh > 1e-3 and rad / rh or Vector3.new(1, 0, 0)
+		b.duz = rh / 0.3 * 0.5 -- kost ide od 0.3R do 0.8R pojasa
+		b.off = Vector3.zero
+		b.brz = Vector3.zero
+		b.dirnuta = false
+		if proba then
+			local t = Instance.new("Part")
+			t.Shape = Enum.PartType.Ball
+			t.Size = Vector3.new(0.6, 0.6, 0.6)
+			t.Color = Color3.fromRGB(255, 60, 60)
+			t.Material = Enum.Material.Neon
+			t.Anchored = true
+			t.CanCollide = false
+			t.CanQuery = false
+			t.CanTouch = false
+			t.Position = glava + b.osa * b.duz
+			t.Name = "ProbaTacka"
+			t.Parent = k.model
+		end
+	end
+	return { zapis = z, kopija = k, staticne = staticne, sk = sk, snegVreme = 0, trazena = true }
+end
+
+local function iskljuci(a)
+	for _, p in ipairs(a.staticne) do
+		if p.Parent then
+			p.LocalTransparencyModifier = 0
+		end
+	end
+	for _, d in ipairs(a.kopija.model:GetChildren()) do
+		if d.Name == "ProbaTacka" then
+			d:Destroy()
+		end
+	end
+	for _, b in ipairs(a.kopija.kosti) do
+		b.kost.Transform = CFrame.identity
+	end
+	vrati(a.kopija)
+end
+
+local function trazi(pos)
+	if not atr("Ukljuceno", true) or next(SABLONI) == nil then
+		return {}
+	end
+	local kand = Indeks.uKrugu(pos.X, pos.Z, CFG.traziKrug, function(o)
+		return SABLONI[o.vrsta] ~= nil and o.model ~= nil and o.model.Parent ~= nil
+	end)
+	local l = {}
+	for _, o in ipairs(kand) do
+		local dx, dz = o.x - pos.X, o.z - pos.Z
+		local d = math.sqrt(dx * dx + dz * dz)
+		-- domet granja: poluprečnik donjeg granja * skala + lik
+		local domet = (CFG.domet[o.vrsta] or o.R) * (o.sk or 1) + 2
+		if d < domet then
+			l[#l + 1] = { o = o, d = d / domet }
+		end
+	end
+	table.sort(l, function(a, b)
+		return a.d < b.d
+	end)
+	return l
+end
+
+----------------------------------------------------------------------------------------------------
+-- Glavna petlja
+----------------------------------------------------------------------------------------------------
+local sledecaProvera = 0
+local brojKostiju = 0
+
+RunService.Heartbeat:Connect(function(dt)
+	dt = math.min(dt, 1 / 30)
+	local lik = igrac.Character
+	local hrp = lik and lik:FindFirstChild("HumanoidRootPart")
+	if not hrp then
+		return
+	end
+	local pos = hrp.Position
+	debug.profilebegin("GranjeSavija")
+
+	local sad = os.clock()
+	if sad >= sledecaProvera then
+		sledecaProvera = sad + CFG.proveraSvakih
+		CFG.maksAktivnih = atr("MaksAktivnih", 4)
+		CFG.jacina = atr("Jacina", 1)
+		for _, a in pairs(aktivne) do
+			a.trazena = false
+		end
+		local l = trazi(pos)
+		local n = 0
+		for _, a in pairs(aktivne) do
+			n += 1
+		end
+		for i = 1, math.min(#l, CFG.maksAktivnih) do
+			local z = l[i].o
+			local a = aktivne[z]
+			if a then
+				a.trazena = true
+			elseif n < CFG.maksAktivnih then
+				local ok, nova = pcall(ukljuci, z)
+				if ok and nova then
+					aktivne[z] = nova
+					n += 1
+				elseif not ok then
+					warn("[GranjeSavija] " .. tostring(nova))
+				end
+			end
+		end
+	end
+
+	brojKostiju = 0
+	local dno, vrh = pos.Y - 3, pos.Y + 2.6 -- telo lika
+	for z, a in pairs(aktivne) do
+		local k = a.kopija
+		if z.model == nil or z.model.Parent == nil or k.iglice.Parent == nil then
+			iskljuci(a)
+			aktivne[z] = nil
+			continue
+		end
+		local rsk = math.sqrt(a.sk)
+		local pomak = CFG.pomak * rsk * CFG.jacina
+		local domet = CFG.dodir + CFG.dodirSk * rsk
+		local mirno = true
+		for _, b in ipairs(k.kosti) do
+			-- najbliža tačka grane (vodoravno) do lika
+			local g = b.glava
+			local rel = Vector3.new(pos.X - g.X, 0, pos.Z - g.Z)
+			local t = math.clamp(rel:Dot(b.osa), 0, b.duz * 1.25)
+			local bliz = Vector3.new(g.X, 0, g.Z) + b.osa * t
+			local dv = Vector3.new(bliz.X - pos.X, 0, bliz.Z - pos.Z)
+			local dist = dv.Magnitude
+			-- visina: grana mora biti u visini tela (pojas grana je oko kosti, +- 3 studa * skala)
+			local dy = 0
+			if g.Y < dno then
+				dy = dno - g.Y
+			elseif g.Y > vrh then
+				dy = g.Y - vrh
+			end
+			local jak = 0
+			if dist < domet and dy < 3.5 * a.sk then
+				jak = 1 - dist / domet
+				jak = jak * jak * (3 - 2 * jak)
+				jak *= 1 - math.clamp(dy / (3.5 * a.sk), 0, 1)
+			end
+			local cilj = Vector3.zero
+			if jak > 0.001 then
+				local perp = Vector3.new(-b.osa.Z, 0, b.osa.X)
+				if perp:Dot(dv) < 0 then
+					perp = -perp
+				end
+				local smer = (perp * 0.85 + b.osa * 0.15).Unit
+				cilj = smer * (pomak * jak) - Vector3.new(0, CFG.spusti * rsk * jak, 0)
+				if not b.dirnuta and jak > 0.35 then
+					b.dirnuta = true
+					if sad - a.snegVreme > CFG.snegPauza then
+						a.snegVreme = sad
+						snegNa(Vector3.new(bliz.X, g.Y + 1, bliz.Z), jak)
+					end
+				end
+			elseif jak <= 0.05 then
+				b.dirnuta = false
+			end
+			-- opruga
+			local sila = (cilj - b.off) * CFG.opruga - b.brz * CFG.trenje
+			b.brz += sila * dt
+			local novo = b.off + b.brz * dt
+			local promena = (novo - b.off).Magnitude
+			b.off = novo
+			if b.off.Magnitude > CFG.smiren or b.brz.Magnitude > 0.2 or jak > 0 then
+				mirno = false
+			end
+			if promena > 0.0005 then
+				b.kost.Transform = CFrame.new(b.mir:VectorToObjectSpace(b.off))
+				brojKostiju += 1
+			end
+		end
+		if mirno and not a.trazena then
+			iskljuci(a)
+			aktivne[z] = nil
+		end
+	end
+	debug.profileend()
+end)
+
+_G.GRANJE = {
+	izvestaj = function()
+		local n = 0
+		for _ in pairs(aktivne) do
+			n += 1
+		end
+		local b = 0
+		for _, l in pairs(bazen) do
+			b += #l
+		end
+		local s = {}
+		for v in pairs(SABLONI) do
+			s[#s + 1] = v
+		end
+		return string.format(
+			"GranjeSavija: šabloni [%s], aktivnih jela %d, kostiju pomereno ovog frejma %d, u bazenu %d",
+			table.concat(s, ","), n, brojKostiju, b
+		)
+	end,
+	aktivne = aktivne,
+}
