@@ -8,13 +8,13 @@ Set-Location $repo
 $env:Path = "$env:USERPROFILE\.rokit\bin;$env:Path"
 
 Write-Host "Jelka Horor: Rojo + automatsko povlacenje sa GitHub-a" -ForegroundColor Cyan
-git pull --ff-only
+git pull --ff-only origin main
 $rojo = Start-Process -FilePath "rojo" -ArgumentList "serve" -NoNewWindow -PassThru
 try {
     while (-not $rojo.HasExited) {
         Start-Sleep -Seconds 15
         $pre = git rev-parse HEAD
-        $izlaz = git pull --ff-only --quiet 2>&1
+        $izlaz = git pull --ff-only --quiet origin main 2>&1 | Out-String
         if ($LASTEXITCODE -ne 0) {
             Write-Host "[git] Povlacenje nije uspelo: $izlaz" -ForegroundColor Yellow
         } else {
