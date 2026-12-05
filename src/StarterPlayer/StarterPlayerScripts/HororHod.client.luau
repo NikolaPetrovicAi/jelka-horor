@@ -2,7 +2,7 @@
 -- HororHod (LocalScript) -> StarterPlayer.StarterPlayerScripts
 -- Proceduralni horor sloj preko animacije hoda (posle animatora, pre fizike: menja Motor6D.Transform).
 -- Važi za sve likove u blizini, računa se na svakom klijentu iz istih podešavanja (HororStilovi),
--- pa svi vide isto. U Studiju stil i klizači dolaze iz atributa igrača (panel BiracHoda).
+-- pa svi vide isto. Vrednosti: HororStilovi.HOD; u Studiju klizači (panel BiracHoda) preko atributa "Hod_<kljuc>".
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -75,32 +75,17 @@ end
 for _, igrac in Players:GetPlayers() do pratiIgraca(igrac) end
 Players.PlayerAdded:Connect(pratiIgraca)
 
-local function mnozilac(atr: string): number
-	local a = ja:GetAttribute(atr)
-	return type(a) == "number" and math.clamp(a, 0, 2) or 1
-end
-
--- Ciljne vrednosti (stil * klizači), iste za sve likove
+-- Ciljne vrednosti: M.HOD, u Studiju zamenjene atributima igrača "Hod_<kljuc>"
+local c: {[string]: number} = {}
 local function cilj(): {[string]: number}
-	local imeStila = ja:GetAttribute(H.ATR_STIL)
-	if type(imeStila) ~= "string" then imeStila = H.PODRAZUMEVANI end
-	local st = H.STILOVI[imeStila :: string]
-	if not st then return NULA end
-	local jac = mnozilac("HororJacina")
-	local c: {[string]: number} = {}
-	for _, k in KLJUCEVI do c[k] = (st :: any)[k] end
-	c.pogrb *= jac * mnozilac("HororPogrb")
-	c.vrat *= jac * mnozilac("HororPogrb")
-	local ruke = jac * mnozilac("HororRuke")
-	c.rameNapred *= ruke
-	c.rameUnutra *= ruke
-	c.lakat *= ruke
-	c.zamahRuku = 1 - math.clamp((1 - c.zamahRuku) * ruke, 0, 1)
-	c.drhtanje *= jac * mnozilac("HororDrhtanje")
-	c.disanje *= jac
-	local lj = jac * mnozilac("HororLjuljanje")
-	c.ljuljanje *= lj
-	c.sepanje = math.clamp(c.sepanje * lj, 0, 1.5)
+	if ja:GetAttribute(H.ATR_UKLJUCEN) == false then return NULA end
+	for _, k in KLJUCEVI do
+		local a = ja:GetAttribute(H.ATR_PREFIKS .. k)
+		c[k] = type(a) == "number" and a or (H.HOD :: any)[k]
+	end
+	c.zamahRuku /= 100
+	c.sepanje /= 100
+	c.trk /= 100
 	return c
 end
 

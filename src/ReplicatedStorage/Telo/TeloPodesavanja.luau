@@ -127,7 +127,7 @@ P.PAKETI = {
 	},
 }
 
-P.GLAVNI_PAKET = "Werewolf" -- Nikola 5.12.: pogrbljen hod (ranije "Rthro")
+P.GLAVNI_PAKET = "Rthro" -- 5.12.: osnova ispod stalnog hoda (HororStilovi.HOD); Werewolf se nije dopao kao gotov paket
 P.UMORNI_PAKET = "Elder"   -- meša se kad je Umor visok
 -- Biranje hoda (samo Studio, panel BiracHoda, taster F8): atribut igrača "PaketHoda" menja glavni paket uživo.
 P.ATRIBUT_PAKETA = "PaketHoda"

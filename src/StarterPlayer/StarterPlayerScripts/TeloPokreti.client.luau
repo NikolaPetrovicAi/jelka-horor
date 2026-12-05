@@ -37,7 +37,7 @@ local function dodajLik(lik: Model)
 		local ik = Instance.new("IKControl")
 		ik.Name = "TeloGlava"
 		ik.Type = Enum.IKControlType.LookAt
-		ik.ChainRoot = gornji
+		ik.ChainRoot = glava -- samo vrat (sa UpperTorso je IK ispravljao struk i poništavao pogrbljenost hoda)
 		ik.EndEffector = glava
 		ik.Target = cilj
 		ik.Weight = P.GLAVA_TEZINA
