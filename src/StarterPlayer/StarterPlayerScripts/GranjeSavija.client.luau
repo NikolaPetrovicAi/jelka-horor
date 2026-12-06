@@ -17,8 +17,9 @@
 	    (CFG.frejmovaPre frejmova + mesh preuzet), a pri povratku se kopija skloni tek CFG.frejmovaPre
 	    frejmova posle vraćanja obične jele. Aktivna jela ostaje bar CFG.minVreme s i ustupa mesto
 	    samo jeli koja je bar CFG.prednost bliža (nema menjanja tamo-vamo).
-	  - Senka (6.12.): kopija baca senku samo ako je baca i obična jela koju menja (CastShadow se
-	    prepisuje sa statičnih iglica pri svakoj zameni).
+	  - Senka (6.12.): kopija baca senku samo ako je baca i obična jela koju menja, i to samo dok
+	    je obična jela sakrivena (LocalTransparencyModifier skida i senku). Za vreme pretapanja
+	    senku baca samo obična jela, pa se senka nikad ne udvostruči.
 	  - Nivo 4 (5.12.): ako šablon ima iglice čije ime sadrži "_N4" (detaljna jela od 3D grančica),
 	    ta vrsta se menja UVEK kad je jela bliže od DetaljKrug studova (ne samo pri dodiru),
 	    da bi najbliže jele izgledale detaljno. Ostale vrste rade kao ranije (samo pri dodiru).
@@ -346,7 +347,9 @@ local function ukljuci(z)
 			break
 		end
 	end
-	k.iglice.CastShadow = senka
+	-- dok se obična jela vidi, senku baca samo ona (inače bi se senka udvostručila i potamnela);
+	-- kopija preuzima senku tek u frejmu kad se obična jela sakrije
+	k.iglice.CastShadow = false
 	local sk = st.Size.Magnitude / s.velicina
 	if math.abs(k.model:GetScale() - sk) > 0.001 then
 		k.model:ScaleTo(sk)
@@ -405,6 +408,7 @@ local function ukljuci(z)
 		sakrivena = false,
 		proba = proba,
 		vid = CFG.pretapanje > 0 and 0 or 1, -- 0 = kopija nevidljiva, 1 = potpuno vidljiva
+		senka = senka, -- da li obična jela baca senku (kopija je preuzima dok je obična sakrivena)
 	}
 end
 
@@ -418,6 +422,10 @@ local function iskljuci(a, odmah)
 			p.LocalTransparencyModifier = 0
 			vidljiva = true
 		end
+	end
+	-- obična jela opet baca svoju senku, pa kopija prestaje odmah (bez dvostruke senke)
+	if vidljiva then
+		a.kopija.iglice.CastShadow = false
 	end
 	if odmah or not vidljiva or not a.sakrivena then
 		vrati(a.kopija)
@@ -556,6 +564,7 @@ RunService.Heartbeat:Connect(function(dt)
 					p.LocalTransparencyModifier = 1
 				end
 			end
+			k.iglice.CastShadow = a.senka -- senka prelazi sa obične jele na kopiju u istom frejmu
 			a.sakrivena = true
 		end
 		local rsk = math.sqrt(a.sk)
