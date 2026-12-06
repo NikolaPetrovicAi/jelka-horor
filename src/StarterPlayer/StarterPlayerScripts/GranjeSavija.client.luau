@@ -17,6 +17,8 @@
 	    (CFG.frejmovaPre frejmova + mesh preuzet), a pri povratku se kopija skloni tek CFG.frejmovaPre
 	    frejmova posle vraćanja obične jele. Aktivna jela ostaje bar CFG.minVreme s i ustupa mesto
 	    samo jeli koja je bar CFG.prednost bliža (nema menjanja tamo-vamo).
+	  - Senka (6.12.): kopija baca senku samo ako je baca i obična jela koju menja (CastShadow se
+	    prepisuje sa statičnih iglica pri svakoj zameni).
 	  - Nivo 4 (5.12.): ako šablon ima iglice čije ime sadrži "_N4" (detaljna jela od 3D grančica),
 	    ta vrsta se menja UVEK kad je jela bliže od DetaljKrug studova (ne samo pri dodiru),
 	    da bi najbliže jele izgledale detaljno. Ostale vrste rade kao ranije (samo pri dodiru).
@@ -335,6 +337,16 @@ local function ukljuci(z)
 	end
 	local st = staticne[1]
 	local k = uzmi(z.vrsta)
+	-- senka kao kod obične jele na mapi (6.12.): šablon sa kostima može imati CastShadow drugačiji
+	-- od statične jele, pa bi se posle zamene ispod drveta pojavila senka koje ranije nije bilo
+	local senka = false
+	for _, p in ipairs(staticne) do
+		if p.CastShadow then
+			senka = true
+			break
+		end
+	end
+	k.iglice.CastShadow = senka
 	local sk = st.Size.Magnitude / s.velicina
 	if math.abs(k.model:GetScale() - sk) > 0.001 then
 		k.model:ScaleTo(sk)
