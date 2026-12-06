@@ -30,44 +30,44 @@ P.IscrpljenBrzina = 0.92 -- hod je malo sporiji dok si iscrpljen
 P.RadijusBaze = 320 -- od centra (0,0): utaban sneg baze = "Path"
 
 ------------------------------------------------------------------ sat koraka
-P.KorakHod = 5.6 -- dužina jednog koraka pri 12 (≈2,1 koraka/s)
-P.KorakTrk = 7.2 -- pri 20 (≈2,8 koraka/s)
+P.KorakHod = 5.5 -- dužina jednog koraka pri 12 (≈2,1 koraka/s)
+P.KorakTrk = 7.7 -- pri 20 (≈2,8 koraka/s)
 
 ------------------------------------------------------------------ kamera (srednje = Jacina 1)
-P.Jacina = 1.0 -- glavni množilac ljuljanja (0 = ništa, 1 = srednje, 2 = jako)
+P.Jacina = 1.3 -- glavni množilac ljuljanja (0 = ništa, 1 = srednje, 2 = jako)
 P.ViewBobbingPodrazumevano = 0.70 -- igračev klizač View Bobbing (0..1)
 P.TreceLice = 0.20 -- u trećem licu ljuljanje je ovoliko jako
 
-P.DoleHod = 0.14 -- udarac stopala: kamera propadne (studova)
-P.DoleTrk = 0.28
+P.DoleHod = 0.2 -- udarac stopala: kamera propadne (studova)
+P.DoleTrk = 0.38
 P.DoleSmet = 1.30 -- u smetu udarac je teži
-P.DoleOpruga = 13 -- ω opruge udarca (veće = kraći, oštriji udarac)
-P.TalasGore = 0.35 -- deo sinusnog talasa uz udarac (mekši ritam)
+P.DoleOpruga = 10 -- ω opruge udarca (veće = kraći, oštriji udarac)
+P.TalasGore = 0.55 -- deo sinusnog talasa uz udarac (mekši ritam)
 -- 6.12. granice: ma koliko se klizači pojačaju, kamera ne propada u telo
-P.DoleGranica = 0.40 -- najveći pomeraj gore-dole od koraka (studova), meko zaustavljanje
-P.KameraNajnize = 0.60 -- ukupno (korak + doskok + disanje) kamera nikad niže od ovoga
+P.DoleGranica = 0.32 -- najveći pomeraj gore-dole od koraka (studova), meko zaustavljanje
+P.KameraNajnize = 0.23 -- ukupno (korak + doskok + disanje) kamera nikad niže od ovoga
 P.Centriranje = 1.5 -- koliko brzo se ljuljanje vraća oko nule (inače trčanje spusti kameru u proseku)
 
-P.BocnoHod = 0.07 -- prebacivanje sa noge na nogu (studova), jedan talas na dva koraka
-P.BocnoTrk = 0.12
+P.BocnoHod = 0.16 -- prebacivanje sa noge na nogu (studova), jedan talas na dva koraka
+P.BocnoTrk = 0.29
 
 P.RollMax_deg = 1.5 -- naginjanje u skretanju/bočnom hodu, hod
 P.RollMaxTrk_deg = 2.5
-P.RollSkretanje = 0.012 -- stepeni roll-a po stepenu/s skretanja
+P.RollSkretanje = 0.03 -- stepeni roll-a po stepenu/s skretanja
 P.RollBocno_deg = 1.0 -- kad ideš bočno (A/D)
 P.RollKorak_deg = 0.25 -- sitan roll uz korak
 
 P.DoskokMin = 0.30 -- trzaj posle pada (studova)
-P.DoskokMax = 0.80
+P.DoskokMax = 0.8
 P.DoskokOpruga = 9
 P.DoskokPrigusenje = 0.55 -- < 1 = malo se odbije
 
-P.Disanje = 0.02 -- mirovanje
-P.DisanjeUmor = 0.06 -- posle trčanja
+P.Disanje = 0.07 -- mirovanje
+P.DisanjeUmor = 0.165 -- posle trčanja
 P.DisanjeBrzina = 0.25 -- Hz mirno
 P.DisanjeBrzinaUmor = 0.6
 
-P.FovTrk = 6 -- + stepeni pri trčanju (Camera Effects)
+P.FovTrk = 15 -- + stepeni pri trčanju (Camera Effects)
 P.FovBrzina = 5
 
 P.Glatkost = 8 -- koliko brzo jačina ljuljanja prati brzinu (kretanje/stajanje)

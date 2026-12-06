@@ -170,7 +170,7 @@ P.DALJINA_DETALJA = 150   -- dalje od ovoga se nagib/glava ne računaju za druge
 P.PRVO_LICE_PRAG = 1.5               -- kamera bliže glavi od ovoga = prvo lice
 -- 6.12. Nikola želi da vidi i grudi: trup se više ne sakriva, a kamera je bliže glavi
 -- (sa -1.0 je bila ispred grudi, pa se trup ne bi video ni kad nije sakriven). Klizač u Tuning (F7).
-P.PRVO_LICE_POMAK = Vector3.new(0, 0, -0.6) -- kamera malo napred da se ne vidi unutrašnjost vrata
+P.PRVO_LICE_POMAK = Vector3.new(0, 0, -1.40) -- kamera malo napred da se ne vidi unutrašnjost vrata
 P.PRVO_LICE_SAKRIJ = {} -- delovi tela sakriveni u prvom licu (npr. {UpperTorso = true})
 
 return P

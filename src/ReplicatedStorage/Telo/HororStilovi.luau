@@ -9,20 +9,20 @@
 local M = {}
 
 M.HOD = {
-	pogrb = 18,       -- struk napred
+	pogrb = 2,       -- struk napred
 	vrat = 10,        -- glava gore (+) da gleda napred posle pogrbljenja
-	rameNapred = 8,   -- ruke napred
-	rameUnutra = 4,   -- ruke uz telo (+) / od tela (-)
-	lakat = 20,       -- savijen lakat (stalni dodatak)
-	lakatAnim = 100,  -- % savijanja lakta iz animacije koji ostaje (hod, trk, mirovanje)
-	zamahRuku = 50,   -- % zamaha ruku koji ostaje iz animacije
-	drhtanje = 0,     -- drhtanje ramena i glave
+	rameNapred = 13,   -- ruke napred
+	rameUnutra = 0,   -- ruke uz telo (+) / od tela (-)
+	lakat = 0,       -- savijen lakat (stalni dodatak)
+	lakatAnim = 50,  -- % savijanja lakta iz animacije koji ostaje (hod, trk, mirovanje)
+	zamahRuku = 40,   -- % zamaha ruku koji ostaje iz animacije
+	drhtanje = 1.5,     -- drhtanje ramena i glave
 	drhtanjeHz = 8,
-	disanje = 1.5,    -- disanje (struk gore-dole)
+	disanje = 2,    -- disanje (struk gore-dole)
 	disanjeHz = 0.4,
-	ljuljanje = 2.5,  -- bočno ljuljanje uz korak
+	ljuljanje = 1.5,  -- bočno ljuljanje uz korak
 	sepanje = 0,      -- % propadanja na desnu nogu
-	trk = 50,         -- % sloja koji ostaje u trku
+	trk = 60,         -- % sloja koji ostaje u trku
 }
 
 -- Klizači u panelu (natpisi na engleskom)
