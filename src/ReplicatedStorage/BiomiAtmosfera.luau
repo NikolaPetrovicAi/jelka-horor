@@ -11,10 +11,10 @@
 	  I       = istok, The Old Mine: hladna sivo-plava, ledeni kristali u vazduhu
 	  J       = jug, Abandoned Logging Camp: topla smeđa, slab dim pri tlu, piljevina/pepeo
 	  Z       = zapad, Dead Birch Woods: mlečno bela, najsvetlija, gust sneg
-	  Cistina = Zvezdana čistina na severu (θ0 r≈870): retka magla, vidi se nebo
+	  Cistina = Zvezdana čistina na severu (0, -1306): retka magla, vidi se nebo
 
-	M.tezine(x, z) vraća težine bioma (zbir 1). Ako postoji ReplicatedStorage.Biomi (nit B) sa
-	Biomi.uTacki(x, z) -> biom, tezinePrelaza, koristi se on; inače privremeno po uglu
+	M.tezine(x, z) vraća težine bioma (zbir 1). Ako postoji ReplicatedStorage.Biomi (nit B), koristi
+	Biomi.tezine(x, z) (prelaz ka bazi već uračunat); inače rezerva po uglu
 	(ista formula sa šumom kao PrirodaPolja.biomZa, da se poklopi sa rasporedom drveća).
 ]]
 
@@ -134,8 +134,8 @@ M.Dan = {
 M.R_BAZA_KRAJ = 360 -- do ovde čista baza
 M.R_BAZA_PRELAZ = 470 -- od ovde čist biom (prelaz baza -> biom 110 studova)
 M.SIRINA_PRELAZA = 70 -- pola širine pojasa mešanja na granici dva bioma (ukupno ~140, magla mekša od tla)
-M.CISTINA = Vector3.new(0, 0, -870)
-M.CISTINA_R = { 45, 120 } -- pun efekat do 45, nestaje do 120 studova od centra čistine
+M.CISTINA = Vector3.new(0, 0, -1306) -- isto kao Biomi (CIST_X, CIST_Z)
+M.CISTINA_R = { 60, 150 } -- pun efekat do 60, nestaje do 150 studova (čistina r≈87)
 
 local SEKTORI = { "S", "I", "J", "Z" } -- θ 0, 90, 180, 270
 
@@ -168,7 +168,7 @@ function M.tezinePoUglu(x: number, z: number): Tezine
 	return t
 end
 
--- Prevod tezina iz modula Biomi (nit B) u naše ključeve; prihvata i duža imena.
+-- Prevod ključeva iz modula Biomi (nit B) u naše.
 local ALIAS: { [string]: string } = {
 	S = "S", Sever = "S", sever = "S", Blackwood = "S",
 	I = "I", Istok = "I", istok = "I", OldMine = "I",
@@ -187,7 +187,7 @@ local function modulBiomi(): any
 		local m = RS:FindFirstChild("Biomi")
 		if m and m:IsA("ModuleScript") then
 			local ok, rez = pcall(require, m)
-			if ok and type(rez) == "table" and type(rez.uTacki) == "function" then
+			if ok and type(rez) == "table" and (type(rez.tezine) == "function" or type(rez.uTacki) == "function") then
 				biomiModul = rez
 			end
 			biomiProvereno = true
@@ -203,14 +203,29 @@ local function izModula(x: number, z: number): Tezine?
 	if not mod then
 		return nil
 	end
-	local ok, biom, tez = pcall(mod.uTacki, x, z)
-	if not ok then
+	-- Biomi.tezine(x, z) -> wBaza, wSever, wIstok, wJug, wZapad (zbir 1, prelaz ka bazi već uračunat)
+	if type(mod.tezine) == "function" then
+		local ok, b, s, i, j, zz = pcall(mod.tezine, x, z)
+		if ok and type(b) == "number" and type(s) == "number" and type(i) == "number"
+			and type(j) == "number" and type(zz) == "number" then
+			local zbir = b + s + i + j + zz
+			if zbir > 0 then
+				return { Baza = b / zbir, S = s / zbir, I = i / zbir, J = j / zbir, Z = zz / zbir, Cistina = 0 }
+			end
+		end
+	end
+	-- rezerva: uTacki(x, z) -> { biom, tezine = { Baza, Sever, Istok, Jug, Zapad }, ... }
+	if type(mod.uTacki) ~= "function" then
+		return nil
+	end
+	local ok, rez = pcall(mod.uTacki, x, z)
+	if not ok or type(rez) ~= "table" then
 		return nil
 	end
 	local t: Tezine = { Baza = 0, S = 0, I = 0, J = 0, Z = 0, Cistina = 0 }
 	local zbir = 0
-	if type(tez) == "table" then
-		for k, v in pairs(tez) do
+	if type(rez.tezine) == "table" then
+		for k, v in pairs(rez.tezine) do
 			local kljuc = ALIAS[tostring(k)]
 			if kljuc and kljuc ~= "" and type(v) == "number" and v > 0 then
 				t[kljuc] += v
@@ -219,9 +234,9 @@ local function izModula(x: number, z: number): Tezine?
 		end
 	end
 	if zbir <= 0 then
-		local kljuc = ALIAS[tostring(biom)]
+		local kljuc = ALIAS[tostring(rez.biom)]
 		if not kljuc or kljuc == "" then
-			return nil -- npr. staza: neka odluči ugao
+			return nil
 		end
 		t[kljuc] = 1
 		zbir = 1
@@ -234,17 +249,18 @@ end
 
 -- Težine u tački (zbir 1): biom (modul ili ugao) + prelaz ka bazi + Zvezdana čistina.
 function M.tezine(x: number, z: number): Tezine
-	local t = izModula(x, z) or M.tezinePoUglu(x, z)
-	local r = math.sqrt(x * x + z * z)
-	local baza = 1 - sstep(M.R_BAZA_KRAJ, M.R_BAZA_PRELAZ, r)
-	if baza > 0 then
+	local t = izModula(x, z)
+	if not t then
+		t = M.tezinePoUglu(x, z)
+		local r = math.sqrt(x * x + z * z)
+		local baza = 1 - sstep(M.R_BAZA_KRAJ, M.R_BAZA_PRELAZ, r)
 		for k, v in pairs(t) do
 			t[k] = v * (1 - baza)
 		end
 		t.Baza += baza
 	end
-	local dc = math.sqrt((x - M.CISTINA.X) ^ 2 + (z - M.CISTINA.Z) ^ 2)
-	local c = 1 - sstep(M.CISTINA_R[1], M.CISTINA_R[2], dc)
+	local c = 1 - sstep(M.CISTINA_R[1], M.CISTINA_R[2], math.sqrt((x - M.CISTINA.X) ^ 2 + (z - M.CISTINA.Z) ^ 2))
+	c *= t.S -- čistina je samo u severu
 	if c > 0 then
 		for k, v in pairs(t) do
 			t[k] = v * (1 - c)
