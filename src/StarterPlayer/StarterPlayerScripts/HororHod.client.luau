@@ -24,11 +24,12 @@ task.spawn(function()
 	end
 end)
 
-local KLJUCEVI = {"pogrb", "vrat", "rameNapred", "rameUnutra", "lakat", "zamahRuku",
+local KLJUCEVI = {"pogrb", "vrat", "rameNapred", "rameUnutra", "lakat", "lakatAnim", "zamahRuku",
 	"drhtanje", "drhtanjeHz", "disanje", "disanjeHz", "ljuljanje", "sepanje", "trk"}
 local NULA: {[string]: number} = {}
 for _, k in KLJUCEVI do NULA[k] = 0 end
 NULA.zamahRuku = 1
+NULA.lakatAnim = 1
 NULA.trk = 1
 
 -- Zglob tela: Motor6D (staro) ili AnimationConstraint (novija Roblox tela). Oba imaju Transform.
@@ -96,6 +97,7 @@ local function cilj(): {[string]: number}
 		c[k] = type(a) == "number" and a or (H.HOD :: any)[k]
 	end
 	c.zamahRuku /= 100
+	c.lakatAnim /= 100
 	c.sepanje /= 100
 	c.trk /= 100
 	return c
@@ -128,7 +130,7 @@ RunService.PreSimulation:Connect(function(dt)
 		local v = s.v
 		for _, k in KLJUCEVI do v[k] += (c[k] - v[k]) * a end
 		if math.abs(v.pogrb) + math.abs(v.rameNapred) + math.abs(v.lakat) + v.disanje + v.ljuljanje + v.sepanje
-			+ (1 - v.zamahRuku) < 0.05 then
+			+ (1 - v.zamahRuku) + (1 - v.lakatAnim) < 0.05 then
 			continue
 		end
 
@@ -177,6 +179,9 @@ RunService.PreSimulation:Connect(function(dt)
 		local unutra = Z.rameUnutra * rad(v.rameUnutra * sloj)
 		okreni(s.lRame, napred + drht(3), 0, unutra)
 		okreni(s.dRame, napred + drht(4), 0, -unutra)
+		-- savijanje lakta iz animacije se prigušuje i u hodu (ne zavisi od "trk", važi uvek)
+		prigusi(s.lLakat, v.lakatAnim)
+		prigusi(s.dLakat, v.lakatAnim)
 		local lakat = Z.lakat * rad(v.lakat * sloj)
 		okreni(s.lLakat, lakat, 0, 0)
 		okreni(s.dLakat, lakat, 0, 0)

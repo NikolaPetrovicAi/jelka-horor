@@ -93,7 +93,7 @@ end
 
 local function ispisi()
 	local delovi = {}
-	for _, k in {"pogrb", "vrat", "rameNapred", "rameUnutra", "lakat", "zamahRuku", "drhtanje",
+	for _, k in {"pogrb", "vrat", "rameNapred", "rameUnutra", "lakat", "lakatAnim", "zamahRuku", "drhtanje",
 		"drhtanjeHz", "disanje", "disanjeHz", "ljuljanje", "sepanje", "trk"} do
 		table.insert(delovi, string.format("%s = %s", k, tostring(vrednost(k))))
 	end

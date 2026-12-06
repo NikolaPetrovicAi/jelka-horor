@@ -13,7 +13,8 @@ M.HOD = {
 	vrat = 10,        -- glava gore (+) da gleda napred posle pogrbljenja
 	rameNapred = 8,   -- ruke napred
 	rameUnutra = 4,   -- ruke uz telo (+) / od tela (-)
-	lakat = 20,       -- savijen lakat
+	lakat = 20,       -- savijen lakat (stalni dodatak)
+	lakatAnim = 100,  -- % savijanja lakta iz animacije koji ostaje (hod, trk, mirovanje)
 	zamahRuku = 50,   -- % zamaha ruku koji ostaje iz animacije
 	drhtanje = 0,     -- drhtanje ramena i glave
 	drhtanjeHz = 8,
@@ -32,6 +33,7 @@ M.KLIZACI = {
 	{k = "rameNapred", ime = "Arms forward", korak = 5, min = -20, max = 80, jed = "°"},
 	{k = "rameUnutra", ime = "Arms in", korak = 4, min = -20, max = 30, jed = "°"},
 	{k = "lakat", ime = "Elbows bent", korak = 10, min = 0, max = 110, jed = "°"},
+	{k = "lakatAnim", ime = "Elbow motion", korak = 10, min = 0, max = 100, jed = "%"},
 	{k = "ljuljanje", ime = "Side sway", korak = 1, min = 0, max = 12, jed = "°"},
 	{k = "disanje", ime = "Breathing", korak = 0.5, min = 0, max = 6, jed = "°"},
 	{k = "drhtanje", ime = "Trembling", korak = 0.5, min = 0, max = 5, jed = "°"},
