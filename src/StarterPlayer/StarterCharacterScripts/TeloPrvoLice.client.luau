@@ -48,13 +48,14 @@ for _, d in lik:GetDescendants() do dodaj(d) end
 lik.DescendantAdded:Connect(dodaj)
 lik.DescendantRemoving:Connect(function(d) delovi[d :: any] = nil end)
 
-local bioPrvo = false
+local poslednjiPomak: Vector3? = nil
 RunService:BindToRenderStep("TeloPrvoLice", Enum.RenderPriority.Camera.Value + 1, function()
 	local prvo = (kamera.CFrame.Position - glava.Position).Magnitude < P.PRVO_LICE_PRAG
-	if prvo ~= bioPrvo then
-		bioPrvo = prvo
-		-- nit kretanja sabira ovaj atribut u Humanoid.CameraOffset
-		humanoid:SetAttribute("OsnovniCameraOffset", prvo and P.PRVO_LICE_POMAK or Vector3.zero)
+	-- nit kretanja sabira ovaj atribut u Humanoid.CameraOffset; prati i klizač iz Tuning panela
+	local pomak = prvo and P.PRVO_LICE_POMAK or Vector3.zero
+	if pomak ~= poslednjiPomak then
+		poslednjiPomak = pomak
+		humanoid:SetAttribute("OsnovniCameraOffset", pomak)
 	end
 	if not prvo then return end -- u trećem licu Roblox sam radi providnost pri zumu
 	for deo, sakrij in delovi do

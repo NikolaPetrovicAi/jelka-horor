@@ -13,6 +13,9 @@
 	Roll se dodaje posle Roblox kamere (RenderPriority.Camera + 1), ne menja pravac gledanja.
 	Na drugi stalni pomeraj (npr. telo u prvom licu) se sabira Humanoid atribut OsnovniCameraOffset.
 
+	Granice (6.12.): korak pomera kameru najviše P.DoleGranica, a sve zajedno najviše P.KameraNajnize,
+	pa ni najjači klizači ne spuštaju kameru u ramena. Prosek opruge se oduzima (kamera ljulja oko nule).
+
 	Igračeva podešavanja: atributi na LocalPlayer-u ViewBobbing (0..100) i CameraEffects (bool),
 	postavlja ih MeniPodesavanja / server.
 ]]
@@ -74,6 +77,19 @@ local function podesavanjeIgraca()
 	return math.clamp(vb / 100, 0, 1), ce
 end
 
+-- linearno do 60 % granice, pa meko (tanh) do same granice; nikad preko
+local function meko(y, lim)
+	local a = math.abs(y)
+	local k = lim * 0.6
+	if lim <= 0 then
+		return 0
+	end
+	if a <= k then
+		return y
+	end
+	return math.sign(y) * (k + (lim - k) * math.tanh((a - k) / (lim - k)))
+end
+
 local function brzinaT(brz)
 	return math.clamp((brz - P.BrzinaHod) / math.max(P.BrzinaTrk - P.BrzinaHod, 1), 0, 1)
 end
@@ -91,7 +107,8 @@ Sat.UdaracStopala:Connect(function(_, _, brz)
 	end
 	-- kritično prigušena opruga sa brzinom v0 dostiže najviše v0/(ω·e)
 	udar.w = P.DoleOpruga
-	udar.v -= amp * udar.w * E
+	-- brzina se postavlja (ne sabira), da se udarci pri trčanju ne gomilaju
+	udar.v = -amp * udar.w * E
 end)
 
 Sat.Doskok:Connect(function(lik, brzinaPada)
@@ -110,6 +127,7 @@ Sat.Doskok:Connect(function(lik, brzinaPada)
 end)
 
 ------------------------------------------------------------------ svaki kadar
+local udarSredina = 0 -- spori prosek opruge (oduzima se, da kamera ne bude stalno niže)
 local tezina = 0 -- 0 stoji .. 1 hoda punom brzinom (meko)
 local trkT = 0
 local fpT = 1
@@ -152,7 +170,11 @@ RunService:BindToRenderStep("JelkaKameraPre", Enum.RenderPriority.Camera.Value -
 	local amp = (P.DoleHod + (P.DoleTrk - P.DoleHod) * trkT) * smet
 
 	-- 1. gore-dole: opruga od udarca + mekši talas (najniže pri udarcu)
-	local y = korakOpruge(udar, dt) - amp * P.TalasGore * math.cos(TAU * p) * tezina
+	-- Opruga ide samo nadole, pa bi pri trčanju kamera u proseku bila niže; prosek se oduzima.
+	local yOpruga = korakOpruge(udar, dt)
+	udarSredina += (yOpruga - udarSredina) * math.min(1, dt * P.Centriranje)
+	local yKorak = (yOpruga - udarSredina) - amp * P.TalasGore * math.cos(TAU * p) * tezina
+	local y = 0
 	-- 2. levo-desno
 	local bocno = P.BocnoHod + (P.BocnoTrk - P.BocnoHod) * trkT
 	local x = -bocno * math.sin(TAU * faza) * tezina
@@ -171,7 +193,10 @@ RunService:BindToRenderStep("JelkaKameraPre", Enum.RenderPriority.Camera.Value -
 	if typeof(osnovni) ~= "Vector3" then
 		osnovni = Vector3.zero
 	end
-	hum.CameraOffset = osnovni + Vector3.new(x * s, y * s, 0)
+	-- granice: korak sam najviše DoleGranica, sve zajedno najviše KameraNajnize
+	local yUk = meko(yKorak * s, P.DoleGranica) + y * s
+	yUk = meko(yUk, P.KameraNajnize)
+	hum.CameraOffset = osnovni + Vector3.new(x * s, yUk, 0)
 
 	-- 3. roll (cilj; primenjuje se posle kamere)
 	local yaw = yawKamere(kam.CFrame)

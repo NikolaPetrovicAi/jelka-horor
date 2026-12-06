@@ -43,6 +43,10 @@ P.DoleTrk = 0.28
 P.DoleSmet = 1.30 -- u smetu udarac je teži
 P.DoleOpruga = 13 -- ω opruge udarca (veće = kraći, oštriji udarac)
 P.TalasGore = 0.35 -- deo sinusnog talasa uz udarac (mekši ritam)
+-- 6.12. granice: ma koliko se klizači pojačaju, kamera ne propada u telo
+P.DoleGranica = 0.40 -- najveći pomeraj gore-dole od koraka (studova), meko zaustavljanje
+P.KameraNajnize = 0.60 -- ukupno (korak + doskok + disanje) kamera nikad niže od ovoga
+P.Centriranje = 1.5 -- koliko brzo se ljuljanje vraća oko nule (inače trčanje spusti kameru u proseku)
 
 P.BocnoHod = 0.07 -- prebacivanje sa noge na nogu (studova), jedan talas na dva koraka
 P.BocnoTrk = 0.12

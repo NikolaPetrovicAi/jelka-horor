@@ -260,6 +260,8 @@ local STAVKE = {
 	{ "DoleHod", "Step dip (walk)", 0, 0.6, 0.01, "%.2f" },
 	{ "DoleTrk", "Step dip (run)", 0, 0.8, 0.01, "%.2f" },
 	{ "DoleOpruga", "Dip sharpness", 4, 30, 0.5, "%.1f" },
+	{ "DoleGranica", "Max step dip (limit)", 0.05, 0.8, 0.01, "%.2f" },
+	{ "KameraNajnize", "Max total dip (limit)", 0.1, 1.2, 0.01, "%.2f" },
 	{ "TalasGore", "Smooth wave share", 0, 1, 0.05, "%.2f" },
 	{ "BocnoHod", "Side sway (walk)", 0, 0.3, 0.01, "%.2f" },
 	{ "BocnoTrk", "Side sway (run)", 0, 0.4, 0.01, "%.2f" },
@@ -313,6 +315,13 @@ for i, s in ipairs(STAVKE) do
 	red.LayoutOrder = i + 1
 end
 
+-- telo u prvom licu (ReplicatedStorage.Telo.TeloPodesavanja)
+local TP = require(RS:WaitForChild("Telo"):WaitForChild("TeloPodesavanja"))
+local naprRed = klizac(tPanel, "1st person camera forward", 0, 1.5, -TP.PRVO_LICE_POMAK.Z, 0.05, "%.2f", function(v)
+	TP.PRVO_LICE_POMAK = Vector3.new(0, 0, -v)
+end)
+naprRed.LayoutOrder = 99
+
 local stampaj = dugme(tPanel, "Print values")
 stampaj.Size = UDim2.new(1, 0, 0, 38)
 stampaj.LayoutOrder = 100
@@ -321,6 +330,8 @@ stampaj.Activated:Connect(function()
 	for _, s in ipairs(STAVKE) do
 		table.insert(linije, string.format("P.%s = %s", s[1], tostring(P[s[1]])))
 	end
+	table.insert(linije, "-- Telo.TeloPodesavanja (copy):")
+	table.insert(linije, string.format("P.PRVO_LICE_POMAK = Vector3.new(0, 0, %.2f)", TP.PRVO_LICE_POMAK.Z))
 	print(table.concat(linije, "\n"))
 end)
 
