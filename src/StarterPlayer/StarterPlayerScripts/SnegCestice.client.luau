@@ -4,7 +4,7 @@
 	1) Sitne pahulje oko igrača (ploča iznad kamere). Vetar menja pravac, ispod krošnji manje, pod krovom ništa.
 	   LightInfluence = 1: u mraku se jedva vide, pod fenjerom svetlucaju.
 	2) Sneg pada sa grana jela ispred igrača (15-45 studova) svakih 3.5-9 s: krupne pahulje + oblačić praha.
-	Atributi na ReplicatedStorage.DetaljiOkoIgraca: Pahulje, PahuljeGustina, PahuljeBiom (postavlja BiomAtmosfera), SnegSaGrana, TeksturaPahulje, TeksturaPrah.
+	Atributi na ReplicatedStorage.DetaljiOkoIgraca: Pahulje, PahuljeGustina, SnegSaGrana, TeksturaPahulje, TeksturaPrah.
 	Bez zvuka (Faza 8).
 ]]
 
@@ -261,8 +261,6 @@ RunService.RenderStepped:Connect(function()
 		local ukljuceno = Koren:GetAttribute("Pahulje") ~= false
 		local g = Koren:GetAttribute("PahuljeGustina")
 		g = typeof(g) == "number" and g or 1
-		local gb = Koren:GetAttribute("PahuljeBiom") -- množilac po biomu (BiomAtmosfera.client)
-		g = g * (typeof(gb) == "number" and gb or 1)
 		local stopa = CFG.stopa * g * (1 - 0.6 * gustinaKrosnji)
 		if podKrovom or not ukljuceno then
 			stopa = 0
