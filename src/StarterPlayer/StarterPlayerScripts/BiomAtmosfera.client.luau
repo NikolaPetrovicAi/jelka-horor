@@ -2,14 +2,15 @@
 --[[
 	BIOM ATMOSFERA  (LocalScript u StarterPlayer.StarterPlayerScripts)  – nit C plana "tlo po biomima"
 
-	Po položaju kamere postepeno menja maglu (Atmosphere), svetlo (Lighting.Ambient, OutdoorAmbient,
+	Po položaju kamere postepeno menja svetlo (Lighting.Ambient, OutdoorAmbient,
 	ColorShift_Top), boju slike (ColorCorrection "Biom_Boja" u kameri) i čestice po biomu.
+	Magla (Atmosphere) se NE menja – ista je u celoj mapi (odluka Nikole 7.12.).
 	Profili i težine: ReplicatedStorage.BiomiAtmosfera. Sve je lokalno (samo kod ovog igrača).
 
 	- Prelaz nikad nagao: težine se pretapaju u prostoru (pojas ~140 studova) i u vremenu (≈4 s);
 	  posle teleporta/spawna prvi kadar se postavi odmah.
 	- Dan/noć: čita Lighting.ClockTime (server) i meša noćni i dnevni profil (svitanje 5–7, sumrak 17–19).
-	- Ova skripta je "vlasnik" Atmosphere.Density/Offset/Color/Decay/Haze i Lighting.Ambient/
+	- Ova skripta je "vlasnik" Lighting.Ambient/
 	  OutdoorAmbient/ColorShift_Top u igri. Server (Faza2_Svetlo_Play) i dalje postavlja ostalo
 	  (ClockTime, Brightness, senke, nebo). Test_NocMagla_Play menja samo FogStart/FogEnd/FogColor,
 	  koje Atmosphere ionako gasi, pa ne smeta.
@@ -281,14 +282,8 @@ end
 
 local function primeni(p: Profil, ispod: boolean)
 	zapamtiOriginal()
-	local a = nadjiAtmosferu()
-	if a then
-		a.Density = p.gustina
-		a.Offset = p.pomak
-		a.Color = p.boja
-		a.Decay = p.opadanje
-		a.Haze = p.izmaglica
-	end
+	-- Magla (Atmosphere) je ISTA svuda (Nikola 7.12.): ova skripta je više ne menja.
+	-- Polja gustina/pomak/boja/opadanje/izmaglica u profilima se ne koriste.
 	Lighting.Ambient = p.ambijent
 	Lighting.OutdoorAmbient = p.spoljniAmbijent
 	Lighting.ColorShift_Top = p.nijansaGore
