@@ -227,6 +227,13 @@ local bazen = {} -- vrsta -> lista slobodnih kopija
 local function novaKopija(vrsta)
 	local s = SABLONI[vrsta]
 	local m = s.model:Clone()
+	-- Humanoid iz uvoza (rig sa kostima) tera Roblox da crta okruglu senku ispod modela, kao ispod
+	-- lika (8.12.); kostima ne treba, pa se briše iz kopije
+	for _, d in ipairs(m:GetDescendants()) do
+		if d:IsA("Humanoid") then
+			d:Destroy()
+		end
+	end
 	local ig = nadjiIglice(m)
 	local kosti = {}
 	for _, d in ipairs(m:GetDescendants()) do
