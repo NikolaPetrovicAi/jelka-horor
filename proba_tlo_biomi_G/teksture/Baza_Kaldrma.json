@@ -1,0 +1,12 @@
+{
+ "ime": "Baza_Kaldrma",
+ "BaseMaterial": "Cobblestone",
+ "StudsPerTile": 6.0,
+ "MaterialPattern": "Organic",
+ "opis": "stara kaldrma: nepravilne zaobljene kocke različitih nijansi i visina, tamne fuge sa mahovinom, sneg u fugama i flekama, inje",
+ "srednja_boja_lin": [
+  0.2924,
+  0.2823,
+  0.2842
+ ]
+}

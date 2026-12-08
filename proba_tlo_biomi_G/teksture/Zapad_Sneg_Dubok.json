@@ -1,0 +1,12 @@
+{
+ "ime": "Zapad_Sneg_Dubok",
+ "BaseMaterial": "Snow",
+ "StudsPerTile": 12.0,
+ "MaterialPattern": "Organic",
+ "opis": "dubok svež sneg, hladno beo, talasi vetra mestimično, meke dine, kristali",
+ "srednja_boja_lin": [
+  0.8415,
+  0.8733,
+  0.913
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "ime": "Staza_Ploce_Sneg",
+ "BaseMaterial": "Slate",
+ "StudsPerTile": 10.0,
+ "MaterialPattern": "Organic",
+ "opis": "nepravilne ravne kamene ploče (~1,5 stud) u snegu: sneg između ploča i u flekama preko njih, lišaj, ploče malo nakrivljene",
+ "srednja_boja_lin": [
+  0.3203,
+  0.3346,
+  0.3576
+ ]
+}

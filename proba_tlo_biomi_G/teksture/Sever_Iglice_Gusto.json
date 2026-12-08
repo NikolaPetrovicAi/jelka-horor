@@ -1,0 +1,12 @@
+{
+ "ime": "Sever_Iglice_Gusto",
+ "BaseMaterial": "Ground",
+ "StudsPerTile": 6.0,
+ "MaterialPattern": "Organic",
+ "opis": "debeo sloj smeđih iglica, mestimično proviruje zemlja, grančice",
+ "srednja_boja_lin": [
+  0.0872,
+  0.039,
+  0.0158
+ ]
+}

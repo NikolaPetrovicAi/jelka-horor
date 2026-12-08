@@ -1,0 +1,12 @@
+{
+ "ime": "Zapad_Sneg_Kamen",
+ "BaseMaterial": "Snow",
+ "StudsPerTile": 10.0,
+ "MaterialPattern": "Organic",
+ "opis": "sneg sa sivim kamenom koji proviruje u pločama, sneg u pukotinama i nanosi uz kamen, lišaj",
+ "srednja_boja_lin": [
+  0.5508,
+  0.5719,
+  0.5964
+ ]
+}

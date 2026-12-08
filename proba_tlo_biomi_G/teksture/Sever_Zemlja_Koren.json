@@ -1,0 +1,12 @@
+{
+ "ime": "Sever_Zemlja_Koren",
+ "BaseMaterial": "Mud",
+ "StudsPerTile": 6.0,
+ "MaterialPattern": "Organic",
+ "opis": "tamna vlažna zemlja, plitko korenje koje izlazi i tone, mahovina u flekama, retke iglice",
+ "srednja_boja_lin": [
+  0.0426,
+  0.0251,
+  0.0106
+ ]
+}

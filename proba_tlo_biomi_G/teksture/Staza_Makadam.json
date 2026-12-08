@@ -1,0 +1,12 @@
+{
+ "ime": "Staza_Makadam",
+ "BaseMaterial": "Ground",
+ "StudsPerTile": 8.0,
+ "MaterialPattern": "Organic",
+ "opis": "makadam: utabana svetlija zemlja sa utisnutim lomljenim kamenom, glatki tragovi točkova duž V ose, zaleđene rupe, prljav sneg u flekama, malo piljevine",
+ "srednja_boja_lin": [
+  0.1127,
+  0.0943,
+  0.0811
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "ime": "Sever_Iglice_Sneg",
+ "BaseMaterial": "Ground",
+ "StudsPerTile": 6.0,
+ "MaterialPattern": "Organic",
+ "opis": "iglice sa snegom u nepravilnim flekama i gomilicama (~40%), iglice popadale po snegu",
+ "srednja_boja_lin": [
+  0.2695,
+  0.2626,
+  0.2706
+ ]
+}

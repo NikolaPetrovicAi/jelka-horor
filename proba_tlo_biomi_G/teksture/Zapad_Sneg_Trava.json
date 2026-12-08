@@ -1,0 +1,12 @@
+{
+ "ime": "Zapad_Sneg_Trava",
+ "BaseMaterial": "Snow",
+ "StudsPerTile": 8.0,
+ "MaterialPattern": "Organic",
+ "opis": "dubok sneg iz kog vire busenovi suve trave u nepravilnim grupama, oko busena plitke udubine",
+ "srednja_boja_lin": [
+  0.6858,
+  0.7018,
+  0.7173
+ ]
+}

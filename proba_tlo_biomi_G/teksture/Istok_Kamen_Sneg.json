@@ -1,0 +1,12 @@
+{
+ "ime": "Istok_Kamen_Sneg",
+ "BaseMaterial": "Slate",
+ "StudsPerTile": 10.0,
+ "MaterialPattern": "Organic",
+ "opis": "tamne uglaste ploče stene (slojevit kamen) ispucale; sneg samo u pukotinama i udubljenjima, mestimično nanosi; lišaj i rđaste mrlje",
+ "srednja_boja_lin": [
+  0.12,
+  0.1228,
+  0.1274
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "ime": "Jug_Blato_Piljevina",
+ "BaseMaterial": "Mud",
+ "StudsPerTile": 8.0,
+ "MaterialPattern": "Organic",
+ "opis": "tamno vlažno blato sa debelim flekama piljevine, iverje i kora, otisci, plitke lokve sa tankim ledom, malo prljavog snega",
+ "srednja_boja_lin": [
+  0.1692,
+  0.1219,
+  0.0722
+ ]
+}

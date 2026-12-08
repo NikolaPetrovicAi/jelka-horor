@@ -1,0 +1,12 @@
+{
+ "ime": "Istok_Kamen_Sljunak",
+ "BaseMaterial": "Pebble",
+ "StudsPerTile": 6.0,
+ "MaterialPattern": "Organic",
+ "opis": "uglast sivi šljunak i kamenje svih veličina na tamnoj drobini, rđaste mrlje od jalovine, sneg samo u retkim malim udubljenjima",
+ "srednja_boja_lin": [
+  0.0877,
+  0.0807,
+  0.0791
+ ]
+}

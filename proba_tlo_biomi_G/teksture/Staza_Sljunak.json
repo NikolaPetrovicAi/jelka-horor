@@ -1,0 +1,12 @@
+{
+ "ime": "Staza_Sljunak",
+ "BaseMaterial": "Pebble",
+ "StudsPerTile": 4.0,
+ "MaterialPattern": "Organic",
+ "opis": "nasut sitan sivi šljunak (zaobljeniji i ujednačeniji od Istok_Kamen_Sljunak), tamna drobina, bez snega (pločica mala, fleke bi se ponavljale)",
+ "srednja_boja_lin": [
+  0.121,
+  0.1145,
+  0.115
+ ]
+}

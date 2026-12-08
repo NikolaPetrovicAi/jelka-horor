@@ -1,0 +1,12 @@
+{
+ "ime": "Jug_Kolotrazine",
+ "BaseMaterial": "Mud",
+ "StudsPerTile": 12.0,
+ "MaterialPattern": "Organic",
+ "opis": "izgažen prljav sneg sa 4 preklopljena tragova točkova duž V ose pločice (vijugaju), blato i voda na dnu, šara gume, nabijen sneg uz ivice",
+ "srednja_boja_lin": [
+  0.5608,
+  0.5305,
+  0.4887
+ ]
+}

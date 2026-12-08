@@ -1,0 +1,12 @@
+{
+ "ime": "Baza_Sneg_Utaban",
+ "BaseMaterial": "Snow",
+ "StudsPerTile": 10.0,
+ "MaterialPattern": "Organic",
+ "opis": "utaban sneg baze: mnogo otisaka, uglačana zaleđena mesta (sjaj), mestimično posut pesak; čistiji od juga",
+ "srednja_boja_lin": [
+  0.8296,
+  0.8549,
+  0.884
+ ]
+}

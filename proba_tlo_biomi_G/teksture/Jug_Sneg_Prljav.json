@@ -1,0 +1,12 @@
+{
+ "ime": "Jug_Sneg_Prljav",
+ "BaseMaterial": "Snow",
+ "StudsPerTile": 10.0,
+ "MaterialPattern": "Organic",
+ "opis": "utaban sivkast sneg, mnogo preklopljenih otisaka, prljavština u otiscima, fleke bljuzgavice i pepela, rasuta piljevina i kora",
+ "srednja_boja_lin": [
+  0.701,
+  0.6757,
+  0.6357
+ ]
+}

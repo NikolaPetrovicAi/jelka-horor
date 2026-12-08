@@ -1,0 +1,12 @@
+{
+ "ime": "Istok_Led_Kamen",
+ "BaseMaterial": "Glacier",
+ "StudsPerTile": 10.0,
+ "MaterialPattern": "Organic",
+ "opis": "ledena kora preko tamnog kamena: kroz tanak led se vidi kamen, deblji led plavkast, mehurići, bele pukotine, inje na ivicama; led sjajan (Roughness nizak)",
+ "srednja_boja_lin": [
+  0.1497,
+  0.1845,
+  0.2206
+ ]
+}

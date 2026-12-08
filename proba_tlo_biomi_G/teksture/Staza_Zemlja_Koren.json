@@ -1,0 +1,12 @@
+{
+ "ime": "Staza_Zemlja_Koren",
+ "BaseMaterial": "Ground",
+ "StudsPerTile": 8.0,
+ "MaterialPattern": "Organic",
+ "opis": "utabana smeđa zemlja staze kroz Crnu šumu, korenje većinom poprečno preko staze (uglačan vrh), otisci, kamenčići, retke iglice",
+ "srednja_boja_lin": [
+  0.0552,
+  0.0379,
+  0.0255
+ ]
+}
