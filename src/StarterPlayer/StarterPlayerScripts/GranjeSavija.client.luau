@@ -17,9 +17,9 @@
 	    (CFG.frejmovaPre frejmova + mesh preuzet), a pri povratku se kopija skloni tek CFG.frejmovaPre
 	    frejmova posle vraćanja obične jele. Aktivna jela ostaje bar CFG.minVreme s i ustupa mesto
 	    samo jeli koja je bar CFG.prednost bliža (nema menjanja tamo-vamo).
-	  - Senka (6.12.): kopija baca senku samo ako je baca i obična jela koju menja, i to samo dok
-	    je obična jela sakrivena (LocalTransparencyModifier skida i senku). Za vreme pretapanja
-	    senku baca samo obična jela, pa se senka nikad ne udvostruči.
+	  - Senka (9.12.): kopija sa kostima NE baca senku. Njena senka je puna tamna okrugla mrlja
+	    ispod krošnje (Nikola probao u Play-u: mrlja nestaje kad kopija nema senku). Za vreme
+	    pretapanja senku baca samo obična jela. Atribut SenkaKopije = true vraća senku (proba).
 	  - Nivo 4 (5.12.): ako šablon ima iglice čije ime sadrži "_N4" (detaljna jela od 3D grančica),
 	    ta vrsta se menja UVEK kad je jela bliže od DetaljKrug studova (ne samo pri dodiru),
 	    da bi najbliže jele izgledale detaljno. Ostale vrste rade kao ranije (samo pri dodiru).
@@ -30,7 +30,8 @@
 	  Ukljuceno (bool), Jacina (broj, 1 = normalno), MaksAktivnih (broj), Proba (bool: ne sakriva
 	  obične iglice, crta tačke kostiju; samo za proveru poravnanja u Studiju), SnegSaGrane (bool),
 	  DetaljKrug (broj, studova od debla, podrazumevano 100; 0 = nivo 4 samo pri dodiru),
-	  Pretapanje (broj, sekundi: kopija se postepeno pojavi/nestane; 0 = bez pretapanja).
+	  Pretapanje (broj, sekundi: kopija se postepeno pojavi/nestane; 0 = bez pretapanja),
+	  SenkaKopije (bool, podrazumevano false: da li kopija baca senku kad je obična jela baca).
 
 	U konzoli klijenta: print(_G.GRANJE.izvestaj())
 ]]
@@ -258,7 +259,7 @@ local function novaKopija(vrsta)
 			poz[d] = d.Position
 		end
 	end
-	ig.CastShadow = s.iglice.CastShadow
+	ig.CastShadow = false -- kopija ne baca senku (vidi „Senka” gore)
 	-- odmah u svet, daleko iznad mape: Roblox je tako pripremi za crtanje pre prve upotrebe
 	m:PivotTo(SAKRIVENO)
 	m.Parent = Svet
@@ -571,7 +572,9 @@ RunService.Heartbeat:Connect(function(dt)
 					p.LocalTransparencyModifier = 1
 				end
 			end
-			k.iglice.CastShadow = a.senka -- senka prelazi sa obične jele na kopiju u istom frejmu
+			-- kopija sa kostima baca punu okruglu senku (ne poštuje providnost iglica kao obična jela),
+			-- pa ostaje bez senke osim ako je atribut SenkaKopije uključen (samo za probu)
+			k.iglice.CastShadow = a.senka and atr("SenkaKopije", false)
 			a.sakrivena = true
 		end
 		local rsk = math.sqrt(a.sk)
