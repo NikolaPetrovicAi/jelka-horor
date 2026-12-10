@@ -13,6 +13,9 @@
 	  Copy shadow         – senka kopije jele koja se savija
 	  Copy AnimController – AnimationController u kopijama (skida se/vraća)
 	  Player lights       – svetla na liku i kameri (fenjer i sl.)
+	  Tree lineup         – kod spawna poreda po jedno drvo svake vrste sa natpisom i prebaci igrača
+	                        ispred reda (10.12.); kopije su u Mapa.Objekti, pa ih GranjeSavija menja
+	                        isto kao drveće na mapi
 	  <Folder>_Lokalno    – svaki lokalni folder (detalji oko igrača, otisci, sneg...) vidljiv/sakriven
 ]]
 
@@ -157,6 +160,132 @@ local function sakrijFolder(ime: string, sakrij: boolean)
 	end
 end
 
+
+----------------------------------------------------------------------------------------------------
+-- Red drveća kod spawna (10.12.): po jedno drvo svake vrste, sa natpisom, da se senke porede
+----------------------------------------------------------------------------------------------------
+local RED_VRSTE: { { vrsta: string, natpis: string } } = {
+	{ vrsta = "Mlada", natpis = "1  Young fir (Mlada)" },
+	{ vrsta = "Obicna", natpis = "2  Common fir (Obicna)" },
+	{ vrsta = "Velika", natpis = "3  Large fir (Velika)" },
+	{ vrsta = "Div1", natpis = "4  Giant fir A (Div1)" },
+	{ vrsta = "Div2", natpis = "5  Giant fir B (Div2)" },
+	{ vrsta = "Suva", natpis = "6  Dead fir (Suva)" },
+	{ vrsta = "Breza1", natpis = "7  Birch A (Breza1)" },
+	{ vrsta = "Breza2", natpis = "8  Birch B (Breza2)" },
+}
+local redFolder: Folder? = nil
+
+local function tlo(x: number, z: number, bez: { Instance }): number?
+	local par = RaycastParams.new()
+	par.FilterType = Enum.RaycastFilterType.Exclude
+	par.FilterDescendantsInstances = bez
+	local r = workspace:Raycast(Vector3.new(x, 2000, z), Vector3.new(0, -4000, 0), par)
+	return r and r.Position.Y or nil
+end
+
+local function postaviRed(da: boolean)
+	if redFolder then
+		redFolder:Destroy()
+		redFolder = nil
+	end
+	if not da then
+		return
+	end
+	local mapa = workspace:FindFirstChild("Mapa")
+	local objekti = mapa and mapa:FindFirstChild("Objekti")
+	if not objekti then
+		warn("[ProbaSenke] nema workspace.Mapa.Objekti")
+		return
+	end
+	-- prvi model svake vrste koji je učitan
+	local nadjeni: { [string]: Model } = {}
+	for _, d in objekti:GetDescendants() do
+		if d:IsA("Model") then
+			local v = d:GetAttribute("Vrsta")
+			if typeof(v) == "string" and nadjeni[v] == nil then
+				-- preskoči drvo koje je GranjeSavija upravo zamenila (sakrivene iglice bez senke)
+				local zamenjeno = false
+				for _, p in d:GetDescendants() do
+					if p:IsA("BasePart") and p.LocalTransparencyModifier > 0 then
+						zamenjeno = true
+						break
+					end
+				end
+				if not zamenjeno then
+					nadjeni[v] = d
+				end
+			end
+		end
+	end
+	local f = Instance.new("Folder")
+	f.Name = "ProbaRedDrveca"
+	redFolder = f
+	local lik = igrac.Character
+	local bez: { Instance } = { f }
+	if lik then
+		table.insert(bez, lik)
+	end
+	local sl = workspace:FindFirstChildWhichIsA("SpawnLocation", true)
+	local start = sl and (sl :: BasePart).Position or Vector3.zero
+	local z0 = start.Z + 70
+	local x = start.X - 120
+	local nema: { string } = {}
+	for _, r in RED_VRSTE do
+		local m = nadjeni[r.vrsta]
+		if not m then
+			table.insert(nema, r.vrsta)
+			continue
+		end
+		local piv = m:GetPivot()
+		local vel = m:GetExtentsSize()
+		local sirina = math.max(vel.X, vel.Z)
+		-- visina pivota iznad tla na starom mestu
+		local staroTlo = tlo(piv.Position.X, piv.Position.Z, { m }) or (piv.Position.Y - vel.Y / 2)
+		local iznad = piv.Position.Y - staroTlo
+		local k = m:Clone()
+		x += sirina / 2
+		local novoTlo = tlo(x, z0, bez) or start.Y
+		k:PivotTo(CFrame.new(x, novoTlo + iznad, z0) * piv.Rotation)
+		x += sirina / 2 + 12
+		local deo = k.PrimaryPart or k:FindFirstChildWhichIsA("BasePart", true)
+		if deo then
+			local b = Instance.new("BillboardGui")
+			b.Size = UDim2.fromOffset(260, 40)
+			b.StudsOffsetWorldSpace = Vector3.new(0, 6, 0)
+			b.AlwaysOnTop = true
+			b.LightInfluence = 0
+			b.MaxDistance = 400
+			b.Adornee = deo
+			local t = Instance.new("TextLabel")
+			t.Size = UDim2.fromScale(1, 1)
+			t.BackgroundColor3 = Color3.new(0, 0, 0)
+			t.BackgroundTransparency = 0.35
+			t.TextColor3 = Color3.fromRGB(255, 230, 80)
+			t.Font = Enum.Font.GothamBold
+			t.TextScaled = true
+			t.Text = r.natpis
+			t.Parent = b
+			-- natpis kod dna drveta (Adornee je deo, pomak od njegovog centra do tla + 6)
+			b.StudsOffsetWorldSpace = Vector3.new(0, novoTlo + 6 - deo.Position.Y, 0)
+			b.Parent = k
+		end
+		k.Parent = f
+	end
+	f.Parent = objekti -- u Mapa.Objekti: IndeksPrirode ih vidi, pa ih GranjeSavija menja kao prave
+	if #nema > 0 then
+		warn("[ProbaSenke] nisu učitane vrste: " .. table.concat(nema, ", "))
+	end
+	-- igrač ispred reda, gleda ka drveću
+	local hrp = lik and lik:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if hrp then
+		local sredina = Vector3.new((start.X - 120 + x) / 2, 0, z0)
+		local y = (tlo(sredina.X, z0 - 45, bez) or start.Y) + 4
+		local stoj = Vector3.new(sredina.X, y, z0 - 45)
+		hrp.CFrame = CFrame.lookAt(stoj, Vector3.new(sredina.X, y, z0))
+	end
+end
+
 ----------------------------------------------------------------------------------------------------
 -- Panel
 ----------------------------------------------------------------------------------------------------
@@ -240,9 +369,21 @@ dodaj("Branch swap", true, function(da)
 end)
 dodaj("Copy shadow", true, function(da)
 	senkaKopije = da
+	if da then
+		-- vrati senku aktivnim kopijama (one u bazenu stoje na y = 10000)
+		local k = kopije()
+		if k then
+			for _, d in k:GetDescendants() do
+				if d:IsA("MeshPart") and d.Transparency < 1 and d.Position.Y < 9000 then
+					d.CastShadow = true
+				end
+			end
+		end
+	end
 end)
 dodaj("Copy AnimController", true, postaviAC)
 dodaj("Player lights", true, postaviSvetla)
+dodaj("Tree lineup", false, postaviRed)
 
 -- dugme za svaki lokalni folder koji skripte prave u workspace (dodaju se i kasnije)
 local folderDugmad: { [string]: boolean } = {}
