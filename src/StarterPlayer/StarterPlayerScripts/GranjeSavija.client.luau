@@ -21,7 +21,8 @@
 	    ispod krošnje (Nikola probao u Play-u: mrlja nestaje kad kopija nema senku). Obična jela se
 	    zato ne sakriva preko LocalTransparencyModifier (on skida i senku), nego Transparency 0,99:
 	    skoro nevidljiva je, a i dalje baca svoju senku, istu kao izdaleka. Atributi (proba):
-	    SenkaKopije = true vraća senku kopiji, SenkaObicne = false vraća staro sakrivanje.
+	    SenkaKopije = true vraća senku kopiji, SenkaObicne = false vraća staro sakrivanje,
+	    ProvidnostObicne (broj, podrazumevano 0,99) koliko je obična jela providna dok je zamenjena.
 	  - Nivo 4 (5.12.): ako šablon ima iglice čije ime sadrži "_N4" (detaljna jela od 3D grančica),
 	    ta vrsta se menja UVEK kad je jela bliže od DetaljKrug studova (ne samo pri dodiru),
 	    da bi najbliže jele izgledale detaljno. Ostale vrste rade kao ranije (samo pri dodiru).
@@ -577,12 +578,13 @@ RunService.Heartbeat:Connect(function(dt)
 			-- obična jela ostaje skoro nevidljiva (Transparency 0,99) i baca SVOJU senku, iste kao
 			-- izdaleka (10.12., taster 0 u probi). LocalTransparencyModifier bi skinuo i senku.
 			local senkaObicne = atr("SenkaObicne", true)
+			local providnost = atr("ProvidnostObicne", 0.99) -- manje = jača senka, ali duh se može videti
 			a.staraProvidnost = {}
 			for _, p in ipairs(a.staticne) do
 				if p.Parent then
 					if senkaObicne and p.CastShadow then
 						a.staraProvidnost[p] = p.Transparency
-						p.Transparency = 0.99
+						p.Transparency = providnost
 					else
 						p.LocalTransparencyModifier = 1
 					end
