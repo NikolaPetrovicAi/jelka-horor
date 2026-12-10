@@ -16,6 +16,8 @@
 	  Tree lineup         – kod spawna poreda po jedno drvo svake vrste sa natpisom i prebaci igrača
 	                        ispred reda (10.12.); kopije su u Mapa.Objekti, pa ih GranjeSavija menja
 	                        isto kao drveće na mapi
+	  Split shadow row    – ispred igrača: Mlada i Obična sa senkom od 100/67/33 % grana + Velika
+	                        (šabloni ReplicatedStorage.DetaljiOkoIgraca.SenkaProba, 10.12.)
 	  <Folder>_Lokalno    – svaki lokalni folder (detalji oko igrača, otisci, sneg...) vidljiv/sakriven
 ]]
 
@@ -287,6 +289,180 @@ local function postaviRed(da: boolean)
 end
 
 ----------------------------------------------------------------------------------------------------
+-- Red za proređenu senku (10.12., nit „Ujednači senku malih jela”)
+-- Šabloni: ReplicatedStorage.DetaljiOkoIgraca.SenkaProba.<Mlada|Obicna> = Model sa 3 MeshPart-a
+--   <...>_Iglice_L5 (grupa A), <...>_Iglice_L5_B, <...>_Iglice_L5_C. Izgled je isti kao L5 na mapi,
+--   samo su grane podeljene u 3 grupe (svaka treća grana). Senku baca:
+--   100 % = A+B+C (kao sada), 67 % = A+B, 33 % = samo A.
+-- Red se stavlja ispred igrača: Mlada 100/67/33, Obična 100/67/33 i Velika za poređenje.
+-- Drveće reda NIJE u Mapa.Objekti, pa ga GranjeSavija ne menja kopijom.
+----------------------------------------------------------------------------------------------------
+local splitFolder: Folder? = nil
+
+local function prvaJela(vrsta: string): Model?
+	local mapa = workspace:FindFirstChild("Mapa")
+	local objekti = mapa and mapa:FindFirstChild("Objekti")
+	if not objekti then
+		return nil
+	end
+	for _, d in objekti:GetDescendants() do
+		if d:IsA("Model") and d:GetAttribute("Vrsta") == vrsta then
+			local zamenjeno = false
+			for _, p in d:GetDescendants() do
+				if p:IsA("BasePart") and p.LocalTransparencyModifier > 0 then
+					zamenjeno = true
+					break
+				end
+			end
+			if not zamenjeno then
+				return d
+			end
+		end
+	end
+	return nil
+end
+
+local function natpis(deo: BasePart, tekst: string, tloY: number)
+	local b = Instance.new("BillboardGui")
+	b.Size = UDim2.fromOffset(200, 36)
+	b.AlwaysOnTop = true
+	b.LightInfluence = 0
+	b.MaxDistance = 300
+	b.Adornee = deo
+	b.StudsOffsetWorldSpace = Vector3.new(0, tloY + 5 - deo.Position.Y, 0)
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundColor3 = Color3.new(0, 0, 0)
+	t.BackgroundTransparency = 0.35
+	t.TextColor3 = Color3.fromRGB(255, 230, 80)
+	t.Font = Enum.Font.GothamBold
+	t.TextScaled = true
+	t.Text = tekst
+	t.Parent = b
+	b.Parent = deo
+end
+
+local function postaviSplit(da: boolean)
+	if splitFolder then
+		splitFolder:Destroy()
+		splitFolder = nil
+	end
+	if not da then
+		return
+	end
+	local doi = ReplicatedStorage:FindFirstChild("DetaljiOkoIgraca")
+	local sp = doi and doi:FindFirstChild("SenkaProba")
+	if not sp then
+		warn("[ProbaSenke] nema ReplicatedStorage.DetaljiOkoIgraca.SenkaProba (uvezi FBX iz izvoz/jele_l5_senka)")
+		return
+	end
+	local lik = igrac.Character
+	local hrp = lik and lik:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not hrp then
+		return
+	end
+	local f = Instance.new("Folder")
+	f.Name = "ProbaSenkaSplit"
+	splitFolder = f
+	local bez: { Instance } = { f }
+	if lik then
+		table.insert(bez, lik)
+	end
+	-- red ide levo-desno ispred igrača, 40 studova napred
+	local napred = Vector3.new(hrp.CFrame.LookVector.X, 0, hrp.CFrame.LookVector.Z).Unit
+	local desno = Vector3.new(-napred.Z, 0, napred.X)
+	local centar = hrp.Position + napred * 40
+	local stavke: { { vrsta: string, deo: number, tekst: string } } = {
+		{ vrsta = "Mlada", deo = 3, tekst = "Young 100%" },
+		{ vrsta = "Mlada", deo = 2, tekst = "Young 67%" },
+		{ vrsta = "Mlada", deo = 1, tekst = "Young 33%" },
+		{ vrsta = "Obicna", deo = 3, tekst = "Common 100%" },
+		{ vrsta = "Obicna", deo = 2, tekst = "Common 67%" },
+		{ vrsta = "Obicna", deo = 1, tekst = "Common 33%" },
+		{ vrsta = "Velika", deo = 0, tekst = "Large (map)" },
+	}
+	-- ukupna širina reda, da bude centriran ispred igrača
+	local sirine: { number } = {}
+	local ukupno = 0
+	for i, st in stavke do
+		local m = prvaJela(st.vrsta)
+		sirine[i] = m and math.max(m:GetExtentsSize().X, m:GetExtentsSize().Z) or 0
+		ukupno += sirine[i] + 10
+	end
+	local x = -ukupno / 2
+	local nema: { string } = {}
+	for i, st in stavke do
+		local m = prvaJela(st.vrsta)
+		if not m then
+			table.insert(nema, st.vrsta)
+			continue
+		end
+		local sab = sp:FindFirstChild(st.vrsta)
+		if st.deo > 0 and not sab then
+			table.insert(nema, "SenkaProba." .. st.vrsta)
+			continue
+		end
+		local piv = m:GetPivot()
+		local staroTlo = tlo(piv.Position.X, piv.Position.Z, { m }) or piv.Position.Y
+		local iznad = piv.Position.Y - staroTlo
+		local k = m:Clone()
+		x += sirine[i] / 2
+		local p = centar + desno * x
+		local novoTlo = tlo(p.X, p.Z, bez) or hrp.Position.Y - 3
+		k:PivotTo(CFrame.new(p.X, novoTlo + iznad, p.Z) * piv.Rotation)
+		x += sirine[i] / 2 + 10
+		if st.deo > 0 and sab then
+			-- stare iglice zameni sa 3 dela iz šablona (isti okvir kao L5, pa ista veličina i položaj)
+			local stare: MeshPart? = nil
+			for _, d in k:GetDescendants() do
+				if d:IsA("MeshPart") and string.find(d.Name, "Iglice") then
+					stare = d
+					break
+				end
+			end
+			if stare then
+				local sa = stare:FindFirstChildWhichIsA("SurfaceAppearance")
+				for _, d in sab:GetDescendants() do
+					if d:IsA("MeshPart") then
+						local n = d:Clone()
+						local suf = string.sub(n.Name, -2)
+						local grupa = (suf == "_B" and 2) or (suf == "_C" and 3) or 1
+						for _, c in n:GetChildren() do
+							if c:IsA("SurfaceAppearance") then
+								c:Destroy()
+							end
+						end
+						if sa then
+							sa:Clone().Parent = n
+						end
+						n.Size = stare.Size
+						n.CFrame = stare.CFrame
+						n.Anchored = true
+						n.CanCollide = false
+						n.CanQuery = false
+						n.CanTouch = false
+						n.DoubleSided = stare.DoubleSided
+						n.Transparency = stare.Transparency
+						n.CastShadow = grupa <= st.deo
+						n.Parent = k
+					end
+				end
+				stare:Destroy()
+			end
+		end
+		local deo = k.PrimaryPart or k:FindFirstChildWhichIsA("BasePart", true)
+		if deo then
+			natpis(deo, st.tekst, novoTlo)
+		end
+		k.Parent = f
+	end
+	f.Parent = workspace
+	if #nema > 0 then
+		warn("[ProbaSenke] split red, nedostaje: " .. table.concat(nema, ", "))
+	end
+end
+
+----------------------------------------------------------------------------------------------------
 -- Panel
 ----------------------------------------------------------------------------------------------------
 local gui = Instance.new("ScreenGui")
@@ -384,6 +560,7 @@ end)
 dodaj("Copy AnimController", true, postaviAC)
 dodaj("Player lights", true, postaviSvetla)
 dodaj("Tree lineup", false, postaviRed)
+dodaj("Split shadow row", false, postaviSplit)
 
 -- dugme za svaki lokalni folder koji skripte prave u workspace (dodaju se i kasnije)
 local folderDugmad: { [string]: boolean } = {}

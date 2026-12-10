@@ -1,0 +1,42 @@
+{
+ "Drvo_Jela_Mlada_01": {
+  "trouglova": 3806,
+  "grupe": {
+   "Drvo_Jela_Mlada_01_Iglice_L5": 1266,
+   "Drvo_Jela_Mlada_01_Iglice_L5_B": 1210,
+   "Drvo_Jela_Mlada_01_Iglice_L5_C": 1330
+  },
+  "v4_okvir": [
+   [
+    -4.276,
+    -3.713,
+    -0.916
+   ],
+   [
+    3.909,
+    3.785,
+    11.84
+   ]
+  ]
+ },
+ "Drvo_Jela_Obicna_01": {
+  "trouglova": 3358,
+  "grupe": {
+   "Drvo_Jela_Obicna_01_Iglice_L5": 1186,
+   "Drvo_Jela_Obicna_01_Iglice_L5_B": 1130,
+   "Drvo_Jela_Obicna_01_Iglice_L5_C": 1042
+  },
+  "v4_okvir": [
+   [
+    -9.267,
+    -9.2,
+    0.111
+   ],
+   [
+    9.319,
+    9.141,
+    33.03
+   ]
+  ]
+ }
+}
