@@ -307,14 +307,20 @@ local function prvaJela(vrsta: string): Model?
 	end
 	for _, d in objekti:GetDescendants() do
 		if d:IsA("Model") and d:GetAttribute("Vrsta") == vrsta then
+			-- preskoči jelu koju je GranjeSavija zamenila i jelu koju streaming nije učitao
+			-- (model postoji, ali bez delova; 10.12. su tako ispale prazne Mlade)
 			local zamenjeno = false
+			local imaIglice = false
 			for _, p in d:GetDescendants() do
 				if p:IsA("BasePart") and p.LocalTransparencyModifier > 0 then
 					zamenjeno = true
 					break
 				end
+				if p:IsA("MeshPart") and string.find(p.Name, "Iglice") then
+					imaIglice = true
+				end
 			end
-			if not zamenjeno then
+			if imaIglice and not zamenjeno then
 				return d
 			end
 		end
