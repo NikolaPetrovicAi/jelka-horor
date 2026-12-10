@@ -17,9 +17,11 @@
 	    (CFG.frejmovaPre frejmova + mesh preuzet), a pri povratku se kopija skloni tek CFG.frejmovaPre
 	    frejmova posle vraćanja obične jele. Aktivna jela ostaje bar CFG.minVreme s i ustupa mesto
 	    samo jeli koja je bar CFG.prednost bliža (nema menjanja tamo-vamo).
-	  - Senka (9.12.): kopija sa kostima NE baca senku. Njena senka je puna tamna okrugla mrlja
-	    ispod krošnje (Nikola probao u Play-u: mrlja nestaje kad kopija nema senku). Za vreme
-	    pretapanja senku baca samo obična jela. Atribut SenkaKopije = true vraća senku (proba).
+	  - Senka (9.–10.12.): kopija sa kostima NE baca senku. Njena senka je puna tamna okrugla mrlja
+	    ispod krošnje (Nikola probao u Play-u: mrlja nestaje kad kopija nema senku). Obična jela se
+	    zato ne sakriva preko LocalTransparencyModifier (on skida i senku), nego Transparency 0,99:
+	    skoro nevidljiva je, a i dalje baca svoju senku, istu kao izdaleka. Atributi (proba):
+	    SenkaKopije = true vraća senku kopiji, SenkaObicne = false vraća staro sakrivanje.
 	  - Nivo 4 (5.12.): ako šablon ima iglice čije ime sadrži "_N4" (detaljna jela od 3D grančica),
 	    ta vrsta se menja UVEK kad je jela bliže od DetaljKrug studova (ne samo pri dodiru),
 	    da bi najbliže jele izgledale detaljno. Ostale vrste rade kao ranije (samo pri dodiru).
@@ -428,9 +430,14 @@ local function iskljuci(a, odmah)
 	for _, p in ipairs(a.staticne) do
 		if p.Parent then
 			p.LocalTransparencyModifier = 0
+			local t = a.staraProvidnost and a.staraProvidnost[p]
+			if t ~= nil then
+				p.Transparency = t
+			end
 			vidljiva = true
 		end
 	end
+	a.staraProvidnost = nil
 	-- obična jela opet baca svoju senku, pa kopija prestaje odmah (bez dvostruke senke)
 	if vidljiva then
 		a.kopija.iglice.CastShadow = false
@@ -567,9 +574,18 @@ RunService.Heartbeat:Connect(function(dt)
 			k.iglice.Transparency = baza + (1 - baza) * (1 - a.vid)
 		end
 		if not a.sakrivena and not a.proba and a.vid >= 1 and frejm >= a.sakrijFrejm and spremna then
+			-- obična jela ostaje skoro nevidljiva (Transparency 0,99) i baca SVOJU senku, iste kao
+			-- izdaleka (10.12., taster 0 u probi). LocalTransparencyModifier bi skinuo i senku.
+			local senkaObicne = atr("SenkaObicne", true)
+			a.staraProvidnost = {}
 			for _, p in ipairs(a.staticne) do
 				if p.Parent then
-					p.LocalTransparencyModifier = 1
+					if senkaObicne and p.CastShadow then
+						a.staraProvidnost[p] = p.Transparency
+						p.Transparency = 0.99
+					else
+						p.LocalTransparencyModifier = 1
+					end
 				end
 			end
 			-- kopija sa kostima baca punu okruglu senku (ne poštuje providnost iglica kao obična jela),
