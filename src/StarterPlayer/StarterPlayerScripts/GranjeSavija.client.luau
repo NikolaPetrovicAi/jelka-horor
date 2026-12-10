@@ -17,12 +17,12 @@
 	    (CFG.frejmovaPre frejmova + mesh preuzet), a pri povratku se kopija skloni tek CFG.frejmovaPre
 	    frejmova posle vraćanja obične jele. Aktivna jela ostaje bar CFG.minVreme s i ustupa mesto
 	    samo jeli koja je bar CFG.prednost bliža (nema menjanja tamo-vamo).
-	  - Senka (10.12.): pri zameni obična jela se sakrije (LTM) i isključi joj se CastShadow, a senku
-	    u istom frejmu preuzme kopija; pri povratku obrnuto (senku uvek baca tačno jedna krošnja).
-	    Merenje u Play-u: dve senke nema, ali kopija VELIKE baca primetno tamniju senku od Velike na
-	    mapi (isti oblik i teksture; razlika je samo što je kopija mesh sa kostima). Mlada i Obična
-	    nemaju taj problem. Zato se Velika podrazumevano NE menja (atribut SavijaVeliku = true vraća).
-	    Atribut SenkaKopije = false: kopija ne baca senku (proba).
+	  - Senka (10.12., nova nit): okrugla puna mrlja NIJE senka same kopije (uzorci A/B/C sa strane
+	    bacaju istu prozračnu senku), nego zbir DVE senke na istom mestu: obična jela (sakrivena preko
+	    LocalTransparencyModifier) i kopija. Dve različite krošnje popune jedna drugoj rupe između grana
+	    pa senka postane puna. Zato se pri zameni običnoj jeli ISKLJUČI CastShadow (i sakrije se LTM),
+	    a senku u istom frejmu preuzme kopija; pri povratku obrnuto. U svakom trenutku senku baca
+	    tačno jedna krošnja. Atribut SenkaKopije = false: niko ne baca senku dok je jela zamenjena (proba).
 	  - Nivo 4 (5.12.): ako šablon ima iglice čije ime sadrži "_N4" (detaljna jela od 3D grančica),
 	    ta vrsta se menja UVEK kad je jela bliže od DetaljKrug studova (ne samo pri dodiru),
 	    da bi najbliže jele izgledale detaljno. Ostale vrste rade kao ranije (samo pri dodiru).
@@ -62,7 +62,7 @@ local function atr(ime, rez)
 end
 
 local CFG = {
-	vrste = { Mlada = true, Obicna = true }, -- Velika samo uz atribut SavijaVeliku (vidi „Senka” gore)
+	vrste = { Mlada = true, Obicna = true, Velika = true },
 	maksAktivnih = atr("MaksAktivnih", 6),
 	jacina = atr("Jacina", 1),
 	pomak = 3.2, -- studova, najveći pomak vrha grane (pri skali 1)
@@ -88,10 +88,6 @@ local CFG = {
 }
 
 local SAKRIVENO = CFrame.new(0, 10000, 0) -- kopije u bazenu stoje ovde (u svetu, daleko iznad mape, van vidika)
-
-if atr("SavijaVeliku", false) then
-	CFG.vrste.Velika = true
-end
 
 local igrac = Players.LocalPlayer
 
