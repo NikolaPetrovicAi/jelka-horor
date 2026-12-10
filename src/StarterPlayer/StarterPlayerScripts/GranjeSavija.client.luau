@@ -17,12 +17,12 @@
 	    (CFG.frejmovaPre frejmova + mesh preuzet), a pri povratku se kopija skloni tek CFG.frejmovaPre
 	    frejmova posle vraćanja obične jele. Aktivna jela ostaje bar CFG.minVreme s i ustupa mesto
 	    samo jeli koja je bar CFG.prednost bliža (nema menjanja tamo-vamo).
-	  - Senka (9.–10.12.): kopija sa kostima NE baca senku. Njena senka je puna tamna okrugla mrlja
-	    ispod krošnje (Nikola probao u Play-u: mrlja nestaje kad kopija nema senku). Obična jela se
-	    zato ne sakriva preko LocalTransparencyModifier (on skida i senku), nego Transparency 0,99:
-	    skoro nevidljiva je, a i dalje baca svoju senku, istu kao izdaleka. Atributi (proba):
-	    SenkaKopije = true vraća senku kopiji, SenkaObicne = false vraća staro sakrivanje,
-	    ProvidnostObicne (broj, podrazumevano 0,99) koliko je obična jela providna dok je zamenjena.
+	  - Senka (10.12., nova nit): okrugla puna mrlja NIJE senka same kopije (uzorci A/B/C sa strane
+	    bacaju istu prozračnu senku), nego zbir DVE senke na istom mestu: obična jela (sakrivena preko
+	    LocalTransparencyModifier) i kopija. Dve različite krošnje popune jedna drugoj rupe između grana
+	    pa senka postane puna. Zato se pri zameni običnoj jeli ISKLJUČI CastShadow (i sakrije se LTM),
+	    a senku u istom frejmu preuzme kopija; pri povratku obrnuto. U svakom trenutku senku baca
+	    tačno jedna krošnja. Atribut SenkaKopije = false: niko ne baca senku dok je jela zamenjena (proba).
 	  - Nivo 4 (5.12.): ako šablon ima iglice čije ime sadrži "_N4" (detaljna jela od 3D grančica),
 	    ta vrsta se menja UVEK kad je jela bliže od DetaljKrug studova (ne samo pri dodiru),
 	    da bi najbliže jele izgledale detaljno. Ostale vrste rade kao ranije (samo pri dodiru).
@@ -428,21 +428,19 @@ local odlaze = {} -- kopije koje čekaju da se obična jela ponovo nacrta: {kopi
 -- odmah = true kad obične jele više nema (npr. streaming), pa nema šta da se čeka
 local function iskljuci(a, odmah)
 	local vidljiva = false
+	-- u ISTOM frejmu: kopija gubi senku, obična jela je vraća (senku uvek baca tačno jedna krošnja)
+	a.kopija.iglice.CastShadow = false
 	for _, p in ipairs(a.staticne) do
 		if p.Parent then
 			p.LocalTransparencyModifier = 0
-			local t = a.staraProvidnost and a.staraProvidnost[p]
-			if t ~= nil then
-				p.Transparency = t
+			local cs = a.staraSenka and a.staraSenka[p]
+			if cs ~= nil then
+				p.CastShadow = cs
 			end
 			vidljiva = true
 		end
 	end
-	a.staraProvidnost = nil
-	-- obična jela opet baca svoju senku, pa kopija prestaje odmah (bez dvostruke senke)
-	if vidljiva then
-		a.kopija.iglice.CastShadow = false
-	end
+	a.staraSenka = nil
 	if odmah or not vidljiva or not a.sakrivena then
 		vrati(a.kopija)
 	else
@@ -575,24 +573,18 @@ RunService.Heartbeat:Connect(function(dt)
 			k.iglice.Transparency = baza + (1 - baza) * (1 - a.vid)
 		end
 		if not a.sakrivena and not a.proba and a.vid >= 1 and frejm >= a.sakrijFrejm and spremna then
-			-- obična jela ostaje skoro nevidljiva (Transparency 0,99) i baca SVOJU senku, iste kao
-			-- izdaleka (10.12., taster 0 u probi). LocalTransparencyModifier bi skinuo i senku.
-			local senkaObicne = atr("SenkaObicne", true)
-			local providnost = atr("ProvidnostObicne", 0.99) -- manje = jača senka, ali duh se može videti
-			a.staraProvidnost = {}
+			-- obična jela se sakrije (LTM) i u ISTOM frejmu prestane da baca senku, a senku preuzme
+			-- kopija. Ranije je obična jela i sakrivena bacala senku, pa su dve krošnje na istom mestu
+			-- davale punu okruglu mrlju (10.12.).
+			a.staraSenka = {}
 			for _, p in ipairs(a.staticne) do
 				if p.Parent then
-					if senkaObicne and p.CastShadow then
-						a.staraProvidnost[p] = p.Transparency
-						p.Transparency = providnost
-					else
-						p.LocalTransparencyModifier = 1
-					end
+					a.staraSenka[p] = p.CastShadow
+					p.CastShadow = false
+					p.LocalTransparencyModifier = 1
 				end
 			end
-			-- kopija sa kostima baca punu okruglu senku (ne poštuje providnost iglica kao obična jela),
-			-- pa ostaje bez senke osim ako je atribut SenkaKopije uključen (samo za probu)
-			k.iglice.CastShadow = a.senka and atr("SenkaKopije", false)
+			k.iglice.CastShadow = a.senka and atr("SenkaKopije", true)
 			a.sakrivena = true
 		end
 		local rsk = math.sqrt(a.sk)
