@@ -98,7 +98,9 @@ def iseci(x):
         return []
     # prag: ispod vrha, ali iznad šuma snimka (snimci sa više koraka imaju šum između njih)
     sum_ = float(np.percentile(e, 25))
-    prag = max(vrh * 10 ** (-32 / 20), sum_ * 3.0, vrh * 0.06 if sum_ > vrh * 0.02 else 0.0)
+    prag = vrh * 10 ** (-32 / 20)
+    if len(x) > 1.0 * SR:  # samo duži snimci (više koraka); kratki jednokoračni ostaju na -32 dB
+        prag = max(prag, sum_ * 3.0, vrh * 0.06 if sum_ > vrh * 0.02 else 0.0)
     iznad = e > prag
     segs = []
     i, n = 0, len(x)
