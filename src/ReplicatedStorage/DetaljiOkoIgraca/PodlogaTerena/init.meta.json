@@ -1,0 +1,9 @@
+{
+  "ignoreUnknownInstances": true,
+  "attributes": {
+    "Celija": 2,
+    "Pocetak": -1660,
+    "N": 1660,
+    "Materijali": "Staza_Sljunak,Staza_Makadam,Staza_Zemlja_Koren,Staza_Ploce_Sneg,Kamen,Zapad_Sneg_Dubok,Zapad_Sneg_Kamen,Zapad_Sneg_Trava,Baza_Sneg_Utaban,Sever_Iglice_Sneg,Baza_Kaldrma,Sever_Zemlja_Koren,Sever_Iglice_Gusto,Istok_Kamen_Sljunak,Istok_Kamen_Sneg,Istok_Led_Kamen,Jug_Blato_Piljevina,Jug_Kolotrazine,Jug_Sneg_Prljav"
+  }
+}

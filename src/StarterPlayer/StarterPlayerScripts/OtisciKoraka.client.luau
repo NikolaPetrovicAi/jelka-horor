@@ -12,7 +12,10 @@
 	- Doskok posle pada (brzina naniže > BrzinaDoskok) -> Otisak_Doskok_01 (obe noge).
 	- Otisak prati nagib tla (normala) i smer lika, malo nasumično okrenut.
 	- Posle Trajanje sekundi sneg ga polako zatrpa (spljošti se za Nestajanje sekundi), pa nestaje.
-	- Samo na snegu: tlo = vidljivi delovi u workspace.Mapa.Teren sa materijalom Snow.
+	- Samo na snegu: zrak gađa nevidljive Kol_ delove (svi su Snow), a PodlogaTerena kaže koji je
+	  VIDLJIVI materijal (G_Mat) na toj tački. Otisak nastaje samo ako su sredina i 4 tačke na 1 stud
+	  oko nje na snežnom materijalu (Nikola 11.12.: nema otisaka na kamenu, blatu, iglicama, zemlji).
+	  Snežni materijali: atribut SnegMaterijali na folderu Otisci (imena odvojena zarezom).
 	  Deo sa atributom BezTragova = true se preskače. Na 4 staze (trake iz VisinaSnega.staza) nema
 	  otisaka, osim ako je atribut NaStazama = true.
 
@@ -139,6 +142,34 @@ end
 -- staze su posebne trake 0,07-0,8 iznad terena; visina trake dolazi iz VisinaSnega.staza
 -- (kolizija staza je netačna i do ~1 stud, pa se zrak na staze ne koristi)
 
+-- vidljiva podloga (novi teren po biomima): kolizija je svuda Snow, pa se pita mapa podloge
+local okP, Podloga = pcall(require, Koren:WaitForChild("PodlogaTerena", 20))
+if not okP then
+	Podloga = nil
+	warn("OtisciKoraka: nema PodlogaTerena, otisci idu svuda po koliziji")
+end
+local SNEG = {}
+local function snegMaterijali()
+	SNEG = {}
+	local s = Folder:GetAttribute("SnegMaterijali")
+		or "Baza_Sneg_Utaban,Zapad_Sneg_Dubok,Zapad_Sneg_Kamen,Zapad_Sneg_Trava,Jug_Sneg_Prljav,Jug_Kolotrazine,Istok_Kamen_Sneg,Sever_Iglice_Sneg"
+	for _, ime in ipairs(string.split(s, ",")) do
+		SNEG[(ime:gsub("^%s+", ""):gsub("%s+$", ""))] = true
+	end
+end
+snegMaterijali()
+Folder:GetAttributeChangedSignal("SnegMaterijali"):Connect(snegMaterijali)
+local function podlogaSneg(x, z)
+	if not Podloga then
+		return true
+	end
+	local function s(a, b)
+		local m = Podloga.materijal(a, b)
+		return m ~= nil and SNEG[m] == true
+	end
+	return s(x, z) and s(x + 1, z) and s(x - 1, z) and s(x, z + 1) and s(x, z - 1)
+end
+
 local DOLE = Vector3.new(0, -3, 0)
 local function snegIspod(p)
 	local r = workspace:Raycast(p + Vector3.new(0, 1.2, 0), DOLE, zrak)
@@ -146,6 +177,9 @@ local function snegIspod(p)
 		return nil
 	end
 	local pos, nor = r.Position, r.Normal
+	if not podlogaSneg(pos.X, pos.Z) then
+		return nil
+	end
 	if Visina then
 		local h, n = Visina.visina(pos.X, pos.Z)
 		if h then
