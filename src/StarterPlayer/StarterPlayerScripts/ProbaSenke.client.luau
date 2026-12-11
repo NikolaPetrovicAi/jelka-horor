@@ -401,7 +401,7 @@ local function postaviSplit(da: boolean)
 	-- malo iznad najvišeg tla duž reda, dovoljno duboka za dugačke senke
 	local platY = -math.huge
 	for t = -1, 1, 0.1 do
-		for _, dz in { -40, 0, 40 } do
+		for _, dz in { -30, 0, 30, 70 } do
 			local q = centar + desno * (ukupno / 2 * t) + napred * dz
 			local y = tlo(q.X, q.Z, bez)
 			if y and y > platY then
@@ -422,9 +422,11 @@ local function postaviSplit(da: boolean)
 	pod.CastShadow = false
 	pod.Material = Enum.Material.SmoothPlastic
 	pod.Color = Color3.fromRGB(235, 240, 248)
-	pod.Size = Vector3.new(ukupno + 30, 2, 110)
+	pod.Size = Vector3.new(ukupno + 30, 2, 100)
+	-- od 10 studova ispred igrača do 70 iza reda (igrač ne stoji na njoj)
 	local smer = CFrame.lookAt(centar, centar + napred)
-	pod.CFrame = CFrame.new(centar.X, platY - 1, centar.Z) * smer.Rotation
+	local pc = centar + napred * 20
+	pod.CFrame = CFrame.new(pc.X, platY - 1, pc.Z) * smer.Rotation
 	pod.Parent = f
 	local nema: { string } = {}
 	for i, st in stavke do
