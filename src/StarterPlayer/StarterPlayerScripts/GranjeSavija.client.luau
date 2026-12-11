@@ -23,6 +23,9 @@
 	    mapi (isti oblik i teksture; razlika je samo što je kopija mesh sa kostima). Mlada i Obična
 	    nemaju taj problem. Zato se Velika podrazumevano NE menja (atribut SavijaVeliku = true vraća).
 	    Atribut SenkaKopije = false: kopija ne baca senku (proba).
+	  - Senka Obične (11.12.): šablon i jela na mapi mogu imati iglice u 2 dela: glavni (…_Iglice_N4 /
+	    …_Iglice, baca senku) i …_BezSenke (nikad ne baca senku). Tako Obična baca senku samo od
+	    trećine grana, kao Velika. Kopija preuzima senku samo na glavnom delu.
 	  - Nivo 4 (5.12.): ako šablon ima iglice čije ime sadrži "_N4" (detaljna jela od 3D grančica),
 	    ta vrsta se menja UVEK kad je jela bliže od DetaljKrug studova (ne samo pri dodiru),
 	    da bi najbliže jele izgledale detaljno. Ostale vrste rade kao ranije (samo pri dodiru).
@@ -110,6 +113,9 @@ local function nadjiIglice(model)
 			end
 			if string.find(d.Name, "Iglice") then
 				n += 1000
+				if string.find(d.Name, "BezSenke") then
+					n -= 500 -- deo bez senke nije glavni deo iglica (11.12.)
+				end
 			end
 			if n > broj then
 				najbolji, broj = d, n
@@ -250,7 +256,7 @@ local function novaKopija(vrsta)
 			d.CanCollide = false
 			d.CanTouch = false
 			d.CanQuery = false
-			if d ~= ig then
+			if d ~= ig and not string.find(d.Name, "BezSenke") then
 				d.Transparency = 1 -- pomoćni delovi iz uvoza (koren armature)
 			end
 		elseif d:IsA("Bone") then
@@ -267,10 +273,18 @@ local function novaKopija(vrsta)
 		end
 	end
 	ig.CastShadow = false -- kopija ne baca senku (vidi „Senka” gore)
+	-- deo iglica koji nikad ne baca senku (11.12.: Obična baca senku samo od trećine grana)
+	local ostale = {}
+	for _, d in ipairs(m:GetDescendants()) do
+		if d:IsA("MeshPart") and d ~= ig and string.find(d.Name, "BezSenke") then
+			d.CastShadow = false
+			ostale[#ostale + 1] = d
+		end
+	end
 	-- odmah u svet, daleko iznad mape: Roblox je tako pripremi za crtanje pre prve upotrebe
 	m:PivotTo(SAKRIVENO)
 	m.Parent = Svet
-	return { vrsta = vrsta, model = m, iglice = ig, kosti = kosti, poz = poz }
+	return { vrsta = vrsta, model = m, iglice = ig, ostale = ostale, kosti = kosti, poz = poz }
 end
 
 local function uzmi(vrsta)
@@ -335,6 +349,14 @@ end
 local aktivne = {} -- zapis indeksa -> stanje
 local frejm = 0 -- broj Heartbeat frejmova
 
+-- providnost kopije (glavni deo iglica + delovi bez senke)
+local function providnost(k, t)
+	k.iglice.Transparency = t
+	for _, d in ipairs(k.ostale) do
+		d.Transparency = t
+	end
+end
+
 local function obicneIglice(model)
 	local l = {}
 	for _, d in ipairs(model:GetDescendants()) do
@@ -376,7 +398,7 @@ local function ukljuci(z)
 	local rel = k.iglice.CFrame:Inverse() * k.model:GetPivot()
 	k.model:PivotTo(st.CFrame * rel)
 	-- pretapanje: kopija kreće nevidljiva i postepeno se pojavi preko obične jele
-	k.iglice.Transparency = CFG.pretapanje > 0 and 1 or s.iglice.Transparency
+	providnost(k, CFG.pretapanje > 0 and 1 or s.iglice.Transparency)
 	if k.model.Parent ~= Svet then
 		k.model.Parent = Svet
 	end
@@ -507,7 +529,7 @@ RunService.Heartbeat:Connect(function(dt)
 			if CFG.pretapanje > 0 and o.vid > 0 then
 				o.vid = math.max(0, o.vid - dt / CFG.pretapanje)
 				local baza = SABLONI[o.kopija.vrsta].iglice.Transparency
-				o.kopija.iglice.Transparency = baza + (1 - baza) * (1 - o.vid)
+				providnost(o.kopija, baza + (1 - baza) * (1 - o.vid))
 			else
 				vrati(o.kopija)
 				table.remove(odlaze, i)
@@ -574,7 +596,7 @@ RunService.Heartbeat:Connect(function(dt)
 		if a.vid < 1 and spremna and frejm >= a.sakrijFrejm then
 			a.vid = CFG.pretapanje > 0 and math.min(1, a.vid + dt / CFG.pretapanje) or 1
 			local baza = SABLONI[a.zapis.vrsta].iglice.Transparency
-			k.iglice.Transparency = baza + (1 - baza) * (1 - a.vid)
+			providnost(k, baza + (1 - baza) * (1 - a.vid))
 		end
 		if not a.sakrivena and not a.proba and a.vid >= 1 and frejm >= a.sakrijFrejm and spremna then
 			-- obična jela se sakrije (LTM) i u ISTOM frejmu prestane da baca senku, a senku preuzme

@@ -166,4 +166,106 @@ function J.vrati(): string
 	return "vraćeno " .. n .. " | " .. J.status()
 end
 
+
+----------------------------------------------------------------------------------------------------
+-- Senka Obične 33 % (11.12., nit „Ujednači senku malih jela”)
+-- Nikola u probi: Obična sa senkom od trećine grana izgleda kao Velika, Mlada ostaje ista.
+-- Šabloni (uvoz iz izvoz/jele_l5_senka33): ServerStorage.JeleL5_Senka sadrži
+--   Drvo_Jela_Obicna_01_Iglice_L5           – trećina grana, BACA senku
+--   Drvo_Jela_Obicna_01_Iglice_L5_BezSenke  – ostale grane, NE baca senku
+-- Zajedno izgledaju tačno kao sadašnja L5 Obična. Svaka L5 Obična na mapi dobija ta 2 dela;
+-- stari deo ide u ServerStorage.JeleL5_Senka_Stare (J.vratiSenku() vraća).
+--   print(J.senkaObicne())
+--   print(J.vratiSenku())
+----------------------------------------------------------------------------------------------------
+local OBICNA = "Drvo_Jela_Obicna_01"
+
+local function sablonSenka(ime: string): MeshPart?
+	local f = ServerStorage:FindFirstChild("JeleL5_Senka")
+	local p = f and f:FindFirstChild(ime, true)
+	if p and p:IsA("MeshPart") then
+		return p
+	end
+	return nil
+end
+
+function J.senkaObicne(): string
+	local sA = sablonSenka(OBICNA .. "_Iglice_L5")
+	local sB = sablonSenka(OBICNA .. "_Iglice_L5_BezSenke")
+	if not sA or not sB then
+		return "NEMA šablona u ServerStorage.JeleL5_Senka – prvo uvezi FBX iz izvoz/jele_l5_senka33"
+	end
+	pripremi(sA, OBICNA)
+	pripremi(sB, OBICNA)
+	local stareF = folder("JeleL5_Senka_Stare")
+	local izvori: { Instance } = { workspace }
+	local mf = ServerStorage:FindFirstChild("Modeli_Faza5")
+	if mf then
+		table.insert(izvori, mf)
+	end
+	local lista: { MeshPart } = {}
+	for _, izvor in izvori do
+		for _, d in izvor:GetDescendants() do
+			if d:IsA("MeshPart") and d:GetAttribute("L5") == OBICNA and d:GetAttribute("Senka33") == nil then
+				table.insert(lista, d)
+			end
+		end
+	end
+	local n = 0
+	for _, stara in lista do
+		local a = sA:Clone()
+		local b = sB:Clone()
+		a.Name = stara.Name
+		b.Name = stara.Name .. "_BezSenke"
+		for _, nova in { a, b } do
+			nova.Size = stara.Size
+			nova.CFrame = stara.CFrame
+			nova.Anchored = true
+			nova.CanCollide = stara.CanCollide
+			nova.CanTouch = stara.CanTouch
+			nova.CanQuery = stara.CanQuery
+			nova.Locked = stara.Locked
+			nova:SetAttribute("Senka33", true)
+		end
+		a.CastShadow = stara.CastShadow
+		b.CastShadow = false
+		a.Parent = stara.Parent
+		b.Parent = stara.Parent
+		local ref = Instance.new("ObjectValue")
+		ref.Name = "Bila_U"
+		ref.Value = a
+		ref.Parent = stara
+		stara.Parent = stareF
+		n += 1
+		if n % 300 == 0 then
+			task.wait()
+		end
+	end
+	return string.format("Obična: %d jela dobilo senku od trećine grana", n)
+end
+
+function J.vratiSenku(): string
+	local stareF = ServerStorage:FindFirstChild("JeleL5_Senka_Stare")
+	if not stareF then
+		return "nema rezerve"
+	end
+	local n = 0
+	for _, stara in stareF:GetChildren() do
+		local ref = stara:FindFirstChild("Bila_U")
+		if ref and ref:IsA("ObjectValue") and ref.Value and ref.Value.Parent then
+			local a = ref.Value :: Instance
+			local roditelj = a.Parent
+			local b = roditelj and roditelj:FindFirstChild(a.Name .. "_BezSenke")
+			stara.Parent = roditelj
+			if b then
+				b:Destroy()
+			end
+			a:Destroy()
+			ref:Destroy()
+			n += 1
+		end
+	end
+	return "vraćeno " .. n
+end
+
 return J

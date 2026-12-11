@@ -458,6 +458,13 @@ local function postaviSplit(da: boolean)
 					break
 				end
 			end
+			-- ostali stari delovi iglica (…_BezSenke, ako jela na mapi već ima 2 dela)
+			local staraOstala: { Instance } = {}
+			for _, d in k:GetDescendants() do
+				if d:IsA("MeshPart") and d ~= stare and string.find(d.Name, "Iglice") then
+					table.insert(staraOstala, d)
+				end
+			end
 			if stare then
 				local sa = stare:FindFirstChildWhichIsA("SurfaceAppearance")
 				for _, d in sab:GetDescendants() do
@@ -486,6 +493,9 @@ local function postaviSplit(da: boolean)
 					end
 				end
 				stare:Destroy()
+				for _, d in staraOstala do
+					d:Destroy()
+				end
 			end
 		end
 		local deo = k.PrimaryPart or k:FindFirstChildWhichIsA("BasePart", true)
@@ -588,7 +598,8 @@ dodaj("Copy shadow", true, function(da)
 		local k = kopije()
 		if k then
 			for _, d in k:GetDescendants() do
-				if d:IsA("MeshPart") and d.Transparency < 1 and d.Position.Y < 9000 then
+				if d:IsA("MeshPart") and d.Transparency < 1 and d.Position.Y < 9000
+					and not string.find(d.Name, "BezSenke") then
 					d.CastShadow = true
 				end
 			end
