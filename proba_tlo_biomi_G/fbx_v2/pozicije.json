@@ -4070,6 +4070,17 @@
 "tris": 1216,
 "komad": "X6_Y6"
 },
+"Teren_X6_Y6_Jug_Sneg_Prljav": {
+"p": [
+251.6489,
+0.1345,
+217.9617
+],
+"yaw": 0.467748,
+"mat": "Jug_Sneg_Prljav",
+"tris": 10,
+"komad": "X6_Y6"
+},
 "Teren_X6_Y6_Jug_Blato_Piljevina": {
 "p": [
 252.3705,
@@ -4078,17 +4089,6 @@
 ],
 "yaw": 4.382522,
 "mat": "Jug_Blato_Piljevina",
-"tris": 10,
-"komad": "X6_Y6"
-},
-"Teren_X6_Y6_Jug_Kolotrazine": {
-"p": [
-251.5259,
-0.1345,
-217.6786
-],
-"yaw": -2.285647,
-"mat": "Jug_Kolotrazine",
 "tris": 10,
 "komad": "X6_Y6"
 },
@@ -4138,13 +4138,13 @@
 },
 "Teren_X7_Y6_Jug_Sneg_Prljav": {
 "p": [
-285.9839,
+282.1358,
 1.1211,
-247.0856
+244.2795
 ],
 "yaw": 0.940732,
 "mat": "Jug_Sneg_Prljav",
-"tris": 104,
+"tris": 108,
 "komad": "X7_Y6"
 },
 "Teren_X7_Y6_Jug_Blato_Piljevina": {
@@ -4156,17 +4156,6 @@
 "yaw": 3.162537,
 "mat": "Jug_Blato_Piljevina",
 "tris": 55,
-"komad": "X7_Y6"
-},
-"Teren_X7_Y6_Jug_Kolotrazine": {
-"p": [
-258.0653,
-0.9354,
-245.5149
-],
-"yaw": -2.331847,
-"mat": "Jug_Kolotrazine",
-"tris": 4,
 "komad": "X7_Y6"
 },
 "Teren_X8_Y6_Istok_Kamen_Sljunak": {
@@ -4523,13 +4512,13 @@
 },
 "Teren_X4_Y7_Jug_Sneg_Prljav": {
 "p": [
--364.2015,
-9.3885,
-441.8719
+-353.2327,
+8.8568,
+433.0527
 ],
 "yaw": 0.677188,
 "mat": "Jug_Sneg_Prljav",
-"tris": 2754,
+"tris": 4372,
 "komad": "X4_Y7"
 },
 "Teren_X4_Y7_Jug_Blato_Piljevina": {
@@ -4541,17 +4530,6 @@
 "yaw": 5.810201,
 "mat": "Jug_Blato_Piljevina",
 "tris": 2460,
-"komad": "X4_Y7"
-},
-"Teren_X4_Y7_Jug_Kolotrazine": {
-"p": [
--327.412,
-7.4758,
-434.213
-],
-"yaw": -3.874412,
-"mat": "Jug_Kolotrazine",
-"tris": 1618,
 "komad": "X4_Y7"
 },
 "Teren_X4_Y7_Zapad_Sneg_Dubok": {
@@ -4595,40 +4573,40 @@
 ],
 "yaw": 0.788889,
 "mat": "Baza_Sneg_Utaban",
-"tris": 2574,
+"tris": 2584,
 "komad": "X5_Y7"
 },
 "Teren_X5_Y7_Jug_Sneg_Prljav": {
 "p": [
--136.4219,
-6.5502,
-424.5342
+-146.9595,
+6.3026,
+419.8205
 ],
 "yaw": 1.150172,
 "mat": "Jug_Sneg_Prljav",
-"tris": 2670,
+"tris": 5024,
 "komad": "X5_Y7"
 },
 "Teren_X5_Y7_Jug_Blato_Piljevina": {
 "p": [
--127.2509,
+-132.8267,
 4.5828,
-394.5477
+394.6043
 ],
 "yaw": 3.199189,
 "mat": "Jug_Blato_Piljevina",
-"tris": 3021,
+"tris": 2930,
 "komad": "X5_Y7"
 },
 "Teren_X5_Y7_Jug_Kolotrazine": {
 "p": [
--135.4788,
-4.1289,
-427.9274
+-10.0807,
+4.8416,
+430.3569
 ],
-"yaw": -3.446896,
+"yaw": -3.141593,
 "mat": "Jug_Kolotrazine",
-"tris": 2600,
+"tris": 439,
 "komad": "X5_Y7"
 },
 "Teren_X5_Y7_Zapad_Sneg_Dubok": {
@@ -4672,40 +4650,40 @@
 ],
 "yaw": 3.277728,
 "mat": "Baza_Sneg_Utaban",
-"tris": 2720,
+"tris": 2722,
 "komad": "X6_Y7"
 },
 "Teren_X6_Y7_Jug_Sneg_Prljav": {
 "p": [
-126.8431,
-5.7262,
-408.9879
+140.7089,
+6.0913,
+391.8197
 ],
 "yaw": 1.623156,
 "mat": "Jug_Sneg_Prljav",
-"tris": 3476,
+"tris": 5311,
 "komad": "X6_Y7"
 },
 "Teren_X6_Y7_Jug_Blato_Piljevina": {
 "p": [
-139.2376,
+152.4068,
 5.954,
-413.0254
+404.2426
 ],
 "yaw": 0.588176,
 "mat": "Jug_Blato_Piljevina",
-"tris": 2719,
+"tris": 2553,
 "komad": "X6_Y7"
 },
 "Teren_X6_Y7_Jug_Kolotrazine": {
 "p": [
-140.5143,
-6.0913,
-413.9104
+14.4155,
+3.8589,
+431.4273
 ],
-"yaw": -2.821225,
+"yaw": -3.141593,
 "mat": "Jug_Kolotrazine",
-"tris": 2206,
+"tris": 579,
 "komad": "X6_Y7"
 },
 "Teren_X7_Y7_Baza_Sneg_Utaban": {
@@ -4754,13 +4732,13 @@
 },
 "Teren_X7_Y7_Jug_Sneg_Prljav": {
 "p": [
-335.1358,
-6.9802,
-390.0324
+335.7898,
+8.9213,
+391.8491
 ],
 "yaw": 3.487168,
 "mat": "Jug_Sneg_Prljav",
-"tris": 2578,
+"tris": 4340,
 "komad": "X7_Y7"
 },
 "Teren_X7_Y7_Jug_Blato_Piljevina": {
@@ -4772,17 +4750,6 @@
 "yaw": 4.260349,
 "mat": "Jug_Blato_Piljevina",
 "tris": 2291,
-"komad": "X7_Y7"
-},
-"Teren_X7_Y7_Jug_Kolotrazine": {
-"p": [
-325.5991,
-10.4625,
-413.4015
-],
-"yaw": -2.390044,
-"mat": "Jug_Kolotrazine",
-"tris": 1762,
 "komad": "X7_Y7"
 },
 "Teren_X8_Y7_Istok_Kamen_Sljunak": {
@@ -5084,13 +5051,13 @@
 },
 "Teren_X3_Y8_Jug_Sneg_Prljav": {
 "p": [
--586.4732,
-21.0663,
-666.8942
+-592.8028,
+23.3099,
+651.1624
 ],
 "yaw": 1.359611,
 "mat": "Jug_Sneg_Prljav",
-"tris": 1026,
+"tris": 2860,
 "komad": "X3_Y8"
 },
 "Teren_X3_Y8_Jug_Blato_Piljevina": {
@@ -5102,17 +5069,6 @@
 "yaw": 3.23584,
 "mat": "Jug_Blato_Piljevina",
 "tris": 1832,
-"komad": "X3_Y8"
-},
-"Teren_X3_Y8_Jug_Kolotrazine": {
-"p": [
--573.7175,
-23.3099,
-688.0162
-],
-"yaw": -3.904882,
-"mat": "Jug_Kolotrazine",
-"tris": 1834,
 "komad": "X3_Y8"
 },
 "Teren_X3_Y8_Zapad_Sneg_Dubok": {
@@ -5150,13 +5106,13 @@
 },
 "Teren_X4_Y8_Jug_Sneg_Prljav": {
 "p": [
--383.885,
+-383.1031,
 23.1752,
-640.4293
+643.3473
 ],
 "yaw": 1.832596,
 "mat": "Jug_Sneg_Prljav",
-"tris": 4348,
+"tris": 7363,
 "komad": "X4_Y8"
 },
 "Teren_X4_Y8_Jug_Blato_Piljevina": {
@@ -5168,17 +5124,6 @@
 "yaw": 0.624828,
 "mat": "Jug_Blato_Piljevina",
 "tris": 3339,
-"komad": "X4_Y8"
-},
-"Teren_X4_Y8_Jug_Kolotrazine": {
-"p": [
--367.823,
-23.1952,
-618.8309
-],
-"yaw": -3.682012,
-"mat": "Jug_Kolotrazine",
-"tris": 3015,
 "komad": "X4_Y8"
 },
 "Teren_X4_Y8_Zapad_Sneg_Dubok": {
@@ -5216,68 +5161,68 @@
 },
 "Teren_X5_Y8_Jug_Sneg_Prljav": {
 "p": [
--126.5298,
-17.6391,
-634.1769
+-142.662,
+19.8371,
+637.769
 ],
 "yaw": 2.30558,
 "mat": "Jug_Sneg_Prljav",
-"tris": 4134,
+"tris": 5963,
 "komad": "X5_Y8"
 },
 "Teren_X5_Y8_Jug_Blato_Piljevina": {
 "p": [
--116.9389,
-19.0271,
-645.6043
+-131.1011,
+19.1215,
+639.1264
 ],
 "yaw": 5.688028,
 "mat": "Jug_Blato_Piljevina",
-"tris": 4824,
+"tris": 4480,
 "komad": "X5_Y8"
 },
 "Teren_X5_Y8_Jug_Kolotrazine": {
 "p": [
--131.937,
-20.043,
-647.675
+-17.5131,
+11.3863,
+640.0
 ],
-"yaw": -3.338988,
+"yaw": -3.141593,
 "mat": "Jug_Kolotrazine",
-"tris": 2420,
+"tris": 954,
 "komad": "X5_Y8"
 },
 "Teren_X6_Y8_Jug_Sneg_Prljav": {
 "p": [
-119.9803,
-15.2851,
-632.0033
+135.7229,
+14.5673,
+640.0419
 ],
 "yaw": 4.169592,
 "mat": "Jug_Sneg_Prljav",
-"tris": 3286,
+"tris": 6600,
 "komad": "X6_Y8"
 },
 "Teren_X6_Y8_Jug_Blato_Piljevina": {
 "p": [
-128.0463,
-14.9375,
-641.7293
+138.934,
+15.945,
+637.8868
 ],
 "yaw": 3.077015,
 "mat": "Jug_Blato_Piljevina",
-"tris": 3676,
+"tris": 3464,
 "komad": "X6_Y8"
 },
 "Teren_X6_Y8_Jug_Kolotrazine": {
 "p": [
-129.3176,
-14.0765,
-640.6359
+14.8393,
+11.435,
+640.0
 ],
-"yaw": -2.944197,
+"yaw": -3.141593,
 "mat": "Jug_Kolotrazine",
-"tris": 3788,
+"tris": 790,
 "komad": "X6_Y8"
 },
 "Teren_X7_Y8_Istok_Kamen_Sljunak": {
@@ -5299,7 +5244,7 @@
 ],
 "yaw": 4.642576,
 "mat": "Jug_Sneg_Prljav",
-"tris": 3059,
+"tris": 7369,
 "komad": "X7_Y8"
 },
 "Teren_X7_Y8_Jug_Blato_Piljevina": {
@@ -5311,17 +5256,6 @@
 "yaw": 0.466003,
 "mat": "Jug_Blato_Piljevina",
 "tris": 3757,
-"komad": "X7_Y8"
-},
-"Teren_X7_Y8_Jug_Kolotrazine": {
-"p": [
-381.0064,
-16.8873,
-639.0193
-],
-"yaw": -2.601173,
-"mat": "Jug_Kolotrazine",
-"tris": 4310,
 "komad": "X7_Y8"
 },
 "Teren_X8_Y8_Istok_Kamen_Sljunak": {
@@ -5365,7 +5299,7 @@
 ],
 "yaw": 5.11556,
 "mat": "Jug_Sneg_Prljav",
-"tris": 3204,
+"tris": 4460,
 "komad": "X8_Y8"
 },
 "Teren_X8_Y8_Jug_Blato_Piljevina": {
@@ -5377,17 +5311,6 @@
 "yaw": 4.138176,
 "mat": "Jug_Blato_Piljevina",
 "tris": 2944,
-"komad": "X8_Y8"
-},
-"Teren_X8_Y8_Jug_Kolotrazine": {
-"p": [
-615.179,
-30.9863,
-656.9392
-],
-"yaw": -2.390008,
-"mat": "Jug_Kolotrazine",
-"tris": 1256,
 "komad": "X8_Y8"
 },
 "Teren_X9_Y8_Istok_Kamen_Sljunak": {
@@ -5623,13 +5546,13 @@
 },
 "Teren_X2_Y9_Jug_Sneg_Prljav": {
 "p": [
--872.6657,
-58.9928,
-960.9567
+-858.326,
+57.8088,
+941.7468
 ],
 "yaw": 2.042035,
 "mat": "Jug_Sneg_Prljav",
-"tris": 2712,
+"tris": 3091,
 "komad": "X2_Y9"
 },
 "Teren_X2_Y9_Jug_Blato_Piljevina": {
@@ -5641,17 +5564,6 @@
 "yaw": 2.052507,
 "mat": "Jug_Blato_Piljevina",
 "tris": 875,
-"komad": "X2_Y9"
-},
-"Teren_X2_Y9_Jug_Kolotrazine": {
-"p": [
--805.9742,
-35.5588,
-907.8386
-],
-"yaw": -3.878317,
-"mat": "Jug_Kolotrazine",
-"tris": 379,
 "komad": "X2_Y9"
 },
 "Teren_X2_Y9_Zapad_Sneg_Dubok": {
@@ -5689,13 +5601,13 @@
 },
 "Teren_X3_Y9_Jug_Sneg_Prljav": {
 "p": [
--623.3838,
+-635.7864,
 31.0061,
-908.0281
+899.0501
 ],
 "yaw": 2.515019,
 "mat": "Jug_Sneg_Prljav",
-"tris": 4672,
+"tris": 7148,
 "komad": "X3_Y9"
 },
 "Teren_X3_Y9_Jug_Blato_Piljevina": {
@@ -5707,17 +5619,6 @@
 "yaw": 5.72468,
 "mat": "Jug_Blato_Piljevina",
 "tris": 3382,
-"komad": "X3_Y9"
-},
-"Teren_X3_Y9_Jug_Kolotrazine": {
-"p": [
--643.1027,
-31.4512,
-909.2147
-],
-"yaw": -3.761842,
-"mat": "Jug_Kolotrazine",
-"tris": 2476,
 "komad": "X3_Y9"
 },
 "Teren_X3_Y9_Zapad_Sneg_Trava": {
@@ -5744,13 +5645,13 @@
 },
 "Teren_X4_Y9_Jug_Sneg_Prljav": {
 "p": [
--383.9049,
-30.3818,
-895.7253
+-384.0,
+30.728,
+896.0
 ],
 "yaw": 4.379031,
 "mat": "Jug_Sneg_Prljav",
-"tris": 4978,
+"tris": 7428,
 "komad": "X4_Y9"
 },
 "Teren_X4_Y9_Jug_Blato_Piljevina": {
@@ -5762,17 +5663,6 @@
 "yaw": 3.113667,
 "mat": "Jug_Blato_Piljevina",
 "tris": 3554,
-"komad": "X4_Y9"
-},
-"Teren_X4_Y9_Jug_Kolotrazine": {
-"p": [
--370.0761,
-30.728,
-901.9674
-],
-"yaw": -3.546484,
-"mat": "Jug_Kolotrazine",
-"tris": 2450,
 "komad": "X4_Y9"
 },
 "Teren_X4_Y9_Kamen": {
@@ -5788,79 +5678,79 @@
 },
 "Teren_X5_Y9_Jug_Sneg_Prljav": {
 "p": [
--130.3216,
-22.3102,
-908.0562
+-144.2374,
+24.6555,
+897.0031
 ],
 "yaw": 4.852015,
 "mat": "Jug_Sneg_Prljav",
-"tris": 3324,
+"tris": 6252,
 "komad": "X5_Y9"
 },
 "Teren_X5_Y9_Jug_Blato_Piljevina": {
 "p": [
--110.0592,
+-128.6175,
 23.3247,
-886.4142
+896.6168
 ],
 "yaw": 0.502655,
 "mat": "Jug_Blato_Piljevina",
-"tris": 4488,
+"tris": 4208,
 "komad": "X5_Y9"
 },
 "Teren_X5_Y9_Jug_Kolotrazine": {
 "p": [
--132.1689,
-24.6555,
-898.4989
+-17.1311,
+21.6643,
+896.0
 ],
-"yaw": -3.28349,
+"yaw": -3.141593,
 "mat": "Jug_Kolotrazine",
-"tris": 3478,
+"tris": 866,
 "komad": "X5_Y9"
 },
 "Teren_X6_Y9_Jug_Sneg_Prljav": {
 "p": [
-107.0692,
+137.9063,
 22.1355,
-891.4689
+894.4167
 ],
 "yaw": 5.325,
 "mat": "Jug_Sneg_Prljav",
-"tris": 5404,
+"tris": 6506,
 "komad": "X6_Y9"
 },
 "Teren_X6_Y9_Jug_Blato_Piljevina": {
 "p": [
-131.4649,
+140.1562,
 23.0965,
-874.7906
+877.6461
 ],
 "yaw": 4.174828,
 "mat": "Jug_Blato_Piljevina",
-"tris": 3702,
+"tris": 3380,
 "komad": "X6_Y9"
 },
 "Teren_X6_Y9_Jug_Kolotrazine": {
 "p": [
-133.6049,
-23.8151,
-910.8324
+15.0092,
+22.0674,
+896.0
 ],
-"yaw": -2.999696,
+"yaw": -3.141593,
 "mat": "Jug_Kolotrazine",
-"tris": 1722,
+"tris": 986,
 "komad": "X6_Y9"
 },
 "Teren_X7_Y9_Jug_Sneg_Prljav": {
 "p": [
-398.61,
-35.9101,
-893.5401
+380.212,
+36.1065,
+905.4662
 ],
 "yaw": 5.797984,
 "mat": "Jug_Sneg_Prljav",
-"tris": 1010,
+"tris": 6768,
 "komad": "X7_Y9"
 },
 "Teren_X7_Y9_Jug_Blato_Piljevina": {
@@ -5872,17 +5762,6 @@
 "yaw": 1.563815,
 "mat": "Jug_Blato_Piljevina",
 "tris": 4014,
-"komad": "X7_Y9"
-},
-"Teren_X7_Y9_Jug_Kolotrazine": {
-"p": [
-362.3754,
-36.1065,
-894.6181
-],
-"yaw": -2.736701,
-"mat": "Jug_Kolotrazine",
-"tris": 5758,
 "komad": "X7_Y9"
 },
 "Teren_X7_Y9_Kamen": {
@@ -5915,7 +5794,7 @@
 ],
 "yaw": 6.270968,
 "mat": "Jug_Sneg_Prljav",
-"tris": 3862,
+"tris": 6648,
 "komad": "X8_Y9"
 },
 "Teren_X8_Y9_Jug_Blato_Piljevina": {
@@ -5927,17 +5806,6 @@
 "yaw": 5.235988,
 "mat": "Jug_Blato_Piljevina",
 "tris": 4066,
-"komad": "X8_Y9"
-},
-"Teren_X8_Y9_Jug_Kolotrazine": {
-"p": [
-640.5376,
-40.9346,
-928.8061
-],
-"yaw": -2.521714,
-"mat": "Jug_Kolotrazine",
-"tris": 2786,
 "komad": "X8_Y9"
 },
 "Teren_X9_Y9_Istok_Kamen_Sljunak": {
@@ -5981,7 +5849,7 @@
 ],
 "yaw": 0.460767,
 "mat": "Jug_Sneg_Prljav",
-"tris": 2957,
+"tris": 3882,
 "komad": "X9_Y9"
 },
 "Teren_X9_Y9_Jug_Blato_Piljevina": {
@@ -5993,17 +5861,6 @@
 "yaw": 2.624975,
 "mat": "Jug_Blato_Piljevina",
 "tris": 2121,
-"komad": "X9_Y9"
-},
-"Teren_X9_Y9_Jug_Kolotrazine": {
-"p": [
-906.4008,
-115.9547,
-966.9208
-],
-"yaw": -2.397197,
-"mat": "Jug_Kolotrazine",
-"tris": 925,
 "komad": "X9_Y9"
 },
 "Teren_X9_Y9_Kamen": {
@@ -6116,14 +5973,14 @@
 "tris": 2488,
 "komad": "X11_Y9"
 },
-"Teren_X0_Y10_Jug_Kolotrazine": {
+"Teren_X0_Y10_Jug_Sneg_Prljav": {
 "p": [
--1281.7767,
+-1282.8111,
 298.1099,
-1277.3398
+1276.817
 ],
-"yaw": -3.929668,
-"mat": "Jug_Kolotrazine",
+"yaw": 1.811652,
+"mat": "Jug_Sneg_Prljav",
 "tris": 12,
 "komad": "X0_Y10"
 },
@@ -6162,13 +6019,13 @@
 },
 "Teren_X1_Y10_Jug_Sneg_Prljav": {
 "p": [
--1091.5414,
-191.2378,
-1172.1828
+-1108.5727,
+196.5474,
+1176.7291
 ],
 "yaw": 4.300491,
 "mat": "Jug_Sneg_Prljav",
-"tris": 1265,
+"tris": 2566,
 "komad": "X1_Y10"
 },
 "Teren_X1_Y10_Jug_Blato_Piljevina": {
@@ -6180,17 +6037,6 @@
 "yaw": 3.851942,
 "mat": "Jug_Blato_Piljevina",
 "tris": 1156,
-"komad": "X1_Y10"
-},
-"Teren_X1_Y10_Jug_Kolotrazine": {
-"p": [
--1095.4633,
-196.5474,
-1216.6211
-],
-"yaw": -3.923316,
-"mat": "Jug_Kolotrazine",
-"tris": 1301,
 "komad": "X1_Y10"
 },
 "Teren_X1_Y10_Zapad_Sneg_Dubok": {
@@ -6239,13 +6085,13 @@
 },
 "Teren_X2_Y10_Jug_Sneg_Prljav": {
 "p": [
--865.6164,
-119.2909,
-1159.2805
+-891.8346,
+133.2359,
+1157.0891
 ],
 "yaw": 5.398303,
 "mat": "Jug_Sneg_Prljav",
-"tris": 3804,
+"tris": 6273,
 "komad": "X2_Y10"
 },
 "Teren_X2_Y10_Jug_Blato_Piljevina": {
@@ -6257,17 +6103,6 @@
 "yaw": 4.555309,
 "mat": "Jug_Blato_Piljevina",
 "tris": 3635,
-"komad": "X2_Y10"
-},
-"Teren_X2_Y10_Jug_Kolotrazine": {
-"p": [
--917.2586,
-133.5202,
-1154.347
-],
-"yaw": -3.802636,
-"mat": "Jug_Kolotrazine",
-"tris": 2469,
 "komad": "X2_Y10"
 },
 "Teren_X2_Y10_Zapad_Sneg_Dubok": {
@@ -6316,13 +6151,13 @@
 },
 "Teren_X3_Y10_Jug_Sneg_Prljav": {
 "p": [
--640.6113,
+-640.0,
 68.1726,
-1152.0203
+1152.0
 ],
 "yaw": 1.603958,
 "mat": "Jug_Sneg_Prljav",
-"tris": 6332,
+"tris": 7332,
 "komad": "X3_Y10"
 },
 "Teren_X3_Y10_Jug_Blato_Piljevina": {
@@ -6334,17 +6169,6 @@
 "yaw": 0.366519,
 "mat": "Jug_Blato_Piljevina",
 "tris": 3075,
-"komad": "X3_Y10"
-},
-"Teren_X3_Y10_Jug_Kolotrazine": {
-"p": [
--649.7461,
-63.8838,
-1137.8434
-],
-"yaw": -3.648691,
-"mat": "Jug_Kolotrazine",
-"tris": 1000,
 "komad": "X3_Y10"
 },
 "Teren_X3_Y10_Kamen": {
@@ -6371,13 +6195,13 @@
 },
 "Teren_X4_Y10_Jug_Sneg_Prljav": {
 "p": [
--376.8933,
-44.4053,
-1155.3442
+-384.0,
+44.2927,
+1152.0
 ],
 "yaw": 2.70177,
 "mat": "Jug_Sneg_Prljav",
-"tris": 4319,
+"tris": 6201,
 "komad": "X4_Y10"
 },
 "Teren_X4_Y10_Jug_Blato_Piljevina": {
@@ -6391,26 +6215,15 @@
 "tris": 3769,
 "komad": "X4_Y10"
 },
-"Teren_X4_Y10_Jug_Kolotrazine": {
-"p": [
--397.5994,
-35.7474,
-1131.9998
-],
-"yaw": -3.464332,
-"mat": "Jug_Kolotrazine",
-"tris": 1882,
-"komad": "X4_Y10"
-},
 "Teren_X5_Y10_Jug_Sneg_Prljav": {
 "p": [
--128.3565,
-32.1987,
-1151.3121
+-135.5292,
+32.0685,
+1155.0301
 ],
 "yaw": 5.190609,
 "mat": "Jug_Sneg_Prljav",
-"tris": 3248,
+"tris": 6890,
 "komad": "X5_Y10"
 },
 "Teren_X5_Y10_Jug_Blato_Piljevina": {
@@ -6421,29 +6234,29 @@
 ],
 "yaw": 4.555309,
 "mat": "Jug_Blato_Piljevina",
-"tris": 3878,
+"tris": 3864,
 "komad": "X5_Y10"
 },
 "Teren_X5_Y10_Jug_Kolotrazine": {
 "p": [
--142.3931,
-30.5623,
-1141.232
+-9.0998,
+27.0998,
+1057.3133
 ],
-"yaw": -3.263835,
+"yaw": -3.141593,
 "mat": "Jug_Kolotrazine",
-"tris": 3740,
+"tris": 172,
 "komad": "X5_Y10"
 },
 "Teren_X6_Y10_Jug_Sneg_Prljav": {
 "p": [
-127.92,
-33.8223,
-1151.9882
+128.0049,
+33.1058,
+1152.0538
 ],
 "yaw": 0.005236,
 "mat": "Jug_Sneg_Prljav",
-"tris": 3954,
+"tris": 6846,
 "komad": "X6_Y10"
 },
 "Teren_X6_Y10_Jug_Blato_Piljevina": {
@@ -6454,29 +6267,29 @@
 ],
 "yaw": 0.366519,
 "mat": "Jug_Blato_Piljevina",
-"tris": 4146,
+"tris": 4132,
 "komad": "X6_Y10"
 },
 "Teren_X6_Y10_Jug_Kolotrazine": {
 "p": [
-140.7262,
-32.1523,
-1149.5682
+17.3438,
+28.5178,
+1057.9049
 ],
-"yaw": -3.024748,
+"yaw": -3.141593,
 "mat": "Jug_Kolotrazine",
-"tris": 3104,
+"tris": 314,
 "komad": "X6_Y10"
 },
 "Teren_X7_Y10_Jug_Sneg_Prljav": {
 "p": [
-400.1242,
-43.6483,
-1146.8273
+385.136,
+43.4759,
+1150.4979
 ],
 "yaw": 2.494076,
 "mat": "Jug_Sneg_Prljav",
-"tris": 5544,
+"tris": 6430,
 "komad": "X7_Y10"
 },
 "Teren_X7_Y10_Jug_Blato_Piljevina": {
@@ -6488,17 +6301,6 @@
 "yaw": 2.460914,
 "mat": "Jug_Blato_Piljevina",
 "tris": 4274,
-"komad": "X7_Y10"
-},
-"Teren_X7_Y10_Jug_Kolotrazine": {
-"p": [
-372.3146,
-40.188,
-1131.229
-],
-"yaw": -2.819842,
-"mat": "Jug_Kolotrazine",
-"tris": 886,
 "komad": "X7_Y10"
 },
 "Teren_X7_Y10_Kamen": {
@@ -6514,13 +6316,13 @@
 },
 "Teren_X8_Y10_Jug_Sneg_Prljav": {
 "p": [
-626.103,
-62.4894,
-1149.686
+638.0378,
+68.5981,
+1152.5442
 ],
 "yaw": 4.982915,
 "mat": "Jug_Sneg_Prljav",
-"tris": 5558,
+"tris": 6878,
 "komad": "X8_Y10"
 },
 "Teren_X8_Y10_Jug_Blato_Piljevina": {
@@ -6532,17 +6334,6 @@
 "yaw": 3.164282,
 "mat": "Jug_Blato_Piljevina",
 "tris": 3952,
-"komad": "X8_Y10"
-},
-"Teren_X8_Y10_Jug_Kolotrazine": {
-"p": [
-686.8893,
-69.5146,
-1148.1226
-],
-"yaw": -2.63544,
-"mat": "Jug_Kolotrazine",
-"tris": 1320,
 "komad": "X8_Y10"
 },
 "Teren_X9_Y10_Istok_Kamen_Sljunak": {
@@ -6580,13 +6371,13 @@
 },
 "Teren_X9_Y10_Jug_Sneg_Prljav": {
 "p": [
-905.1313,
-141.3922,
-1155.3128
+896.5263,
+137.323,
+1157.0557
 ],
 "yaw": 6.080727,
 "mat": "Jug_Sneg_Prljav",
-"tris": 2975,
+"tris": 6019,
 "komad": "X9_Y10"
 },
 "Teren_X9_Y10_Jug_Blato_Piljevina": {
@@ -6598,17 +6389,6 @@
 "yaw": 5.258677,
 "mat": "Jug_Blato_Piljevina",
 "tris": 3989,
-"komad": "X9_Y10"
-},
-"Teren_X9_Y10_Jug_Kolotrazine": {
-"p": [
-864.1159,
-107.2093,
-1138.881
-],
-"yaw": -2.483911,
-"mat": "Jug_Kolotrazine",
-"tris": 3044,
 "komad": "X9_Y10"
 },
 "Teren_X9_Y10_Kamen": {
@@ -6657,13 +6437,13 @@
 },
 "Teren_X10_Y10_Jug_Sneg_Prljav": {
 "p": [
-1085.3639,
-270.5905,
-1176.9226
+1107.6622,
+284.908,
+1176.503
 ],
 "yaw": 1.986185,
 "mat": "Jug_Sneg_Prljav",
-"tris": 1143,
+"tris": 1624,
 "komad": "X10_Y10"
 },
 "Teren_X10_Y10_Jug_Blato_Piljevina": {
@@ -6675,17 +6455,6 @@
 "yaw": 3.427827,
 "mat": "Jug_Blato_Piljevina",
 "tris": 1220,
-"komad": "X10_Y10"
-},
-"Teren_X10_Y10_Jug_Kolotrazine": {
-"p": [
-1163.3882,
-325.8186,
-1267.3049
-],
-"yaw": -2.391655,
-"mat": "Jug_Kolotrazine",
-"tris": 481,
 "komad": "X10_Y10"
 },
 "Teren_X10_Y10_Kamen": {
@@ -6732,26 +6501,26 @@
 "tris": 2450,
 "komad": "X11_Y10"
 },
-"Teren_X11_Y10_Jug_Kolotrazine": {
+"Teren_X11_Y10_Jug_Sneg_Prljav": {
 "p": [
-1282.4559,
+1283.1108,
 396.4495,
-1277.8161
+1277.5556
 ],
-"yaw": -2.35377,
-"mat": "Jug_Kolotrazine",
+"yaw": 4.475024,
+"mat": "Jug_Sneg_Prljav",
 "tris": 10,
 "komad": "X11_Y10"
 },
 "Teren_X0_Y11_Jug_Sneg_Prljav": {
 "p": [
--1380.4812,
-369.1271,
-1426.5478
+-1387.3574,
+366.5947,
+1410.3735
 ],
 "yaw": 2.96706,
 "mat": "Jug_Sneg_Prljav",
-"tris": 2705,
+"tris": 3170,
 "komad": "X0_Y11"
 },
 "Teren_X0_Y11_Jug_Blato_Piljevina": {
@@ -6763,17 +6532,6 @@
 "yaw": 2.855359,
 "mat": "Jug_Blato_Piljevina",
 "tris": 1406,
-"komad": "X0_Y11"
-},
-"Teren_X0_Y11_Jug_Kolotrazine": {
-"p": [
--1386.3197,
-366.5947,
-1428.4335
-],
-"yaw": -3.927441,
-"mat": "Jug_Kolotrazine",
-"tris": 465,
 "komad": "X0_Y11"
 },
 "Teren_X0_Y11_Zapad_Sneg_Dubok": {
@@ -6811,13 +6569,13 @@
 },
 "Teren_X1_Y11_Jug_Sneg_Prljav": {
 "p": [
--1145.9224,
-306.2151,
-1427.6412
+-1152.0,
+300.4583,
+1408.0
 ],
 "yaw": 5.455899,
 "mat": "Jug_Sneg_Prljav",
-"tris": 5072,
+"tris": 6584,
 "komad": "X1_Y11"
 },
 "Teren_X1_Y11_Jug_Blato_Piljevina": {
@@ -6829,17 +6587,6 @@
 "yaw": 4.949754,
 "mat": "Jug_Blato_Piljevina",
 "tris": 4114,
-"komad": "X1_Y11"
-},
-"Teren_X1_Y11_Jug_Kolotrazine": {
-"p": [
--1150.0462,
-297.1326,
-1397.1414
-],
-"yaw": -3.829878,
-"mat": "Jug_Kolotrazine",
-"tris": 1512,
 "komad": "X1_Y11"
 },
 "Teren_X1_Y11_Zapad_Sneg_Dubok": {
@@ -6866,13 +6613,13 @@
 },
 "Teren_X2_Y11_Jug_Sneg_Prljav": {
 "p": [
--894.173,
+-896.5063,
 210.2858,
-1414.5881
+1406.1743
 ],
 "yaw": 0.270526,
 "mat": "Jug_Sneg_Prljav",
-"tris": 2378,
+"tris": 5742,
 "komad": "X2_Y11"
 },
 "Teren_X2_Y11_Jug_Blato_Piljevina": {
@@ -6884,17 +6631,6 @@
 "yaw": 0.760964,
 "mat": "Jug_Blato_Piljevina",
 "tris": 3474,
-"komad": "X2_Y11"
-},
-"Teren_X2_Y11_Jug_Kolotrazine": {
-"p": [
--929.7842,
-235.1914,
-1422.8788
-],
-"yaw": -3.708322,
-"mat": "Jug_Kolotrazine",
-"tris": 3364,
 "komad": "X2_Y11"
 },
 "Teren_X2_Y11_Kamen": {
@@ -6910,13 +6646,13 @@
 },
 "Teren_X3_Y11_Jug_Sneg_Prljav": {
 "p": [
--639.1972,
-159.0282,
-1404.878
+-639.9219,
+160.8198,
+1406.6806
 ],
 "yaw": 2.759366,
 "mat": "Jug_Sneg_Prljav",
-"tris": 3752,
+"tris": 5518,
 "komad": "X3_Y11"
 },
 "Teren_X3_Y11_Jug_Blato_Piljevina": {
@@ -6928,17 +6664,6 @@
 "yaw": 2.855359,
 "mat": "Jug_Blato_Piljevina",
 "tris": 3236,
-"komad": "X3_Y11"
-},
-"Teren_X3_Y11_Jug_Kolotrazine": {
-"p": [
--635.0699,
-169.4519,
-1424.8926
-],
-"yaw": -3.56822,
-"mat": "Jug_Kolotrazine",
-"tris": 1766,
 "komad": "X3_Y11"
 },
 "Teren_X3_Y11_Kamen": {
@@ -6965,13 +6690,13 @@
 },
 "Teren_X4_Y11_Jug_Sneg_Prljav": {
 "p": [
--396.054,
+-385.3952,
 124.7702,
-1385.5381
+1403.4896
 ],
 "yaw": 5.248205,
 "mat": "Jug_Sneg_Prljav",
-"tris": 3313,
+"tris": 5577,
 "komad": "X4_Y11"
 },
 "Teren_X4_Y11_Jug_Blato_Piljevina": {
@@ -6983,17 +6708,6 @@
 "yaw": 4.949754,
 "mat": "Jug_Blato_Piljevina",
 "tris": 3737,
-"komad": "X4_Y11"
-},
-"Teren_X4_Y11_Jug_Kolotrazine": {
-"p": [
--384.1409,
-123.1502,
-1419.3572
-],
-"yaw": -3.407647,
-"mat": "Jug_Kolotrazine",
-"tris": 2264,
 "komad": "X4_Y11"
 },
 "Teren_X4_Y11_Kamen": {
@@ -7009,13 +6723,13 @@
 },
 "Teren_X5_Y11_Jug_Sneg_Prljav": {
 "p": [
--127.6213,
-89.2919,
-1407.9762
+-127.9796,
+90.646,
+1407.9987
 ],
 "yaw": 0.062832,
 "mat": "Jug_Sneg_Prljav",
-"tris": 4235,
+"tris": 7056,
 "komad": "X5_Y11"
 },
 "Teren_X5_Y11_Jug_Blato_Piljevina": {
@@ -7027,17 +6741,6 @@
 "yaw": 5.653121,
 "mat": "Jug_Blato_Piljevina",
 "tris": 3277,
-"komad": "X5_Y11"
-},
-"Teren_X5_Y11_Jug_Kolotrazine": {
-"p": [
--120.232,
-91.1636,
-1410.138
-],
-"yaw": -3.232253,
-"mat": "Jug_Kolotrazine",
-"tris": 2821,
 "komad": "X5_Y11"
 },
 "Teren_X5_Y11_Kamen": {
@@ -7053,13 +6756,13 @@
 },
 "Teren_X6_Y11_Jug_Sneg_Prljav": {
 "p": [
-115.7804,
-84.3971,
-1401.3829
+127.1746,
+90.7997,
+1409.0107
 ],
 "yaw": 2.551671,
 "mat": "Jug_Sneg_Prljav",
-"tris": 5515,
+"tris": 7402,
 "komad": "X6_Y11"
 },
 "Teren_X6_Y11_Jug_Blato_Piljevina": {
@@ -7071,17 +6774,6 @@
 "yaw": 1.464331,
 "mat": "Jug_Blato_Piljevina",
 "tris": 2434,
-"komad": "X6_Y11"
-},
-"Teren_X6_Y11_Jug_Kolotrazine": {
-"p": [
-118.6649,
-91.3239,
-1409.2649
-],
-"yaw": -3.050933,
-"mat": "Jug_Kolotrazine",
-"tris": 1887,
 "komad": "X6_Y11"
 },
 "Teren_X6_Y11_Kamen": {
@@ -7097,13 +6789,13 @@
 },
 "Teren_X7_Y11_Jug_Sneg_Prljav": {
 "p": [
-401.4327,
-124.7079,
-1402.4556
+386.963,
+124.4964,
+1408.0886
 ],
 "yaw": 3.649483,
 "mat": "Jug_Sneg_Prljav",
-"tris": 4371,
+"tris": 6773,
 "komad": "X7_Y11"
 },
 "Teren_X7_Y11_Jug_Blato_Piljevina": {
@@ -7115,17 +6807,6 @@
 "yaw": 3.558726,
 "mat": "Jug_Blato_Piljevina",
 "tris": 3322,
-"komad": "X7_Y11"
-},
-"Teren_X7_Y11_Jug_Kolotrazine": {
-"p": [
-359.51,
-91.9889,
-1378.8548
-],
-"yaw": -2.874502,
-"mat": "Jug_Kolotrazine",
-"tris": 2402,
 "komad": "X7_Y11"
 },
 "Teren_X7_Y11_Kamen": {
@@ -7141,13 +6822,13 @@
 },
 "Teren_X8_Y11_Jug_Sneg_Prljav": {
 "p": [
-639.5365,
+640.0,
 163.6812,
-1411.177
+1408.0
 ],
 "yaw": 6.138323,
 "mat": "Jug_Sneg_Prljav",
-"tris": 4460,
+"tris": 5572,
 "komad": "X8_Y11"
 },
 "Teren_X8_Y11_Jug_Blato_Piljevina": {
@@ -7159,17 +6840,6 @@
 "yaw": 5.653121,
 "mat": "Jug_Blato_Piljevina",
 "tris": 3518,
-"komad": "X8_Y11"
-},
-"Teren_X8_Y11_Jug_Kolotrazine": {
-"p": [
-667.9236,
-176.5605,
-1425.2976
-],
-"yaw": -2.713038,
-"mat": "Jug_Kolotrazine",
-"tris": 1112,
 "komad": "X8_Y11"
 },
 "Teren_X8_Y11_Kamen": {
@@ -7185,13 +6855,13 @@
 },
 "Teren_X9_Y11_Jug_Sneg_Prljav": {
 "p": [
-889.1699,
-209.8023,
-1403.1461
+896.0,
+210.0097,
+1408.0
 ],
 "yaw": 0.95295,
 "mat": "Jug_Sneg_Prljav",
-"tris": 4064,
+"tris": 5789,
 "komad": "X9_Y11"
 },
 "Teren_X9_Y11_Jug_Blato_Piljevina": {
@@ -7203,17 +6873,6 @@
 "yaw": 1.464331,
 "mat": "Jug_Blato_Piljevina",
 "tris": 3314,
-"komad": "X9_Y11"
-},
-"Teren_X9_Y11_Jug_Kolotrazine": {
-"p": [
-892.947,
-210.0097,
-1409.9428
-],
-"yaw": -2.574863,
-"mat": "Jug_Kolotrazine",
-"tris": 1725,
 "komad": "X9_Y11"
 },
 "Teren_X9_Y11_Kamen": {
@@ -7241,12 +6900,12 @@
 "Teren_X10_Y11_Jug_Sneg_Prljav": {
 "p": [
 1152.0,
-316.1273,
+317.3269,
 1408.0
 ],
 "yaw": 3.141593,
 "mat": "Jug_Sneg_Prljav",
-"tris": 4014,
+"tris": 7116,
 "komad": "X10_Y11"
 },
 "Teren_X10_Y11_Jug_Blato_Piljevina": {
@@ -7258,17 +6917,6 @@
 "yaw": 5.916666,
 "mat": "Jug_Blato_Piljevina",
 "tris": 3868,
-"komad": "X10_Y11"
-},
-"Teren_X10_Y11_Jug_Kolotrazine": {
-"p": [
-1143.7247,
-321.8387,
-1397.8858
-],
-"yaw": -2.455863,
-"mat": "Jug_Kolotrazine",
-"tris": 3102,
 "komad": "X10_Y11"
 },
 "Teren_X10_Y11_Kamen": {
@@ -7317,13 +6965,13 @@
 },
 "Teren_X11_Y11_Jug_Sneg_Prljav": {
 "p": [
-1366.5223,
-463.9315,
-1460.4997
+1363.9985,
+463.9108,
+1461.4447
 ],
 "yaw": 5.630432,
 "mat": "Jug_Sneg_Prljav",
-"tris": 1717,
+"tris": 3353,
 "komad": "X11_Y11"
 },
 "Teren_X11_Y11_Jug_Blato_Piljevina": {
@@ -7335,17 +6983,6 @@
 "yaw": 1.727876,
 "mat": "Jug_Blato_Piljevina",
 "tris": 2797,
-"komad": "X11_Y11"
-},
-"Teren_X11_Y11_Jug_Kolotrazine": {
-"p": [
-1361.2853,
-463.4004,
-1451.1374
-],
-"yaw": -2.356194,
-"mat": "Jug_Kolotrazine",
-"tris": 1636,
 "komad": "X11_Y11"
 },
 "Teren_X11_Y11_Kamen": {
@@ -7454,48 +7091,48 @@
 "delova": 23
 },
 "Teren_Red06_B.fbx": {
-"bajtova": 2465820,
-"delova": 27
-},
-"Teren_Red07_A.fbx": {
-"bajtova": 2596812,
-"delova": 29
-},
-"Teren_Red07_B.fbx": {
-"bajtova": 2670556,
+"bajtova": 2462124,
 "delova": 26
 },
-"Teren_Red08_A.fbx": {
-"bajtova": 2628380,
-"delova": 27
+"Teren_Red07_A.fbx": {
+"bajtova": 2602204,
+"delova": 28
 },
-"Teren_Red08_B.fbx": {
-"bajtova": 2604796,
+"Teren_Red07_B.fbx": {
+"bajtova": 2670764,
 "delova": 25
 },
+"Teren_Red08_A.fbx": {
+"bajtova": 2622892,
+"delova": 25
+},
+"Teren_Red08_B.fbx": {
+"bajtova": 2606156,
+"delova": 23
+},
 "Teren_Red09_A.fbx": {
-"bajtova": 2588924,
-"delova": 27
+"bajtova": 2582860,
+"delova": 24
 },
 "Teren_Red09_B.fbx": {
-"bajtova": 2706524,
-"delova": 27
+"bajtova": 2702940,
+"delova": 24
 },
 "Teren_Red10_A.fbx": {
-"bajtova": 2598780,
-"delova": 29
+"bajtova": 2593516,
+"delova": 25
 },
 "Teren_Red10_B.fbx": {
-"bajtova": 2625340,
-"delova": 28
+"bajtova": 2620668,
+"delova": 24
 },
 "Teren_Red11_A.fbx": {
-"bajtova": 2634732,
-"delova": 28
+"bajtova": 2618252,
+"delova": 22
 },
 "Teren_Red11_B.fbx": {
-"bajtova": 2702364,
-"delova": 28
+"bajtova": 2690636,
+"delova": 22
 },
 "Staze_G.fbx": {
 "bajtova": 551692,
