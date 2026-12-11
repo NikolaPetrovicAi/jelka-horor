@@ -36,9 +36,9 @@ PRAVILA = [
     ("Zemlja", r"kenney.*footstep_grass"),
     ("Drvo", r"(kenney.*footstep_wood|oga_tinyworlds.*wood)"),
     ("Kamen", r"(kenney.*footstep_concrete|oga_tinyworlds.*stone)"),
-    ("Sljunak", r"oga_tinyworlds.*gravel"),
+    ("Sljunak", r"oga_[^/]*gravel|oga_tinyworlds.*gravel"),
+    ("Blato", r"oga_[^/]*mud|oga_tinyworlds.*mud"),
     ("Iglice", r"oga_tinyworlds.*lea"),
-    ("Blato", r"oga_tinyworlds.*mud"),
     ("Metal", r"kenney.*impactmetal_light"),
     ("LedPuca", r"oga_ice_ignasd"),
 ]
