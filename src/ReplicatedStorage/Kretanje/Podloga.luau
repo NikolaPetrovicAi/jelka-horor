@@ -6,7 +6,7 @@
 	  Podloga.u(pozicija: Vector3, lik: Model?) -> vrsta, tipTla
 	    vrsta:  "Sneg" | "DubokSneg" | "UtabanSneg" | "Iglice" | "Zemlja" | "Blato" | "Sljunak"
 	            | "Kamen" | "Led" | "Drvo" | "Metal"
-	    tipTla: tačan tip iz Biomi (ili nil kad lik nije na terenu, npr. pod građevine)
+	    tip:    ime materijala terena (PodlogaTerena) ili tip iz Biomi; nil kad lik nije na terenu
 
 	Kako:
 	  1. Zrak naniže od pozicije stopala. Ako pogodi nešto što NIJE teren (pod kolibe, pilana,
@@ -14,7 +14,8 @@
 	  2. Na terenu (workspace.Mapa.Teren: kolizija Kol_ je svuda Snow, pa materijal ništa ne govori)
 	     vrsta dolazi iz Biomi.tipTla(x, z) — isti račun od kog su napravljene teksture terena —
 	     a smet (Humanoid atribut Podloga = "Drift", piše ga KretanjeIgraca) je DubokSneg.
-	  Mapa vidljivog materijala (ako postoji) ima prednost: vidi PODLOGA_MAPA ispod.
+	  Mapa vidljivog materijala PodlogaTerena (ako postoji) ima prednost nad Biomi:
+	  vidi IZ_MATERIJALA_TERENA ispod.
 ]]
 
 local RS = game:GetService("ReplicatedStorage")
@@ -92,27 +93,60 @@ local function iskljuci(lik: Model?)
 	zrak.FilterDescendantsInstances = iskljuceni
 end
 
--- Mapa vidljivog materijala (nit „otisci samo na snegu”): ako postoji modul sa funkcijom
--- tipTla(x, z) -> string (vrednosti kao Biomi.TIPOVI_TLA), koristi se umesto Biomi.
-local PODLOGA_MAPA: any = nil
-function Podloga.postaviMapu(m: any)
-	PODLOGA_MAPA = m
-end
+-- Mapa vidljivog materijala terena (ReplicatedStorage.DetaljiOkoIgraca.PodlogaTerena, napravljena iz
+-- pravih delova terena; ista koju koriste OtisciKoraka) ima prednost nad Biomi.
+-- Ime materijala (G_Mat) -> vrsta zvuka. Materijal kog nema ovde ide na Biomi.
+local IZ_MATERIJALA_TERENA: { [string]: string } = {
+	Baza_Sneg_Utaban = "UtabanSneg",
+	Baza_Kaldrma = "Kamen",
+	Sever_Iglice_Gusto = "Iglice",
+	Sever_Iglice_Sneg = "Sneg",
+	Sever_Zemlja_Koren = "Zemlja",
+	Istok_Kamen_Sljunak = "Sljunak",
+	Istok_Led_Kamen = "Led",
+	Istok_Kamen_Sneg = "Sneg",
+	Jug_Sneg_Prljav = "UtabanSneg",
+	Jug_Blato_Piljevina = "Blato",
+	Jug_Kolotrazine = "UtabanSneg",
+	Zapad_Sneg_Dubok = "DubokSneg",
+	Zapad_Sneg_Trava = "Sneg",
+	Zapad_Sneg_Kamen = "Sneg",
+	Staza_Zemlja_Koren = "Zemlja",
+	Staza_Makadam = "Sljunak",
+	Staza_Sljunak = "Sljunak",
+	Staza_Ploce_Sneg = "Kamen",
+}
+Podloga.IZ_MATERIJALA_TERENA = IZ_MATERIJALA_TERENA
 
-local function tipTerena(x: number, z: number, ny: number?): string?
-	if PODLOGA_MAPA and PODLOGA_MAPA.tipTla then
-		local ok, t = pcall(PODLOGA_MAPA.tipTla, x, z)
-		if ok and type(t) == "string" then
-			return t
+local MapaTerena: any = nil
+task.spawn(function()
+	local k = RS:WaitForChild("DetaljiOkoIgraca", 30)
+	local m = k and k:WaitForChild("PodlogaTerena", 30)
+	if m then
+		local ok, r = pcall(require, m :: ModuleScript)
+		if ok then
+			MapaTerena = r
+		else
+			warn("Podloga: PodlogaTerena ne radi, zvuk ide po Biomi:", r)
+		end
+	end
+end)
+
+-- vraća (vrsta, tip/materijal)
+local function terena(x: number, z: number, ny: number?): (string?, string?)
+	if MapaTerena then
+		local ok, m = pcall(MapaTerena.materijal, x, z)
+		if ok and type(m) == "string" and IZ_MATERIJALA_TERENA[m] then
+			return IZ_MATERIJALA_TERENA[m], m
 		end
 	end
 	if Biomi then
 		local ok, t = pcall(Biomi.tipTla, x, z, ny)
-		if ok then
-			return t
+		if ok and type(t) == "string" then
+			return IZ_TIPA[t], t
 		end
 	end
-	return nil
+	return nil, nil
 end
 
 function Podloga.u(poz: Vector3, lik: Model?): (string, string?)
@@ -138,11 +172,8 @@ function Podloga.u(poz: Vector3, lik: Model?): (string, string?)
 			return "DubokSneg", "DubokSneg"
 		end
 	end
-	local tip = tipTerena(poz.X, poz.Z, ny)
-	if not tip then
-		return "Sneg", nil
-	end
-	return IZ_TIPA[tip] or "Sneg", tip
+	local vrsta, tip = terena(poz.X, poz.Z, ny)
+	return vrsta or "Sneg", tip
 end
 
 return Podloga
