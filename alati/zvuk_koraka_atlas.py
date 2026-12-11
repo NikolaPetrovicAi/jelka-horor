@@ -60,17 +60,49 @@ def ovojnica(x, prozor=0.01):
     return e
 
 
+def podeli(e, s0, k):
+    """Deli dug komad na udarce: udarac počinje gde ovojnica naglo poraste (onset)."""
+    w = int(0.05 * SR)
+    sub = e[s0:k]
+    vrh = float(sub.max())
+    onseti = []
+    posl = -10 * SR
+    korak = int(0.005 * SR)
+    for t in range(w, len(sub) - korak, korak):
+        pre = float(sub[max(0, t - w):t].mean())
+        sad = float(sub[t:t + korak * 4].max())
+        if sad > vrh * 0.35 and sad > pre * 2.2 and t - posl > int(0.25 * SR):
+            onseti.append(t)
+            posl = t
+    out = []
+    for a, b in zip(onseti, onseti[1:] + [len(sub)]):
+        a0 = max(0, a - int(0.01 * SR))
+        b = min(b, a0 + int(MAX_DUZ * SR))
+        if (b - a0) / SR >= MIN_DUZ:
+            out.append((s0 + a0, s0 + b))
+    return out
+
+
+def pisi_ogg(put, a):
+    # u delovima: libsndfile 1.2.x na Windows-u pada (stack overflow) kad ceo Vorbis ide jednim pozivom
+    with sf.SoundFile(put, "w", SR, 1, format="OGG", subtype="VORBIS") as f:
+        for i in range(0, len(a), 4096):
+            f.write(a[i:i + 4096])
+
+
 def iseci(x):
     """Podeli snimak na pojedinačne udarce (koraci razdvojeni tišinom)."""
     e = ovojnica(x)
     vrh = float(e.max()) if len(e) else 0.0
     if vrh <= 1e-5:
         return []
-    prag = vrh * 10 ** (-32 / 20)
+    # prag: ispod vrha, ali iznad šuma snimka (snimci sa više koraka imaju šum između njih)
+    sum_ = float(np.percentile(e, 25))
+    prag = max(vrh * 10 ** (-32 / 20), sum_ * 3.0, vrh * 0.06 if sum_ > vrh * 0.02 else 0.0)
     iznad = e > prag
     segs = []
     i, n = 0, len(x)
-    min_tisina = int(0.09 * SR)
+    min_tisina = int(0.06 * SR)
     while i < n:
         if not iznad[i]:
             i += 1
@@ -84,7 +116,10 @@ def iseci(x):
         k = j - tiho
         s0 = max(0, s - int(0.008 * SR))
         k = min(n, k + int(0.04 * SR))
-        if (k - s0) / SR >= MIN_DUZ:
+        if (k - s0) / SR > MAX_DUZ * 1.4:
+            # predugačko: više koraka bez prave tišine između -> seci na lokalnim minimumima ovojnice
+            segs.extend(podeli(e, s0, k))
+        elif (k - s0) / SR >= MIN_DUZ:
             segs.append((s0, k))
         i = j
     out = []
@@ -160,7 +195,7 @@ def main(izvor, izlaz):
             atlas.append(np.zeros(int(PAUZA * SR), dtype="float32"))
             t += d + PAUZA
     a = np.concatenate(atlas)
-    sf.write(os.path.join(izlaz, "ZvukoviKoraka_Atlas.ogg"), a, SR, format="OGG", subtype="VORBIS")
+    pisi_ogg(os.path.join(izlaz, "ZvukoviKoraka_Atlas.ogg"), a)
     with open(os.path.join(izlaz, "segmenti.json"), "w", encoding="utf-8") as f:
         json.dump(segmenti, f, indent=1)
     with open(os.path.join(izlaz, "segmenti_luau.txt"), "w", encoding="utf-8") as f:
