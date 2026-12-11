@@ -378,6 +378,7 @@ local function postaviSplit(da: boolean)
 	local napred = Vector3.new(hrp.CFrame.LookVector.X, 0, hrp.CFrame.LookVector.Z).Unit
 	local desno = Vector3.new(-napred.Z, 0, napred.X)
 	local centar = hrp.Position + napred * 40
+	local RAZMAK = 4 -- studova između krošnji (11.12.: blizu, da se senke lako porede)
 	local stavke: { { vrsta: string, deo: number, tekst: string } } = {
 		{ vrsta = "Mlada", deo = 3, tekst = "Young 100%" },
 		{ vrsta = "Mlada", deo = 2, tekst = "Young 67%" },
@@ -393,9 +394,38 @@ local function postaviSplit(da: boolean)
 	for i, st in stavke do
 		local m = prvaJela(st.vrsta)
 		sirine[i] = m and math.max(m:GetExtentsSize().X, m:GetExtentsSize().Z) or 0
-		ukupno += sirine[i] + 10
+		ukupno += sirine[i] + RAZMAK
 	end
 	local x = -ukupno / 2
+	-- ravna bela podloga ispod celog reda (11.12.: na terenu se senke nisu mogle porediti),
+	-- malo iznad najvišeg tla duž reda, dovoljno duboka za dugačke senke
+	local platY = -math.huge
+	for t = -1, 1, 0.1 do
+		for _, dz in { -40, 0, 40 } do
+			local q = centar + desno * (ukupno / 2 * t) + napred * dz
+			local y = tlo(q.X, q.Z, bez)
+			if y and y > platY then
+				platY = y
+			end
+		end
+	end
+	if platY == -math.huge then
+		platY = hrp.Position.Y - 3
+	end
+	platY += 0.3
+	local pod = Instance.new("Part")
+	pod.Name = "ProbaPodloga"
+	pod.Anchored = true
+	pod.CanCollide = true
+	pod.CanQuery = false
+	pod.CanTouch = false
+	pod.CastShadow = false
+	pod.Material = Enum.Material.SmoothPlastic
+	pod.Color = Color3.fromRGB(235, 240, 248)
+	pod.Size = Vector3.new(ukupno + 30, 2, 110)
+	local smer = CFrame.lookAt(centar, centar + napred)
+	pod.CFrame = CFrame.new(centar.X, platY - 1, centar.Z) * smer.Rotation
+	pod.Parent = f
 	local nema: { string } = {}
 	for i, st in stavke do
 		local m = prvaJela(st.vrsta)
@@ -414,9 +444,9 @@ local function postaviSplit(da: boolean)
 		local k = m:Clone()
 		x += sirine[i] / 2
 		local p = centar + desno * x
-		local novoTlo = tlo(p.X, p.Z, bez) or hrp.Position.Y - 3
+		local novoTlo = platY
 		k:PivotTo(CFrame.new(p.X, novoTlo + iznad, p.Z) * piv.Rotation)
-		x += sirine[i] / 2 + 10
+		x += sirine[i] / 2 + RAZMAK
 		if st.deo > 0 and sab then
 			-- stare iglice zameni sa 3 dela iz šablona (isti okvir kao L5, pa ista veličina i položaj)
 			local stare: MeshPart? = nil
