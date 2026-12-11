@@ -20,6 +20,70 @@ local Polja = require(Koren:WaitForChild("PrirodaPolja"))
 local Indeks = require(Koren:WaitForChild("IndeksPrirode"))
 local igrac = Players.LocalPlayer
 
+-- Biom i vidljivi materijal tla po tački (nit I, 11.12.): umesto starog ugla (Polja.biomZa)
+-- koristi se modul Biomi i mapa PodlogaTerena; ako ih nema, ostaje stari račun.
+local okB, Biomi = pcall(require, RS:WaitForChild("Biomi", 10))
+if not okB then
+	Biomi = nil
+end
+local okPT, PodlogaT = pcall(require, Koren:WaitForChild("PodlogaTerena", 10))
+if not okPT then
+	PodlogaT = nil
+end
+local BIOM_BROJ = { Sever = 1, Istok = 2, Jug = 3, Zapad = 4 }
+local function biomTacke(x, z, rezerva)
+	if Biomi then
+		local ok, ime = pcall(Biomi.biom, x, z)
+		if ok and BIOM_BROJ[ime] then
+			return BIOM_BROJ[ime]
+		end
+	end
+	return rezerva
+end
+local function materijalTacke(x, z)
+	if PodlogaT then
+		local ok, m = pcall(PodlogaT.materijal, x, z)
+		if ok then
+			return m
+		end
+	end
+	return nil
+end
+-- množioci težina po vidljivom materijalu tla (ono što se vidi na tlu treba da odgovara detaljima)
+local MAT_TEZINE = {
+	Sever_Iglice_Gusto = { Iglice = 2.0, Sisarke = 1.5, Trava = 0.4 },
+	Sever_Zemlja_Koren = { Zemlja = 2.5, Granje = 1.8, Iglice = 0.6, Grudve = 0.4 },
+	Sever_Iglice_Sneg = { Grudve = 1.8, Iglice = 1.2 },
+	Istok_Kamen_Sljunak = { Kamencici = 2.0, Grudve = 0.4, Trava = 0.4 },
+	Istok_Led_Kamen = { Kamencici = 1.2, Trava = 0.2, Paprat = 0.2, Zemlja = 0.3 },
+	Istok_Kamen_Sneg = { Kamencici = 1.5, Grudve = 1.4 },
+	Jug_Sneg_Prljav = { Grudve = 1.4, Piljevina = 1.5 },
+	Jug_Blato_Piljevina = { Zemlja = 2.0, Piljevina = 3.0, Granje = 1.5, Grudve = 0.3, Trava = 0.4 },
+	Jug_Kolotrazine = { Grudve = 0.6, Trava = 0.3, Paprat = 0.2 },
+	Zapad_Sneg_Dubok = { Grudve = 2.0, Trava = 0.6, Zemlja = 0.2 },
+	Zapad_Sneg_Trava = { Trava = 2.0, KoraBreze = 1.5 },
+	Zapad_Sneg_Kamen = { Kamencici = 1.8, Grudve = 1.2 },
+}
+local SNEZNI = {
+	Baza_Sneg_Utaban = true, Zapad_Sneg_Dubok = true, Zapad_Sneg_Trava = true, Zapad_Sneg_Kamen = true,
+	Jug_Sneg_Prljav = true, Jug_Kolotrazine = true, Sever_Iglice_Sneg = true, Istok_Kamen_Sneg = true,
+}
+-- šta prikriva granicu dva materijala (sitno, pored traka i većih modela)
+local function detaljGranice(m1, m2)
+	if SNEZNI[m1] or SNEZNI[m2] then
+		return "Grudve"
+	end
+	local p = string.sub(m1 or "", 1, 5)
+	if p == "Istok" then
+		return "Kamencici"
+	elseif p == "Sever" then
+		return "Iglice"
+	elseif p == "Jug_B" then
+		return "Piljevina"
+	end
+	return "Grudve"
+end
+
 local CFG = {
 	seme = 20261204,
 	S = 32,
@@ -388,6 +452,9 @@ local function generisi(ix, iz)
 		local x, z = x0 + rng:NextNumber() * S, z0 + rng:NextNumber() * S
 		local i = Polja.info(x, z)
 		local D = i.D
+		local b = biomTacke(x, z, b)
+		local mat = materijalTacke(x, z)
+		local mt = (mat and MAT_TEZINE[mat]) or {}
 		local uzStazu = (i.dS < i.sirinaStaze + 12) and 1 or 0
 		local dp = math.huge
 		if b == 3 then
@@ -395,16 +462,26 @@ local function generisi(ix, iz)
 			dp = math.sqrt(dx * dx + dz * dz)
 		end
 		local izbor = izaberi(rng, {
-			{ "Trava", (1 - D) * ({ 0.6, 1.0, 1.4, 3.0 })[b] + 0.6 * i.E + 0.5 * uzStazu },
-			{ "Paprat", D * ({ 1.0, 0.25, 0.45, 0.2 })[b] },
-			{ "Iglice", D * ({ 0.7, 0.3, 0.35, 0.05 })[b] },
-			{ "Zemlja", 0.25 + ({ 0.2, 0.3, 0.9, 0.3 })[b] * (0.4 + uzStazu) + 0.8 * sec },
-			{ "Kamencici", ({ 0.35, 2.2, 0.4, 0.5 })[b] },
-			{ "Grudve", 0.25 + 0.8 * D },
-			{ "Granje", 0.2 + 2.0 * sec + 0.4 * D },
-			{ "KoraBreze", b == 4 and 0.5 or 0 },
-			{ "Piljevina", dp < 70 and 3 * (1 - dp / 70) or 0 },
+			{ "Trava", ((1 - D) * ({ 0.6, 1.0, 1.4, 3.0 })[b] + 0.6 * i.E + 0.5 * uzStazu) * (mt.Trava or 1) },
+			{ "Paprat", D * ({ 1.0, 0.25, 0.45, 0.2 })[b] * (mt.Paprat or 1) },
+			{ "Iglice", D * ({ 0.7, 0.3, 0.35, 0.05 })[b] * (mt.Iglice or 1) },
+			{ "Zemlja", (0.25 + ({ 0.2, 0.3, 0.9, 0.3 })[b] * (0.4 + uzStazu) + 0.8 * sec) * (mt.Zemlja or 1) },
+			{ "Kamencici", ({ 0.35, 2.2, 0.4, 0.5 })[b] * (mt.Kamencici or 1) },
+			{ "Grudve", (0.25 + 0.8 * D) * (mt.Grudve or 1) },
+			{ "Granje", (0.2 + 2.0 * sec + 0.4 * D) * (mt.Granje or 1) },
+			{ "KoraBreze", (b == 4 and 0.5 or 0) * (mt.KoraBreze or 1) },
+			{ "Piljevina", ((dp < 70 and 3 * (1 - dp / 70) or 0) + (mt.Piljevina and 0.3 or 0)) * (mt.Piljevina or 1) },
+			{ "Sisarke", (mt.Sisarke and 0.4 or 0) * (mt.Sisarke or 1) },
 		})
+		-- granica dva materijala tla u blizini: još jedan sitan detalj koji je prikriva
+		if mat then
+			local a = rng:NextNumber() * math.pi * 2
+			local m2 = materijalTacke(x + math.cos(a) * 3, z + math.sin(a) * 3)
+			if m2 and m2 ~= mat and rng:NextNumber() < 0.8 then
+				local t = 0.3 + 0.4 * rng:NextNumber()
+				dodaj(detaljGranice(mat, m2), x + math.cos(a) * 3 * t, z + math.sin(a) * 3 * t)
+			end
+		end
 		if izbor then
 			dodaj(izbor, x, z)
 			if izbor == "Trava" or izbor == "Paprat" then
