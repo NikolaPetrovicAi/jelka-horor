@@ -35,7 +35,7 @@ type Vrsta = { v: number, p0: number, p1: number }
 local VRSTE: { [string]: Vrsta } = {
 	Sneg = { v = 0.55, p0 = 0.92, p1 = 1.06 },
 	DubokSneg = { v = 0.65, p0 = 0.80, p1 = 0.92 },
-	UtabanSneg = { v = 0.50, p0 = 1.02, p1 = 1.14 },
+	UtabanSneg = { v = 0.50, p0 = 0.95, p1 = 1.07 }, -- svoj snimak (Nikola 13.12.), ne ubrzan Sneg
 	Iglice = { v = 0.45, p0 = 0.90, p1 = 1.06 },
 	Zemlja = { v = 0.45, p0 = 0.88, p1 = 1.02 },
 	Blato = { v = 0.55, p0 = 0.90, p1 = 1.05 },
@@ -57,6 +57,7 @@ local REZERVA: { [string]: { string } } = {
 	Drvo = { "Kamen", "Sneg" },
 	Metal = { "Kamen", "Drvo", "Sneg" },
 	Sneg = { "UtabanSneg" },
+	LedPuca = { "Led" },
 }
 
 local TRK_BRZINA = 14.5 -- isto kao OtisciKoraka (hod 12, trk 20)
