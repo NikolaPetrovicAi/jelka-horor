@@ -44,6 +44,10 @@ PRAVILA = [
 ]
 VRSTE_LIMIT = {"LedPuca": 3}
 
+# Opciono: pravila.json u folderu izvora zamenjuje PRAVILA (lakše menjanje izbora bez izmene skripte):
+#   [["Sneg", "oga_snow_fresh_.*"], ["UtabanSneg", "oga_snow_packed_.*"], ...]   (redosled bitan)
+# i "preskoci": regex-i fajlova koji se ne koriste, u preskoci.json: ["kenney.*footstep_concrete", ...]
+
 
 def ucitaj(put):
     x, sr = sf.read(put, dtype="float32", always_2d=True)
@@ -150,16 +154,27 @@ def main(izvor, izlaz):
     fajlovi = []
     for kor, _, imena in os.walk(izvor):
         for ime in sorted(imena):
-            if ime.lower().endswith((".ogg", ".wav", ".flac")):
+            if ime.lower().endswith((".ogg", ".wav", ".flac", ".mp3")):
                 put = os.path.join(kor, ime)
                 rel = os.path.relpath(put, izvor).replace("\\", "/").lower()
                 fajlovi.append((rel, put))
     fajlovi.sort()
+    pravila = PRAVILA
+    pj = os.path.join(izvor, "pravila.json")
+    if os.path.exists(pj):
+        with open(pj, encoding="utf-8") as f:
+            pravila = [tuple(x) for x in json.load(f)]
+    preskoci = []
+    sj = os.path.join(izvor, "preskoci.json")
+    if os.path.exists(sj):
+        with open(sj, encoding="utf-8") as f:
+            preskoci = json.load(f)
+    fajlovi = [(r, p) for r, p in fajlovi if not any(re.search(x, r) for x in preskoci)]
     po_vrsti = {}
     izv = []
     for rel, put in fajlovi:
         vrsta = None
-        for v, rx in PRAVILA:
+        for v, rx in pravila:
             if re.search(rx, rel):
                 vrsta = v
                 break
