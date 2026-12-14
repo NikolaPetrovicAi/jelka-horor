@@ -229,12 +229,24 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   `Nosenje.Posadjena(igrac, jelaUGaju, slot)`
 - Provera na serveru: igrač blizu jele (`Provera.blizu`), `KonfigJela.mozeSePodici(id, Ciklus.jeDan())`, jela nije već nošena.
 
-### T6 JeleSuma – `ServerScriptService.TillDawn.JeleSuma.JeleSuma`
-- Jele u šumi su Model-i `Jela_<id>` u `workspace.TillDawn_Jele` sa atributima `TD_Vrsta`, `TD_Uid`, `TD_Biom`, `TD_Pojas`.
-- `JeleSuma.vrati(jela: Model)` (izgubljena jela se pojavi na novom mestu u svom biomu), `JeleSuma.ukloni(jela)` (posađena/prodata)
-- `JeleSuma.biomJele(jela) -> string?`
-- Signali: `JeleSuma.Pojavila(jela)`, `JeleSuma.Nestala(jela)`
-- Spawn: `KonfigJela.vrsteZa(biom, pojas, jeDan)`, `retkost.sansa`, `maxPoServeru`. Prvo samo Sever.
+### T6 JeleSuma – `ServerScriptService.TillDawn.JeleSuma.JeleSuma` (T6, gotovo za Sever)
+- Jele u šumi su Model-i `Jela_<id>` u `workspace.TillDawn_Jele` sa atributima `TD_Vrsta`, `TD_Uid`, `TD_Biom`, `TD_Pojas`,
+  `TD_Budna` (bool: može da se podigne u ovo doba = `KonfigJela.mozeSePodici`; klijent tad pali sjaj i šapat).
+- Šabloni modela (T2): `ServerStorage.TillDawn.Jele.Jela_<id>`. Dok šablona nema, T6 pravi zamensku mladicu
+  (isti dogovor: pivot na dnu grudve, PrimaryPart = grudva, deo `_Sjaj`, Attachment `Ruke`, atribut `TD_Zamena`).
+- Dok jela stoji u šumi svi delovi su `Anchored`; T5 ih otkači kad je podigne. Ako je T5 spusti van mesta i niko je
+  ne nosi `KonfigSuma.VRATI_POSLE_SEKUNDI` (40 s), T6 je sam vraća na novo mesto (i kad propadne ispod mape).
+- `JeleSuma.vrati(jela) -> boolean` (izgubljena jela se pojavi na novom mestu u svom biomu i pojasu; false ako je neko nosi
+  ili nije iz šume; noćna jela posle zore se ne vraća nego nestaje), `JeleSuma.ukloni(jela)` (posađena/prodata;
+  na tom mestu nova nikne posle 20–60 s)
+- `JeleSuma.biomJele(jela) -> string?`, `JeleSuma.jele() -> { Model }`
+- Signali: `JeleSuma.Pojavila(jela)` (i kad se vrati na novo mesto), `JeleSuma.Nestala(jela)`
+- Samo Studio: `JeleSuma.stvoriProbu(vrstaId, pozicija?) -> Model?` (jela ispred prvog igrača).
+- Spawn: `KonfigJela.vrsteZa(biom, pojas, jeDan)`, `retkost.sansa` × bonus dubine i noći, `maxPoServeru`;
+  brojke u `ReplicatedStorage.TillDawn.JeleSuma.KonfigSuma`, čiste funkcije u `JeleSuma.Raspored` (testovi:
+  `python3 testovi/pokreni_jelesuma.py <luau>`). Aktivni biomi: `KonfigSuma.AKTIVNI_BIOMI` (sada samo Sever).
+- Doba: atribut `Faza`; ako T4 ima `Ciklus.Sumrak`, dnevne jele nestaju već u sumrak.
+- Šapat: klijent pušta zvuke iz `SoundService.TillDawn_Sapat` (Sound-ovi, atribut `Regije` = `"od-do;od-do"`).
 
 ### T7 Plac – `ServerScriptService.TillDawn.Plac.Plac`
 - `Plac.placIgraca(igrac) -> Model?` (Plac_1..8), `Plac.vlasnik(plac) -> Player?`
