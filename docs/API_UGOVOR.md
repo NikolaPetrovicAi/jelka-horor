@@ -297,8 +297,9 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   (23 dugmeta; oprema ima polje `oprema` = mesto `Noge`/`Jela`/`Fenjer`/`Sanke`, ide u `profil.oprema`, prva se sama opremi).
   `Oprema_Opremi(id)` opremi kupljenu. Player atributi `TD_Oprema_<Mesto>` = id.
 - Peddler: `TD_Peddler` sa mape ili `workspace.TillDawn_Placevi.Peddler`; ProximityPrompt sa atributom `TD_Peddler`.
-  `Plac_Prodaj(uid)` radi do 16 studova od Peddlera. Klijent: `ReplicatedStorage.TillDawn.Plac.PlacKlijent.PeddlerOtvoren` (T8 otvara listu).
-  Dok `ReplicatedStorage.TillDawn.UI` (T8) ne postoji, T7 klijent sam pokazuje jednostavne prozore Keep/Sell i Peddler.
+  `Plac_Prodaj(uid)` radi do 16 studova od Peddlera. Prozor Peddlera (lista jela, Sell, potvrda za Bound) pravi T7 klijent
+  (`TD_PlacRezervni`); signal `ReplicatedStorage.TillDawn.Plac.PlacKlijent.PeddlerOtvoren` za druge. Keep/Sell prozor je T8;
+  T7 ima rezervni samo dok `ReplicatedStorage.TillDawn.UI` ne postoji.
 - Šabloni: `ServerStorage.TillDawn.Plac.Modeli.<dugmeId>` | `Dugme` | `SlotOznaka` | `Peddler` | `Saksija` | `Saksija_Bound` (T9),
   jele `ServerStorage.TillDawn.Jele.Jela_<id>` (T2). Dok ih nema, T7 pravi privremene delove. Spisak: `/mnt/project-files/till_dawn/T7_plac/MODELI_ZA_T9.md`.
 

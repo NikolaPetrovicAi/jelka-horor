@@ -3,8 +3,9 @@
 	PLAC (klijent)  (LocalScript "Plac" u StarterPlayerScripts.TillDawn.Plac) — nit T7
 
 	1) Peddler: kad igrač pritisne "Sell" kod Peddlera -> PlacKlijent.PeddlerOtvoren (T8 otvara prozor).
-	2) REZERVNI prozori dok T8 UI ne postoji (PlacKlijent.rezervniUI()): Keep/Sell posle sadnje retke jele
-	   i lista za prodaju kod Peddlera. Samo šalju zahteve; server proverava sve.
+	2) Prozor Peddlera (lista jela iz gaja, dugme Sell -> Plac_Prodaj). T8 ga ne pravi (dogovor u API_UGOVOR).
+	3) REZERVNI prozor Keep/Sell samo dok T8 UI ne postoji (PlacKlijent.rezervniUI()); kad postoji, Keep/Sell je T8 (KeepSell).
+	Samo šalju zahteve; server proverava sve.
 	Sav tekst je na engleskom.
 ]]
 
@@ -23,7 +24,7 @@ local PlacKlijent = require(TD:WaitForChild("Plac"):WaitForChild("PlacKlijent"))
 
 local igrac = Players.LocalPlayer
 
------------------------------------------------------------------- rezervni UI (jednostavan, do T8)
+------------------------------------------------------------------ prozori (Peddler; Keep/Sell samo dok nema T8)
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "TD_PlacRezervni"
@@ -215,10 +216,8 @@ PPS.PromptTriggered:Connect(function(prompt: ProximityPrompt, ko: Player)
 		return
 	end
 	PlacKlijent.PeddlerOtvoren:Fire()
-	if PlacKlijent.rezervniUI() then
-		popuniPeddlera()
-		peddler.Visible = true
-	end
+	popuniPeddlera()
+	peddler.Visible = true
 end)
 
 PPS.PromptHidden:Connect(function(prompt: ProximityPrompt)
