@@ -193,6 +193,11 @@ RunService:BindToRenderStep("JelkaKameraPre", Enum.RenderPriority.Camera.Value -
 	if typeof(osnovni) ~= "Vector3" then
 		osnovni = Vector3.zero
 	end
+	-- dodatni stalni pomeraj drugih skripti (npr. čučanj, TillDawn.Nosenje)
+	local dodatni = hum:GetAttribute("DodatniCameraOffset")
+	if typeof(dodatni) == "Vector3" then
+		osnovni += dodatni
+	end
 	-- granice: korak sam najviše DoleGranica, sve zajedno najviše KameraNajnize
 	local yUk = meko(yKorak * s, P.DoleGranica) + y * s
 	yUk = meko(yUk, P.KameraNajnize)
