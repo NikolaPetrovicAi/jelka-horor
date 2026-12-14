@@ -14,6 +14,7 @@
 	  Ciklus.preostalo() -> sekundi        Ciklus.brojNoci() -> number
 	  Signali: Sumrak(), Noc(brojNoci), PredZoru(), Zora(brojNoci), Dan()
 	    Zora se okida DOK je faza još "Noc" (T11 tu dodeljuje Bound), tek posle nje počinje Dan.
+	    Slušaoci rade u task.spawn: do prvog yield-a vide "Noc", posle mogu videti "Dan".
 	  Ciklus.preskoci()  samo u Studiju: odmah sledeća faza.
 	    Iz Studija u toku Play: ReplicatedStorage.TillDawn atribut Ciklus_Preskoci = true
 	    (server ga vraća na false), ili u Command Bar-u (Server):
@@ -95,6 +96,9 @@ end
 function Ciklus.preskoci()
 	if not RunService:IsStudio() then
 		warn("[Ciklus] preskoci() radi samo u Studiju")
+		return
+	end
+	if not pokrenut then
 		return
 	end
 	Logika.preskoci(stanje, sada())
