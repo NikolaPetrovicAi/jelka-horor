@@ -1,0 +1,274 @@
+# Till Dawn – API ugovor između niti
+
+Verzija 1 · 14.12.2026 · nit T1 (Osnova). Plan: `/mnt/project-files/till_dawn/PLAN_NITI.md`.
+
+Ovo je dogovor o **imenima** modula, funkcija, signala, atributa i remote-ova, da niti talasa 2–4
+mogu da rade istovremeno. Sve ispod oznake **(T1, gotovo)** postoji u repou. Sve ostalo je
+**ugovor**: nit vlasnik ga pravi baš sa ovim imenima. Ako ti treba nešto drugačije ili novo:
+dodaj ili promeni red ovde u istom commit-u i javi koordinatoru (ne menjaj tuđi kod).
+
+## 1. Pravila
+
+- Server odlučuje o svemu što vredi (pare, jele, gaj, hvatanje, Bound). Klijent samo traži i prikazuje.
+- Svaki argument sa klijenta se proverava na serveru (`Osnova.Provera`) **pre** bilo kakve radnje.
+- Sav tekst koji igrač vidi je na **engleskom**. Kod, komentari i imena u kodu su na srpskom (ASCII).
+- Novi moduli `--!strict`. Postojeći kod se ne formatira automatski.
+- Brojke (cene, brzine, trajanja) idu u `KonfigJela` / `KonfigCiklusa` ili u konfig tvoje teme, ne u kod.
+- Vreme: `os.time()` za čuvanje, `workspace:GetServerTimeNow()` za ono što klijent odbrojava.
+
+## 2. Gde živi kod
+
+| Tema (nit) | Deljeno (klijent + server) | Server | Klijent |
+| --- | --- | --- | --- |
+| Osnova (T1) | `ReplicatedStorage.TillDawn.Osnova` | `ServerScriptService.TillDawn.Osnova` | – |
+| Ciklus (T4) | `ReplicatedStorage.TillDawn.Ciklus` | `ServerScriptService.TillDawn.Ciklus` | `StarterPlayerScripts.TillDawn.Ciklus` |
+| Nosenje (T5) | `ReplicatedStorage.TillDawn.Nosenje` | `ServerScriptService.TillDawn.Nosenje` | `StarterPlayerScripts.TillDawn.Nosenje` |
+| JeleSuma (T6) | `ReplicatedStorage.TillDawn.JeleSuma` | `ServerScriptService.TillDawn.JeleSuma` | `StarterPlayerScripts.TillDawn.JeleSuma` |
+| Plac (T7) | `ReplicatedStorage.TillDawn.Plac` | `ServerScriptService.TillDawn.Plac` | `StarterPlayerScripts.TillDawn.Plac` |
+| UI (T8) | `ReplicatedStorage.TillDawn.UI` | – | `StarterPlayerScripts.TillDawn.UI` |
+| Cuvari (T10) | `ReplicatedStorage.TillDawn.Cuvari` | `ServerScriptService.TillDawn.Cuvari` | `StarterPlayerScripts.TillDawn.Cuvari` |
+| Noc (T11) | – | `ServerScriptService.TillDawn.Noc` | `StarterPlayerScripts.TillDawn.Noc` |
+| Napetost (T12) | – | `ServerScriptService.TillDawn.Napetost` | `StarterPlayerScripts.TillDawn.Napetost` |
+
+Fajlovi u repou: `src/<servis>/TillDawn/<Tema>/...` (za klijenta `src/StarterPlayer/StarterPlayerScripts/TillDawn/<Tema>/`).
+Svaki novi folder dobija `init.meta.json` sa `{ "ignoreUnknownInstances": true }`.
+Folderi `TillDawn` u ReplicatedStorage, ServerScriptService i StarterPlayerScripts već postoje (T1).
+Podfoldere svojih tema pravi svaka nit sama.
+
+**Oblik svake serverske teme** (isto za sve, da se zna gde je šta):
+
+```
+ServerScriptService/TillDawn/<Tema>/
+  init.meta.json
+  <Tema>.luau            -- ModuleScript: javni API teme (funkcije + signali), ima pokreni()
+  <Tema>.server.luau     -- Script: samo require(<Tema>).pokreni()
+```
+
+`pokreni()` mora biti bezbedno zvati više puta. Druga tema koristi API ovako:
+
+```lua
+local SSS = game:GetService("ServerScriptService")
+local Ciklus = require(SSS:WaitForChild("TillDawn"):WaitForChild("Ciklus"):WaitForChild("Ciklus"))
+```
+
+Ne zovi `pokreni()` tuđe teme. Signali su `Osnova.Signal` (`:Connect`, `:Once`, `:Wait`, `:Fire`).
+Dok tuđa tema ne postoji, piši kod tako da radi bez nje (`FindFirstChild` + preskoči) ili napravi
+lažnu verziju samo u svom folderu (npr. `T8` radi na lažnim podacima).
+
+## 3. Osnova (T1, gotovo)
+
+### 3.1 `ReplicatedStorage.TillDawn.Osnova`
+
+| Modul | Šta je |
+| --- | --- |
+| `KonfigJela` | 22 vrste, 7 retkosti, pojasi dubine, čuvari po biomu |
+| `KonfigCiklusa` | trajanje dana i noći, Keep/Bound/Sell/offline brojke, autosave |
+| `Ekonomija` | čiste funkcije za pare ($/s jele i gaja, offline, cena prodaje, format) |
+| `Tipovi` | tipovi `Profil`, `ProfilPregled`, `JelaUGaju`, `KolekcijaUnos`, `Statistika`, `Faza` |
+| `ProfilSema` | novi profil, migracija, popravka loših podataka (koristi `Profili`) |
+| `Signal` | signal između modula iste strane |
+| `Provera` | provera argumenata sa klijenta |
+| `Remotes` | spisak svih remote-ova i `Remotes.dogadjaj(ime)` / `nepouzdan(ime)` / `funkcija(ime)` |
+| `ProfilKlijent` | (samo klijent) poslednji pregled profila za UI, signal `Promenjen` |
+
+**KonfigJela**
+
+- Id vrste = ime modela bez prefiksa: model `Jela_<id>` (T2), npr. `Jela_Meseceva`.
+- `KonfigJela.VRSTE[id]`: `{ id, ime (en), opis (en), retkost 1..7, zarada ($/s), biomi, pojasOd 1..3, doba "Uvek"|"Dan"|"Noc", posebnoMesto?, lavirint, maxPoServeru? }`
+- `KonfigJela.RETKOSTI[1..7]`: `{ nivo, id, ime (en), boja {r,g,b}, sansa, visina, brzinaNosenja, buka 0..1, svetlo, tesko }`
+- `KonfigJela.REDOSLED` (redosled za kolekciju), `KonfigJela.POJASI` (Ivica 400–785, Suma 785–1170, Duboko 1170–1460).
+- `KonfigJela.CUVARI` = `{ Sever = "The Listener", Zapad = "The Mourner", Jug = "The Logger", Istok = "The Foreman" }`
+- Funkcije: `vrsta(id)`, `retkost(id)`, `jeAktivna(id)`, `mozeSePodici(id, jeDan)`, `budiCuvara(id)`,
+  `cuvarZa(id, biomGdeJeNadjena?)`, `vrsteZa(biom, pojas, jeDan)`, `pojasZaDaljinu(r)`.
+- `lavirint = true` (Kristalna, Zlatna, Dijamantska) = nije aktivna dok lavirint ne dođe (odluka 14.12.).
+- `CUVAR_OD_RETKOSTI = 3`: od Retke naviše čuvar se budi kad podigneš jelu.
+- Nošenje u dvoje: brzina `min(1, brzinaNosenja + NOSENJE_U_DVOJE)`, buka `* NOSENJE_U_DVOJE_BUKA`.
+
+| id | ime u igri | retkost | $/s | biom | doba |
+| --- | --- | --- | --- | --- | --- |
+| Blatnjava | Muddy Fir | Common | 1 | svi | uvek |
+| Suva | Withered Fir | Common | 2 | svi | uvek |
+| Snezna | Snowcap Fir | Common | 3 | svi | uvek |
+| Sisarkasta | Pinecone Fir | Uncommon | 5 | Sever | uvek |
+| Ledena | Frost Fir | Uncommon | 7 | Istok | uvek |
+| Svetlucava | Flicker Fir | Uncommon | 8 | Jug | uvek |
+| Paucinasta | Cobweb Fir | Uncommon | 10 | Zapad | uvek |
+| Slatkis | Sugar Fir | Rare | 20 | svi | dan |
+| Testera | Sawtooth Fir | Rare | 25 | Jug | uvek |
+| Kristalna | Crystal Fir | Rare | 30 | Istok (lavirint) | uvek |
+| Kostana | Bone Fir | Rare | 35 | Zapad | uvek |
+| Gljivarka | Glowcap Fir | Rare | 40 | Sever | uvek |
+| Srebrna | Silver Fir | Epic | 80 | Zapad | dan |
+| Vostana | Candle Fir | Epic | 100 | Zapad | uvek |
+| Ukleta | Haunted Fir | Epic | 150 | Sever, Zapad | noć |
+| Zlatna | Golden Fir | Legendary | 300 | Istok (lavirint) | uvek |
+| Aurora | Aurora Fir | Legendary | 450 | Jug | noć |
+| Meseceva | Moon Fir | Legendary | 500 | Zapad | noć |
+| Senka | Shadow Fir | Legendary | 600 | Sever | noć |
+| Galaksija | Galaxy Fir | Mythic | 1500 | Sever | uvek |
+| Dijamantska | Diamond Fir | Mythic | 2500 | Istok (lavirint) | uvek |
+| Prastara | Elder Fir | Secret | 10000 | bilo koji, duboko | uvek, 1 po serveru |
+
+Engleska imena su predlog i menjaju se samo u `KonfigJela`. Id-jevi se ne menjaju (modeli i podaci zavise od njih).
+
+**KonfigCiklusa**: `DAN_SEKUNDI = 120`, `NOC_SEKUNDI = 360`, `SUMRAK_SEKUNDI = 15`, `ZORA_SEKUNDI = 10`,
+`POCETNI_SLOTOVI = 3`, `MAX_SLOTOVA = 40`, `KEEP_MNOZILAC = 3`, `BOUND_MNOZILAC = 1.5`,
+`PRODAJA_SEKUNDI = 300`, `OFFLINE_MAX_SEKUNDI = 8 h`, `OFFLINE_MNOZILAC = 0.5`, `AUTOSAVE_SEKUNDI = 60`.
+
+**Ekonomija**: `zaradaJele(jela, keep?)`, `zaradaGaja(gaj, keepUid?)`, `offlineZarada(gaj, sekundi)`,
+`cenaProdaje(vrstaId)`, `formatPara(n)` → `"$1.2K"`. Bound se ne množi sa Keep.
+
+### 3.2 `ServerScriptService.TillDawn.Osnova`
+
+`Osnova.server.luau` pokreće `RemotesServer` i `Profili`. Niko drugi ne menja ovu skriptu.
+
+**Profili** (podaci igrača, DataStore `TillDawn_Profili_v1`, session lock, autosave 60 s, BindToClose)
+
+| Funkcija / signal | Šta radi |
+| --- | --- |
+| `Profili.dohvati(igrac) -> Profil?` | samo čitanje; nil dok se ne učita |
+| `Profili.cekaj(igrac, maxSekundi?) -> Profil?` | čeka učitavanje |
+| `Profili.izmeni(igrac, fn(profil)) -> boolean` | **jedini** način da se profil menja (bez yield-a u fn) |
+| `Profili.dodajPare(igrac, iznos, razlog) -> boolean` | razlog npr. `"Gaj"`, `"Sell"`, `"Offline"`, `"Odbrana"` |
+| `Profili.oduzmiPare(igrac, iznos, razlog) -> boolean` | false ako nema dovoljno, ništa se ne menja |
+| `Profili.offlineSekundi(igrac) -> number` | odsutnost pre ovog ulaska (T7 plaća offline rast) |
+| `Profili.preIzlaska(fn(igrac, profil))` | sinhrono pre poslednjeg čuvanja |
+| `Profili.sacuvajSada(igrac)` | posle kupovine za Robux i sl. |
+| `Profili.Ucitan(igrac, profil)` | signal |
+| `Profili.Promenjen(igrac, profil)` | signal posle svake izmene |
+| `Profili.PareSePromenile(igrac, nove, razlika, razlog)` | signal |
+
+`Profil` (vidi `Tipovi`): `pare`, `ukupnoZaradjeno`, `brojSlotova`, `gaj[slot "1".."N"] = JelaUGaju`,
+`kolekcija[vrstaId] = {prvi, broj, bound}`, `kupljeno[dugmeId] = true`, `oprema[id] = true`,
+`opremljeno[mesto] = id`, `dubina[biom] = 0..3`, `statistika {noci, uhvacen, odbranjeno, prodato}`,
+`poslednjiIzlazak`, `prviUlazak`, `tutorijal[korak] = true`.
+`JelaUGaju = { uid, vrsta, bound, posadjena, mutacija? }`. `uid` = `HttpService:GenerateGUID(false)`.
+Nošena jela i Keep izbor **nisu** u profilu (žive samo dok traje noć/igra).
+
+Novo polje u profilu: dodaj ga u `Tipovi.Profil`, `ProfilSema.novi` i `ProfilSema.migriraj` (+ test).
+Ako menjaš značenje postojećeg polja: `ProfilSema.VERZIJA += 1` i korak migracije.
+
+**RemotesServer**
+
+| Funkcija | Šta radi |
+| --- | --- |
+| `RemotesServer.slusaj(ime, handler(igrac, ...), opcije?)` | KS događaj; ograničenje poruka, pcall, čeka profil |
+| `RemotesServer.odgovaraj(ime, handler(igrac, ...) -> ..., opcije?)` | KS RemoteFunction |
+| `RemotesServer.posalji(ime, igrac, ...)` / `posaljiSvima(ime, ...)` | SK |
+| `RemotesServer.poruka(igrac?, tekst, vrsta?, trajanje?)` | poruka na ekranu (engleski); igrac nil = svima |
+
+`opcije = { poSekundi = 8, rafal = 16, trebaProfil = true }`. Svaki KS remote ima tačno jedan handler (vlasnik).
+
+### 3.3 Atributi
+
+| Gde | Atribut | Tip | Ko piše |
+| --- | --- | --- | --- |
+| Player | `TD_Ucitan` | bool | T1 |
+| Player | `Pare` | number | T1 (i `leaderstats.Money`) |
+| Player | `TD_Plac` | number 1..8 | T7 |
+| Player | `TD_Nosi` | string? (id vrste) | T5 |
+| Player | `TD_Fenjer` | bool | T5 |
+| Player | `TD_Cucanj` | bool | T5 |
+| Player | `TD_Uhvacen` | bool (dok traje zatamnjenje) | T10 |
+| Humanoid | `BrzinaMnozilac` | number | T5 (već ga čita `KretanjeIgraca`) |
+| ReplicatedStorage.TillDawn | `Faza` | `"Dan"` / `"Noc"` | T4 (T1 stavlja početno `"Dan"`) |
+| ReplicatedStorage.TillDawn | `FazaKraj` | number (`GetServerTimeNow`) | T4 |
+| ReplicatedStorage.TillDawn | `BrojNoci` | number | T4 |
+| Model jele u šumi | `TD_Vrsta`, `TD_Uid`, `TD_Biom`, `TD_Pojas` | string/string/string/number | T6 |
+| Model jele | `TD_Nosac` | number? (UserId) | T5 |
+
+## 4. Remotes (`ReplicatedStorage.TillDawn.Remotes`, pravi T1)
+
+KS = klijent → server (server proverava sve), SK = server → klijent. URE = UnreliableRemoteEvent.
+
+| Ime | Vrsta | Smer | Argumenti | Handler piše |
+| --- | --- | --- | --- | --- |
+| `Profil_Stanje` | RE | SK | `(pregled: ProfilPregled)` | klijent: `ProfilKlijent` (T1) |
+| `Profil_Zahtev` | RF | KS | `() -> ProfilPregled?` | T1 |
+| `Poruka` | RE | SK | `(tekst, vrsta: "Info"/"Upozorenje"/"Server"/"Nagrada", trajanje?)` | klijent: T8 |
+| `Nosenje_Podigni` | RE | KS | `(jela: Model)` | T5 |
+| `Nosenje_Spusti` | RE | KS | `()` | T5 |
+| `Nosenje_Posadi` | RE | KS | `(slot: number)` | T5 (poziva `Plac.posadi`) |
+| `Nosenje_Pomozi` | RE | KS | `(jela: Model)` nošenje u dvoje | T5 |
+| `Fenjer_Stanje` | RE | KS | `(upaljen: boolean)` | T5 |
+| `Kretanje_Cucanj` | RE | KS | `(cuci: boolean)` | T5 |
+| `Plac_Kupi` | RE | KS | `(dugmeId: string)` | T7 |
+| `Plac_Odluka` | RE | KS | `(uid: string, izbor: "Keep" / "Sell")` | T7 |
+| `Plac_PitajOdluku` | RE | SK | `(uid, vrstaId, cuvar, rokSekundi)` | klijent: T8 |
+| `Plac_Prodaj` | RE | KS | `(uid: string)` Peddler | T7 |
+| `Oprema_Opremi` | RE | KS | `(opremaId: string)` | T7 |
+| `Cuvar_Smer` | URE | SK | `(cuvar: string, ugaoStepeni: number?)` nil = nema | klijent: T8 (šalju T10/T11) |
+| `Hvatanje` | RE | SK | `(cuvar: string)` | klijent: T8 (šalje T10) |
+| `Napetost_Nivo` | URE | SK | `(nivo: 0..1)` | klijent: T12 |
+
+Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom commit-u.
+
+## 5. Ugovori tema talasa 2–4 (prave ih navedene niti)
+
+### T4 Ciklus – `ServerScriptService.TillDawn.Ciklus.Ciklus`
+- `Ciklus.faza() -> "Dan" | "Noc"`, `Ciklus.jeDan() -> boolean`, `Ciklus.preostalo() -> sekundi`, `Ciklus.brojNoci() -> number`
+- Signali: `Ciklus.Sumrak()` (SUMRAK_SEKUNDI pre noći), `Ciklus.Noc(brojNoci)`, `Ciklus.PredZoru()` (ZORA_SEKUNDI pre kraja),
+  `Ciklus.Zora(brojNoci)` (noć je gotova: **prvo** se okida Zora, T11 tu dodeljuje Bound, pa tek onda počinje dan), `Ciklus.Dan()`.
+- Piše atribute `Faza`, `FazaKraj`, `BrojNoci` na `ReplicatedStorage.TillDawn`. Klijent čita atribute (nema remote-a).
+- Samo za Studio: `Ciklus.preskoci()` (odmah sledeća faza) za probe.
+
+### T5 Nosenje – `ServerScriptService.TillDawn.Nosenje.Nosenje`
+- `Nosenje.nosi(igrac) -> Model?`, `Nosenje.nosioci(jela) -> { Player }`
+- `Nosenje.ispusti(igrac, razlog: "Spustio" | "Uhvacen" | "Izasao" | "Zora")` (T10 zove pri hvatanju)
+- `Nosenje.buka(igrac) -> 0..1` (koraci + jela + čučanj; T10 Listener), `Nosenje.fenjer(igrac) -> 0..1` jačina svetla (T10/T11)
+- Signali: `Nosenje.Podignuta(igrac, jela, vrstaId)` (T10 budi čuvara ako `KonfigJela.budiCuvara`), `Nosenje.Ispustena(igrac, jela, razlog)`,
+  `Nosenje.Posadjena(igrac, jelaUGaju, slot)`
+- Provera na serveru: igrač blizu jele (`Provera.blizu`), `KonfigJela.mozeSePodici(id, Ciklus.jeDan())`, jela nije već nošena.
+
+### T6 JeleSuma – `ServerScriptService.TillDawn.JeleSuma.JeleSuma`
+- Jele u šumi su Model-i `Jela_<id>` u `workspace.TillDawn_Jele` sa atributima `TD_Vrsta`, `TD_Uid`, `TD_Biom`, `TD_Pojas`.
+- `JeleSuma.vrati(jela: Model)` (izgubljena jela se pojavi na novom mestu u svom biomu), `JeleSuma.ukloni(jela)` (posađena/prodata)
+- `JeleSuma.biomJele(jela) -> string?`
+- Signali: `JeleSuma.Pojavila(jela)`, `JeleSuma.Nestala(jela)`
+- Spawn: `KonfigJela.vrsteZa(biom, pojas, jeDan)`, `retkost.sansa`, `maxPoServeru`. Prvo samo Sever.
+
+### T7 Plac – `ServerScriptService.TillDawn.Plac.Plac`
+- `Plac.placIgraca(igrac) -> Model?` (Plac_1..8), `Plac.vlasnik(plac) -> Player?`
+- `Plac.posadi(igrac, vrstaId, slot?) -> JelaUGaju?` (upis u gaj + kolekciju preko `Profili.izmeni`)
+- `Plac.ukloni(igrac, uid) -> JelaUGaju?` (čuvar uzeo jelu; vraća je T11 ako je igrači otmu)
+- `Plac.vrati(igrac, jela: JelaUGaju) -> boolean`, `Plac.postaviBound(igrac, uid)`
+- `Plac.jeKeep(igrac, uid) -> boolean`, `Plac.najredjaNezasticena(igrac) -> JelaUGaju?` (za T11)
+- `Plac.zaradaPoSekundi(igrac) -> number` (koristi `Ekonomija.zaradaGaja` + Keep)
+- Signali: `Plac.Dodeljen(igrac, plac)`, `Plac.Kupljeno(igrac, dugmeId)`, `Plac.Odluka(igrac, uid, "Keep" | "Sell")`
+- Plaća offline rast pri ulasku: `Ekonomija.offlineZarada(profil.gaj, Profili.offlineSekundi(igrac))`.
+- Id-jevi dugmića i opreme (engleski PascalCase, npr. `Fence`, `GroveSlot`, `QuietBoots`) su ključevi u `profil.kupljeno` / `profil.oprema`.
+
+### T8 UI – klijent, `StarterPlayerScripts.TillDawn.UI`
+- Čita: `ProfilKlijent`, atribute `Pare`, `Faza`, `FazaKraj`, `TD_Nosi`, `TD_Fenjer`; remote-ove `Poruka`, `Plac_PitajOdluku`, `Cuvar_Smer`, `Hvatanje`.
+- Šalje: `Nosenje_*`, `Fenjer_Stanje`, `Kretanje_Cucanj`, `Plac_*`, `Oprema_Opremi` (samo zahtevi; server odlučuje).
+- Deljeni modul `ReplicatedStorage.TillDawn.UI.UIDogadjaji` (T8): `UIDogadjaji.Grab/Crouch/Lantern` signali za dugmad na telefonu, da ih T5 sluša na klijentu.
+
+### T10 Cuvari – `ServerScriptService.TillDawn.Cuvari.Cuvari`
+- `Cuvari.probudi(cuvarIme, meta: { igrac: Player, jela: Model?, uid: string?, cilj: "Nosac" | "Gaj" })`
+- `Cuvari.smiri(cuvarIme, meta)` (zora, jela prodata), `Cuvari.aktivni() -> { CuvarStanje }`
+- `Cuvari.cuje(pozicija, glasnoca, izvor)` (za druge zvuke: zvono, kamen), `Cuvari.vidiSvetlo(pozicija, jacina)`
+- Signali: `Cuvari.Uhvatio(igrac, cuvarIme)` (pa `Nosenje.ispusti(igrac, "Uhvacen")`, `Hvatanje` remote, buđenje u bazi),
+  `Cuvari.UzeoJelu(cuvarIme, igracVlasnik, uid)`, `Cuvari.IspustioJelu(cuvarIme, uid)`
+- Model čuvara: `ServerStorage.TillDawn.Cuvari.<Ime bez razmaka>` (npr. `TheListener`, T3 model).
+
+### T11 Noc – `ServerScriptService.TillDawn.Noc.Noc`
+- `Noc.meta(igrac) -> uid?` (koju jelu napadaju), `Noc.najredjaNaServeru() -> (Player?, uid?)`
+- Signali: `Noc.Bound(igrac, uid)`, `Noc.Opsada(igrac, cuvarIme)`, `Noc.Odbranjeno(igrac, uid, pomagaci: { Player })`
+
+### T12 Napetost – `ServerScriptService.TillDawn.Napetost.Napetost`
+- `Napetost.dodaj(igrac, iznos, razlog)`, `Napetost.nivo(igrac) -> 0..1`, `Napetost.tisina(igrac, sekundi)`
+- Šalje `Napetost_Nivo` klijentu. Mild granice: bez jump scare-a, bez krvi.
+
+## 6. Testovi
+
+- Čisti moduli Osnove: `python3 testovi/pokreni.py <putanja do luau>` (luau CLI sa github.com/luau-lang/luau/releases).
+  Proverava tipove (`luau-analyze`) i pokreće `testovi/osnova.spec.luau`.
+- Ako tvoja tema ima čiste funkcije (bez `game`), stavi ih u poseban modul i dodaj svoj `testovi/<tema>.spec.luau`.
+- Čuvanje u Studiju: Game Settings → Security → Enable Studio Access to API Services, pa Play, promeni pare, Stop, Play.
+
+## 7. Otvorena pitanja (za Nikolu / T13)
+
+- Istočne Retka/Legendarna/Mitska jela su u lavirintu (`lavirint = true`), pa Istok sada ima samo Frost Fir i obične.
+  Ako Istok treba više pre lavirinta, neku od njih prebacujemo na padinu rudnika.
+- Engleska imena jela su predlog (Flicker Fir umesto „jelka sa lampicama”, jer nema novogodišnjih ukrasa).
+- Brojke za Sell (300 s zarade) i offline (50%, do 8 h) su početne; balans T13.
