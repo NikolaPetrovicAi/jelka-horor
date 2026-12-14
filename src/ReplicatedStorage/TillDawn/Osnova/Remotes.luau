@@ -1,0 +1,88 @@
+--!strict
+--[[
+	REMOTES  (ModuleScript "Remotes" u ReplicatedStorage.TillDawn.Osnova) — spisak svih mrežnih poruka
+
+	JEDINO mesto gde se dodaje novi remote. Server (ServerScriptService.TillDawn.Osnova.RemotesServer)
+	ih pravi pri pokretanju u folderu ReplicatedStorage.TillDawn.Remotes. Klijent ih uzima sa
+	Remotes.dohvati(ime) (čeka da se pojave).
+
+	Smer: "KS" = klijent -> server (server MORA da proveri sve argumente, vidi Provera),
+	      "SK" = server -> klijent.
+	Vrsta: "RE" = RemoteEvent, "URE" = UnreliableRemoteEvent (česte, nebitne ako se izgube), "RF" = RemoteFunction (samo KS).
+	Vlasnik = nit koja piše handler (server za KS, klijent za SK). Detalji: docs/API_UGOVOR.md.
+
+	Nova nit treba novi remote? Dodaj red ovde u istom commit-u gde ga koristi i upiši ga u API_UGOVOR.md.
+]]
+
+export type Opis = { vrsta: "RE" | "URE" | "RF", smer: "KS" | "SK", vlasnik: string, argumenti: string }
+
+local LISTA: { [string]: Opis } = {
+	-------------------------------------------------- T1 Osnova
+	Profil_Stanje = { vrsta = "RE", smer = "SK", vlasnik = "T1", argumenti = "(pregled: Tipovi.ProfilPregled)" },
+	Profil_Zahtev = { vrsta = "RF", smer = "KS", vlasnik = "T1", argumenti = "() -> Tipovi.ProfilPregled?" },
+	Poruka = { vrsta = "RE", smer = "SK", vlasnik = "T8", argumenti = "(tekst: string, vrsta: VrstaPoruke, trajanje: number?)" },
+
+	-------------------------------------------------- T5 Nosenje
+	Nosenje_Podigni = { vrsta = "RE", smer = "KS", vlasnik = "T5", argumenti = "(jela: Model)" },
+	Nosenje_Spusti = { vrsta = "RE", smer = "KS", vlasnik = "T5", argumenti = "()" },
+	Nosenje_Posadi = { vrsta = "RE", smer = "KS", vlasnik = "T5", argumenti = "(slot: number)" },
+	Nosenje_Pomozi = { vrsta = "RE", smer = "KS", vlasnik = "T5", argumenti = "(jela: Model)" },
+	Fenjer_Stanje = { vrsta = "RE", smer = "KS", vlasnik = "T5", argumenti = "(upaljen: boolean)" },
+	Kretanje_Cucanj = { vrsta = "RE", smer = "KS", vlasnik = "T5", argumenti = "(cuci: boolean)" },
+
+	-------------------------------------------------- T7 Plac
+	Plac_Kupi = { vrsta = "RE", smer = "KS", vlasnik = "T7", argumenti = "(dugmeId: string)" },
+	Plac_Odluka = { vrsta = "RE", smer = "KS", vlasnik = "T7", argumenti = "(uid: string, izbor: \"Keep\" | \"Sell\")" },
+	Plac_PitajOdluku = {
+		vrsta = "RE",
+		smer = "SK",
+		vlasnik = "T8",
+		argumenti = "(uid: string, vrstaId: string, cuvar: string, rokSekundi: number)",
+	},
+	Plac_Prodaj = { vrsta = "RE", smer = "KS", vlasnik = "T7", argumenti = "(uid: string)" },
+	Oprema_Opremi = { vrsta = "RE", smer = "KS", vlasnik = "T7", argumenti = "(opremaId: string)" },
+
+	-------------------------------------------------- T10 Cuvari / T11 Noc / T12 Napetost (server -> klijent)
+	Cuvar_Smer = { vrsta = "URE", smer = "SK", vlasnik = "T8", argumenti = "(cuvar: string, ugaoStepeni: number?)" },
+	Hvatanje = { vrsta = "RE", smer = "SK", vlasnik = "T8", argumenti = "(cuvar: string)" },
+	Napetost_Nivo = { vrsta = "URE", smer = "SK", vlasnik = "T12", argumenti = "(nivo: number)" },
+}
+
+local Remotes = {}
+
+Remotes.LISTA = table.freeze(LISTA)
+Remotes.IME_FOLDERA = "Remotes" -- ReplicatedStorage.TillDawn.Remotes
+Remotes.VRSTE_PORUKA = table.freeze({ "Info", "Upozorenje", "Server", "Nagrada" })
+
+local KLASA = { RE = "RemoteEvent", URE = "UnreliableRemoteEvent", RF = "RemoteFunction" }
+
+function Remotes.klasa(ime: string): string
+	local o = LISTA[ime]
+	assert(o, "Remotes: nepoznat remote " .. ime)
+	return KLASA[o.vrsta]
+end
+
+local function folder(): Instance
+	local td = script.Parent.Parent -- ReplicatedStorage.TillDawn
+	return td:WaitForChild(Remotes.IME_FOLDERA)
+end
+
+-- Klijent i server: vraća instancu (na klijentu čeka dok je server ne napravi).
+function Remotes.dohvati(ime: string): Instance
+	assert(LISTA[ime], "Remotes: nepoznat remote " .. ime .. " (dodaj ga u Remotes.LISTA)")
+	return folder():WaitForChild(ime)
+end
+
+function Remotes.dogadjaj(ime: string): RemoteEvent
+	return Remotes.dohvati(ime) :: RemoteEvent
+end
+
+function Remotes.nepouzdan(ime: string): UnreliableRemoteEvent
+	return Remotes.dohvati(ime) :: UnreliableRemoteEvent
+end
+
+function Remotes.funkcija(ime: string): RemoteFunction
+	return Remotes.dohvati(ime) :: RemoteFunction
+end
+
+return table.freeze(Remotes)
