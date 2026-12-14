@@ -210,7 +210,16 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Signali: `Ciklus.Sumrak()` (SUMRAK_SEKUNDI pre noći), `Ciklus.Noc(brojNoci)`, `Ciklus.PredZoru()` (ZORA_SEKUNDI pre kraja),
   `Ciklus.Zora(brojNoci)` (noć je gotova: **prvo** se okida Zora, T11 tu dodeljuje Bound, pa tek onda počinje dan), `Ciklus.Dan()`.
 - Piše atribute `Faza`, `FazaKraj`, `BrojNoci` na `ReplicatedStorage.TillDawn`. Klijent čita atribute (nema remote-a).
-- Samo za Studio: `Ciklus.preskoci()` (odmah sledeća faza) za probe.
+- Samo za Studio: `Ciklus.preskoci()` (odmah sledeća faza) za probe. U toku Play iz Studija može i atribut
+  `Ciklus_Preskoci = true` na `ReplicatedStorage.TillDawn` (server ga vraća na false).
+- **(T4, gotovo)** Fajlovi: server `ServerScriptService/TillDawn/Ciklus/{Ciklus.luau, Pokreni.server.luau}`,
+  deljeno `ReplicatedStorage/TillDawn/Ciklus/{CiklusLogika, SvetloFaze, CiklusKlijent}`,
+  klijent `StarterPlayerScripts/TillDawn/Ciklus/Svetlo.client.luau`. Testovi: `python3 testovi/ciklus.py <luau>`.
+- Klijent (T8 i ostali): `ReplicatedStorage.TillDawn.Ciklus.CiklusKlijent`: `faza()`, `jeDan()`, `preostalo()`, `brojNoci()`,
+  `tekstTajmera()` (`"Night falls in 1:35"` / `"Dawn in 4:12"`), `formatVreme(s)`, signal `Promenjena(faza, brojNoci)`.
+- Svetlo i magla se menjaju **na klijentu** (`Svetlo.client.luau`, preseti Dan/Sumrak/Noc/Zora u `SvetloFaze`).
+  Ko privremeno hoće svoje svetlo (Studio probe, ProbaSenke „Daylight”): `Lighting:SetAttribute("Ciklus_Pauza", true)`,
+  posle `false`. Server ne menja `Lighting`, pa server ne zna koliko je svetlo; T10/T11 koriste `Ciklus.faza()`.
 
 ### T5 Nosenje – `ServerScriptService.TillDawn.Nosenje.Nosenje`
 - `Nosenje.nosi(igrac) -> Model?`, `Nosenje.nosioci(jela) -> { Player }`
