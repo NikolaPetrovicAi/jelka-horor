@@ -1,0 +1,158 @@
+--!strict
+--[[
+	HUD  (ModuleScript u StarterPlayerScripts.TillDawn.UI)
+
+	Gore levo: pare (atribut igrača "Pare", lagano odbrojavanje) + zarada gaja "+$12/s" (iz pregleda profila).
+	Gore u sredini: "Night falls in 1:23" / "Dawn in 4:10" + "Night 3" (atributi Faza, FazaKraj, BrojNoci
+	na ReplicatedStorage.TillDawn, piše T4). U sumraku tekst postaje narandžast i pulsira.
+	Dok T4 ne postoji (nema FazaKraj), tajmer je sakriven (Demo ga u Studiju puni lažnim vremenom).
+]]
+
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local TD = RS:WaitForChild("TillDawn")
+local Osnova = TD:WaitForChild("Osnova")
+local Ekonomija = require(Osnova:WaitForChild("Ekonomija"))
+local KonfigCiklusa = require(Osnova:WaitForChild("KonfigCiklusa"))
+local UIFormat = require(TD:WaitForChild("UI"):WaitForChild("UIFormat"))
+
+local Stil = require(script.Parent:WaitForChild("Stil"))
+local Stanje = require(script.Parent:WaitForChild("Stanje"))
+
+local B = Stil.BOJE
+local LP = Players.LocalPlayer
+
+local M = {}
+
+function M.pokreni(gui: ScreenGui)
+	------------------------------------------------------------------ pare (gore levo)
+	local pare = Stil.ploca({
+		Name = "Pare",
+		Position = UDim2.fromOffset(12, 10),
+		Size = UDim2.fromOffset(170, 58),
+	}, gui)
+	Stil.dodajSkalu(pare)
+	local iznos = Stil.tekst({
+		Name = "Iznos",
+		Position = UDim2.fromOffset(12, 4),
+		Size = UDim2.new(1, -20, 0, 32),
+		FontFace = Stil.FONT_JAK,
+		TextSize = 28,
+		TextColor3 = B.pare,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Text = "$0",
+	}, pare)
+	local poSek = Stil.tekst({
+		Name = "PoSekundi",
+		Position = UDim2.fromOffset(12, 34),
+		Size = UDim2.new(1, -20, 0, 18),
+		TextSize = 16,
+		TextColor3 = B.tekstSlab,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		Text = "",
+	}, pare)
+
+	local prikazano = 0
+	local cilj = 0
+	local function citajPare()
+		local p = LP:GetAttribute("Pare")
+		cilj = if type(p) == "number" then p else 0
+	end
+	citajPare()
+	prikazano = cilj
+	LP:GetAttributeChangedSignal("Pare"):Connect(citajPare)
+
+	local function osveziZaradu()
+		local p = Stanje.pregled()
+		if not p then
+			poSek.Text = ""
+			return
+		end
+		local z = Ekonomija.zaradaGaja(p.gaj)
+		poSek.Text = if z > 0 then UIFormat.poSekundi(z, Ekonomija.formatPara) else "Your grove is empty"
+	end
+	Stanje.Promenjen:Connect(osveziZaradu)
+	osveziZaradu()
+
+	------------------------------------------------------------------ faza (gore u sredini)
+	local faza = Stil.ploca({
+		Name = "Faza",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 10),
+		Size = UDim2.fromOffset(250, 52),
+		Visible = false,
+	}, gui)
+	Stil.dodajSkalu(faza)
+	local fazaTekst = Stil.tekst({
+		Name = "Tekst",
+		Position = UDim2.fromOffset(0, 3),
+		Size = UDim2.new(1, 0, 0, 28),
+		FontFace = Stil.FONT_NASLOV,
+		TextSize = 24,
+		Text = "",
+	}, faza)
+	local nocTekst = Stil.tekst({
+		Name = "Noc",
+		Position = UDim2.fromOffset(0, 30),
+		Size = UDim2.new(1, 0, 0, 16),
+		TextSize = 14,
+		TextColor3 = B.tekstSlab,
+		Text = "",
+	}, faza)
+	local fazaIvica = faza:FindFirstChildOfClass("UIStroke") :: UIStroke
+
+	local proslo = 0
+	local zadnjiTekstPara = ""
+	RunService.RenderStepped:Connect(function(dt)
+		-- pare: brzo ali glatko do cilja
+		if prikazano ~= cilj then
+			local razlika = cilj - prikazano
+			if math.abs(razlika) < 1 then
+				prikazano = cilj
+			else
+				prikazano += razlika * math.min(1, dt * 8)
+			end
+			local t = Ekonomija.formatPara(prikazano)
+			if t ~= zadnjiTekstPara then
+				zadnjiTekstPara = t
+				iznos.Text = t
+			end
+		end
+
+		proslo += dt
+		if proslo < 0.1 then
+			return
+		end
+		proslo = 0
+		local f = TD:GetAttribute("Faza")
+		local kraj = TD:GetAttribute("FazaKraj")
+		if type(f) ~= "string" or type(kraj) ~= "number" then
+			faza.Visible = false
+			return
+		end
+		faza.Visible = true
+		local preostalo = math.max(0, kraj - workspace:GetServerTimeNow())
+		local tekst, st = UIFormat.faza(f, preostalo, KonfigCiklusa.SUMRAK_SEKUNDI, KonfigCiklusa.ZORA_SEKUNDI)
+		fazaTekst.Text = tekst
+		local boja = if st == "Dan" then B.dan elseif st == "Sumrak" then B.sumrak elseif st == "Noc" then B.noc else B.fenjer
+		fazaTekst.TextColor3 = boja
+		fazaIvica.Color = if st == "Sumrak" then B.sumrak else B.ivica
+		if st == "Sumrak" then
+			fazaIvica.Transparency = 0.5 - 0.45 * math.abs(math.sin(os.clock() * 4))
+		else
+			fazaIvica.Transparency = 0.2
+		end
+		local n = TD:GetAttribute("BrojNoci")
+		if f == "Noc" and type(n) == "number" and n > 0 then
+			nocTekst.Text = "Night " .. tostring(n) .. " · keep them alive till dawn"
+		elseif f == "Noc" then
+			nocTekst.Text = "Keep them alive till dawn"
+		else
+			nocTekst.Text = "Build and scout while it's light"
+		end
+	end)
+end
+
+return M

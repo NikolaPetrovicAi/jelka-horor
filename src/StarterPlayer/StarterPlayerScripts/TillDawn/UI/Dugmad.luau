@@ -1,0 +1,261 @@
+--!strict
+--[[
+	DUGMAD  (ModuleScript u StarterPlayerScripts.TillDawn.UI) — Grab / Crouch / Lantern NA TELEFONU
+
+	Tri okrugla dugmeta u luku oko dugmeta za skok (Roblox JumpButton), tako da ne pokrivaju
+	dugme "Run" (KretanjeIgraca). Raspored se računa iz STVARNOG položaja tih dugmadi.
+	Dugmad samo okidaju UIDogadjaji signale; T5 Nosenje (klijent) ih sluša i šalje remote serveru.
+	Tastatura i gamepad (E/G/C/F, X/B/R3/Y) i ProximityPrompt "Pick up" su T5-ovi, ovde se NE vezuju.
+
+	Grab: vidi se samo dok nosiš jelu (atribut TD_Nosi): "Drop" (T5 na tvom placu radi Plant).
+	      Podizanje ide preko T5 prompta "Pick up" (na telefonu ima svoje dugme).
+	Crouch / Lantern: stanje iz atributa TD_Cucanj / TD_Fenjer (piše server preko T5).
+	Dole u sredini piše šta nosiš ("Carrying Moon Fir").
+]]
+
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
+
+local TD = RS:WaitForChild("TillDawn")
+local KonfigJela = require(TD:WaitForChild("Osnova"):WaitForChild("KonfigJela"))
+local UIDogadjaji = require(TD:WaitForChild("UI"):WaitForChild("UIDogadjaji"))
+local Stil = require(script.Parent:WaitForChild("Stil"))
+
+local B = Stil.BOJE
+local LP = Players.LocalPlayer
+
+local M = {}
+
+------------------------------------------------------------------ stanje
+local cuciLokalno = false
+local fenjerLokalno = false
+local dodir = UIS.TouchEnabled and not UIS.KeyboardEnabled
+
+local function nosi(): string?
+	local n = LP:GetAttribute("TD_Nosi")
+	return if type(n) == "string" and n ~= "" then n else nil
+end
+
+local function cuci(): boolean
+	local a = LP:GetAttribute("TD_Cucanj")
+	return if type(a) == "boolean" then a elseif TD:FindFirstChild("Nosenje") then false else cuciLokalno
+end
+
+local function fenjer(): boolean
+	local a = LP:GetAttribute("TD_Fenjer")
+	return if type(a) == "boolean" then a elseif TD:FindFirstChild("Nosenje") then false else fenjerLokalno
+end
+
+------------------------------------------------------------------ akcije dugmadi (T5 sluša signale; nil atribut uz T5 = isključeno)
+local function akcijaGrab()
+	if nosi() then
+		UIDogadjaji.Grab:Fire(nil)
+	end
+end
+
+local function akcijaCrouch()
+	local novo = not cuci()
+	cuciLokalno = novo
+	UIDogadjaji.Crouch:Fire(novo)
+end
+
+local function akcijaLantern()
+	local novo = not fenjer()
+	fenjerLokalno = novo
+	UIDogadjaji.Lantern:Fire(novo)
+end
+
+------------------------------------------------------------------ raspored dugmadi na telefonu
+type Pravougaonik = { x: number, y: number, w: number, h: number }
+
+local function seku(a: Pravougaonik, b: Pravougaonik): boolean
+	return a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h
+end
+
+-- AbsolutePosition je u prostoru svog ScreenGui-ja; prevodimo sve u ceo ekran (0,0 = gornji levi ugao),
+-- jer naš TillDawn_Dugmad ima IgnoreGuiInset = true.
+local function pomak(o: Instance): Vector2
+	local sg = o:FindFirstAncestorOfClass("ScreenGui")
+	if not sg or sg.IgnoreGuiInset or sg.ScreenInsets == Enum.ScreenInsets.None then
+		return Vector2.zero
+	end
+	local gore = GuiService:GetGuiInset()
+	return gore
+end
+
+local function dugmeSkoka(): (Vector2, number)
+	local pg = LP:FindFirstChildOfClass("PlayerGui")
+	local tg = pg and pg:FindFirstChild("TouchGui")
+	local skok = tg and tg:FindFirstChild("JumpButton", true) :: GuiObject?
+	local kamera = workspace.CurrentCamera
+	local ekran = if kamera then kamera.ViewportSize else Vector2.new(800, 400)
+	if skok and skok.AbsoluteSize.X > 0 then
+		return skok.AbsolutePosition + pomak(skok) + skok.AbsoluteSize / 2, skok.AbsoluteSize.X
+	end
+	-- isto kao Roblox TouchJump: mali ekran 70 px, veliki 120 px
+	if math.min(ekran.X, ekran.Y) <= 500 then
+		return Vector2.new(ekran.X - 95 + 35, ekran.Y - 90 + 35), 70
+	end
+	return Vector2.new(ekran.X - 170 + 60, ekran.Y - 210 + 60), 120
+end
+
+-- Pravougaonici tuđih dugmadi na dodir (npr. "Run" iz KretanjeIgraca preko ContextActionService)
+local function zauzeto(): { Pravougaonik }
+	local lista: { Pravougaonik } = {}
+	local pg = LP:FindFirstChildOfClass("PlayerGui")
+	local cag = pg and pg:FindFirstChild("ContextActionGui")
+	if cag then
+		for _, o in cag:GetDescendants() do
+			if o:IsA("ImageButton") and o.Visible and o.AbsoluteSize.X > 0 then
+				local p, s = o.AbsolutePosition + pomak(o), o.AbsoluteSize
+				table.insert(lista, { x = p.X, y = p.Y, w = s.X, h = s.Y })
+			end
+		end
+	end
+	return lista
+end
+
+------------------------------------------------------------------
+function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
+	-- dugmad na dodir: poseban ScreenGui BEZ UIScale (pozicije su pravi pikseli, kao JumpButton)
+	local function okruglo(ime: string, tekst: string): TextButton
+		local b = Stil.dugme({
+			Name = ime,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Text = tekst,
+			TextSize = 16,
+			Visible = false,
+			BackgroundColor3 = B.pozadina,
+			BackgroundTransparency = 0.35,
+		}, guiDugmad)
+		local uc = b:FindFirstChildOfClass("UICorner")
+		if uc then
+			uc.CornerRadius = UDim.new(1, 0)
+		end
+		return b
+	end
+	local dGrab = okruglo("Grab", "Grab")
+	local dCrouch = okruglo("Crouch", "Crouch")
+	local dLantern = okruglo("Lantern", "Lantern")
+	dGrab.Activated:Connect(akcijaGrab)
+	dCrouch.Activated:Connect(akcijaCrouch)
+	dLantern.Activated:Connect(akcijaLantern)
+
+	local function rasporedi()
+		local centar, j = dugmeSkoka()
+		local kamera = workspace.CurrentCamera
+		local ekran = if kamera then kamera.ViewportSize else Vector2.new(800, 400)
+		local zauz = zauzeto()
+		table.insert(zauz, { x = centar.X - j / 2, y = centar.Y - j / 2, w = j, h = j })
+		-- kandidati: (ugao u stepenima, 180 = levo, 90 = gore; poluprečnik u j), redom po želji
+		local kandidati = {
+			{ 180, 1.3 }, { 135, 1.3 }, { 90, 1.3 }, { 157, 1.3 }, { 112, 1.3 },
+			{ 180, 2.25 }, { 150, 2.2 }, { 120, 2.2 }, { 90, 2.2 }, { 200, 1.6 },
+		}
+		local dugmad = { { dGrab, 0.95 }, { dCrouch, 0.78 }, { dLantern, 0.78 } }
+		local iskorisceno: { [number]: boolean } = {}
+		for _, par in dugmad do
+			local d: TextButton, faktor: number = par[1] :: TextButton, par[2] :: number
+			local vel = math.floor(j * faktor)
+			local izabran: Vector2? = nil
+			for i, k in kandidati do
+				if not iskorisceno[i] then
+					local a = math.rad(k[1])
+					local p = centar + Vector2.new(math.cos(a), -math.sin(a)) * j * k[2]
+					local r = { x = p.X - vel / 2, y = p.Y - vel / 2, w = vel, h = vel }
+					local naEkranu = r.x >= 4 and r.y >= 4 and r.x + r.w <= ekran.X - 4 and r.y + r.h <= ekran.Y - 4
+					local slobodno = naEkranu
+					if slobodno then
+						for _, z in zauz do
+							if seku(r, z) then
+								slobodno = false
+								break
+							end
+						end
+					end
+					if slobodno then
+						iskorisceno[i] = true
+						izabran = p
+						table.insert(zauz, r)
+						break
+					end
+				end
+			end
+			local p = izabran or (centar + Vector2.new(-j * 1.3, 0))
+			d.Size = UDim2.fromOffset(vel, vel)
+			d.Position = UDim2.fromOffset(p.X, p.Y)
+			d.TextSize = math.clamp(math.floor(vel * 0.24), 11, 22)
+		end
+	end
+
+	------------------------------------------------------------------ "Carrying ..." dole u sredini
+	local nosiTraka = Stil.ploca({
+		Name = "Nosi",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -62),
+		Size = UDim2.fromOffset(260, 30),
+		Visible = false,
+	}, gui)
+	Stil.dodajSkalu(nosiTraka)
+	local nosiTekst = Stil.tekst({ Size = UDim2.fromScale(1, 1), TextSize = 16 }, nosiTraka)
+
+	------------------------------------------------------------------ osvežavanje
+	local function osvezi()
+		local n = nosi()
+		-- traka "Carrying"
+		if n then
+			local v = KonfigJela.vrsta(n)
+			nosiTraka.Visible = true
+			local pomaze = LP:GetAttribute("TD_Pomaze") == true
+			nosiTekst.Text = (if pomaze then "Helping carry " else "Carrying ") .. (if v then v.ime else "a fir")
+				.. (if dodir then "" elseif pomaze then "  ·  [G] Let go" else "  ·  [G] Drop  ·  [E] Plant at home")
+		else
+			nosiTraka.Visible = false
+		end
+		-- dugmad na dodir
+		dGrab.Visible = dodir and n ~= nil
+		dGrab.Text = if LP:GetAttribute("TD_Pomaze") == true then "Let go" else "Drop"
+		dCrouch.Visible = dodir
+		dCrouch.Text = if cuci() then "Stand" else "Crouch"
+		dLantern.Visible = dodir
+		local f = fenjer()
+		dLantern.Text = "Lantern"
+		dLantern.TextColor3 = if f then B.fenjer else B.tekstSlab
+		local iv = dLantern:FindFirstChildOfClass("UIStroke")
+		if iv then
+			iv.Color = if f then B.fenjer else B.ivica
+		end
+	end
+
+	local function tipUnosa(t: Enum.UserInputType)
+		if t == Enum.UserInputType.Touch then
+			dodir = true
+		elseif t.Name:sub(1, 7) == "Gamepad" or t == Enum.UserInputType.Keyboard or t.Name:sub(1, 5) == "Mouse" then
+			dodir = false
+		end
+	end
+	tipUnosa(UIS:GetLastInputType())
+	UIS.LastInputTypeChanged:Connect(function(t)
+		tipUnosa(t)
+		osvezi()
+	end)
+	for _, ime in { "TD_Nosi", "TD_Pomaze", "TD_Cucanj", "TD_Fenjer" } do
+		LP:GetAttributeChangedSignal(ime):Connect(osvezi)
+	end
+
+	local tRaspored = 0
+	RunService.Heartbeat:Connect(function(dt)
+		tRaspored += dt
+		if dodir and tRaspored >= 1 then
+			tRaspored = 0
+			rasporedi()
+		end
+	end)
+	rasporedi()
+	osvezi()
+end
+
+return M
