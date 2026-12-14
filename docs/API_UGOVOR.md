@@ -202,7 +202,7 @@ KS = klijent → server (server proverava sve), SK = server → klijent. URE = U
 | `Plac_PitajOdluku` | RE | SK | `(uid, vrstaId, cuvar, rokSekundi)` | klijent: T8 |
 | `Plac_Prodaj` | RE | KS | `(uid: string)` Peddler | T7 |
 | `Oprema_Opremi` | RE | KS | `(opremaId: string)` | T7 |
-| `Cuvar_Smer` | URE | SK | `(cuvar: string, ugaoStepeni: number?)` nil = nema | klijent: T8 (šalju T10/T11) |
+| `Cuvar_Smer` | URE | SK | `(cuvar: string, ugaoStepeni: number?)` nil = nema; **svetski** ugao igrač→čuvar, 0 = sever (−Z), 90 = istok (+X): `UI.Kompas.svetskiUgao(igracPoz, cuvarPoz)` | klijent: T8 (šalju T10/T11) |
 | `Hvatanje` | RE | SK | `(cuvar: string)` | klijent: T8 (šalje T10) |
 | `Napetost_Nivo` | URE | SK | `(nivo: 0..1)` | klijent: T12 |
 
@@ -279,10 +279,23 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Plaća offline rast pri ulasku: `Ekonomija.offlineZarada(profil.gaj, Profili.offlineSekundi(igrac))`.
 - Id-jevi dugmića i opreme (engleski PascalCase, npr. `Fence`, `GroveSlot`, `QuietBoots`) su ključevi u `profil.kupljeno` / `profil.oprema`.
 
-### T8 UI – klijent, `StarterPlayerScripts.TillDawn.UI`
-- Čita: `ProfilKlijent`, atribute `Pare`, `Faza`, `FazaKraj`, `TD_Nosi`, `TD_Fenjer`; remote-ove `Poruka`, `Plac_PitajOdluku`, `Cuvar_Smer`, `Hvatanje`.
-- Šalje: `Nosenje_*`, `Fenjer_Stanje`, `Kretanje_Cucanj`, `Plac_*`, `Oprema_Opremi` (samo zahtevi; server odlučuje).
-- Deljeni modul `ReplicatedStorage.TillDawn.UI.UIDogadjaji` (T8): `UIDogadjaji.Grab/Crouch/Lantern` signali za dugmad na telefonu, da ih T5 sluša na klijentu.
+### T8 UI – klijent, `StarterPlayerScripts.TillDawn.UI` **(T8, gotovo)**
+- Fajlovi: klijent `StarterPlayerScripts/TillDawn/UI/` (`Pokreni.client.luau` + moduli Hud, Poruke, KompasPrikaz, Kolekcija,
+  Dugmad, KeepSell, Hvatanje, Stil, Stanje, Demo); deljeno `ReplicatedStorage/TillDawn/UI/{UIDogadjaji, Kompas, UIFormat}`.
+  Testovi: `python3 testovi/pokreni_ui.py <luau>`.
+- ScreenGui-ji: `TillDawn_UI` (DisplayOrder 10), `TillDawn_Dugmad` (6, dugmad na dodir), `TillDawn_Hvatanje` (100), `TillDawn_UIDemo` (samo Studio).
+- Čita: `ProfilKlijent` (pare/s, kolekcija), atribute `Pare`, `Faza`, `FazaKraj`, `BrojNoci`, `TD_Nosi`, `TD_Pomaze`, `TD_Cucanj`,
+  `TD_Fenjer`, `TD_Uhvacen`; remote-ove `Poruka`, `Plac_PitajOdluku`, `Cuvar_Smer`, `Hvatanje`.
+- Šalje serveru samo `Plac_Odluka(uid, "Keep" | "Sell")` iz prozora Keep/Sell. Kad rok istekne prozor se samo zatvori:
+  **T7 odlučuje šta je podrazumevano** (predlog: Keep). Kupovine (`Plac_Kupi`, `Plac_Prodaj`, `Oprema_Opremi`) ostaju T7
+  (dugmići na placu / Peddler); ako T7 zatreba prozor, dogovor ide ovde.
+- `ReplicatedStorage.TillDawn.UI.UIDogadjaji` (samo klijent): `Grab(jela: Model?)`, `Crouch(cuci: boolean)`, `Lantern(upaljen: boolean)`
+  okidaju **samo dugmad na telefonu** (tastaturu, gamepad i prompt "Pick up" drži T5). Grab se vidi samo dok nosiš (Drop/Plant).
+  `OtvorenProzor(ime?)` ("Kolekcija" / "KeepSell" / nil), `Poruka:Fire(tekst, vrsta?, trajanje?)` = lokalna poruka istog izgleda kao remote `Poruka`.
+- `ReplicatedStorage.TillDawn.UI.Kompas` (čista matematika): `svetskiUgao(od, ka)`, `naEkranu(ugao, lookX, lookZ)`, `opisSmera(ugao)`.
+- Hvatanje: mirno zatamnjenje ~0,8 s, tekst "<Cuvar> found you." / "You wake up back at camp.", drži se dok je `TD_Uhvacen` (najviše +4 s).
+  Zvuk hvatanja pušta T10/T12, UI ga ne pušta.
+- Demo (samo u Studiju, dugme "UI demo" levo): lažni dan/noć, profil, Keep/Sell, kompas, hvatanje, poruke; samo lokalno.
 
 ### T10 Cuvari – `ServerScriptService.TillDawn.Cuvari.Cuvari`
 - `Cuvari.probudi(cuvarIme, meta: { igrac: Player, jela: Model?, uid: string?, cilj: "Nosac" | "Gaj" })`
