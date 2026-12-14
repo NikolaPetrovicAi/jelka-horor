@@ -169,6 +169,8 @@ Ako menjaš značenje postojećeg polja: `ProfilSema.VERZIJA += 1` i korak migra
 | Player | `TD_Ucitan` | bool | T1 |
 | Player | `Pare` | number | T1 (i `leaderstats.Money`) |
 | Player | `TD_Plac` | number 1..8 | T7 |
+| Player | `TD_Zarada` | number ($/s gaja sada) | T7 |
+| Player | `TD_Oprema_<Mesto>` | string? (id opreme; Noge/Jela/Fenjer/Sanke) | T7 |
 | Player | `TD_Nosi` | string? (id vrste) | T5 |
 | Player | `TD_Fenjer` | bool | T5 |
 | Player | `TD_Cucanj` | bool? (nil = stoji) | T5 |
@@ -268,16 +270,37 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Doba: atribut `Faza`; ako T4 ima `Ciklus.Sumrak`, dnevne jele nestaju već u sumrak.
 - Šapat: klijent pušta zvuke iz `SoundService.TillDawn_Sapat` (Sound-ovi, atribut `Regije` = `"od-do;od-do"`).
 
-### T7 Plac – `ServerScriptService.TillDawn.Plac.Plac`
-- `Plac.placIgraca(igrac) -> Model?` (Plac_1..8), `Plac.vlasnik(plac) -> Player?`
-- `Plac.posadi(igrac, vrstaId, slot?) -> JelaUGaju?` (upis u gaj + kolekciju preko `Profili.izmeni`)
-- `Plac.ukloni(igrac, uid) -> JelaUGaju?` (čuvar uzeo jelu; vraća je T11 ako je igrači otmu)
-- `Plac.vrati(igrac, jela: JelaUGaju) -> boolean`, `Plac.postaviBound(igrac, uid)`
-- `Plac.jeKeep(igrac, uid) -> boolean`, `Plac.najredjaNezasticena(igrac) -> JelaUGaju?` (za T11)
-- `Plac.zaradaPoSekundi(igrac) -> number` (koristi `Ekonomija.zaradaGaja` + Keep)
+### T7 Plac – `ServerScriptService.TillDawn.Plac.Plac` **(T7, gotovo)**
+- Fajlovi: server `ServerScriptService/TillDawn/Plac/{Plac.luau, Pokreni.server.luau}`, deljeno
+  `ReplicatedStorage/TillDawn/Plac/{KonfigPlaca, PlacLogika, PlacKlijent}`, klijent `StarterPlayerScripts/TillDawn/Plac/Plac.client.luau`.
+  Testovi: `python3 testovi/plac_pokreni.py <luau>`.
+- U igri: `workspace.TillDawn_Placevi.Plac_1..8` (Model; pivot = centar placa na tlu, napred `-Z` = kapija, gleda od centra mape ka šumi;
+  PrimaryPart `Centar` = nevidljiva ploča 110 × 110, pa `GetBoundingBox()` = ceo plac). Atributi `TD_Broj`, `TD_Vlasnik` (UserId, 0 = slobodan).
+  Podfolderi `Gaj` (oznake `Slot_N` + jele `Jela_<vrsta>` sa `TD_Uid`, `TD_Vrsta`, `TD_Slot`, `TD_Bound`, `TD_Keep`, `TD_Vlasnik`),
+  `Kupljeno` (`<dugmeId>` modeli), `Dugmad` (`Dugme_<id>`, atribut `TD_Dugme`). Centar placa se uzima od `Plac_N` iz `workspace.Mapa`
+  (blokaut), inače r200 / 22.5° + 45°·k.
+- `Plac.placIgraca(igrac) -> Model?`, `Plac.vlasnik(plac) -> Player?`
+- `Plac.posadi(igrac, vrstaId, slot?) -> JelaUGaju?` (upis u gaj + kolekciju; nil = gaj pun ili nema placa; za Retku+ šalje `Plac_PitajOdluku`)
+- `Plac.ukloni(igrac, uid) -> JelaUGaju?` (kopija; pamti slot) · `Plac.vrati(igrac, jela) -> boolean` (isti slot ako je slobodan)
+- `Plac.postaviBound(igrac, uid) -> boolean` (T11 u `Ciklus.Zora`; skida Keep, kolekcija `bound += 1`)
+- `Plac.jeKeep(igrac, uid) -> boolean`, `Plac.najredjaNezasticena(igrac) -> JelaUGaju?` (nije Bound; retkost, pa zarada, pa starija)
+- `Plac.zaradaPoSekundi(igrac) -> number` (gaj + Keep + bonusi placa), `Plac.modelJele(igrac, uid) -> Model?`,
+  `Plac.naPlac(igrac)` (postavi lik na spawn placa; T10 „buđenje u bazi”), `Plac.efekti(igrac) -> Efekat` (zbir kupljenog za T11:
+  `zid`, `svetlo`, `upozorenje`, `zamka`, `zvono`, `krug`, `radnik`), `Plac.oprema(igrac) -> { [mesto]: Efekat }` (T5: `bukaKoraka`,
+  `bukaJele`, `fenjerPrivlaci`, `brzinaNosenja`).
 - Signali: `Plac.Dodeljen(igrac, plac)`, `Plac.Kupljeno(igrac, dugmeId)`, `Plac.Odluka(igrac, uid, "Keep" | "Sell")`
-- Plaća offline rast pri ulasku: `Ekonomija.offlineZarada(profil.gaj, Profili.offlineSekundi(igrac))`.
-- Id-jevi dugmića i opreme (engleski PascalCase, npr. `Fence`, `GroveSlot`, `QuietBoots`) su ključevi u `profil.kupljeno` / `profil.oprema`.
+- Isplata gaja na `KonfigPlaca.ISPLATA_SEKUNDI` (2 s, razlog `"Gaj"`); Player atribut `TD_Zarada` = $/s sada (UI broji glatko).
+  Offline rast pri ulasku (`PlacLogika.offlineIsplata`: Ekonomija.offlineZarada × bonusi, do 8 h), razlog `"Offline"`, poruka igraču.
+- Keep: traje do `Ciklus.Dan` (briše se). Ako T11 (`Noc`) ne postoji, T7 sam u `Ciklus.Zora` daje Bound svim Keep jelama (za probu).
+  Bez odgovora za `ODLUKA_SEKUNDI` (20 s) = Keep.
+- Kupovina: dodir dugmeta (samo vlasnik) ili `Plac_Kupi(id)` (12 studova od dugmeta). Dugmići i brojke: `KonfigPlaca.DUGMICI`
+  (23 dugmeta; oprema ima polje `oprema` = mesto `Noge`/`Jela`/`Fenjer`/`Sanke`, ide u `profil.oprema`, prva se sama opremi).
+  `Oprema_Opremi(id)` opremi kupljenu. Player atributi `TD_Oprema_<Mesto>` = id.
+- Peddler: `TD_Peddler` sa mape ili `workspace.TillDawn_Placevi.Peddler`; ProximityPrompt sa atributom `TD_Peddler`.
+  `Plac_Prodaj(uid)` radi do 16 studova od Peddlera. Klijent: `ReplicatedStorage.TillDawn.Plac.PlacKlijent.PeddlerOtvoren` (T8 otvara listu).
+  Dok `ReplicatedStorage.TillDawn.UI` (T8) ne postoji, T7 klijent sam pokazuje jednostavne prozore Keep/Sell i Peddler.
+- Šabloni: `ServerStorage.TillDawn.Plac.Modeli.<dugmeId>` | `Dugme` | `SlotOznaka` | `Peddler` | `Saksija` | `Saksija_Bound` (T9),
+  jele `ServerStorage.TillDawn.Jele.Jela_<id>` (T2). Dok ih nema, T7 pravi privremene delove. Spisak: `/mnt/project-files/till_dawn/T7_plac/MODELI_ZA_T9.md`.
 
 ### T8 UI – klijent, `StarterPlayerScripts.TillDawn.UI` **(T8, gotovo)**
 - Fajlovi: klijent `StarterPlayerScripts/TillDawn/UI/` (`Pokreni.client.luau` + moduli Hud, Poruke, KompasPrikaz, Kolekcija,
