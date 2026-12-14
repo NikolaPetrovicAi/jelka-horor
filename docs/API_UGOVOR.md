@@ -41,8 +41,11 @@ Podfoldere svojih tema pravi svaka nit sama.
 ServerScriptService/TillDawn/<Tema>/
   init.meta.json
   <Tema>.luau            -- ModuleScript: javni API teme (funkcije + signali), ima pokreni()
-  <Tema>.server.luau     -- Script: samo require(<Tema>).pokreni()
+  Pokreni.server.luau    -- Script: samo require(script.Parent.<Tema>).pokreni()
 ```
+
+Script se zove `Pokreni`, ne `<Tema>`: dva deteta istog imena u folderu (ModuleScript i Script) bi
+učinila `WaitForChild("<Tema>")` nepouzdanim (T4 i T5 već rade ovako).
 
 `pokreni()` mora biti bezbedno zvati više puta. Druga tema koristi API ovako:
 
@@ -168,14 +171,16 @@ Ako menjaš značenje postojećeg polja: `ProfilSema.VERZIJA += 1` i korak migra
 | Player | `TD_Plac` | number 1..8 | T7 |
 | Player | `TD_Nosi` | string? (id vrste) | T5 |
 | Player | `TD_Fenjer` | bool | T5 |
-| Player | `TD_Cucanj` | bool | T5 |
+| Player | `TD_Cucanj` | bool? (nil = stoji) | T5 |
+| Player | `TD_Pomaze` | bool? (true = nosi u dvoje kao pomagač; tada i `TD_Nosi`) | T5 |
 | Player | `TD_Uhvacen` | bool (dok traje zatamnjenje) | T10 |
 | Humanoid | `BrzinaMnozilac` | number | T5 (već ga čita `KretanjeIgraca`) |
+| Humanoid | `DodatniCameraOffset` | Vector3 (samo klijent, svoj lik) | T5 čučanj (sabira ga `KameraLjuljanje`) |
 | ReplicatedStorage.TillDawn | `Faza` | `"Dan"` / `"Noc"` | T4 (T1 stavlja početno `"Dan"`) |
 | ReplicatedStorage.TillDawn | `FazaKraj` | number (`GetServerTimeNow`) | T4 |
 | ReplicatedStorage.TillDawn | `BrojNoci` | number | T4 |
 | Model jele u šumi | `TD_Vrsta`, `TD_Uid`, `TD_Biom`, `TD_Pojas` | string/string/string/number | T6 |
-| Model jele | `TD_Nosac` | number? (UserId) | T5 |
+| Model jele | `TD_Nosac`, `TD_Pomagac` | number? (UserId) | T5 |
 
 ## 4. Remotes (`ReplicatedStorage.TillDawn.Remotes`, pravi T1)
 
@@ -221,13 +226,28 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   Ko privremeno hoće svoje svetlo (Studio probe, ProbaSenke „Daylight”): `Lighting:SetAttribute("Ciklus_Pauza", true)`,
   posle `false`. Server ne menja `Lighting`, pa server ne zna koliko je svetlo; T10/T11 koriste `Ciklus.faza()`.
 
-### T5 Nosenje – `ServerScriptService.TillDawn.Nosenje.Nosenje`
-- `Nosenje.nosi(igrac) -> Model?`, `Nosenje.nosioci(jela) -> { Player }`
+### T5 Nosenje – `ServerScriptService.TillDawn.Nosenje.Nosenje` **(T5, gotovo)**
+- `Nosenje.nosi(igrac) -> Model?` (i za pomagača), `Nosenje.nosioci(jela) -> { Player }` (glavni prvi), `Nosenje.glavniNosac(jela) -> Player?`
 - `Nosenje.ispusti(igrac, razlog: "Spustio" | "Uhvacen" | "Izasao" | "Zora")` (T10 zove pri hvatanju)
+  - `Spustio`/`Zora`: jela ostaje usidrena na tlu ispred igrača. `Uhvacen`/`Izasao`: ako je pomagač blizu (16 studova),
+    on preuzme jelu (signal `Preuzeta`); inače `JeleSuma.vrati(jela)` (dok T6 ne postoji, jela ostaje na tlu).
+  - Pomagač koji je uhvaćen ili traži Spusti samo pusti; glavni nastavlja sam. Smrt lika i izlazak = `Izasao`.
 - `Nosenje.buka(igrac) -> 0..1` (koraci + jela + čučanj; T10 Listener), `Nosenje.fenjer(igrac) -> 0..1` jačina svetla (T10/T11)
-- Signali: `Nosenje.Podignuta(igrac, jela, vrstaId)` (T10 budi čuvara ako `KonfigJela.budiCuvara`), `Nosenje.Ispustena(igrac, jela, razlog)`,
-  `Nosenje.Posadjena(igrac, jelaUGaju, slot)`
-- Provera na serveru: igrač blizu jele (`Provera.blizu`), `KonfigJela.mozeSePodici(id, Ciklus.jeDan())`, jela nije već nošena.
+- Signali: `Nosenje.Podignuta(igrac, jela, vrstaId)` (T10 budi čuvara ako `KonfigJela.budiCuvara`),
+  `Nosenje.Ispustena(igrac, jela, razlog)` (razlog još može biti `"Preuzeta"` ili `"Nestala"` = model uništen dok se nosi),
+  `Nosenje.Preuzeta(novi, jela, stari)` (čuvar sada juri novog nosača), `Nosenje.Posadjena(igrac, jelaUGaju, slot)`
+- Provera na serveru: jela je u `workspace.TillDawn_Jele` (može podfolder) sa ispravnim `TD_Vrsta`, igrač živ, nije `TD_Uhvacen`,
+  blizu (10 studova od pivota), `KonfigJela.mozeSePodici(id, Ciklus.jeDan())`, niko je već ne nosi.
+- Sadnja: `Nosenje_Posadi(slot?)` (nil/0 = server bira) radi samo glavni nosač na svom placu (`Plac.placIgraca` + 6 studova),
+  zove `Plac.posadi(igrac, vrstaId, slot)`, pa `JeleSuma.ukloni(jela)` (ili `Destroy`).
+- Šta T5 očekuje od drugih: T2 model ima Attachment `Ruke` (hvatište; opciono `Ruke2` za pomagača), pivot na dnu grudve.
+  T6 jele drži usidrene (posle spuštanja T5 ih usidri). T7 `Plac.placIgraca` vraća Model placa.
+- Fenjer: model `TD_Fenjer` u liku (iz `ServerStorage.TillDawn.Nosenje.Fenjer` ako postoji, sa PointLight; inače jednostavan).
+  U desnoj ruci, dok nosiš jelu na desnom kuku i slabiji. Brojke: `ReplicatedStorage.TillDawn.Nosenje.KonfigNosenja`.
+- Klijent (`StarterPlayerScripts.TillDawn.Nosenje`): ProximityPrompt "Pick up" / "Help carry" (E, gamepad X; ređa jela = duže držanje),
+  G/B "Drop", E "Plant" na placu, F/Y "Lantern", C/Ctrl/R3 "Crouch". Ako postoji `UI.UIDogadjaji` (T8), dugmad na telefonu pravi T8
+  i T5 sluša `Grab` (dok nosiš: Plant na placu, inače Drop), `Crouch`, `Lantern`; bez T8 dugmad pravi ContextActionService.
+- Čiste funkcije: `ReplicatedStorage.TillDawn.Nosenje.NosenjeLogika`; testovi `python3 testovi/pokreni_nosenje.py <luau>`.
 
 ### T6 JeleSuma – `ServerScriptService.TillDawn.JeleSuma.JeleSuma` (T6, gotovo za Sever)
 - Jele u šumi su Model-i `Jela_<id>` u `workspace.TillDawn_Jele` sa atributima `TD_Vrsta`, `TD_Uid`, `TD_Biom`, `TD_Pojas`,
