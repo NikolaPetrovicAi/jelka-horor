@@ -66,28 +66,28 @@ K.MESTA_OPREME = table.freeze({
 local lista: { Dugme } = {
 	-------------------------------------------------------------- prvi minut (Fence $15 je iz razrade)
 	{ id = "Fence", ime = "Fence", opis = "A wooden fence around your grove.", grupa = "Odbrana", cena = 15, efekat = { zid = 3 } },
-	{ id = "GroveSlot1", ime = "Grove Slot +3", opis = "Room for 3 more firs.", grupa = "Gaj", cena = 40, zavisi = "Fence", efekat = { slotovi = 3 } },
+	{ id = "GroveSlot1", ime = "Grove Slot +2", opis = "Room for 2 more firs.", grupa = "Gaj", cena = 40, zavisi = "Fence", efekat = { slotovi = 2 } },
 	{ id = "Lanterns", ime = "Lanterns", opis = "Four lanterns. Light slows the things that come at night.", grupa = "Svetlo", cena = 60, zavisi = "Fence", efekat = { svetlo = 30 } },
 	{ id = "Gate", ime = "Gate", opis = "A gate that creaks shut behind you.", grupa = "Odbrana", cena = 120, zavisi = "Fence", efekat = { zid = 4 } },
 	{ id = "BellLine", ime = "Bell Line", opis = "Bells on a rope. They ring when something crosses.", grupa = "Zamke", cena = 200, zavisi = "Gate", efekat = { zvono = true } },
-	{ id = "GroveSlot2", ime = "Grove Slot +4", opis = "Room for 4 more firs.", grupa = "Gaj", cena = 350, zavisi = "GroveSlot1", efekat = { slotovi = 4 } },
+	{ id = "GroveSlot2", ime = "Grove Slot +2", opis = "Room for 2 more firs.", grupa = "Gaj", cena = 350, zavisi = "GroveSlot1", efekat = { slotovi = 2 } },
 	{ id = "QuietBoots", ime = "Quiet Boots", opis = "Soft soles. Your steps are much quieter.", grupa = "Oprema", cena = 500, zavisi = "Gate", oprema = "Noge", efekat = { bukaKoraka = 0.6 } },
 	{ id = "BiggerPots", ime = "Bigger Pots", opis = "Every fir in your grove earns 10% more.", grupa = "Gaj", cena = 800, zavisi = "GroveSlot2", efekat = { zaradaBonus = 0.1 } },
 	{ id = "Bonfire", ime = "Bonfire", opis = "A big fire in the middle of your base.", grupa = "Svetlo", cena = 1200, zavisi = "Lanterns", efekat = { svetlo = 45 } },
 	{ id = "BearTrap", ime = "Bear Trap", opis = "Holds whatever steps in it for a few seconds.", grupa = "Zamke", cena = 1500, zavisi = "BellLine", efekat = { zamka = 4 } },
 	{ id = "StoneWall", ime = "Stone Wall", opis = "A stone wall instead of the fence.", grupa = "Odbrana", cena = 2500, zavisi = "Gate", zamenjuje = "Fence", efekat = { zid = 8 } },
 	{ id = "HushWrap", ime = "Hush Wrap", opis = "Wrap the fir you carry. It whispers quieter.", grupa = "Oprema", cena = 3000, zavisi = "QuietBoots", oprema = "Jela", efekat = { bukaJele = 0.6 } },
-	{ id = "GroveSlot3", ime = "Grove Slot +5", opis = "Room for 5 more firs.", grupa = "Gaj", cena = 4000, zavisi = "BiggerPots", efekat = { slotovi = 5 } },
+	{ id = "GroveSlot3", ime = "Grove Slot +3", opis = "Room for 3 more firs.", grupa = "Gaj", cena = 4000, zavisi = "BiggerPots", efekat = { slotovi = 3 } },
 	{ id = "Watchtower", ime = "Watchtower", opis = "See what is coming from the woods sooner.", grupa = "Odbrana", cena = 6000, zavisi = "StoneWall", efekat = { upozorenje = 15 } },
 	{ id = "HoodedLantern", ime = "Hooded Lantern", opis = "A lantern that does not draw them in.", grupa = "Oprema", cena = 8000, zavisi = "HushWrap", oprema = "Fenjer", efekat = { fenjerPrivlaci = 0.5 } },
 	{ id = "SaltCircle", ime = "Salt Circle", opis = "A ring of salt around your grove.", grupa = "Zamke", cena = 10000, zavisi = "BearTrap", efekat = { krug = 6 } },
 	{ id = "Floodlight", ime = "Floodlight", opis = "A strong light on a pole.", grupa = "Svetlo", cena = 15000, zavisi = "Bonfire", efekat = { svetlo = 70 } },
-	{ id = "Greenhouse", ime = "Greenhouse", opis = "10 more slots under glass. Firs earn 15% more.", grupa = "Gaj", cena = 25000, zavisi = "GroveSlot3", efekat = { slotovi = 10, zaradaBonus = 0.15 } },
+	{ id = "Greenhouse", ime = "Greenhouse", opis = "3 more slots under glass. Firs earn 15% more.", grupa = "Gaj", cena = 25000, zavisi = "GroveSlot3", efekat = { slotovi = 3, zaradaBonus = 0.15 } },
 	{ id = "OldWoodcutter", ime = "Old Woodcutter", opis = "Tends your grove while you are away.", grupa = "Radnici", cena = 40000, zavisi = "Greenhouse", efekat = { offlineBonus = 0.5 } },
 	{ id = "Sled", ime = "Sled", opis = "Pull big firs faster.", grupa = "Oprema", cena = 50000, zavisi = "HoodedLantern", oprema = "Sanke", efekat = { brzinaNosenja = 0.1 } },
-	{ id = "GroveSlot4", ime = "Grove Slot +5", opis = "Room for 5 more firs.", grupa = "Gaj", cena = 80000, zavisi = "Greenhouse", efekat = { slotovi = 5 } },
+	{ id = "GroveSlot4", ime = "Grove Slot +3", opis = "Room for 3 more firs.", grupa = "Gaj", cena = 80000, zavisi = "Greenhouse", efekat = { slotovi = 3 } },
 	{ id = "NightWatchman", ime = "Night Watchman", opis = "Keeps your lights on when you are not home.", grupa = "Radnici", cena = 120000, zavisi = "Watchtower", efekat = { radnik = "Svetla", upozorenje = 5 } },
-	{ id = "GreenhouseWing", ime = "Greenhouse Wing", opis = "10 more slots under glass.", grupa = "Gaj", cena = 250000, zavisi = "GroveSlot4", efekat = { slotovi = 10 } },
+	{ id = "GreenhouseWing", ime = "Greenhouse Wing", opis = "More glass. Firs earn 15% more.", grupa = "Gaj", cena = 250000, zavisi = "GroveSlot4", efekat = { zaradaBonus = 0.15 } },
 }
 
 local dugmici: { [string]: Dugme } = {}
@@ -121,12 +121,31 @@ K.UGAO_PRVOG = 22.5
 K.UGAO_KORAK = 45
 
 ------------------------------------------------------------------ raspored na placu (lokalno, vidi gore)
--- Gaj: 8 kolona × 5 redova = 40 mesta (MAX_SLOTOVA). Slot 1 je napred levo.
+-- Gaj u obliku slova U (Nikola 15.12.): leva kolona, zadnji red i desna kolona mreže 8 × 5, sredina prazna.
+-- Otvor U-a gleda ka kapiji. Redosled: leva kolona od kapije ka nazad, zadnji red sleva nadesno, desna kolona od nazad ka kapiji.
+-- 16 mesta = najviše slotova (3 na početku + 13 iz dugmića Grove Slot/Greenhouse).
+K.SLOT_X0 = -38.5 -- leva kolona
+K.SLOT_DX = 11 -- razmak u redu
+K.SLOT_Z0 = 6 -- prvi (najbliži kapiji) red
+K.SLOT_DZ = 10 -- razmak između redova
 K.SLOT_KOLONA = 8
-K.SLOT_X0 = -38.5
-K.SLOT_DX = 11
-K.SLOT_Z0 = 6
-K.SLOT_DZ = 10
+K.SLOT_REDOVA = 5
+local slotovi: { { number } } = {}
+do
+	local xL = K.SLOT_X0
+	local xD = K.SLOT_X0 + (K.SLOT_KOLONA - 1) * K.SLOT_DX
+	local zZadnji = K.SLOT_Z0 + (K.SLOT_REDOVA - 1) * K.SLOT_DZ
+	for red = 0, K.SLOT_REDOVA - 1 do
+		table.insert(slotovi, { xL, K.SLOT_Z0 + red * K.SLOT_DZ })
+	end
+	for kol = 1, K.SLOT_KOLONA - 2 do
+		table.insert(slotovi, { K.SLOT_X0 + kol * K.SLOT_DX, zZadnji })
+	end
+	for red = K.SLOT_REDOVA - 1, 0, -1 do
+		table.insert(slotovi, { xD, K.SLOT_Z0 + red * K.SLOT_DZ })
+	end
+end
+K.SLOTOVI = table.freeze(slotovi) -- [n] = { x, z } lokalno
 
 -- Mesta za dugmiće koji se trenutno mogu kupiti (popunjavaju se redom, najjeftiniji prvi).
 K.DUGMAD_MESTA = table.freeze({

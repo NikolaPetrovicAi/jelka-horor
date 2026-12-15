@@ -56,9 +56,10 @@ test("prvo dugme je Fence za $15 (prvi minut)", function()
 	jednako(K.DUGMICI.Fence.cena, 15)
 end)
 
-test("svi slotovi zajedno daju tačno MAX_SLOTOVA", function()
+test("svi slotovi zajedno daju tačno 16 (oblik U)", function()
 	local k = sveKupljeno()
-	jednako(L.brojSlotova(k), C.MAX_SLOTOVA)
+	jednako(#K.SLOTOVI, 16)
+	jednako(L.brojSlotova(k), #K.SLOTOVI)
 	jednako(L.brojSlotova({}), C.POCETNI_SLOTOVI)
 end)
 
@@ -183,13 +184,25 @@ end)
 test("slotovi su unutar placa i ne preklapaju se", function()
 	local videno = {}
 	local pola = K.VELICINA / 2
-	for n = 1, C.MAX_SLOTOVA do
+	for n = 1, #K.SLOTOVI do
 		local x, z = L.slotLokalno(n)
 		assert(math.abs(x) < pola - 4 and math.abs(z) < pola - 4, "slot " .. n)
 		assert(z > 0, "gaj je u zadnjoj polovini")
 		local kljuc = x .. "," .. z
 		assert(not videno[kljuc], "preklapanje " .. n)
 		videno[kljuc] = true
+	end
+	-- oblik U: sredina prazna, prva 3 mesta u levoj koloni, poslednje u desnoj koloni kod kapije
+	local x1, z1 = L.slotLokalno(1)
+	local x16, z16 = L.slotLokalno(16)
+	jednako(x1, K.SLOT_X0)
+	jednako(z1, K.SLOT_Z0)
+	jednako(z16, K.SLOT_Z0)
+	assert(x16 > 30, "desna kolona")
+	for n = 1, #K.SLOTOVI do
+		local x, z = L.slotLokalno(n)
+		local ivica = math.abs(x) > 38 or z >= K.SLOT_Z0 + 4 * K.SLOT_DZ
+		assert(ivica, "slot " .. n .. " je u sredini")
 	end
 	-- najveća jela (visina) ne sme da bude šira od razmaka
 	assert(KonfigJela.RETKOSTI[7].visina <= K.SLOT_DX, "razmak")

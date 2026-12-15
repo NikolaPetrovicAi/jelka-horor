@@ -411,11 +411,14 @@ local function prikaziGaj(igrac: Player?, plac: PlacStanje, profil: Profil?)
 		end
 	end
 	local st = if igrac then igraci[igrac] else nil
-	local brojSlotova = if profil then profil.brojSlotova else 0
+	local brojSlotova = if profil then math.min(profil.brojSlotova, #K.SLOTOVI) else 0
 	local zauzeto: { [number]: boolean } = {}
 	if profil and igrac then
 		for slotS, j in profil.gaj do
 			local slot = tonumber(slotS) :: number
+			if not K.SLOTOVI[slot] then
+				continue -- mesto ne postoji u rasporedu (dodeli ga preseli)
+			end
 			zauzeto[slot] = true
 			local keep = st ~= nil and st.keep[j.uid] == true
 			local m = postojece[j.uid]
@@ -436,7 +439,7 @@ local function prikaziGaj(igrac: Player?, plac: PlacStanje, profil: Profil?)
 		m:Destroy()
 	end
 	-- oznake praznih slotova
-	for n = 1, math.max(brojSlotova, 40) do
+	for n = 1, 40 do -- 40 = stari raspored; briše i zaostale oznake
 		local ime = "Slot_" .. n
 		local oznaka = plac.gaj:FindFirstChild(ime)
 		local treba = n <= brojSlotova and not zauzeto[n]
@@ -617,7 +620,7 @@ kupi = function(igrac: Player, id: string): boolean
 			end
 		else
 			p.kupljeno[id] = true
-			p.brojSlotova = math.max(p.brojSlotova, L.brojSlotova(p.kupljeno))
+			p.brojSlotova = L.brojSlotova(p.kupljeno)
 		end
 	end)
 	osveziSve(igrac)
@@ -864,12 +867,33 @@ local function dodeli(igrac: Player, profil: Profil)
 	}
 	igrac:SetAttribute("TD_Plac", plac.broj)
 
-	-- slotovi prate kupljeno (ako se konfig promenio); nikad manje nego što je bilo
+	-- slotovi prate kupljeno (ako se konfig promenio, npr. 40 -> 16 mesta 15.12.):
+	-- jele sa mesta koja više ne postoje se presele na slobodna; ako mesta nema, Peddler ih otkupi.
 	local slotovi = L.brojSlotova(profil.kupljeno)
-	if slotovi > profil.brojSlotova then
+	if slotovi ~= profil.brojSlotova then
+		local otkup = 0
 		Profili.izmeni(igrac, function(p)
 			p.brojSlotova = slotovi
+			local visak: { JelaUGaju } = {}
+			for k, j in p.gaj do
+				local n = tonumber(k)
+				if not n or n > slotovi then
+					p.gaj[k] = nil
+					table.insert(visak, j)
+				end
+			end
+			for _, j in visak do
+				local n = L.slobodanSlot(p.gaj, slotovi)
+				if n then
+					p.gaj[tostring(n)] = j
+				else
+					otkup += Ekonomija.cenaProdaje(j.vrsta)
+				end
+			end
 		end)
+		if otkup > 0 then
+			Profili.dodajPare(igrac, otkup, "Sell")
+		end
 	end
 
 	-- offline rast (najviše 8 h)
@@ -910,7 +934,7 @@ function M.posadi(igrac: Player, vrstaId: string, slot: number?): JelaUGaju?
 	if not st or not profil or not KonfigJela.vrsta(vrstaId) then
 		return nil
 	end
-	local n = L.slobodanSlot(profil.gaj, profil.brojSlotova, slot)
+	local n = L.slobodanSlot(profil.gaj, math.min(profil.brojSlotova, #K.SLOTOVI), slot)
 	if not n then
 		return nil -- T5 javlja igraču "No free spot in your grove."
 	end
@@ -962,7 +986,7 @@ function M.vrati(igrac: Player, jela: JelaUGaju): boolean
 	if nadjiSlot(profil, jela.uid) then
 		return false
 	end
-	local n = L.slobodanSlot(profil.gaj, profil.brojSlotova, st.uklonjeni[jela.uid])
+	local n = L.slobodanSlot(profil.gaj, math.min(profil.brojSlotova, #K.SLOTOVI), st.uklonjeni[jela.uid])
 	if not n then
 		return false
 	end

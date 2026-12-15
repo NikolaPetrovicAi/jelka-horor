@@ -6,7 +6,7 @@
 
 	API:
 	  PlacLogika.efekti(kupljeno) -> Efekat                     zbir efekata kupljenih dugmića (svetlo = najveće)
-	  PlacLogika.brojSlotova(kupljeno) -> number                POCETNI_SLOTOVI + slotovi, najviše MAX_SLOTOVA
+	  PlacLogika.brojSlotova(kupljeno) -> number                POCETNI_SLOTOVI + slotovi, najviše #KonfigPlaca.SLOTOVI (16, oblik U)
 	  PlacLogika.jeKupljeno(dugme, kupljeno, oprema) -> boolean
 	  PlacLogika.dostupni(kupljeno, oprema) -> { id }           mogu da se kupe sad (uslov ispunjen), po ceni
 	  PlacLogika.mozeKupiti(id, kupljeno, oprema, pare) -> (boolean, razlog?)
@@ -91,7 +91,7 @@ function L.efekti(kupljeno: { [string]: boolean }): Efekat
 end
 
 function L.brojSlotova(kupljeno: { [string]: boolean }): number
-	return math.clamp(C.POCETNI_SLOTOVI + (L.efekti(kupljeno).slotovi or 0), C.POCETNI_SLOTOVI, C.MAX_SLOTOVA)
+	return math.clamp(C.POCETNI_SLOTOVI + (L.efekti(kupljeno).slotovi or 0), C.POCETNI_SLOTOVI, math.min(C.MAX_SLOTOVA, #K.SLOTOVI))
 end
 
 function L.dostupni(kupljeno: { [string]: boolean }, oprema: { [string]: boolean }): { string }
@@ -182,10 +182,9 @@ function L.najredjaNezasticena(gaj: { [string]: JelaUGaju }): (JelaUGaju?, numbe
 end
 
 function L.slotLokalno(n: number): (number, number)
-	local i = n - 1
-	local kol = i % K.SLOT_KOLONA
-	local red = i // K.SLOT_KOLONA
-	return K.SLOT_X0 + kol * K.SLOT_DX, K.SLOT_Z0 + red * K.SLOT_DZ
+	local s = K.SLOTOVI[n]
+	assert(s, "PlacLogika: nema slota " .. tostring(n))
+	return s[1], s[2]
 end
 
 function L.ugaoPlaca(broj: number): number

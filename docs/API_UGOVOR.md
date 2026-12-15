@@ -280,6 +280,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   `Kupljeno` (`<dugmeId>` modeli), `Dugmad` (`Dugme_<id>`, atribut `TD_Dugme`). Centar placa se uzima od `Plac_N` iz `workspace.Mapa`
   (blokaut), inače r200 / 22.5° + 45°·k.
 - `Plac.placIgraca(igrac) -> Model?`, `Plac.vlasnik(plac) -> Player?`
+- Gaj: najviše **16 mesta u obliku slova U** (Nikola 15.12.; `KonfigPlaca.SLOTOVI`), 3 na početku. `MAX_SLOTOVA = 40` iz Osnove je samo gornja granica profila.
 - `Plac.posadi(igrac, vrstaId, slot?) -> JelaUGaju?` (upis u gaj + kolekciju; nil = gaj pun ili nema placa; za Retku+ šalje `Plac_PitajOdluku`)
 - `Plac.ukloni(igrac, uid) -> JelaUGaju?` (kopija; pamti slot) · `Plac.vrati(igrac, jela) -> boolean` (isti slot ako je slobodan)
 - `Plac.postaviBound(igrac, uid) -> boolean` (T11 u `Ciklus.Zora`; skida Keep, kolekcija `bound += 1`)
