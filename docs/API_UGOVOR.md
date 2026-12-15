@@ -244,7 +244,8 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   zove `Plac.posadi(igrac, vrstaId, slot)`, pa `JeleSuma.ukloni(jela)` (ili `Destroy`).
 - Šta T5 očekuje od drugih: T2 model ima Attachment `Ruke` (hvatište; opciono `Ruke2` za pomagača), pivot na dnu grudve.
   T6 jele drži usidrene (posle spuštanja T5 ih usidri). T7 `Plac.placIgraca` vraća Model placa.
-- Fenjer: model `TD_Fenjer` u liku (iz `ServerStorage.TillDawn.Nosenje.Fenjer` ako postoji, sa PointLight; inače jednostavan).
+- Fenjer: model `TD_Fenjer` u liku, klon od `ServerStorage.TillDawn.Nosenje.Fenjer` (uvezen `Fenjer_Rucni_01`, vidi
+  `/mnt/project-files/till_dawn/T5_nosenje/fenjer/PROCITAJ.md`; dok ga nema, jednostavan od delova). PointLight u `*_SvetloTacka`.
   U desnoj ruci, dok nosiš jelu na desnom kuku i slabiji. Brojke: `ReplicatedStorage.TillDawn.Nosenje.KonfigNosenja`.
 - Klijent (`StarterPlayerScripts.TillDawn.Nosenje`): ProximityPrompt "Pick up" / "Help carry" (E, gamepad X; ređa jela = duže držanje),
   G/B "Drop", E "Plant" na placu, F/Y "Lantern", C/Ctrl/R3 "Crouch". Ako postoji `UI.UIDogadjaji` (T8), dugmad na telefonu pravi T8

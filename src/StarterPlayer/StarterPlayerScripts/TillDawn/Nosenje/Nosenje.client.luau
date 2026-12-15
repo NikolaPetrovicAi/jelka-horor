@@ -623,3 +623,27 @@ ja.CharacterAdded:Connect(function()
 	cucim = false
 	poslednjiSpust = -1
 end)
+
+------------------------------------------------------------------ treperenje fenjera (samo izgled, lokalno)
+local fokusDaljina = 120
+RunService.Heartbeat:Connect(function()
+	local t = os.clock()
+	local cam = kamera.CFrame.Position
+	for _, igrac in Players:GetPlayers() do
+		local lik = igrac.Character
+		local f = lik and lik:FindFirstChild("TD_Fenjer")
+		local svetlo = f and f:FindFirstChildWhichIsA("PointLight", true)
+		if not svetlo or not svetlo.Enabled then
+			continue
+		end
+		local deo = svetlo.Parent
+		if deo and deo:IsA("BasePart") and (deo.Position - cam).Magnitude > fokusDaljina then
+			continue
+		end
+		local sjaj = svetlo:GetAttribute("TD_Sjaj")
+		if type(sjaj) == "number" then
+			local n = math.noise(t * 5.3, igrac.UserId % 997 * 0.37) + 0.4 * math.noise(t * 13.1, 1.7)
+			svetlo.Brightness = sjaj * (1 + K.FENJER_TREPERENJE * n)
+		end
+	end
+end)

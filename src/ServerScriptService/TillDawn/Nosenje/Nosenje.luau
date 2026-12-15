@@ -129,17 +129,16 @@ local function osveziBrzinu(igrac: Player)
 end
 
 ------------------------------------------------------------------ fenjer na liku
--- Model iz ServerStorage.TillDawn.Nosenje.Fenjer (ako ga T9 napravi), inače jednostavan fenjer.
--- Mora imati PointLight negde u sebi; deo sa svetlom = staklo.
-local function napraviFenjer(): Model
-	local ss = ServerStorage:FindFirstChild("TillDawn")
-	local folder = ss and ss:FindFirstChild("Nosenje")
-	local sablon = folder and folder:FindFirstChild("Fenjer")
-	if sablon and sablon:IsA("Model") and sablon:FindFirstChildWhichIsA("PointLight", true) then
-		local m = sablon:Clone()
-		m.Name = "TD_Fenjer"
-		return m
-	end
+-- Model: ServerStorage.TillDawn.Nosenje.Fenjer (uvezen Fenjer_Rucni_01, delovi kao u FBX-u):
+--   *_SvetloTacka  nevidljiv deo, ovde ide PointLight (napravi se ako ga nema)
+--   *Plamen* i *_Zar  plamen: vidljiv samo kad je fenjer upaljen
+--   ostali delovi  metal, staklo, fitilj (ne menjaju se)
+-- Fenjer visi o vrhu drške (vrh okvira modela). Dok modela nema u ServerStorage, pravi se jednostavan od delova.
+local function jePlamen(d: Instance): boolean
+	return string.find(d.Name, "Plamen") ~= nil or string.sub(d.Name, -4) == "_Zar"
+end
+
+local function jednostavanFenjer(): Model
 	local m = Instance.new("Model")
 	m.Name = "TD_Fenjer"
 	local telo = Instance.new("Part")
@@ -147,15 +146,15 @@ local function napraviFenjer(): Model
 	telo.Size = Vector3.new(0.45, 0.7, 0.45)
 	telo.Material = Enum.Material.Metal
 	telo.Color = Color3.fromRGB(45, 42, 38)
-	telo.Transparency = 0.55 -- vidi se staklo unutra, okvir ostaje taman
+	telo.Transparency = 0.55
 	telo.Parent = m
-	local staklo = Instance.new("Part")
-	staklo.Name = "Staklo"
-	staklo.Shape = Enum.PartType.Ball
-	staklo.Size = Vector3.new(0.3, 0.3, 0.3)
-	staklo.Material = Enum.Material.SmoothPlastic
-	staklo.Color = Color3.fromRGB(70, 60, 50)
-	staklo.Parent = m
+	local plamen = Instance.new("Part")
+	plamen.Name = "Plamen"
+	plamen.Shape = Enum.PartType.Ball
+	plamen.Size = Vector3.new(0.2, 0.2, 0.2)
+	plamen.Material = Enum.Material.Neon
+	plamen.Color = K.FENJER_BOJA
+	plamen.Parent = m
 	local drska = Instance.new("Part")
 	drska.Name = "Drska"
 	drska.Size = Vector3.new(0.08, 0.3, 0.08)
@@ -163,15 +162,69 @@ local function napraviFenjer(): Model
 	drska.Color = Color3.fromRGB(35, 33, 30)
 	drska.CFrame = CFrame.new(0, 0.5, 0)
 	drska.Parent = m
-	local svetlo = Instance.new("PointLight")
-	svetlo.Parent = staklo
 	m.PrimaryPart = telo
-	for _, d in { staklo, drska } do
-		local w = Instance.new("WeldConstraint")
-		w.Part0 = telo
-		w.Part1 = d
-		w.Parent = d
+	return m
+end
+
+local function napraviFenjer(): Model
+	local ss = ServerStorage:FindFirstChild("TillDawn")
+	local folder = ss and ss:FindFirstChild("Nosenje")
+	local sablon = folder and folder:FindFirstChild("Fenjer")
+	local m: Model
+	if sablon and sablon:IsA("Model") and sablon:FindFirstChildWhichIsA("BasePart", true) then
+		m = sablon:Clone()
+		m.Name = "TD_Fenjer"
+	else
+		m = jednostavanFenjer()
 	end
+	-- glavni deo = PrimaryPart ili najveći; svi ostali se zavare za njega
+	local glavni: BasePart? = m.PrimaryPart
+	local svetloDeo: BasePart? = nil
+	local najveci = -1
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			if string.find(d.Name, "SvetloTacka") then
+				svetloDeo = d
+				d.Transparency = 1
+			elseif jePlamen(d) then
+				d:SetAttribute("TD_Prozirnost", d.Transparency)
+				d.CastShadow = false
+			end
+			local v = d.Size.X * d.Size.Y * d.Size.Z
+			if not m.PrimaryPart and v > najveci and not jePlamen(d) then
+				najveci = v
+				glavni = d
+			end
+		end
+	end
+	local g = glavni :: BasePart
+	m.PrimaryPart = g
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") and d ~= g then
+			local w = Instance.new("WeldConstraint")
+			w.Part0 = g
+			w.Part1 = d
+			w.Parent = d
+		end
+	end
+	-- svetlo: u SvetloTacka, inače u plamenu, inače u glavnom delu
+	local svetlo = m:FindFirstChildWhichIsA("PointLight", true)
+	if not svetlo then
+		local nosilac: BasePart = svetloDeo or g
+		if not svetloDeo then
+			for _, d in m:GetDescendants() do
+				if d:IsA("BasePart") and jePlamen(d) then
+					nosilac = d
+					break
+				end
+			end
+		end
+		local novo = Instance.new("PointLight")
+		novo.Parent = nosilac
+	end
+	-- tačka vešanja = vrh okvira modela (vrh drške), u prostoru glavnog dela
+	local cf, vel = m:GetBoundingBox()
+	m:SetAttribute("TD_Vesanje", g.CFrame:ToObjectSpace(cf * CFrame.new(0, vel.Y / 2, 0)))
 	return m
 end
 
@@ -195,10 +248,12 @@ local function osveziFenjer(igrac: Player)
 		svetlo.Brightness = p.sjaj
 		svetlo.Color = K.FENJER_BOJA
 		svetlo.Shadows = K.FENJER_SENKE
-		local staklo = svetlo.Parent
-		if staklo and staklo:IsA("BasePart") then
-			staklo.Material = if upaljen then Enum.Material.Neon else Enum.Material.SmoothPlastic
-			staklo.Color = if upaljen then K.FENJER_BOJA else Color3.fromRGB(70, 60, 50)
+		svetlo:SetAttribute("TD_Sjaj", p.sjaj) -- klijent oko ovoga pravi treperenje
+	end
+	for _, d in f:GetDescendants() do
+		if d:IsA("BasePart") and jePlamen(d) then
+			local t = d:GetAttribute("TD_Prozirnost")
+			d.Transparency = if upaljen then (if type(t) == "number" then t else 0) else 1
 		end
 	end
 	local weld = f:FindFirstChild("TD_FenjerWeld") :: Weld?
@@ -207,10 +262,10 @@ local function osveziFenjer(igrac: Player)
 	if weld then
 		if naPojasu and pojas then
 			weld.Part0 = pojas
-			weld.C0 = CFrame.new(0.95, -0.25, -0.15) -- desni kuk
+			weld.C0 = K.FENJER_POJAS_CF
 		elseif ruka then
 			weld.Part0 = ruka
-			weld.C0 = CFrame.new(0, -0.55, 0) -- visi iz šake
+			weld.C0 = K.FENJER_RUKA_CF
 		end
 	end
 end
@@ -222,7 +277,7 @@ local function dodajFenjer(igrac: Player, lik: Model)
 		return
 	end
 	local f = napraviFenjer()
-	local glavni = f.PrimaryPart or f:FindFirstChildWhichIsA("BasePart", true)
+	local glavni = f.PrimaryPart
 	if not glavni then
 		f:Destroy()
 		return
@@ -237,11 +292,12 @@ local function dodajFenjer(igrac: Player, lik: Model)
 			d.CastShadow = false
 		end
 	end
+	local vesanje = f:GetAttribute("TD_Vesanje")
 	local weld = Instance.new("Weld")
 	weld.Name = "TD_FenjerWeld"
 	weld.Part0 = ruka
-	weld.Part1 = glavni :: BasePart
-	weld.C1 = CFrame.new(0, 0.5, 0) -- drška na vrhu
+	weld.Part1 = glavni
+	weld.C1 = if typeof(vesanje) == "CFrame" then vesanje else CFrame.new(0, 0.5, 0)
 	weld.Parent = f
 	f.Parent = lik
 	osveziFenjer(igrac)

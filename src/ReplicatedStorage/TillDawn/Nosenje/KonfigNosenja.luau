@@ -58,5 +58,9 @@ K.FENJER_POJAS = { domet = 13, sjaj = 0.8 }
 K.FENJER_BOJA = Color3.fromRGB(255, 196, 120)
 K.FENJER_SENKE = false -- senke od svetla su skupe na telefonu
 K.FENJER_POCETNO = false -- upaljen pri ulasku u igru
+-- Gde visi vrh drške: u odnosu na desnu šaku (u ruci) i LowerTorso (desni kuk, dok nosiš jelu).
+K.FENJER_RUKA_CF = CFrame.new(0, -0.12, 0)
+K.FENJER_POJAS_CF = CFrame.new(0.95, 0.05, -0.1) * CFrame.Angles(0, math.rad(20), 0)
+K.FENJER_TREPERENJE = 0.12 -- koliko svetlo treperi (udeo sjaja), samo na klijentu
 
 return table.freeze(K)
