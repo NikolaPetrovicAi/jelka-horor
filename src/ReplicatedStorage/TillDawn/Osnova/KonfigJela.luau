@@ -48,7 +48,8 @@ export type Vrsta = {
 	pojasOd: number, -- najbliži pojas gde može da se pojavi (1..3)
 	doba: Doba, -- "Uvek" | "Dan" (samo danju) | "Noc" (samo noću)
 	posebnoMesto: string?, -- Biomi zona ili opis: "ZvezdanaCistina", "Bara", "Groblje", "Kapela" ...
-	lavirint: boolean, -- true = samo u lavirintu (NIJE aktivna dok lavirint ne dođe, odluka 14.12.)
+	lavirint: boolean, -- true = samo u lavirintu (NIJE aktivna dok lavirint ne dođe). Nikola 15.12.: Kristalna,
+	-- Zlatna i Dijamantska su na istoku napolju; lavirint će kasnije dobiti nove vrste. Sada nijedna nema true.
 	maxPoServeru: number?, -- npr. Prastara = 1
 }
 
@@ -157,7 +158,7 @@ local LISTA: { Vrsta } = {
 	-- Retke
 	V("Slatkis", "Sugar Fir", 3, 20, SVI, 2, "Dan", "Smells sweet. Only wakes in daylight."),
 	V("Testera", "Sawtooth Fir", 3, 25, { "Jug" }, 2, "Uvek", "Its bark is sharp as a saw blade."),
-	V("Kristalna", "Crystal Fir", 3, 30, { "Istok" }, 2, "Uvek", "Purple crystals bend the light.", { lavirint = true }),
+	V("Kristalna", "Crystal Fir", 3, 30, { "Istok" }, 2, "Uvek", "Purple crystals bend the light."),
 	V("Kostana", "Bone Fir", 3, 35, { "Zapad" }, 2, "Uvek", "Pale branches, dry as old bones.", { posebnoMesto = "Groblje" }),
 	V("Gljivarka", "Glowcap Fir", 3, 40, { "Sever" }, 2, "Uvek", "Covered in softly glowing mushrooms."),
 	-- Epske
@@ -165,13 +166,13 @@ local LISTA: { Vrsta } = {
 	V("Vostana", "Candle Fir", 4, 100, { "Zapad" }, 3, "Uvek", "Candles burn on it with no one near.", { posebnoMesto = "Kapela" }),
 	V("Ukleta", "Haunted Fir", 4, 150, { "Sever", "Zapad" }, 2, "Noc", "See-through, floating just above the snow."),
 	-- Legendarne
-	V("Zlatna", "Golden Fir", 5, 300, { "Istok" }, 3, "Uvek", "Pure gold. It hums.", { lavirint = true }),
+	V("Zlatna", "Golden Fir", 5, 300, { "Istok" }, 3, "Uvek", "Pure gold. It hums."),
 	V("Aurora", "Aurora Fir", 5, 450, { "Jug" }, 3, "Noc", "Green and violet light ripples over it.", { posebnoMesto = "Bara" }),
 	V("Meseceva", "Moon Fir", 5, 500, { "Zapad" }, 3, "Noc", "Glows with cold moonlight.", { posebnoMesto = "Groblje" }),
 	V("Senka", "Shadow Fir", 5, 600, { "Sever" }, 3, "Noc", "Almost invisible. Two pale eyes in the branches."),
 	-- Mitske
 	V("Galaksija", "Galaxy Fir", 6, 1500, { "Sever" }, 3, "Uvek", "Stars drift slowly through its needles.", { posebnoMesto = "ZvezdanaCistina" }),
-	V("Dijamantska", "Diamond Fir", 6, 2500, { "Istok" }, 3, "Uvek", "Throws sparkles everywhere.", { lavirint = true }),
+	V("Dijamantska", "Diamond Fir", 6, 2500, { "Istok" }, 3, "Uvek", "Throws sparkles everywhere."),
 	-- Tajna
 	V("Prastara", "Elder Fir", 7, 10000, {}, 3, "Uvek", "Very old. There is a face in the bark.", { maxPoServeru = 1 }),
 }

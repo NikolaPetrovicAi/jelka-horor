@@ -93,7 +93,8 @@ test("dan/noć: ko se može podići", function()
 	jednako(KonfigJela.mozeSePodici("Gljivarka", false), true)
 	jednako(KonfigJela.mozeSePodici("Meseceva", true), false) -- samo noću
 	jednako(KonfigJela.mozeSePodici("Meseceva", false), true)
-	jednako(KonfigJela.mozeSePodici("Zlatna", false), false) -- lavirint, nije aktivna
+	jednako(KonfigJela.mozeSePodici("Zlatna", false), true) -- istok, napolju (Nikola 15.12.)
+	jednako(KonfigJela.mozeSePodici("Zlatna", true), false) -- spava danju
 end)
 
 test("čuvar se budi od Retke naviše; čuvar po biomu", function()
@@ -118,7 +119,12 @@ test("pojasi i vrsteZa", function()
 	local dubokoNoc = KonfigJela.vrsteZa("Sever", 3, false)
 	assert(table.find(dubokoNoc, "Senka") and table.find(dubokoNoc, "Galaksija") and table.find(dubokoNoc, "Prastara"))
 	assert(not table.find(dubokoNoc, "Slatkis"), "dnevna noću")
-	assert(not table.find(KonfigJela.vrsteZa("Istok", 3, false), "Zlatna"), "lavirint vrsta")
+	local istokDuboko = KonfigJela.vrsteZa("Istok", 3, false)
+	assert(table.find(istokDuboko, "Zlatna") and table.find(istokDuboko, "Dijamantska"), "istok duboko")
+	assert(table.find(KonfigJela.vrsteZa("Istok", 2, false), "Kristalna"), "istok šuma")
+	for _, id in KonfigJela.REDOSLED do
+		assert(KonfigJela.jeAktivna(id), id .. " nije aktivna")
+	end
 end)
 
 test("konfig je zaključan", function()

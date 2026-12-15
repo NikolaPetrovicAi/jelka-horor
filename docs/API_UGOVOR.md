@@ -83,7 +83,7 @@ lažnu verziju samo u svom folderu (npr. `T8` radi na lažnim podacima).
 - `KonfigJela.CUVARI` = `{ Sever = "The Listener", Zapad = "The Mourner", Jug = "The Logger", Istok = "The Foreman" }`
 - Funkcije: `vrsta(id)`, `retkost(id)`, `jeAktivna(id)`, `mozeSePodici(id, jeDan)`, `budiCuvara(id)`,
   `cuvarZa(id, biomGdeJeNadjena?)`, `vrsteZa(biom, pojas, jeDan)`, `pojasZaDaljinu(r)`.
-- `lavirint = true` (Kristalna, Zlatna, Dijamantska) = nije aktivna dok lavirint ne dođe (odluka 14.12.).
+- `lavirint = true` = vrsta samo za lavirint, nije aktivna dok lavirint ne dođe. Sada nijedna (Nikola 15.12.: Kristalna, Zlatna i Dijamantska su na istoku napolju; lavirint dobija nove vrste kasnije).
 - `CUVAR_OD_RETKOSTI = 3`: od Retke naviše čuvar se budi kad podigneš jelu.
 - Nošenje u dvoje: brzina `min(1, brzinaNosenja + NOSENJE_U_DVOJE)`, buka `* NOSENJE_U_DVOJE_BUKA`.
 
@@ -98,18 +98,18 @@ lažnu verziju samo u svom folderu (npr. `T8` radi na lažnim podacima).
 | Paucinasta | Cobweb Fir | Uncommon | 10 | Zapad | uvek |
 | Slatkis | Sugar Fir | Rare | 20 | svi | dan |
 | Testera | Sawtooth Fir | Rare | 25 | Jug | uvek |
-| Kristalna | Crystal Fir | Rare | 30 | Istok (lavirint) | uvek |
+| Kristalna | Crystal Fir | Rare | 30 | Istok | uvek |
 | Kostana | Bone Fir | Rare | 35 | Zapad | uvek |
 | Gljivarka | Glowcap Fir | Rare | 40 | Sever | uvek |
 | Srebrna | Silver Fir | Epic | 80 | Zapad | dan |
 | Vostana | Candle Fir | Epic | 100 | Zapad | uvek |
 | Ukleta | Haunted Fir | Epic | 150 | Sever, Zapad | noć |
-| Zlatna | Golden Fir | Legendary | 300 | Istok (lavirint) | uvek |
+| Zlatna | Golden Fir | Legendary | 300 | Istok | uvek |
 | Aurora | Aurora Fir | Legendary | 450 | Jug | noć |
 | Meseceva | Moon Fir | Legendary | 500 | Zapad | noć |
 | Senka | Shadow Fir | Legendary | 600 | Sever | noć |
 | Galaksija | Galaxy Fir | Mythic | 1500 | Sever | uvek |
-| Dijamantska | Diamond Fir | Mythic | 2500 | Istok (lavirint) | uvek |
+| Dijamantska | Diamond Fir | Mythic | 2500 | Istok | uvek |
 | Prastara | Elder Fir | Secret | 10000 | bilo koji, duboko | uvek, 1 po serveru |
 
 Engleska imena su predlog i menjaju se samo u `KonfigJela`. Id-jevi se ne menjaju (modeli i podaci zavise od njih).
@@ -346,7 +346,6 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 
 ## 7. Otvorena pitanja (za Nikolu / T13)
 
-- Istočne Retka/Legendarna/Mitska jela su u lavirintu (`lavirint = true`), pa Istok sada ima samo Frost Fir i obične.
-  Ako Istok treba više pre lavirinta, neku od njih prebacujemo na padinu rudnika.
+- ODLUČENO 15.12.: Kristalna, Zlatna i Dijamantska su na istoku napolju (pojasi 2/3/3), lavirint kasnije dobija nove vrste.
 - Engleska imena jela su predlog (Flicker Fir umesto „jelka sa lampicama”, jer nema novogodišnjih ukrasa).
 - Brojke za Sell (300 s zarade) i offline (50%, do 8 h) su početne; balans T13.

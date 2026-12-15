@@ -150,7 +150,7 @@ test("dovoljnoDaleko i pripadaDobu", function()
 	assert(Raspored.dovoljnoDaleko(50, 0, t, 40), "daleko")
 	assert(Raspored.pripadaDobu("Slatkis", true) and not Raspored.pripadaDobu("Slatkis", false), "dnevna")
 	assert(Raspored.pripadaDobu("Senka", false) and not Raspored.pripadaDobu("Senka", true), "noćna")
-	assert(not Raspored.pripadaDobu("Kristalna", false), "lavirint")
+	assert(Raspored.pripadaDobu("Kristalna", false), "istok, uvek (Nikola 15.12.: nije više lavirint)")
 	assert(not Raspored.pripadaDobu("Nepostoji", true), "nepostojeća")
 end)
 
