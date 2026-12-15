@@ -46,6 +46,8 @@ local function pivotIRuke(model, deblo, ruke)
 	-- okvir _Deblo je centriran oko ose stabla (2 sićušna trougla 0.03 ispod dna grudve)
 	local dno = deblo.CFrame * CFrame.new(0, -deblo.Size.Y / 2, 0)
 	model.WorldPivot = CFrame.new(dno.Position) * (dno - dno.Position)
+	-- sa PrimaryPart Roblox koristi PivotOffset dela; FBX donosi PivotOffset okrenut 90° -> uspravan pivot na dnu grudve
+	deblo.PivotOffset = deblo.CFrame:ToObjectSpace(CFrame.new(dno.Position))
 	if ruke then
 		local a = deblo:FindFirstChild("Ruke") or Instance.new("Attachment")
 		a.Name = "Ruke"; a.Position = Vector3.new(0, -deblo.Size.Y / 2 + ruke, 0); a.Parent = deblo
