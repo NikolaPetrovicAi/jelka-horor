@@ -139,8 +139,8 @@ end
 
 -- Koliko je sav UI (slova i okviri oko njih) veći od osnovnih brojeva u kodu. OVO JE BROJ ZA PODEŠAVANJE.
 -- Nikola 15.12.: prvo "duplo" (2), pa "ipak smanji" -> 1.5. Tačnu vrednost bira klizačem "Text size"
--- u UI demo panelu (Studio), pa se upiše ovde.
-S.UVECANJE = 1.5
+-- u UI demo panelu (Studio), pa se upiše ovde. 15.12. Nikola izabrao 1.1.
+S.UVECANJE = 1.1
 S.UVECANJE_MIN = 0.5
 S.UVECANJE_MAX = 3
 
