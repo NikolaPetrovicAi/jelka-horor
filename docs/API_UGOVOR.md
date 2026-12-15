@@ -268,6 +268,8 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   brojke u `ReplicatedStorage.TillDawn.JeleSuma.KonfigSuma`, čiste funkcije u `JeleSuma.Raspored` (testovi:
   `python3 testovi/pokreni_jelesuma.py <luau>`). Aktivni biomi: `KonfigSuma.AKTIVNI_BIOMI` (sada samo Sever).
 - Doba: atribut `Faza`; ako T4 ima `Ciklus.Sumrak`, dnevne jele nestaju već u sumrak.
+- Modeli T2 v5: klijent pali Highlight `Obris` (u šablonu ugašen) na 28 najbližih jela (Roblox crta najviše 31;
+  druge teme imaju još 3), PointLight-ove modela samo blizu, čestice iz `_Iglice`; atribut `Lebdi` = jela lebdi 1,2 studa.
 - Šapat: klijent pušta zvuke iz `SoundService.TillDawn_Sapat` (Sound-ovi, atribut `Regije` = `"od-do;od-do"`).
 
 ### T7 Plac – `ServerScriptService.TillDawn.Plac.Plac` **(T7, gotovo)**

@@ -66,12 +66,22 @@ K.PALA_ISPOD_Y = -200 -- propala kroz mapu -> odmah nazad
 
 -- Lebdi iznad snega (studovi), po vrsti
 K.LEBDI = table.freeze({ Ukleta = 1.2 }) :: { [string]: number }
+-- model sa atributom Lebdi = true (T2), a nije u LEBDI
+K.LEBDI_PODRAZUMEVANO = 1.2
+
+-- Obris u boji retkosti: Highlight "Obris" u modelu (T2, u šablonu ugašen). Roblox crta najviše 31
+-- Highlight-a odjednom, pa klijent pali samo najbližih MAX_OBRISA (ostatak ostaje za druge teme).
+-- Obris se vidi i danju (izviđanje), i kad jela spava.
+K.MAX_OBRISA = 28
+K.OBRIS_DALJINA = 220
 
 -- Sjaj (klijent). Za retkost < SJAJ_OD_RETKOSTI nema čestica.
 K.SJAJ_OD_RETKOSTI = 2
 K.SJAJ_DALJINA = 140 -- dalje od ovoga efekti se skidaju (telefon)
 K.MAX_SJAJA = 12 -- najviše toliko najbližih jela sija istovremeno
--- Čestice po retkosti (1..7): koliko u sekundi. Pravo svetlo samo gde je KonfigJela retkost.svetlo.
+-- Čestice po retkosti (1..7): koliko u sekundi; izlaze iz dela "_Iglice" (ili "_Sjaj").
+-- Svetlo: PointLight koji model već ima (T2 ga stavlja u _Sjaj za Legendarnu+) pali se samo blizu;
+-- ako ga nema, a KonfigJela retkost.svetlo = true, klijent ga napravi.
 K.CESTICE = { 0, 1.5, 2.5, 4, 6, 8, 10 } :: { number }
 K.SVETLO_DOMET = { 0, 0, 0, 0, 10, 12, 14 } :: { number }
 K.SVETLO_JACINA = 0.8

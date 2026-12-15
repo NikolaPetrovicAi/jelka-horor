@@ -197,8 +197,9 @@ local function nadjiMesto(biom: string, pojas: number, mestoIme: string?, paziIg
 	return nil, nil
 end
 
-local function cfZa(vrstaId: string, poz: Vector3): CFrame
-	local y = poz.Y - K.UPUSTI_U_TLO + (K.LEBDI[vrstaId] or 0)
+local function cfZa(m: Model, vrstaId: string, poz: Vector3): CFrame
+	local lebdi = K.LEBDI[vrstaId] or (if m:GetAttribute("Lebdi") == true then K.LEBDI_PODRAZUMEVANO else 0)
+	local y = poz.Y - K.UPUSTI_U_TLO + lebdi
 	return CFrame.new(poz.X, y, poz.Z) * CFrame.Angles(0, rng() * 2 * math.pi, 0)
 end
 
@@ -258,7 +259,7 @@ end
 ------------------------------------------------------------------ nicanje
 local function stvori(vrstaId: string, biom: string, pojas: number, poz: Vector3, mestoIme: string?): Model
 	local m = napraviModel(vrstaId)
-	local cf = cfZa(vrstaId, poz)
+	local cf = cfZa(m, vrstaId, poz)
 	m:SetAttribute("TD_Vrsta", vrstaId)
 	m:SetAttribute("TD_Uid", HttpService:GenerateGUID(false))
 	m:SetAttribute("TD_Biom", biom)
@@ -397,7 +398,7 @@ function JeleSuma.vrati(jela: Model): boolean
 		return true
 	end
 	usidri(jela)
-	local cf = cfZa(st.vrsta, poz)
+	local cf = cfZa(jela, st.vrsta, poz)
 	jela:PivotTo(cf)
 	st.cf = cf
 	st.ostavljena = nil

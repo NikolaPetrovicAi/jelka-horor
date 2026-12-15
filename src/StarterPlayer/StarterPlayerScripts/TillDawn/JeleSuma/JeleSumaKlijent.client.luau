@@ -3,8 +3,10 @@
 	JELE SUMA – KLIJENT  (LocalScript u StarterPlayerScripts.TillDawn.JeleSuma) — nit T6
 
 	Samo izgled i zvuk jela u šumi (server odlučuje o svemu ostalom):
-	  - SJAJ: čestice u boji retkosti oko dela "_Sjaj" (ili PrimaryPart), pravo svetlo samo za
-	    retkosti sa KonfigJela retkost.svetlo (Legendarna+). Samo MAX_SJAJA najbližih, do SJAJ_DALJINA (telefon).
+	  - SJAJ: čestice u boji retkosti iz dela "_Iglice" (ili "_Sjaj"); PointLight-ovi modela (T2) gore
+	    samo blizu (ako ih nema, a retkost.svetlo, napravi ga). Samo MAX_SJAJA najbližih, do SJAJ_DALJINA (telefon).
+	  - OBRIS: Highlight "Obris" iz modela (T2, u šablonu ugašen) se pali na MAX_OBRISA najbližih
+	    (Roblox crta najviše 31 Highlight odjednom), do OBRIS_DALJINA, i danju.
 	  - ŠAPAT: 3D zvuk iz jele, samo MAX_SAPATA najbližih, domet i glasnoća po retkosti.
 	    Zvuci: SoundService.TillDawn_Sapat (folder sa Sound-ovima; atribut "Regije" = "od-do;od-do").
 	    Bez tog foldera nema šapata (ostalo radi).
@@ -26,6 +28,9 @@ type Info = {
 	boja: Color3,
 	svetlo: boolean,
 	sidro: BasePart?,
+	cesticeSidro: BasePart?,
+	svetla: { PointLight },
+	obris: Highlight?,
 	sjajDelovi: { BasePart },
 	efekti: { Instance }?,
 	zvuk: Sound?,
@@ -86,6 +91,9 @@ local function osveziSjajDelove(info: Info)
 end
 
 local function skiniEfekte(info: Info)
+	for _, l in info.svetla do
+		l.Enabled = false
+	end
 	if info.efekti then
 		for _, e in info.efekti do
 			e:Destroy()
@@ -102,10 +110,8 @@ local function dodajEfekte(info: Info)
 	local efekti: { Instance } = {}
 	local rate = K.CESTICE[info.nivo] or 0
 	if info.nivo >= K.SJAJ_OD_RETKOSTI and rate > 0 then
-		local a = Instance.new("Attachment")
-		a.Name = "TD_SjajKlijent"
-		a.Parent = sidro
 		local c = Instance.new("ParticleEmitter")
+		c.Name = "TD_SjajKlijent"
 		c.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 		c.Color = ColorSequence.new(info.boja)
 		c.LightEmission = 1
@@ -125,11 +131,24 @@ local function dodajEfekte(info: Info)
 			NumberSequenceKeypoint.new(0.25, 0.2),
 			NumberSequenceKeypoint.new(1, 1),
 		})
-		c.Parent = a
-		table.insert(efekti, a)
+		local deo = info.cesticeSidro
+		if deo then
+			c.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+			c.Parent = deo -- iz celih iglica
+		else
+			local a = Instance.new("Attachment")
+			a.Name = "TD_SjajKlijent"
+			a.Parent = sidro
+			c.Parent = a
+			table.insert(efekti, a)
+		end
+		table.insert(efekti, c)
+	end
+	for _, l in info.svetla do
+		l.Enabled = true
 	end
 	local domet = K.SVETLO_DOMET[info.nivo] or 0
-	if info.svetlo and domet > 0 then
+	if #info.svetla == 0 and info.svetlo and domet > 0 then
 		local l = Instance.new("PointLight")
 		l.Name = "TD_SvetloKlijent"
 		l.Color = info.boja
@@ -198,6 +217,9 @@ local function ukloni(m: Model)
 	end
 	skiniEfekte(info)
 	utisaj(info)
+	if info.obris then
+		info.obris.Enabled = false
+	end
 end
 
 local function dodaj(m: Instance)
@@ -216,10 +238,21 @@ local function dodaj(m: Instance)
 		sidro = m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart", true)
 	end
 	local sjajDelovi: { BasePart } = {}
+	local svetla: { PointLight } = {}
 	for _, d in m:GetDescendants() do
 		if d.Name == "_Sjaj" and d:IsA("BasePart") then
 			table.insert(sjajDelovi, d)
+		elseif d:IsA("PointLight") then
+			d.Enabled = false
+			table.insert(svetla, d)
 		end
+	end
+	local ig = m:FindFirstChild("_Iglice", true)
+	local obris = m:FindFirstChild("Obris")
+	local hl: Highlight? = nil
+	if obris and obris:IsA("Highlight") then
+		obris.Enabled = false
+		hl = obris
 	end
 	local info: Info = {
 		model = m,
@@ -227,6 +260,9 @@ local function dodaj(m: Instance)
 		boja = Color3.fromRGB(r.boja[1], r.boja[2], r.boja[3]),
 		svetlo = r.svetlo,
 		sidro = sidro,
+		cesticeSidro = if ig and ig:IsA("BasePart") then ig else nil,
+		svetla = svetla,
+		obris = hl,
 		sjajDelovi = sjajDelovi,
 		efekti = nil,
 		zvuk = nil,
@@ -258,6 +294,10 @@ end)
 ------------------------------------------------------------------ petlja (4 puta u sekundi)
 type Blizu = { info: Info, d: number }
 local blizu: { Blizu } = {}
+local obrisi: { Blizu } = {}
+local function poDaljini(a: Blizu, b: Blizu): boolean
+	return a.d < b.d
+end
 
 while true do
 	task.wait(0.25)
@@ -268,6 +308,7 @@ while true do
 	local oko = kam.CFrame.Position
 	local sada = os.clock()
 	table.clear(blizu)
+	table.clear(obrisi)
 	for m, info in jele do
 		if m.Parent == nil then
 			ukloni(m)
@@ -280,6 +321,13 @@ while true do
 			continue
 		end
 		local d = (sidro.Position - oko).Magnitude
+		if info.obris then
+			if d <= K.OBRIS_DALJINA then
+				table.insert(obrisi, { info = info, d = d })
+			else
+				info.obris.Enabled = false
+			end
+		end
 		if d <= K.SJAJ_DALJINA and budna(m) then
 			table.insert(blizu, { info = info, d = d })
 		else
@@ -287,9 +335,15 @@ while true do
 			utisaj(info)
 		end
 	end
-	table.sort(blizu, function(a: Blizu, b: Blizu): boolean
-		return a.d < b.d
-	end)
+	table.sort(blizu, poDaljini)
+	table.sort(obrisi, poDaljini)
+	for i, b in obrisi do
+		local hl = b.info.obris :: Highlight
+		local treba = i <= K.MAX_OBRISA
+		if hl.Enabled ~= treba then
+			hl.Enabled = treba
+		end
+	end
 	local sapuce = 0
 	for i, b in blizu do
 		local info = b.info
