@@ -1,0 +1,910 @@
+{
+ "Blatnjava": {
+  "vrsta": "Blatnjava",
+  "en": "Muddy Fir",
+  "retkost": "Common",
+  "visina": 2.83,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj"
+  ],
+  "trouglovi": {
+   "Deblo": 838,
+   "Iglice": 9038,
+   "Sjaj": 60
+  },
+  "ukupno": 9936,
+  "ruke": [
+   0,
+   0.932,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 0.475,
+  "obris_boja": [
+   120,
+   128,
+   140
+  ],
+  "sjaj_boja": [
+   120,
+   128,
+   140
+  ],
+  "obris_neon": false,
+  "pointlight": false,
+  "lebdi": false,
+  "svetlo_boja": null
+ },
+ "Suva": {
+  "vrsta": "Suva",
+  "en": "Withered Fir",
+  "retkost": "Common",
+  "visina": 2.77,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj"
+  ],
+  "trouglovi": {
+   "Deblo": 662,
+   "Iglice": 5266,
+   "Sjaj": 60
+  },
+  "ukupno": 5988,
+  "ruke": [
+   0,
+   0.932,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 0.475,
+  "obris_boja": [
+   120,
+   128,
+   140
+  ],
+  "sjaj_boja": [
+   120,
+   128,
+   140
+  ],
+  "obris_neon": false,
+  "pointlight": false,
+  "lebdi": false,
+  "svetlo_boja": null
+ },
+ "Snezna": {
+  "vrsta": "Snezna",
+  "en": "Snowcap Fir",
+  "retkost": "Common",
+  "visina": 2.85,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj"
+  ],
+  "trouglovi": {
+   "Deblo": 662,
+   "Iglice": 9684,
+   "Sjaj": 60
+  },
+  "ukupno": 10406,
+  "ruke": [
+   0,
+   0.932,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 0.475,
+  "obris_boja": [
+   120,
+   128,
+   140
+  ],
+  "sjaj_boja": [
+   120,
+   128,
+   140
+  ],
+  "obris_neon": false,
+  "pointlight": false,
+  "lebdi": false,
+  "svetlo_boja": null
+ },
+ "Sisarkasta": {
+  "vrsta": "Sisarkasta",
+  "en": "Pinecone Fir",
+  "retkost": "Uncommon",
+  "visina": 4.04,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj"
+  ],
+  "trouglovi": {
+   "Deblo": 662,
+   "Iglice": 15114,
+   "Sjaj": 60
+  },
+  "ukupno": 15836,
+  "ruke": [
+   0,
+   1.141,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 0.585,
+  "obris_boja": [
+   90,
+   230,
+   110
+  ],
+  "sjaj_boja": [
+   90,
+   230,
+   110
+  ],
+  "obris_neon": true,
+  "pointlight": false,
+  "lebdi": false,
+  "svetlo_boja": null
+ },
+ "Ledena": {
+  "vrsta": "Ledena",
+  "en": "Frost Fir",
+  "retkost": "Uncommon",
+  "visina": 4.07,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj"
+  ],
+  "trouglovi": {
+   "Deblo": 662,
+   "Iglice": 10272,
+   "Sjaj": 60
+  },
+  "ukupno": 10994,
+  "ruke": [
+   0,
+   1.141,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 0.585,
+  "obris_boja": [
+   90,
+   230,
+   110
+  ],
+  "sjaj_boja": [
+   90,
+   230,
+   110
+  ],
+  "obris_neon": true,
+  "pointlight": false,
+  "lebdi": false,
+  "svetlo_boja": null
+ },
+ "Svetlucava": {
+  "vrsta": "Svetlucava",
+  "en": "Flicker Fir",
+  "retkost": "Uncommon",
+  "visina": 3.8,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj",
+   "Svetlo"
+  ],
+  "trouglovi": {
+   "Deblo": 662,
+   "Iglice": 9044,
+   "Sjaj": 60,
+   "Svetlo": 844
+  },
+  "ukupno": 10610,
+  "ruke": [
+   0,
+   1.141,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 0.585,
+  "obris_boja": [
+   90,
+   230,
+   110
+  ],
+  "sjaj_boja": [
+   90,
+   230,
+   110
+  ],
+  "obris_neon": true,
+  "pointlight": false,
+  "lebdi": false,
+  "svetlo_boja": [
+   255,
+   170,
+   60
+  ]
+ },
+ "Paucinasta": {
+  "vrsta": "Paucinasta",
+  "en": "Cobweb Fir",
+  "retkost": "Uncommon",
+  "visina": 3.8,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj"
+  ],
+  "trouglovi": {
+   "Deblo": 662,
+   "Iglice": 11392,
+   "Sjaj": 60
+  },
+  "ukupno": 12114,
+  "ruke": [
+   0,
+   1.141,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 0.585,
+  "obris_boja": [
+   90,
+   230,
+   110
+  ],
+  "sjaj_boja": [
+   90,
+   230,
+   110
+  ],
+  "obris_neon": true,
+  "pointlight": false,
+  "lebdi": false,
+  "svetlo_boja": null
+ },
+ "Slatkis": {
+  "vrsta": "Slatkis",
+  "en": "Sugar Fir",
+  "retkost": "Rare",
+  "visina": 5.52,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj",
+   "Svetlo"
+  ],
+  "trouglovi": {
+   "Deblo": 662,
+   "Iglice": 13782,
+   "Sjaj": 84,
+   "Svetlo": 210
+  },
+  "ukupno": 14738,
+  "ruke": [
+   0,
+   1.351,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 0.695,
+  "obris_boja": [
+   70,
+   150,
+   255
+  ],
+  "sjaj_boja": [
+   70,
+   150,
+   255
+  ],
+  "obris_neon": true,
+  "pointlight": false,
+  "lebdi": false,
+  "svetlo_boja": [
+   255,
+   120,
+   160
+  ]
+ },
+ "Testera": {
+  "vrsta": "Testera",
+  "en": "Sawtooth Fir",
+  "retkost": "Rare",
+  "visina": 4.77,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj"
+  ],
+  "trouglovi": {
+   "Deblo": 662,
+   "Iglice": 12532,
+   "Sjaj": 84
+  },
+  "ukupno": 13278,
+  "ruke": [
+   0,
+   1.351,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 0.695,
+  "obris_boja": [
+   70,
+   150,
+   255
+  ],
+  "sjaj_boja": [
+   70,
+   150,
+   255
+  ],
+  "obris_neon": true,
+  "pointlight": false,
+  "lebdi": false,
+  "svetlo_boja": null
+ },
+ "Kristalna": {
+  "vrsta": "Kristalna",
+  "en": "Crystal Fir",
+  "retkost": "Rare",
+  "visina": 5.3,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj",
+   "Svetlo"
+  ],
+  "trouglovi": {
+   "Deblo": 662,
+   "Iglice": 11797,
+   "Sjaj": 84,
+   "Svetlo": 96
+  },
+  "ukupno": 12639,
+  "ruke": [
+   0,
+   1.351,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 0.695,
+  "obris_boja": [
+   70,
+   150,
+   255
+  ],
+  "sjaj_boja": [
+   70,
+   150,
+   255
+  ],
+  "obris_neon": true,
+  "pointlight": false,
+  "lebdi": false,
+  "svetlo_boja": [
+   190,
+   110,
+   255
+  ]
+ },
+ "Kostana": {
+  "vrsta": "Kostana",
+  "en": "Bone Fir",
+  "retkost": "Rare",
+  "visina": 4.88,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj"
+  ],
+  "trouglovi": {
+   "Deblo": 662,
+   "Iglice": 14210,
+   "Sjaj": 84
+  },
+  "ukupno": 14956,
+  "ruke": [
+   0,
+   1.351,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 0.695,
+  "obris_boja": [
+   70,
+   150,
+   255
+  ],
+  "sjaj_boja": [
+   70,
+   150,
+   255
+  ],
+  "obris_neon": true,
+  "pointlight": false,
+  "lebdi": false,
+  "svetlo_boja": null
+ },
+ "Gljivarka": {
+  "vrsta": "Gljivarka",
+  "en": "Glowcap Fir",
+  "retkost": "Rare",
+  "visina": 4.77,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj",
+   "Svetlo"
+  ],
+  "trouglovi": {
+   "Deblo": 662,
+   "Iglice": 12978,
+   "Sjaj": 84,
+   "Svetlo": 896
+  },
+  "ukupno": 14620,
+  "ruke": [
+   0,
+   1.351,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 0.695,
+  "obris_boja": [
+   70,
+   150,
+   255
+  ],
+  "sjaj_boja": [
+   70,
+   150,
+   255
+  ],
+  "obris_neon": true,
+  "pointlight": false,
+  "lebdi": false,
+  "svetlo_boja": [
+   120,
+   255,
+   120
+  ]
+ },
+ "Srebrna": {
+  "vrsta": "Srebrna",
+  "en": "Silver Fir",
+  "retkost": "Epic",
+  "visina": 6.31,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj"
+  ],
+  "trouglovi": {
+   "Deblo": 686,
+   "Iglice": 13722,
+   "Sjaj": 84
+  },
+  "ukupno": 14492,
+  "ruke": [
+   0,
+   1.664,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 0.86,
+  "obris_boja": [
+   185,
+   90,
+   255
+  ],
+  "sjaj_boja": [
+   185,
+   90,
+   255
+  ],
+  "obris_neon": true,
+  "pointlight": false,
+  "lebdi": false,
+  "svetlo_boja": null
+ },
+ "Vostana": {
+  "vrsta": "Vostana",
+  "en": "Candle Fir",
+  "retkost": "Epic",
+  "visina": 6.56,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj",
+   "Svetlo"
+  ],
+  "trouglovi": {
+   "Deblo": 686,
+   "Iglice": 12490,
+   "Sjaj": 84,
+   "Svetlo": 792
+  },
+  "ukupno": 14052,
+  "ruke": [
+   0,
+   1.664,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 0.86,
+  "obris_boja": [
+   185,
+   90,
+   255
+  ],
+  "sjaj_boja": [
+   185,
+   90,
+   255
+  ],
+  "obris_neon": true,
+  "pointlight": false,
+  "lebdi": false,
+  "svetlo_boja": [
+   255,
+   190,
+   90
+  ]
+ },
+ "Ukleta": {
+  "vrsta": "Ukleta",
+  "en": "Haunted Fir",
+  "retkost": "Epic",
+  "visina": 6.22,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj",
+   "Svetlo"
+  ],
+  "trouglovi": {
+   "Deblo": 686,
+   "Iglice": 10696,
+   "Sjaj": 84,
+   "Svetlo": 1048
+  },
+  "ukupno": 12514,
+  "ruke": [
+   0,
+   1.664,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 0.86,
+  "obris_boja": [
+   185,
+   90,
+   255
+  ],
+  "sjaj_boja": [
+   185,
+   90,
+   255
+  ],
+  "obris_neon": true,
+  "pointlight": false,
+  "lebdi": true,
+  "svetlo_boja": [
+   170,
+   225,
+   255
+  ]
+ },
+ "Zlatna": {
+  "vrsta": "Zlatna",
+  "en": "Golden Fir",
+  "retkost": "Legendary",
+  "visina": 7.67,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj"
+  ],
+  "trouglovi": {
+   "Deblo": 686,
+   "Iglice": 15562,
+   "Sjaj": 120
+  },
+  "ukupno": 16368,
+  "ruke": [
+   0,
+   1.977,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 1.025,
+  "obris_boja": [
+   255,
+   196,
+   60
+  ],
+  "sjaj_boja": [
+   255,
+   196,
+   60
+  ],
+  "obris_neon": true,
+  "pointlight": true,
+  "lebdi": false,
+  "svetlo_boja": null
+ },
+ "Aurora": {
+  "vrsta": "Aurora",
+  "en": "Aurora Fir",
+  "retkost": "Legendary",
+  "visina": 7.67,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj",
+   "Svetlo"
+  ],
+  "trouglovi": {
+   "Deblo": 686,
+   "Iglice": 13310,
+   "Sjaj": 120,
+   "Svetlo": 1096
+  },
+  "ukupno": 15212,
+  "ruke": [
+   0,
+   1.977,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 1.025,
+  "obris_boja": [
+   255,
+   196,
+   60
+  ],
+  "sjaj_boja": [
+   255,
+   196,
+   60
+  ],
+  "obris_neon": true,
+  "pointlight": true,
+  "lebdi": false,
+  "svetlo_boja": [
+   90,
+   255,
+   180
+  ]
+ },
+ "Meseceva": {
+  "vrsta": "Meseceva",
+  "en": "Moon Fir",
+  "retkost": "Legendary",
+  "visina": 8.66,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj",
+   "Svetlo"
+  ],
+  "trouglovi": {
+   "Deblo": 686,
+   "Iglice": 13442,
+   "Sjaj": 120,
+   "Svetlo": 1824
+  },
+  "ukupno": 16072,
+  "ruke": [
+   0,
+   1.977,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 1.025,
+  "obris_boja": [
+   255,
+   196,
+   60
+  ],
+  "sjaj_boja": [
+   255,
+   196,
+   60
+  ],
+  "obris_neon": true,
+  "pointlight": true,
+  "lebdi": false,
+  "svetlo_boja": [
+   205,
+   225,
+   255
+  ]
+ },
+ "Senka": {
+  "vrsta": "Senka",
+  "en": "Shadow Fir",
+  "retkost": "Legendary",
+  "visina": 7.67,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj",
+   "Svetlo"
+  ],
+  "trouglovi": {
+   "Deblo": 686,
+   "Iglice": 13186,
+   "Sjaj": 120,
+   "Svetlo": 384
+  },
+  "ukupno": 14376,
+  "ruke": [
+   0,
+   1.977,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 1.025,
+  "obris_boja": [
+   255,
+   196,
+   60
+  ],
+  "sjaj_boja": [
+   255,
+   196,
+   60
+  ],
+  "obris_neon": true,
+  "pointlight": true,
+  "lebdi": false,
+  "svetlo_boja": [
+   255,
+   255,
+   255
+  ]
+ },
+ "Galaksija": {
+  "vrsta": "Galaksija",
+  "en": "Galaxy Fir",
+  "retkost": "Mythic",
+  "visina": 9.74,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj",
+   "Svetlo"
+  ],
+  "trouglovi": {
+   "Deblo": 686,
+   "Iglice": 12098,
+   "Sjaj": 120,
+   "Svetlo": 388
+  },
+  "ukupno": 13292,
+  "ruke": [
+   0,
+   2.291,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 1.19,
+  "obris_boja": [
+   255,
+   60,
+   60
+  ],
+  "sjaj_boja": [
+   255,
+   60,
+   60
+  ],
+  "obris_neon": true,
+  "pointlight": true,
+  "lebdi": false,
+  "svetlo_boja": [
+   235,
+   240,
+   255
+  ]
+ },
+ "Dijamantska": {
+  "vrsta": "Dijamantska",
+  "en": "Diamond Fir",
+  "retkost": "Mythic",
+  "visina": 9.64,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj",
+   "Svetlo"
+  ],
+  "trouglovi": {
+   "Deblo": 686,
+   "Iglice": 12526,
+   "Sjaj": 120,
+   "Svetlo": 232
+  },
+  "ukupno": 13564,
+  "ruke": [
+   0,
+   2.291,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 1.19,
+  "obris_boja": [
+   255,
+   60,
+   60
+  ],
+  "sjaj_boja": [
+   255,
+   60,
+   60
+  ],
+  "obris_neon": true,
+  "pointlight": true,
+  "lebdi": false,
+  "svetlo_boja": [
+   200,
+   245,
+   255
+  ]
+ },
+ "Prastara": {
+  "vrsta": "Prastara",
+  "en": "Elder Fir",
+  "retkost": "Secret",
+  "visina": 10.52,
+  "delovi": [
+   "Deblo",
+   "Iglice",
+   "Sjaj",
+   "Svetlo"
+  ],
+  "trouglovi": {
+   "Deblo": 1278,
+   "Iglice": 14424,
+   "Sjaj": 120,
+   "Svetlo": 128
+  },
+  "ukupno": 15950,
+  "ruke": [
+   0,
+   2.31,
+   0
+  ],
+  "pivot_ispod_grudve": 0.03,
+  "grudva_poluprecnik": 1.2,
+  "obris_boja": [
+   255,
+   255,
+   255
+  ],
+  "sjaj_boja": [
+   255,
+   255,
+   255
+  ],
+  "obris_neon": true,
+  "pointlight": true,
+  "lebdi": false,
+  "svetlo_boja": [
+   255,
+   220,
+   150
+  ]
+ }
+}
