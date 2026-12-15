@@ -113,7 +113,7 @@ function M.pokreni(gui: ScreenGui)
 		end
 		local a = prikazan or 0
 		local vel = sloj.AbsoluteSize
-		local rx, ry = vel.X * 0.40, vel.Y * 0.34
+		local rx, ry = vel.X * 0.34, vel.Y * 0.28
 		local rad = math.rad(a)
 		znak.Position = UDim2.new(0.5, math.sin(rad) * rx, 0.5, -math.cos(rad) * ry)
 		strelica.Rotation = a

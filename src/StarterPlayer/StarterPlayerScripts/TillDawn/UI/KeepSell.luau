@@ -63,12 +63,12 @@ function M.pokreni(gui: ScreenGui)
 	local p = Stil.ploca({
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.new(0.8, 0, 0, 300),
+		Size = UDim2.fromOffset(560, 300),
 		BackgroundTransparency = 0.05,
 		ZIndex = 21,
 	}, zatamni)
-	Stil.napravi("UISizeConstraint", { MaxSize = Vector2.new(560, 300), MinSize = Vector2.new(300, 0) }, p)
-	Stil.dodajSkalu(p)
+	-- duplo veće (Stil.UVECANJE), ali nikad veće od ekrana (telefon: ograničava visina)
+	Stil.dodajSkalu(p, Vector2.new(560, 300))
 	local ivicaProzora = p:FindFirstChildOfClass("UIStroke") :: UIStroke
 
 	local function t(y: number, h: number, vel: number, font: Font?, z: number?): TextLabel

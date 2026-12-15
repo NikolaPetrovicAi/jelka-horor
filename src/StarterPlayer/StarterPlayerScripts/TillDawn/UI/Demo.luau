@@ -155,7 +155,7 @@ function M.pokreni(gui: ScreenGui)
 		PaddingLeft = UDim.new(0, 6),
 		PaddingRight = UDim.new(0, 6),
 	}, panel)
-	Stil.dodajSkalu(g)
+	Stil.dodajSkalu(g, nil, true) -- demo ostaje običan (samo Studio)
 
 	local redni = 0
 	local function stavka(tekst: string, fn: () -> ())

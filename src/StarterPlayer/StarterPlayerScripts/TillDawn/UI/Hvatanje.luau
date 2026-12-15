@@ -86,21 +86,23 @@ function M.pokreni(gui: ScreenGui)
 	}, g) :: Frame
 	local t1 = Stil.tekst({
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.5, -18),
-		Size = UDim2.new(0.9, 0, 0, 40),
+		Position = UDim2.new(0.5, 0, 0.5, -40),
+		Size = UDim2.new(0.92, 0, 0, 80),
 		FontFace = Stil.FONT_NASLOV,
-		TextSize = 34,
+		TextScaled = true, -- duplo (68), a manje ako ne staje u širinu ekrana
 		TextTransparency = 1,
 		TextColor3 = Stil.BOJE.tekst,
 	}, c)
 	local t2 = Stil.tekst({
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0.5, 0, 0.5, 22),
-		Size = UDim2.new(0.9, 0, 0, 26),
-		TextSize = 20,
+		Position = UDim2.new(0.5, 0, 0.5, 34),
+		Size = UDim2.new(0.92, 0, 0, 48),
+		TextScaled = true, -- duplo (40), a manje ako ne staje
 		TextTransparency = 1,
 		TextColor3 = Stil.BOJE.tekstSlab,
 	}, c)
+	Stil.napravi("UITextSizeConstraint", { MaxTextSize = 34 * Stil.UVECANJE }, t1)
+	Stil.napravi("UITextSizeConstraint", { MaxTextSize = 20 * Stil.UVECANJE }, t2)
 	crno, tekst, tekst2 = c, t1, t2
 	LP:GetAttributeChangedSignal("TD_Nosi"):Connect(function()
 		if LP:GetAttribute("TD_Nosi") == nil then

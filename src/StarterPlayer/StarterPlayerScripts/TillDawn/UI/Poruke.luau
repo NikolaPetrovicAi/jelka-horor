@@ -78,7 +78,7 @@ function M.prikazi(tekst: string, vrsta: string?, trajanje: number?)
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		Text = tekst,
-		TextSize = 18,
+		TextSize = 16,
 		FontFace = if v == "Nagrada" or v == "Upozorenje" then Stil.FONT_JAK else Stil.FONT,
 		TextColor3 = if v == "Info" then Stil.BOJE.tekst else boja,
 	}, grupa)
@@ -91,21 +91,25 @@ function M.prikazi(tekst: string, vrsta: string?, trajanje: number?)
 	task.delay(t, ukloni, okvir)
 end
 
-function M.pokreni(gui: ScreenGui)
+-- roditelj = kolona gore u sredini (Hud.sredina, već ima UIScale), ispod tajmera
+function M.pokreni(gui: ScreenGui, roditelj: Frame?)
 	local l = Stil.napravi("Frame", {
 		Name = "Poruke",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 72),
-		Size = UDim2.fromOffset(380, 0),
+		Size = UDim2.fromOffset(240, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
-	}, gui) :: Frame
+		LayoutOrder = 2,
+	}, roditelj or gui) :: Frame
 	Stil.napravi("UIListLayout", {
 		Padding = UDim.new(0, 6),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 		HorizontalAlignment = Enum.HorizontalAlignment.Center,
 	}, l)
-	Stil.dodajSkalu(l)
+	if not roditelj then
+		Stil.dodajSkalu(l)
+	end
 	lista = l
 end
 

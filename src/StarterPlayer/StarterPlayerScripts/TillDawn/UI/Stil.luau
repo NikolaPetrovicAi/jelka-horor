@@ -134,25 +134,51 @@ function S.skala(velicina: Vector2): number
 	return math.clamp(kraca / 500, 0.72, 1.35)
 end
 
+-- Koliko je sav UI (slova i okviri oko njih) veći od osnovnih brojeva u kodu.
+-- Nikola 15.12.: "povećaj font na svemu za duplo" -> 2.
+S.UVECANJE = 2
+
+local function ekran(): Vector2
+	local k = workspace.CurrentCamera
+	return if k then k.ViewportSize else Vector2.new(800, 500)
+end
+
+-- Ukupan faktor za elemente čije su veličine zadate direktno (bez UIScale): skala ekrana * UVECANJE.
+function S.faktor(): number
+	return S.skala(ekran()) * S.UVECANJE
+end
+
 -- UIScale na jednom elementu (skalira ga oko njegove AnchorPoint), prati promenu veličine ekrana.
 -- Ne stavlja se na ScreenGui, jer bi tada i prozori zadati u procentima ekrana bili manji.
-local skale: { UIScale } = setmetatable({}, { __mode = "v" }) :: any
+-- osnova: veličina elementa pre skaliranja; ako je data, skala se smanji da element stane na ekran (94%).
+-- bezUvecanja: samo skala ekrana, bez S.UVECANJE (npr. demo panel u Studiju).
+type Unos = { u: UIScale, osnova: Vector2?, bezUvecanja: boolean }
+local skale: { Unos } = {}
 local vezano = false
-local function trenutna(): number
-	local k = workspace.CurrentCamera
-	return S.skala(if k then k.ViewportSize else Vector2.new(800, 500))
+local function izracunaj(x: Unos): number
+	local e = ekran()
+	local v = S.skala(e) * (if x.bezUvecanja then 1 else S.UVECANJE)
+	local o = x.osnova
+	if o and o.X > 0 and o.Y > 0 then
+		v = math.min(v, e.X * 0.94 / o.X, e.Y * 0.94 / o.Y)
+	end
+	return v
 end
-function S.dodajSkalu(o: Instance): UIScale
-	local u = S.napravi("UIScale", { Scale = trenutna() }, o) :: UIScale
-	table.insert(skale, u)
+function S.dodajSkalu(o: Instance, osnova: Vector2?, bezUvecanja: boolean?): UIScale
+	local u = S.napravi("UIScale", {}, o) :: UIScale
+	local x: Unos = { u = u, osnova = osnova, bezUvecanja = bezUvecanja == true }
+	u.Scale = izracunaj(x)
+	table.insert(skale, x)
 	if not vezano and workspace.CurrentCamera then
 		vezano = true
 		local kamera = workspace.CurrentCamera :: Camera
 		kamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
-			local v = trenutna()
-			for _, x in skale do
-				if x.Parent then
-					x.Scale = v
+			for i = #skale, 1, -1 do
+				local y = skale[i]
+				if y.u.Parent then
+					y.u.Scale = izracunaj(y)
+				else
+					table.remove(skale, i)
 				end
 			end
 		end)

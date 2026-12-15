@@ -51,15 +51,25 @@ function M.zatvori()
 	end
 end
 
-function M.pokreni(gui: ScreenGui)
+-- levo = kolona gore levo (Hud.levo, već ima UIScale), dugme ide ispod para
+function M.pokreni(gui: ScreenGui, levo: Frame?)
 	local dugme = Stil.dugme({
 		Name = "KolekcijaDugme",
+		LayoutOrder = 2,
 		Position = UDim2.fromOffset(12, 74),
-		Size = UDim2.fromOffset(170, 36),
+		Size = UDim2.fromOffset(150, 36),
 		Text = "Collection",
 		TextSize = 18,
-	}, gui)
-	Stil.dodajSkalu(dugme)
+	}, levo or gui)
+	if not levo then
+		Stil.dodajSkalu(dugme)
+	end
+
+	-- prozor je zadat u procentima ekrana; slova i kartice se množe ovim (skala ekrana * UVECANJE)
+	local F = Stil.faktor()
+	local function f(n: number): number
+		return math.floor(n * F + 0.5)
+	end
 
 	local p = Stil.ploca({
 		Name = "Kolekcija",
@@ -70,29 +80,30 @@ function M.pokreni(gui: ScreenGui)
 		Visible = false,
 		ZIndex = 10,
 	}, gui)
-	Stil.napravi("UISizeConstraint", { MaxSize = Vector2.new(760, 560) }, p)
+	Stil.napravi("UISizeConstraint", { MaxSize = Vector2.new(f(760), f(560)) }, p)
 	prozor = p
 
 	local naslov = Stil.tekst({
-		Position = UDim2.fromOffset(16, 8),
-		Size = UDim2.new(1, -80, 0, 32),
+		Position = UDim2.fromOffset(16, f(6)),
+		Size = UDim2.new(1, -f(70), 0, f(32)),
 		FontFace = Stil.FONT_NASLOV,
-		TextSize = 28,
+		TextSize = f(28),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Text = "Collection",
 		ZIndex = 11,
 	}, p)
 	local zatvori = Stil.dugme({
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -10, 0, 8),
-		Size = UDim2.fromOffset(44, 44),
+		Position = UDim2.new(1, -10, 0, f(6)),
+		Size = UDim2.fromOffset(f(38), f(38)),
 		Text = "X",
+		TextSize = f(20),
 		ZIndex = 11,
 	}, p)
 
 	local lista = Stil.napravi("ScrollingFrame", {
-		Position = UDim2.fromOffset(12, 58),
-		Size = UDim2.new(1, -24, 1, -70),
+		Position = UDim2.fromOffset(12, f(50)),
+		Size = UDim2.new(1, -24, 1, -f(50) - 12),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
@@ -102,8 +113,8 @@ function M.pokreni(gui: ScreenGui)
 		ZIndex = 11,
 	}, p) :: ScrollingFrame
 	Stil.napravi("UIGridLayout", {
-		CellSize = UDim2.fromOffset(160, 112),
-		CellPadding = UDim2.fromOffset(8, 8),
+		CellSize = UDim2.fromOffset(f(160), f(112)),
+		CellPadding = UDim2.fromOffset(f(8), f(8)),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 		HorizontalAlignment = Enum.HorizontalAlignment.Center,
 	}, lista)
@@ -132,9 +143,9 @@ function M.pokreni(gui: ScreenGui)
 		Stil.uglovi(traka, UDim.new(0, 3))
 		local function red(y: number, h: number, vel: number, font: Font?): TextLabel
 			return Stil.tekst({
-				Position = UDim2.fromOffset(8, y),
-				Size = UDim2.new(1, -16, 0, h),
-				TextSize = vel,
+				Position = UDim2.fromOffset(f(8), f(y)),
+				Size = UDim2.new(1, -f(16), 0, f(h)),
+				TextSize = f(vel),
 				FontFace = font or Stil.FONT,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				ZIndex = 13,

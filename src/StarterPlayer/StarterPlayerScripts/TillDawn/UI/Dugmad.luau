@@ -2,7 +2,7 @@
 --[[
 	DUGMAD  (ModuleScript u StarterPlayerScripts.TillDawn.UI) — Grab / Crouch / Lantern NA TELEFONU
 
-	Tri okrugla dugmeta u luku oko dugmeta za skok (Roblox JumpButton), tako da ne pokrivaju
+	Tri dugmeta-pilule levo i iznad dugmeta za skok (Roblox JumpButton), tako da ne pokrivaju
 	dugme "Run" (KretanjeIgraca). Raspored se računa iz STVARNOG položaja tih dugmadi.
 	Dugmad samo okidaju UIDogadjaji signale; T5 Nosenje (klijent) ih sluša i šalje remote serveru.
 	Tastatura i gamepad (E/G/C/F, X/B/R3/Y) i ProximityPrompt "Pick up" su T5-ovi, ovde se NE vezuju.
@@ -120,7 +120,7 @@ end
 
 ------------------------------------------------------------------
 function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
-	-- dugmad na dodir: poseban ScreenGui BEZ UIScale (pozicije su pravi pikseli, kao JumpButton)
+	-- dugmad na dodir ("pilule"): poseban ScreenGui BEZ UIScale (pozicije su pravi pikseli, kao JumpButton)
 	local function okruglo(ime: string, tekst: string): TextButton
 		local b = Stil.dugme({
 			Name = ime,
@@ -131,6 +131,13 @@ function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
 			BackgroundColor3 = B.pozadina,
 			BackgroundTransparency = 0.35,
 		}, guiDugmad)
+		Stil.napravi("UITextSizeConstraint", { MaxTextSize = 32 }, b)
+		Stil.napravi("UIPadding", {
+			PaddingLeft = UDim.new(0.08, 0),
+			PaddingRight = UDim.new(0.08, 0),
+			PaddingTop = UDim.new(0.2, 0),
+			PaddingBottom = UDim.new(0.2, 0),
+		}, b)
 		local uc = b:FindFirstChildOfClass("UICorner")
 		if uc then
 			uc.CornerRadius = UDim.new(1, 0)
@@ -150,24 +157,24 @@ function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
 		local ekran = if kamera then kamera.ViewportSize else Vector2.new(800, 400)
 		local zauz = zauzeto()
 		table.insert(zauz, { x = centar.X - j / 2, y = centar.Y - j / 2, w = j, h = j })
-		-- kandidati: (ugao u stepenima, 180 = levo, 90 = gore; poluprečnik u j), redom po želji
+		-- Dugmad su "pilule" (šira nego viša), da reč stane sa duplo većim slovima (Stil.UVECANJE).
+		-- Kandidati: centar dugmeta u odnosu na centar dugmeta za skok, u jedinicama j; redom po želji.
+		local W, H = 1.7, 0.85
 		local kandidati = {
-			{ 180, 1.3 }, { 135, 1.3 }, { 90, 1.3 }, { 157, 1.3 }, { 112, 1.3 },
-			{ 180, 2.25 }, { 150, 2.2 }, { 120, 2.2 }, { 90, 2.2 }, { 200, 1.6 },
+			Vector2.new(-1.55, 0), Vector2.new(-0.45, -1.2), Vector2.new(-1.55, -1.05),
+			Vector2.new(-1.55, -2.05), Vector2.new(-0.45, -2.15), Vector2.new(-3.0, 0),
+			Vector2.new(-3.0, -1.05), Vector2.new(-3.0, -2.05), Vector2.new(-1.55, 1.0),
 		}
-		local dugmad = { { dGrab, 0.95 }, { dCrouch, 0.78 }, { dLantern, 0.78 } }
+		local dugmad = { dGrab, dCrouch, dLantern }
 		local iskorisceno: { [number]: boolean } = {}
-		for _, par in dugmad do
-			local d: TextButton, faktor: number = par[1] :: TextButton, par[2] :: number
-			local vel = math.floor(j * faktor)
+		local w, h = math.floor(j * W), math.floor(j * H)
+		for _, d in dugmad do
 			local izabran: Vector2? = nil
 			for i, k in kandidati do
 				if not iskorisceno[i] then
-					local a = math.rad(k[1])
-					local p = centar + Vector2.new(math.cos(a), -math.sin(a)) * j * k[2]
-					local r = { x = p.X - vel / 2, y = p.Y - vel / 2, w = vel, h = vel }
-					local naEkranu = r.x >= 4 and r.y >= 4 and r.x + r.w <= ekran.X - 4 and r.y + r.h <= ekran.Y - 4
-					local slobodno = naEkranu
+					local p = centar + k * j
+					local r = { x = p.X - w / 2, y = p.Y - h / 2, w = w, h = h }
+					local slobodno = r.x >= 4 and r.y >= 4 and r.x + r.w <= ekran.X - 4 and r.y + r.h <= ekran.Y - 4
 					if slobodno then
 						for _, z in zauz do
 							if seku(r, z) then
@@ -184,10 +191,15 @@ function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
 					end
 				end
 			end
-			local p = izabran or (centar + Vector2.new(-j * 1.3, 0))
-			d.Size = UDim2.fromOffset(vel, vel)
+			local p = izabran or (centar + Vector2.new(-1.55, 0) * j)
+			d.Size = UDim2.fromOffset(w, h)
 			d.Position = UDim2.fromOffset(p.X, p.Y)
-			d.TextSize = math.clamp(math.floor(vel * 0.24), 11, 22)
+			d.TextScaled = true
+			local ogr = d:FindFirstChildOfClass("UITextSizeConstraint")
+			if ogr then
+				-- duplo od prve verzije (j * 0.78 * 0.24), ali reč mora da stane u dugme
+				ogr.MaxTextSize = math.clamp(math.floor(j * 0.78 * 0.24 * Stil.UVECANJE), 11, 44)
+			end
 		end
 	end
 

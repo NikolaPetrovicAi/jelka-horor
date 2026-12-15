@@ -62,9 +62,9 @@ end
 
 Stanje.pokreni()
 Hud.pokreni(gui)
-Poruke.pokreni(gui)
+Poruke.pokreni(gui, Hud.sredina)
 KompasPrikaz.pokreni(gui)
-Kolekcija.pokreni(gui)
+Kolekcija.pokreni(gui, Hud.levo)
 Dugmad.pokreni(gui, guiDugmad)
 KeepSell.pokreni(gui)
 Hvatanje.pokreni(gui)

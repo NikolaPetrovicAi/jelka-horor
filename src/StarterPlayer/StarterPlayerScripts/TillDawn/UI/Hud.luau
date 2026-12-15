@@ -26,14 +26,40 @@ local LP = Players.LocalPlayer
 
 local M = {}
 
+-- Kolone gore levo (pare, Collection) i gore u sredini (tajmer, poruke): jedna UIScale po koloni,
+-- pa se delovi slažu jedan ispod drugog i kad se poveća UI.
+M.levo = nil :: Frame?
+M.sredina = nil :: Frame?
+
+local function kolona(gui: ScreenGui, ime: string, sredina: boolean): Frame
+	local k = Stil.napravi("Frame", {
+		Name = ime,
+		AnchorPoint = Vector2.new(if sredina then 0.5 else 0, 0),
+		Position = if sredina then UDim2.new(0.5, 0, 0, 8) else UDim2.fromOffset(10, 8),
+		Size = UDim2.new(),
+		AutomaticSize = Enum.AutomaticSize.XY,
+		BackgroundTransparency = 1,
+	}, gui) :: Frame
+	Stil.napravi("UIListLayout", {
+		Padding = UDim.new(0, 6),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		HorizontalAlignment = if sredina then Enum.HorizontalAlignment.Center else Enum.HorizontalAlignment.Left,
+	}, k)
+	Stil.dodajSkalu(k)
+	return k
+end
+
 function M.pokreni(gui: ScreenGui)
+	local levo = kolona(gui, "TD_Levo", false)
+	local sredina = kolona(gui, "TD_Sredina", true)
+	M.levo, M.sredina = levo, sredina
+
 	------------------------------------------------------------------ pare (gore levo)
 	local pare = Stil.ploca({
 		Name = "Pare",
-		Position = UDim2.fromOffset(12, 10),
-		Size = UDim2.fromOffset(170, 58),
-	}, gui)
-	Stil.dodajSkalu(pare)
+		LayoutOrder = 1,
+		Size = UDim2.fromOffset(150, 58),
+	}, levo)
 	local iznos = Stil.tekst({
 		Name = "Iznos",
 		Position = UDim2.fromOffset(12, 4),
@@ -79,12 +105,10 @@ function M.pokreni(gui: ScreenGui)
 	------------------------------------------------------------------ faza (gore u sredini)
 	local faza = Stil.ploca({
 		Name = "Faza",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 10),
-		Size = UDim2.fromOffset(250, 52),
+		LayoutOrder = 1,
+		Size = UDim2.fromOffset(210, 52),
 		Visible = false,
-	}, gui)
-	Stil.dodajSkalu(faza)
+	}, sredina)
 	local fazaTekst = Stil.tekst({
 		Name = "Tekst",
 		Position = UDim2.fromOffset(0, 3),
@@ -146,11 +170,11 @@ function M.pokreni(gui: ScreenGui)
 		end
 		local n = TD:GetAttribute("BrojNoci")
 		if f == "Noc" and type(n) == "number" and n > 0 then
-			nocTekst.Text = "Night " .. tostring(n) .. " · keep them alive till dawn"
+			nocTekst.Text = "Night " .. tostring(n)
 		elseif f == "Noc" then
-			nocTekst.Text = "Keep them alive till dawn"
+			nocTekst.Text = "Hold on till dawn"
 		else
-			nocTekst.Text = "Build and scout while it's light"
+			nocTekst.Text = "Build while it's light"
 		end
 	end)
 end
