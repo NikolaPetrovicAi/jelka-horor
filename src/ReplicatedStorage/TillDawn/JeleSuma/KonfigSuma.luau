@@ -21,7 +21,8 @@ K.POLA_SEKTORA = 42
 K.MIN_TEZINA_BIOMA = 0.85
 
 -- Koliko jela stoji u JEDNOM biomu po pojasu (1 Ivica, 2 Suma, 3 Duboko), danju.
-K.BROJ_PO_POJASU = { 14, 12, 10 } :: { number }
+-- Zbir je cilj za ceo biom; jele niču u LANCIMA (vidi ispod), pa se po pojasima raspodele same.
+K.BROJ_PO_POJASU = { 36, 40, 34 } :: { number } -- 15.12. Nikola: "mnogo malo" (bilo 14/12/10)
 -- Noću ih ima više (noć je vreme lova).
 K.NOC_MNOZILAC_BROJA = 1.3
 -- Za svakog igrača preko prvog +8 %, najviše x1.6.
@@ -47,8 +48,20 @@ K.BONUS_NOCI = 1.25
 K.SANSA_TAJNA = 0.0005
 K.TAJNA_POJAS = 3
 
+-- LANCI (15.12. Nikola: sa svake jele mora da se vidi sledeća BOLJA jela).
+-- Vrh lanca se bira prirodnom šansom (retke ostaju retke), pa se od njega ka centru stave
+-- jeftinije vrste. Idući od centra ka dubini, svaka sledeća jela je vrednija (KonfigJela zarada)
+-- i vidi se sa prethodne: zrak od očiju igrača kod prethodne do krošnje sledeće ne sme da udari
+-- drvo, kamen, brdo ni građevinu.
+K.LANAC_KORAK = { 35, 65 } :: { number } -- studova između dve jele u lancu (noću je magla gusta)
+K.LANAC_SKRETANJE = 40 -- stepeni levo/desno od pravca "dalje od centra"
+K.LANAC_MAX = 7 -- najviše jela u jednom lancu
+K.LANAC_POJAS_VRHA = { 0.3, 0.38, 0.32 } :: { number } -- u kom pojasu je vrh lanca (po površini)
+K.VISINA_OCIJU = 5 -- odakle igrač gleda (iznad tla kod prethodne jele)
+K.VIDLJIVO_VISINA = 0.7 -- do kog dela visine sledeće jele mora da se vidi (0..1)
+
 -- Razmak i mesto
-K.MIN_RAZMAK = 40 -- između dve jele u šumi
+K.MIN_RAZMAK = 28 -- između dve jele u šumi (bilo 40)
 K.IGRAC_RAZMAK = 45 -- nova jela ne nikne bliže igraču (da ne iskoči pred očima); ne važi za prvo punjenje
 K.MIN_NORMALA_Y = 0.8 -- strmije od ~37° ne
 K.SLOBODNO_POLUPRECNIK = 1.8 -- oko mesta ne sme biti drvo, kamen, građevina (sferni zrak odozgo)
@@ -58,7 +71,7 @@ K.POKUSAJA_PO_JELI = 24
 
 -- Tempo
 K.PROVERA_SEKUNDI = 2 -- koliko često server proverava šumu
-K.MAX_NOVIH_PO_PROVERI = 4 -- novih jela po proveri (posle prvog punjenja)
+K.MAX_NOVIH_PO_PROVERI = 8 -- novih jela po proveri (posle prvog punjenja; jedan lanac je do LANAC_MAX)
 K.PONOVO_NIKNE = { 20, 60 } :: { number } -- sekundi dok na mestu uzete jele ne nikne nova (min, max)
 K.VRATI_POSLE_SEKUNDI = 40 -- ispuštena (ostavljena) jela se toliko čeka, pa se vraća na novo mesto
 K.POMERENA_STUDOVA = 6 -- jela dalje od svog mesta = pomerena (neko ju je nosio)

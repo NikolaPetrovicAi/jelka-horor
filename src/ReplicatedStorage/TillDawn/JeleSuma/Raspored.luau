@@ -16,6 +16,12 @@
 	  Raspored.ciljaniBroj(pojas, jeDan, brojIgraca) -> number
 	  Raspored.dovoljnoDaleko(x, z, tacke: { Vector-like {x,z} }, minRazmak) -> boolean
 	  Raspored.pripadaDobu(id, jeDan) -> boolean                (može da stoji u šumi u ovo doba)
+	  Raspored.planLanca(biom, pojasVrha, jeDan, rng, opcije?) -> (vrhId?, { id })
+	      LANAC: vrh se bira kao i inače (retkosti ostaju retke), a ispred njega idu jeftinije vrste,
+	      od najjeftinije ka vrhu (rastuća zarada). Server postavi vrh pa ide KA CENTRU i stavlja
+	      jeftinije, tako da sa svake jele igrač vidi sledeću bolju (dublje u šumi).
+	  Raspored.sledecaTacka(x, z, rng, smer?) -> (x, z)         (smer 1 = dalje od centra, -1 = ka centru)
+	  Raspored.pojasVrha(rng) -> number
 ]]
 
 local KonfigJela = require(script.Parent.Parent.Osnova.KonfigJela)
@@ -94,8 +100,7 @@ function Raspored.tezineVrsta(biom: string, pojas: number, jeDan: boolean, opcij
 	return izlaz
 end
 
-function Raspored.izaberiVrstu(biom: string, pojas: number, jeDan: boolean, rng: () -> number, opcije: Opcije?): string?
-	local lista = Raspored.tezineVrsta(biom, pojas, jeDan, opcije)
+local function izaberi(lista: { Tezina }, rng: () -> number): string?
 	local ukupno = 0
 	for _, t in lista do
 		ukupno += t.tezina
@@ -111,6 +116,60 @@ function Raspored.izaberiVrstu(biom: string, pojas: number, jeDan: boolean, rng:
 		end
 	end
 	return lista[#lista].id
+end
+
+-- Plan lanca: vrh (prirodna šansa) + do LANAC_MAX-1 jeftinijih vrsta, rastuće po zaradi.
+-- Jeftinije su vrste koje bi mogle da niknu u pojasu vrha (provera pojasa za svaku je na serveru).
+function Raspored.planLanca(biom: string, pojasVrha: number, jeDan: boolean, rng: () -> number, opcije: Opcije?): (string?, { string })
+	local vrh = Raspored.izaberiVrstu(biom, pojasVrha, jeDan, rng, opcije)
+	if not vrh then
+		return nil, {}
+	end
+	local zv = KonfigJela.VRSTE[vrh].zarada
+	local jeftinije: { string } = {}
+	for _, t in Raspored.tezineVrsta(biom, pojasVrha, jeDan, opcije) do
+		local v = KonfigJela.VRSTE[t.id]
+		if v.zarada < zv and v.posebnoMesto == nil and v.maxPoServeru == nil then
+			table.insert(jeftinije, t.id)
+		end
+	end
+	-- slučajan podskup, dužina 1..LANAC_MAX-1 (ili koliko ima)
+	local zeljeno = 1 + math.floor(rng() * (K.LANAC_MAX - 1))
+	while #jeftinije > zeljeno do
+		table.remove(jeftinije, 1 + math.floor(rng() * #jeftinije))
+	end
+	table.sort(jeftinije, function(a: string, b: string): boolean
+		return KonfigJela.VRSTE[a].zarada < KonfigJela.VRSTE[b].zarada
+	end)
+	return vrh, jeftinije
+end
+
+function Raspored.sledecaTacka(x: number, z: number, rng: () -> number, smer: number?): (number, number)
+	local r = math.sqrt(x * x + z * z)
+	local ux, uz = 0, -1
+	if r > 1 then
+		ux, uz = x / r, z / r
+	end
+	local a = math.rad((rng() * 2 - 1) * K.LANAC_SKRETANJE)
+	local c, s = math.cos(a), math.sin(a)
+	local dx, dz = ux * c - uz * s, ux * s + uz * c
+	local d = (K.LANAC_KORAK[1] + rng() * (K.LANAC_KORAK[2] - K.LANAC_KORAK[1])) * (smer or 1)
+	return x + dx * d, z + dz * d
+end
+
+function Raspored.pojasVrha(rng: () -> number): number
+	local u = rng()
+	for i, p in K.LANAC_POJAS_VRHA do
+		u -= p
+		if u < 0 then
+			return i
+		end
+	end
+	return #K.LANAC_POJAS_VRHA
+end
+
+function Raspored.izaberiVrstu(biom: string, pojas: number, jeDan: boolean, rng: () -> number, opcije: Opcije?): string?
+	return izaberi(Raspored.tezineVrsta(biom, pojas, jeDan, opcije), rng)
 end
 
 -- Slučajna tačka u sektoru bioma i prstenu pojasa, ravnomerno po površini.

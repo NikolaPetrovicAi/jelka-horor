@@ -4,6 +4,8 @@
 
 	Ukleta mladica jele niče u šumi: po biomu (sada samo Sever) i po daljini od centra
 	(pojasi Ivica / Suma / Duboko iz KonfigJela), danju dnevne i obične, noću noćne i više jela.
+	Jele niču u LANCIMA (15.12.): idući od centra ka dubini svaka sledeća je vrednija i vidi se
+	sa prethodne (Raspored.planLanca + provera vidljivosti zrakom).
 	Izgubljena jela (ispuštena pa ostavljena, propala kroz mapu) se vraća na NOVO mesto u svom biomu.
 
 	Jele su Model-i "Jela_<id>" u workspace.TillDawn_Jele, sa atributima:
@@ -82,6 +84,10 @@ end
 ------------------------------------------------------------------ zraci
 local zrakTlo = RaycastParams.new()
 zrakTlo.IgnoreWater = true
+local zrakVid = RaycastParams.new() -- da li se sledeća jela vidi (sve što zaklanja, i krošnje)
+zrakVid.FilterType = Enum.RaycastFilterType.Exclude
+zrakVid.RespectCanCollide = false
+zrakVid.IgnoreWater = true
 local zrakPrepreke = RaycastParams.new()
 zrakPrepreke.FilterType = Enum.RaycastFilterType.Exclude
 zrakPrepreke.RespectCanCollide = true
@@ -111,11 +117,19 @@ local function osveziZrake()
 		end
 	end
 	zrakPrepreke.FilterDescendantsInstances = iskljuci
+	-- vid: teren (brda) zaklanja, prelazne trake i likovi ne
+	local vid: { Instance } = {}
+	for _, i in iskljuci do
+		if i ~= teren then
+			table.insert(vid, i)
+		end
+	end
+	zrakVid.FilterDescendantsInstances = vid
 end
 
 ------------------------------------------------------------------ pomoćno
-local function kljuc(biom: string, pojas: number, mesto: string?): string
-	return biom .. "|" .. pojas .. "|" .. (mesto or "")
+local function kljuc(biom: string, mesto: string?): string
+	return biom .. "|" .. (mesto or "")
 end
 
 local function tezinaBioma(biom: string, x: number, z: number): number
@@ -162,7 +176,31 @@ local function tackeJela(osim: Model?): { Raspored.Tacka }
 	return t
 end
 
--- Traži mesto za jelu. Vraća poziciju na tlu i zonu (Biomi), ili nil.
+-- Da li tačka može da primi jelu. Vraća poziciju na tlu i zonu (Biomi), ili nil.
+local function proveriTacku(biom: string, x: number, z: number, paziIgrace: boolean, tacke: { Raspored.Tacka }): (Vector3?, string?)
+	if tezinaBioma(biom, x, z) < K.MIN_TEZINA_BIOMA then
+		return nil, nil
+	end
+	if not Raspored.dovoljnoDaleko(x, z, tacke, K.MIN_RAZMAK) then
+		return nil, nil
+	end
+	if paziIgrace and blizuIgraca(x, z) then
+		return nil, nil
+	end
+	local pogodak = workspace:Raycast(Vector3.new(x, 1500, z), Vector3.new(0, -3000, 0), zrakTlo)
+	if not pogodak or pogodak.Normal.Y < K.MIN_NORMALA_Y then
+		return nil, nil
+	end
+	-- slobodno: sferni zrak odozgo do tla ne sme da udari drvo, kamen, građevinu
+	local start = pogodak.Position + Vector3.new(0, K.SLOBODNO_VISINA, 0)
+	local prepreka = workspace:Spherecast(start, K.SLOBODNO_POLUPRECNIK, Vector3.new(0, -(K.SLOBODNO_VISINA - 0.3), 0), zrakPrepreke)
+	if prepreka then
+		return nil, nil
+	end
+	return pogodak.Position, Biomi.uTacki(x, z).zona
+end
+
+-- Traži mesto za jelu u pojasu (ili posebnom mestu). Vraća poziciju na tlu i zonu, ili nil.
 local function nadjiMesto(biom: string, pojas: number, mestoIme: string?, paziIgrace: boolean, osim: Model?): (Vector3?, string?)
 	local mesto = if mestoIme then K.MESTA[mestoIme] else nil
 	local tacke = tackeJela(osim)
@@ -173,28 +211,19 @@ local function nadjiMesto(biom: string, pojas: number, mestoIme: string?, paziIg
 		else
 			x, z = Raspored.tackaUPojasu(biom, pojas, rng)
 		end
-		if tezinaBioma(biom, x, z) < K.MIN_TEZINA_BIOMA then
-			continue
+		local poz, zona = proveriTacku(biom, x, z, paziIgrace, tacke)
+		if poz then
+			return poz, zona
 		end
-		if not Raspored.dovoljnoDaleko(x, z, tacke, K.MIN_RAZMAK) then
-			continue
-		end
-		if paziIgrace and blizuIgraca(x, z) then
-			continue
-		end
-		local pogodak = workspace:Raycast(Vector3.new(x, 1500, z), Vector3.new(0, -3000, 0), zrakTlo)
-		if not pogodak or pogodak.Normal.Y < K.MIN_NORMALA_Y then
-			continue
-		end
-		-- slobodno: sferni zrak odozgo do tla ne sme da udari drvo, kamen, građevinu
-		local start = pogodak.Position + Vector3.new(0, K.SLOBODNO_VISINA, 0)
-		local prepreka = workspace:Spherecast(start, K.SLOBODNO_POLUPRECNIK, Vector3.new(0, -(K.SLOBODNO_VISINA - 0.3), 0), zrakPrepreke)
-		if prepreka then
-			continue
-		end
-		return pogodak.Position, Biomi.uTacki(x, z).zona
 	end
 	return nil, nil
+end
+
+-- Vidi li igrač koji stoji kod jele na `od` sledeću jelu na `ka` (visine `visinaKa`)?
+local function vidiSe(od: Vector3, ka: Vector3, visinaKa: number): boolean
+	local oko = od + Vector3.new(0, K.VISINA_OCIJU, 0)
+	local cilj = ka + Vector3.new(0, visinaKa * K.VIDLJIVO_VISINA, 0)
+	return workspace:Raycast(oko, cilj - oko, zrakVid) == nil
 end
 
 local function cfZa(m: Model, vrstaId: string, poz: Vector3): CFrame
@@ -231,7 +260,7 @@ end
 
 ------------------------------------------------------------------ nestajanje
 local function blokiraj(st: Stanje)
-	local k = kljuc(st.biom, st.pojas, st.mesto)
+	local k = kljuc(st.biom, st.mesto)
 	local lista = blokirano[k] or {}
 	blokirano[k] = lista
 	table.insert(lista, os.clock() + K.PONOVO_NIKNE[1] + rng() * (K.PONOVO_NIKNE[2] - K.PONOVO_NIKNE[1]))
@@ -309,13 +338,64 @@ local function nikni(biom: string, pojas: number, mestoIme: string?, paziIgrace:
 	return stvori(id, biom, pojas, poz, mestoIme)
 end
 
+-- Jedan lanac: vrh na slučajnom mestu u svom pojasu, pa ka centru jeftinije jele, svaka na
+-- mestu odakle se vidi prethodno postavljena (vrednija). Vraća koliko jela je niklo.
+local function rastiLanac(biom: string, paziIgrace: boolean, maxNovih: number): number
+	local pojasVrha = Raspored.pojasVrha(rng)
+	local poz, zona = nadjiMesto(biom, pojasVrha, nil, paziIgrace, nil)
+	if not poz then
+		return 0
+	end
+	local vrh, jeftinije = Raspored.planLanca(biom, pojasVrha, dobaDan(), rng, { zona = zona, brojPoVrsti = brojPoVrsti() })
+	if not vrh then
+		return 0
+	end
+	stvori(vrh, biom, pojasVrha, poz, nil)
+	local n = 1
+	local naslednik: Vector3 = poz
+	local visina = (KonfigJela.retkost(vrh) :: KonfigJela.Retkost).visina
+	local tacke = tackeJela(nil)
+	for i = #jeftinije, 1, -1 do
+		if n >= maxNovih then
+			break
+		end
+		local id = jeftinije[i]
+		local v = KonfigJela.VRSTE[id]
+		local nadjeno: Vector3? = nil
+		local nadjenPojas = 1
+		for _ = 1, K.POKUSAJA_PO_JELI do
+			local x, z = Raspored.sledecaTacka(naslednik.X, naslednik.Z, rng, -1)
+			local pojas = KonfigJela.pojasZaDaljinu(math.sqrt(x * x + z * z))
+			if not pojas or pojas < v.pojasOd then
+				continue
+			end
+			local p = proveriTacku(biom, x, z, paziIgrace, tacke)
+			if p and vidiSe(p, naslednik, visina) then
+				nadjeno = p
+				nadjenPojas = pojas
+				break
+			end
+		end
+		if not nadjeno then
+			break -- dalje ka centru nema mesta sa pogledom; lanac je kraći
+		end
+		local p = nadjeno :: Vector3
+		stvori(id, biom, nadjenPojas, p, nil)
+		table.insert(tacke, { x = p.X, z = p.Z })
+		naslednik = p
+		visina = KonfigJela.RETKOSTI[v.retkost].visina
+		n += 1
+	end
+	return n
+end
+
 -- Popuni šumu do ciljanog broja. budzet = najviše novih jela sad (nil = koliko treba).
 local function popuni(budzet: number?)
 	osveziZrake()
 	local sad = os.clock()
 	local brojac: { [string]: number } = {}
 	for _, st in stanja do
-		local k = kljuc(st.biom, st.pojas, st.mesto)
+		local k = kljuc(st.biom, st.mesto)
 		brojac[k] = (brojac[k] or 0) + 1
 	end
 	local function slobodno(k: string, cilj: number): number
@@ -339,7 +419,7 @@ local function popuni(budzet: number?)
 	for _, biom in K.AKTIVNI_BIOMI do
 		for ime, mesto in K.MESTA do
 			if mesto.biom == biom then
-				local n = slobodno(kljuc(biom, mesto.pojas, ime), mesto.broj)
+				local n = slobodno(kljuc(biom, ime), mesto.broj)
 				for _ = 1, math.min(n, ostalo) do
 					if nikni(biom, mesto.pojas, ime, paziIgrace) then
 						ostalo -= 1
@@ -347,13 +427,19 @@ local function popuni(budzet: number?)
 				end
 			end
 		end
+		local cilj = 0
 		for pojas = 1, #KonfigJela.POJASI do
-			local n = slobodno(kljuc(biom, pojas, nil), Raspored.ciljaniBroj(pojas, dobaDan(), igraca))
-			for _ = 1, math.min(n, ostalo) do
-				if nikni(biom, pojas, nil, paziIgrace) then
-					ostalo -= 1
-				end
+			cilj += Raspored.ciljaniBroj(pojas, dobaDan(), igraca)
+		end
+		local n = slobodno(kljuc(biom, nil), cilj)
+		local promasaji = 0
+		while n > 0 and ostalo > 0 and promasaji < 5 do
+			local novih = rastiLanac(biom, paziIgrace, math.min(n, ostalo))
+			if novih == 0 then
+				promasaji += 1
 			end
+			n -= novih
+			ostalo -= novih
 		end
 	end
 	prvoPunjenje = false

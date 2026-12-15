@@ -161,6 +161,66 @@ test("konfig po retkosti ima 7 vrednosti", function()
 	jednako(#K.BROJ_PO_POJASU, #KonfigJela.POJASI, "pojasi")
 end)
 
+test("lanac: plan je strogo rastući po zaradi i završava vrhom", function()
+	local rng = noviRng(5)
+	for _ = 1, 500 do
+		local vrh, pre = Raspored.planLanca("Sever", 1 + math.floor(rng() * 3), rng() < 0.5, rng)
+		assert(vrh, "vrh")
+		local prosla = 0
+		for _, id in pre do
+			local z = KonfigJela.VRSTE[id].zarada
+			assert(z > prosla, "rastuće")
+			prosla = z
+		end
+		assert(KonfigJela.VRSTE[vrh :: string].zarada > prosla, "vrh najvredniji")
+		assert(#pre <= K.LANAC_MAX - 1, "dužina")
+	end
+end)
+
+test("lanac: sledeća tačka je dalje od centra, korak u granicama", function()
+	local rng = noviRng(9)
+	for _ = 1, 300 do
+		local x, z = Raspored.tackaUPojasu("Sever", 1, rng)
+		local x2, z2 = Raspored.sledecaTacka(x, z, rng)
+		local d = math.sqrt((x2 - x) ^ 2 + (z2 - z) ^ 2)
+		assert(d >= K.LANAC_KORAK[1] - 0.01 and d <= K.LANAC_KORAK[2] + 0.01, "korak " .. d)
+		assert(math.sqrt(x2 * x2 + z2 * z2) > math.sqrt(x * x + z * z), "dalje od centra")
+		local x3, z3 = Raspored.sledecaTacka(x, z, rng, -1)
+		assert(math.sqrt(x3 * x3 + z3 * z3) < math.sqrt(x * x + z * z), "ka centru")
+	end
+end)
+
+-- simulacija lanaca bez terena: koliko je kojih retkosti (ispis za balans)
+local function simuliraj(jeDan: boolean): ({ number }, number)
+	local rng = noviRng(if jeDan then 21 else 22)
+	local po = { 0, 0, 0, 0, 0, 0, 0 }
+	local ukupno, lanaca = 0, 3000
+	for _ = 1, lanaca do
+		local vrh, pre = Raspored.planLanca("Sever", Raspored.pojasVrha(rng), jeDan, rng)
+		for _, id in pre do
+			po[KonfigJela.VRSTE[id].retkost] += 1
+			ukupno += 1
+		end
+		if vrh then
+			po[KonfigJela.VRSTE[vrh].retkost] += 1
+			ukupno += 1
+		end
+	end
+	for i = 1, 7 do
+		po[i] = po[i] / ukupno
+	end
+	return po, ukupno / lanaca
+end
+
+test("lanac: retke ostaju retke (Common+Uncommon većina)", function()
+	for _, dan in { true, false } do
+		local po, duz = simuliraj(dan)
+		print(("  lanci %s (prosečno %.1f jela): Common %.0f%%  Uncommon %.0f%%  Rare %.1f%%  Epic %.1f%%  Legendary %.2f%%  Mythic %.2f%%"):format(
+			if dan then "dan" else "noć", duz, po[1] * 100, po[2] * 100, po[3] * 100, po[4] * 100, po[5] * 100, po[6] * 100))
+		assert(po[1] + po[2] > 0.8, "premalo običnih i neobičnih")
+	end
+end)
+
 print(("JeleSuma testovi: %d prošlo, %d palo"):format(prosli, pali))
 if pali > 0 then
 	error("testovi pali")
