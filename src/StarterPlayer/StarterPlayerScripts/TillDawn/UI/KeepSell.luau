@@ -67,7 +67,7 @@ function M.pokreni(gui: ScreenGui)
 		BackgroundTransparency = 0.05,
 		ZIndex = 21,
 	}, zatamni)
-	-- duplo veće (Stil.UVECANJE), ali nikad veće od ekrana (telefon: ograničava visina)
+	-- veće za Stil.uvecanje(), ali nikad veće od ekrana (telefon: ograničava visina)
 	Stil.dodajSkalu(p, Vector2.new(560, 300))
 	local ivicaProzora = p:FindFirstChildOfClass("UIStroke") :: UIStroke
 

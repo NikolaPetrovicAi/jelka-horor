@@ -101,8 +101,19 @@ function M.pokreni(gui: ScreenGui)
 		TextTransparency = 1,
 		TextColor3 = Stil.BOJE.tekstSlab,
 	}, c)
-	Stil.napravi("UITextSizeConstraint", { MaxTextSize = 34 * Stil.UVECANJE }, t1)
-	Stil.napravi("UITextSizeConstraint", { MaxTextSize = 20 * Stil.UVECANJE }, t2)
+	local o1 = Stil.napravi("UITextSizeConstraint", {}, t1) :: UITextSizeConstraint
+	local o2 = Stil.napravi("UITextSizeConstraint", {}, t2) :: UITextSizeConstraint
+	local function velicina()
+		local u = Stil.uvecanje()
+		o1.MaxTextSize = math.floor(34 * u)
+		o2.MaxTextSize = math.floor(20 * u)
+		t1.Size = UDim2.new(0.92, 0, 0, math.floor(40 * u))
+		t1.Position = UDim2.new(0.5, 0, 0.5, -math.floor(20 * u))
+		t2.Size = UDim2.new(0.92, 0, 0, math.floor(24 * u))
+		t2.Position = UDim2.new(0.5, 0, 0.5, math.floor(17 * u))
+	end
+	velicina()
+	Stil.Promenjeno:Connect(velicina)
 	crno, tekst, tekst2 = c, t1, t2
 	LP:GetAttributeChangedSignal("TD_Nosi"):Connect(function()
 		if LP:GetAttribute("TD_Nosi") == nil then

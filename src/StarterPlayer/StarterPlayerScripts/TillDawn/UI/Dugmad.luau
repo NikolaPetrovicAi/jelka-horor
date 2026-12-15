@@ -157,7 +157,7 @@ function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
 		local ekran = if kamera then kamera.ViewportSize else Vector2.new(800, 400)
 		local zauz = zauzeto()
 		table.insert(zauz, { x = centar.X - j / 2, y = centar.Y - j / 2, w = j, h = j })
-		-- Dugmad su "pilule" (šira nego viša), da reč stane sa duplo većim slovima (Stil.UVECANJE).
+		-- Dugmad su "pilule" (šira nego viša), da reč stane sa većim slovima (Stil.uvecanje()).
 		-- Kandidati: centar dugmeta u odnosu na centar dugmeta za skok, u jedinicama j; redom po želji.
 		local W, H = 1.7, 0.85
 		local kandidati = {
@@ -197,8 +197,8 @@ function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
 			d.TextScaled = true
 			local ogr = d:FindFirstChildOfClass("UITextSizeConstraint")
 			if ogr then
-				-- duplo od prve verzije (j * 0.78 * 0.24), ali reč mora da stane u dugme
-				ogr.MaxTextSize = math.clamp(math.floor(j * 0.78 * 0.24 * Stil.UVECANJE), 11, 44)
+				-- prva verzija (j * 0.78 * 0.24) puta uvećanje, ali reč mora da stane u dugme
+				ogr.MaxTextSize = math.clamp(math.floor(j * 0.78 * 0.24 * Stil.uvecanje()), 9, 60)
 			end
 		end
 	end
@@ -268,6 +268,7 @@ function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
 	end)
 	rasporedi()
 	osvezi()
+	Stil.Promenjeno:Connect(rasporedi)
 end
 
 return M

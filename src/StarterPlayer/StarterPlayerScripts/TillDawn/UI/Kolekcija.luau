@@ -65,10 +65,15 @@ function M.pokreni(gui: ScreenGui, levo: Frame?)
 		Stil.dodajSkalu(dugme)
 	end
 
-	-- prozor je zadat u procentima ekrana; slova i kartice se množe ovim (skala ekrana * UVECANJE)
-	local F = Stil.faktor()
+	-- prozor je zadat u procentima ekrana; slova i kartice se množe sa Stil.faktor() (skala ekrana * uvećanje)
+	-- i preračunavaju kad se promeni veličina UI-ja (klizač "Text size") ili ekrana
 	local function f(n: number): number
-		return math.floor(n * F + 0.5)
+		return math.floor(n * Stil.faktor() + 0.5)
+	end
+	local veze: { () -> () } = {}
+	local function vezi(fn: () -> ())
+		table.insert(veze, fn)
+		fn()
 	end
 
 	local p = Stil.ploca({
@@ -80,30 +85,35 @@ function M.pokreni(gui: ScreenGui, levo: Frame?)
 		Visible = false,
 		ZIndex = 10,
 	}, gui)
-	Stil.napravi("UISizeConstraint", { MaxSize = Vector2.new(f(760), f(560)) }, p)
+	local ogranicenje = Stil.napravi("UISizeConstraint", {}, p) :: UISizeConstraint
+	vezi(function()
+		ogranicenje.MaxSize = Vector2.new(f(760), f(560))
+	end)
 	prozor = p
 
 	local naslov = Stil.tekst({
-		Position = UDim2.fromOffset(16, f(6)),
-		Size = UDim2.new(1, -f(70), 0, f(32)),
 		FontFace = Stil.FONT_NASLOV,
-		TextSize = f(28),
 		TextXAlignment = Enum.TextXAlignment.Left,
 		Text = "Collection",
 		ZIndex = 11,
 	}, p)
+	vezi(function()
+		naslov.Position = UDim2.fromOffset(16, f(6))
+		naslov.Size = UDim2.new(1, -f(70), 0, f(32))
+		naslov.TextSize = f(28)
+	end)
 	local zatvori = Stil.dugme({
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -10, 0, f(6)),
-		Size = UDim2.fromOffset(f(38), f(38)),
 		Text = "X",
-		TextSize = f(20),
 		ZIndex = 11,
 	}, p)
+	vezi(function()
+		zatvori.Position = UDim2.new(1, -10, 0, f(6))
+		zatvori.Size = UDim2.fromOffset(f(38), f(38))
+		zatvori.TextSize = f(20)
+	end)
 
 	local lista = Stil.napravi("ScrollingFrame", {
-		Position = UDim2.fromOffset(12, f(50)),
-		Size = UDim2.new(1, -24, 1, -f(50) - 12),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
@@ -112,12 +122,16 @@ function M.pokreni(gui: ScreenGui, levo: Frame?)
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		ZIndex = 11,
 	}, p) :: ScrollingFrame
-	Stil.napravi("UIGridLayout", {
-		CellSize = UDim2.fromOffset(f(160), f(112)),
-		CellPadding = UDim2.fromOffset(f(8), f(8)),
+	local mreza = Stil.napravi("UIGridLayout", {
 		SortOrder = Enum.SortOrder.LayoutOrder,
 		HorizontalAlignment = Enum.HorizontalAlignment.Center,
-	}, lista)
+	}, lista) :: UIGridLayout
+	vezi(function()
+		lista.Position = UDim2.fromOffset(12, f(50))
+		lista.Size = UDim2.new(1, -24, 1, -f(50) - 12)
+		mreza.CellSize = UDim2.fromOffset(f(160), f(112))
+		mreza.CellPadding = UDim2.fromOffset(f(8), f(8))
+	end)
 
 	type Kartica = { okvir: Frame, ime: TextLabel, retkost: TextLabel, info: TextLabel, broj: TextLabel, traka: Frame }
 	local kartice: { [string]: Kartica } = {}
@@ -142,14 +156,17 @@ function M.pokreni(gui: ScreenGui, levo: Frame?)
 		}, k) :: Frame
 		Stil.uglovi(traka, UDim.new(0, 3))
 		local function red(y: number, h: number, vel: number, font: Font?): TextLabel
-			return Stil.tekst({
-				Position = UDim2.fromOffset(f(8), f(y)),
-				Size = UDim2.new(1, -f(16), 0, f(h)),
-				TextSize = f(vel),
+			local t = Stil.tekst({
 				FontFace = font or Stil.FONT,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				ZIndex = 13,
 			}, k)
+			vezi(function()
+				t.Position = UDim2.fromOffset(f(8), f(y))
+				t.Size = UDim2.new(1, -f(16), 0, f(h))
+				t.TextSize = f(vel)
+			end)
+			return t
 		end
 		kartice[id] = {
 			okvir = k,
@@ -214,6 +231,11 @@ function M.pokreni(gui: ScreenGui, levo: Frame?)
 		end
 	end)
 	zatvori.Activated:Connect(M.zatvori)
+	Stil.Promenjeno:Connect(function()
+		for _, fn in veze do
+			fn()
+		end
+	end)
 	Stanje.Promenjen:Connect(function()
 		if p.Visible then
 			osvezi()

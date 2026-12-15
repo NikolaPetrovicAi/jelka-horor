@@ -6,6 +6,9 @@
 	prilagođava telefonu (Xiaomi 13 Lite ~390 u landscape-u) i PC-u.
 ]]
 
+local RS = game:GetService("ReplicatedStorage")
+local Signal = require(RS:WaitForChild("TillDawn"):WaitForChild("Osnova"):WaitForChild("Signal"))
+
 local S = {}
 
 -- Boje: hladna noć, topao fenjer. Bez jarkih "tycoon" boja.
@@ -134,30 +137,40 @@ function S.skala(velicina: Vector2): number
 	return math.clamp(kraca / 500, 0.72, 1.35)
 end
 
--- Koliko je sav UI (slova i okviri oko njih) veći od osnovnih brojeva u kodu.
--- Nikola 15.12.: "povećaj font na svemu za duplo" -> 2.
-S.UVECANJE = 2
+-- Koliko je sav UI (slova i okviri oko njih) veći od osnovnih brojeva u kodu. OVO JE BROJ ZA PODEŠAVANJE.
+-- Nikola 15.12.: prvo "duplo" (2), pa "ipak smanji" -> 1.5. Tačnu vrednost bira klizačem "Text size"
+-- u UI demo panelu (Studio), pa se upiše ovde.
+S.UVECANJE = 1.5
+S.UVECANJE_MIN = 0.5
+S.UVECANJE_MAX = 3
+
+local uvecanje = S.UVECANJE
+S.Promenjeno = Signal.novi() -- (uvecanje) kad se promeni veličina UI-ja ili ekrana
+
+function S.uvecanje(): number
+	return uvecanje
+end
 
 local function ekran(): Vector2
 	local k = workspace.CurrentCamera
 	return if k then k.ViewportSize else Vector2.new(800, 500)
 end
 
--- Ukupan faktor za elemente čije su veličine zadate direktno (bez UIScale): skala ekrana * UVECANJE.
+-- Ukupan faktor za elemente čije su veličine zadate direktno (bez UIScale): skala ekrana * uvećanje.
 function S.faktor(): number
-	return S.skala(ekran()) * S.UVECANJE
+	return S.skala(ekran()) * uvecanje
 end
 
 -- UIScale na jednom elementu (skalira ga oko njegove AnchorPoint), prati promenu veličine ekrana.
 -- Ne stavlja se na ScreenGui, jer bi tada i prozori zadati u procentima ekrana bili manji.
 -- osnova: veličina elementa pre skaliranja; ako je data, skala se smanji da element stane na ekran (94%).
--- bezUvecanja: samo skala ekrana, bez S.UVECANJE (npr. demo panel u Studiju).
+-- bezUvecanja: samo skala ekrana, bez uvećanja (npr. demo panel u Studiju).
 type Unos = { u: UIScale, osnova: Vector2?, bezUvecanja: boolean }
 local skale: { Unos } = {}
 local vezano = false
 local function izracunaj(x: Unos): number
 	local e = ekran()
-	local v = S.skala(e) * (if x.bezUvecanja then 1 else S.UVECANJE)
+	local v = S.skala(e) * (if x.bezUvecanja then 1 else uvecanje)
 	local o = x.osnova
 	if o and o.X > 0 and o.Y > 0 then
 		v = math.min(v, e.X * 0.94 / o.X, e.Y * 0.94 / o.Y)
@@ -172,18 +185,34 @@ function S.dodajSkalu(o: Instance, osnova: Vector2?, bezUvecanja: boolean?): UIS
 	if not vezano and workspace.CurrentCamera then
 		vezano = true
 		local kamera = workspace.CurrentCamera :: Camera
-		kamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
-			for i = #skale, 1, -1 do
-				local y = skale[i]
-				if y.u.Parent then
-					y.u.Scale = izracunaj(y)
-				else
-					table.remove(skale, i)
-				end
-			end
-		end)
+		kamera:GetPropertyChangedSignal("ViewportSize"):Connect(S.osveziSve)
 	end
 	return u
+end
+
+function S.osveziSve()
+	for i = #skale, 1, -1 do
+		local y = skale[i]
+		if y.u.Parent then
+			y.u.Scale = izracunaj(y)
+		else
+			table.remove(skale, i)
+		end
+	end
+	S.Promenjeno:Fire(uvecanje)
+end
+
+-- Menja veličinu celog UI-ja uživo (klizač u Studiju). Zaokružuje na 0.05.
+function S.postaviUvecanje(v: number)
+	if v ~= v then
+		return
+	end
+	v = math.clamp(math.floor(v * 20 + 0.5) / 20, S.UVECANJE_MIN, S.UVECANJE_MAX)
+	if v == uvecanje then
+		return
+	end
+	uvecanje = v
+	S.osveziSve()
 end
 
 return S

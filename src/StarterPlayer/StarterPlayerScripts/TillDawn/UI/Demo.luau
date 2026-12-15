@@ -1,11 +1,14 @@
 --!strict
 --[[
-	DEMO  (ModuleScript u StarterPlayerScripts.TillDawn.UI) — SAMO U STUDIJU
+	DEMO  (ModuleScript u StarterPlayerScripts.TillDawn.UI) — SAMO U STUDIJU I ZA VLASNIKA IGRE
 
 	Lažni podaci da se ceo UI proba pre nego što T4/T5/T7/T10 postoje. Dugme "UI demo" dole levo
 	otvara spisak: dan/noć, lažni profil, Keep/Sell, čuvar, hvatanje, poruke.
 	Prave jele za probu nošenja pravi server (T6 JeleSuma.stvoriProbu), ne ovaj demo.
-	Sve je lokalno na klijentu (server ništa ne zna, ništa se ne čuva). U objavljenoj igri se ne pokreće.
+	Gore u panelu je "Text size": − / + menja veličinu celog UI-ja uživo (koraci 0.05 i 0.25).
+	Izabrani broj se upiše u Stil.UVECANJE; klizač sam ništa ne čuva.
+	Sve je lokalno na klijentu (server ništa ne zna, ništa se ne čuva). U objavljenoj igri ga vidi
+	samo vlasnik igre (game.CreatorId), da može da proba veličinu i na telefonu; ostali igrači ne.
 	Kad prava tema postoji, demo je ne dira (npr. ako postoji T5 Nosenje, ne glumi nošenje).
 ]]
 
@@ -91,7 +94,8 @@ local function lazniCuvar()
 end
 
 function M.pokreni(gui: ScreenGui)
-	if not RunService:IsStudio() then
+	local vlasnik = game.CreatorType == Enum.CreatorType.User and game.CreatorId == LP.UserId
+	if not RunService:IsStudio() and not vlasnik then
 		return
 	end
 
@@ -158,6 +162,38 @@ function M.pokreni(gui: ScreenGui)
 	Stil.dodajSkalu(g, nil, true) -- demo ostaje običan (samo Studio)
 
 	local redni = 0
+
+	-- Text size: veličina celog UI-ja (Stil.uvecanje), uživo
+	redni += 1
+	local red = Stil.napravi("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 30), LayoutOrder = redni }, panel)
+	local vrednost = Stil.tekst({
+		Position = UDim2.new(0.5, -25, 0, 0),
+		Size = UDim2.fromOffset(50, 30),
+		FontFace = Stil.FONT_JAK,
+		TextSize = 15,
+	}, red)
+	local function prikazi()
+		vrednost.Text = string.format("%.2f", Stil.uvecanje())
+	end
+	prikazi()
+	Stil.Promenjeno:Connect(prikazi)
+	for _, k in { { "--", -0.25, 0 }, { "-", -0.05, 1 }, { "+", 0.05, 2 }, { "++", 0.25, 3 } } do
+		local naziv, korak, mesto = k[1] :: string, k[2] :: number, k[3] :: number
+		local x = if mesto < 2 then mesto * 36 else 210 - 12 - (4 - mesto) * 36
+		local d = Stil.dugme({ Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(32, 30), Text = naziv, TextSize = 16 }, red)
+		d.Activated:Connect(function()
+			Stil.postaviUvecanje(Stil.uvecanje() + korak)
+			print(string.format("[Till Dawn UI] Text size = %.2f (upisati u Stil.UVECANJE)", Stil.uvecanje()))
+		end)
+	end
+	redni += 1
+	Stil.tekst({
+		Size = UDim2.new(1, 0, 0, 14),
+		TextSize = 11,
+		TextColor3 = Stil.BOJE.tekstSlab,
+		Text = "Text size (tell Claude the number)",
+		LayoutOrder = redni,
+	}, panel)
 	local function stavka(tekst: string, fn: () -> ())
 		redni += 1
 		local d = Stil.dugme({ Size = UDim2.new(1, 0, 0, 30), Text = tekst, TextSize = 14, LayoutOrder = redni }, panel)
