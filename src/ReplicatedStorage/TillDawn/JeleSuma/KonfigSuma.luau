@@ -22,7 +22,7 @@ K.MIN_TEZINA_BIOMA = 0.85
 
 -- Koliko jela stoji u JEDNOM biomu po pojasu (1 Ivica, 2 Suma, 3 Duboko), danju.
 -- Zbir je cilj za ceo biom; jele niču u LANCIMA (vidi ispod), pa se po pojasima raspodele same.
-K.BROJ_PO_POJASU = { 36, 40, 34 } :: { number } -- 15.12. Nikola: "mnogo malo" (bilo 14/12/10)
+K.BROJ_PO_POJASU = { 120, 80, 50 } :: { number } -- 16.12. Nikola: "i dalje malo", najviše blizu baze (bilo 36/40/34)
 -- Noću ih ima više (noć je vreme lova).
 K.NOC_MNOZILAC_BROJA = 1.3
 -- Za svakog igrača preko prvog +8 %, najviše x1.6.
@@ -56,12 +56,12 @@ K.TAJNA_POJAS = 3
 K.LANAC_KORAK = { 35, 65 } :: { number } -- studova između dve jele u lancu (noću je magla gusta)
 K.LANAC_SKRETANJE = 40 -- stepeni levo/desno od pravca "dalje od centra"
 K.LANAC_MAX = 7 -- najviše jela u jednom lancu
-K.LANAC_POJAS_VRHA = { 0.3, 0.38, 0.32 } :: { number } -- u kom pojasu je vrh lanca (po površini)
+K.LANAC_POJAS_VRHA = { 0.5, 0.3, 0.2 } :: { number } -- u kom pojasu je vrh lanca (16.12. više blizu baze)
 K.VISINA_OCIJU = 5 -- odakle igrač gleda (iznad tla kod prethodne jele)
 K.VIDLJIVO_VISINA = 0.7 -- do kog dela visine sledeće jele mora da se vidi (0..1)
 
 -- Razmak i mesto
-K.MIN_RAZMAK = 28 -- između dve jele u šumi (bilo 40)
+K.MIN_RAZMAK = 18 -- između dve jele u šumi (bilo 40, pa 28)
 K.IGRAC_RAZMAK = 45 -- nova jela ne nikne bliže igraču (da ne iskoči pred očima); ne važi za prvo punjenje
 K.MIN_NORMALA_Y = 0.8 -- strmije od ~37° ne
 K.SLOBODNO_POLUPRECNIK = 2.2 -- oko mesta ne sme biti drvo, kamen, građevina (sferni zrak odozgo)
@@ -73,7 +73,7 @@ K.POKUSAJA_PO_JELI = 24
 
 -- Tempo
 K.PROVERA_SEKUNDI = 2 -- koliko često server proverava šumu
-K.MAX_NOVIH_PO_PROVERI = 8 -- novih jela po proveri (posle prvog punjenja; jedan lanac je do LANAC_MAX)
+K.MAX_NOVIH_PO_PROVERI = 12 -- novih jela po proveri (posle prvog punjenja; jedan lanac je do LANAC_MAX)
 K.PONOVO_NIKNE = { 20, 60 } :: { number } -- sekundi dok na mestu uzete jele ne nikne nova (min, max)
 K.VRATI_POSLE_SEKUNDI = 40 -- ispuštena (ostavljena) jela se toliko čeka, pa se vraća na novo mesto
 K.POMERENA_STUDOVA = 6 -- jela dalje od svog mesta = pomerena (neko ju je nosio)
