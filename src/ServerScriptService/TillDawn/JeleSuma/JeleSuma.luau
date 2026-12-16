@@ -90,7 +90,7 @@ zrakVid.RespectCanCollide = false
 zrakVid.IgnoreWater = true
 local zrakPrepreke = RaycastParams.new()
 zrakPrepreke.FilterType = Enum.RaycastFilterType.Exclude
-zrakPrepreke.RespectCanCollide = true
+zrakPrepreke.RespectCanCollide = false -- drveće u šumi nema koliziju, a jela ne sme u njega ni ispod grana
 zrakPrepreke.IgnoreWater = true
 
 local function osveziZrake()
@@ -191,7 +191,7 @@ local function proveriTacku(biom: string, x: number, z: number, paziIgrace: bool
 	if not pogodak or pogodak.Normal.Y < K.MIN_NORMALA_Y then
 		return nil, nil
 	end
-	-- slobodno: sferni zrak odozgo do tla ne sme da udari drvo, kamen, građevinu
+	-- slobodno: sferni zrak visoko odozgo do tla ne sme da udari drvo (ni krošnju), kamen, građevinu
 	local start = pogodak.Position + Vector3.new(0, K.SLOBODNO_VISINA, 0)
 	local prepreka = workspace:Spherecast(start, K.SLOBODNO_POLUPRECNIK, Vector3.new(0, -(K.SLOBODNO_VISINA - 0.3), 0), zrakPrepreke)
 	if prepreka then

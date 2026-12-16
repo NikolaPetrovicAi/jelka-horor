@@ -64,8 +64,10 @@ K.VIDLJIVO_VISINA = 0.7 -- do kog dela visine sledeće jele mora da se vidi (0..
 K.MIN_RAZMAK = 28 -- između dve jele u šumi (bilo 40)
 K.IGRAC_RAZMAK = 45 -- nova jela ne nikne bliže igraču (da ne iskoči pred očima); ne važi za prvo punjenje
 K.MIN_NORMALA_Y = 0.8 -- strmije od ~37° ne
-K.SLOBODNO_POLUPRECNIK = 1.8 -- oko mesta ne sme biti drvo, kamen, građevina (sferni zrak odozgo)
-K.SLOBODNO_VISINA = 7
+K.SLOBODNO_POLUPRECNIK = 2.2 -- oko mesta ne sme biti drvo, kamen, građevina (sferni zrak odozgo)
+-- 16.12. proba: jele su nicale u velikim jelama i ispod grana (drveće nema koliziju). Zrak sada
+-- kreće visoko i hvata i delove BEZ kolizije: ni deblo, ni krošnja iznad jele.
+K.SLOBODNO_VISINA = 140
 K.UPUSTI_U_TLO = 0.25 -- grudva malo ukopana u sneg
 K.POKUSAJA_PO_JELI = 24
 
