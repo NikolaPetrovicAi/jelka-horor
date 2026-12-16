@@ -342,11 +342,13 @@ end
 -- mestu odakle se vidi prethodno postavljena (vrednija). Vraća koliko jela je niklo.
 local function rastiLanac(biom: string, paziIgrace: boolean, maxNovih: number): number
 	local pojasVrha = Raspored.pojasVrha(rng)
-	local poz, zona = nadjiMesto(biom, pojasVrha, nil, paziIgrace, nil)
+	local poz = nadjiMesto(biom, pojasVrha, nil, paziIgrace, nil)
 	if not poz then
 		return 0
 	end
-	local vrh, jeftinije = Raspored.planLanca(biom, pojasVrha, dobaDan(), rng, { zona = zona, brojPoVrsti = brojPoVrsti() })
+	-- bez zone: vrste posebnih mesta (Galaxy Fir) niču samo u svom mestu (K.MESTA), ne u lancima.
+	-- 16.12. proba: lanci na čistini dali su 3 Galaxy Fir odjednom.
+	local vrh, jeftinije = Raspored.planLanca(biom, pojasVrha, dobaDan(), rng, { zona = nil, brojPoVrsti = brojPoVrsti() })
 	if not vrh then
 		return 0
 	end
