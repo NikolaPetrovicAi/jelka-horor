@@ -166,6 +166,55 @@ local function jednostavanFenjer(): Model
 	return m
 end
 
+-- Tačka vešanja (vrh drške) i uspravan položaj, u prostoru glavnog dela. Ne veruje orijentaciji iz uvoza
+-- (FBX ume da stigne položen): "gore" = najduža osa modela, okrenuta tako da je plamen ispod sredine.
+local function tackaVesanja(m: Model, g: BasePart): CFrame
+	local mn = Vector3.new(math.huge, math.huge, math.huge)
+	local mx = -mn
+	local plamen = Vector3.zero
+	local brojPlamena = 0
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			local h = d.Size / 2
+			for _, sx in { -1, 1 } do
+				for _, sy in { -1, 1 } do
+					for _, sz in { -1, 1 } do
+						local p = g.CFrame:PointToObjectSpace(d.CFrame:PointToWorldSpace(h * Vector3.new(sx, sy, sz)))
+						mn = mn:Min(p)
+						mx = mx:Max(p)
+					end
+				end
+			end
+			if jePlamen(d) then
+				plamen += g.CFrame:PointToObjectSpace(d.Position)
+				brojPlamena += 1
+			end
+		end
+	end
+	local centar = (mn + mx) / 2
+	local vel = mx - mn
+	local ose = { Vector3.xAxis, Vector3.yAxis, Vector3.zAxis }
+	local duzine = { vel.X, vel.Y, vel.Z }
+	local i = 2 -- podrazumevano Y
+	if duzine[1] > duzine[i] * 1.15 then
+		i = 1
+	end
+	if duzine[3] > duzine[i] * 1.15 then
+		i = 3
+	end
+	local gore = ose[i]
+	if brojPlamena > 0 then
+		local pl = plamen / brojPlamena
+		if (pl - centar):Dot(gore) > 0 then
+			gore = -gore -- plamen mora biti ispod sredine
+		end
+	end
+	local vrh = centar + gore * (duzine[i] / 2)
+	local pomocna = if math.abs(gore.X) < 0.9 then Vector3.xAxis else Vector3.zAxis
+	local desno = pomocna:Cross(gore).Unit:Cross(gore).Unit * -1
+	return CFrame.fromMatrix(vrh, desno, gore)
+end
+
 local function napraviFenjer(): Model
 	local ss = ServerStorage:FindFirstChild("TillDawn")
 	local folder = ss and ss:FindFirstChild("Nosenje")
@@ -174,6 +223,9 @@ local function napraviFenjer(): Model
 	if sablon and sablon:IsA("Model") and sablon:FindFirstChildWhichIsA("BasePart", true) then
 		m = sablon:Clone()
 		m.Name = "TD_Fenjer"
+		if K.FENJER_SKALA ~= 1 then
+			m:ScaleTo(m:GetScale() * K.FENJER_SKALA)
+		end
 	else
 		m = jednostavanFenjer()
 	end
@@ -222,9 +274,7 @@ local function napraviFenjer(): Model
 		local novo = Instance.new("PointLight")
 		novo.Parent = nosilac
 	end
-	-- tačka vešanja = vrh okvira modela (vrh drške), u prostoru glavnog dela
-	local cf, vel = m:GetBoundingBox()
-	m:SetAttribute("TD_Vesanje", g.CFrame:ToObjectSpace(cf * CFrame.new(0, vel.Y / 2, 0)))
+	m:SetAttribute("TD_Vesanje", tackaVesanja(m, g))
 	return m
 end
 
