@@ -647,3 +647,87 @@ RunService.Heartbeat:Connect(function()
 		end
 	end
 end)
+
+------------------------------------------------------------------ fenjer ispred sebe: šaka na dršci + njihanje
+-- Server zavari fenjer ispred grudi (weld atribut TD_Rezim = "Ruka", TD_OsnovaC0). Ovde, za sve likove u blizini:
+-- desna ruka IK-om drži dršku, a fenjer se njiše kao klatno (ubrzanje lika + korak). Samo izgled, lokalno.
+type FenjerStanje = { ik: IKControl?, ugao: Vector2, brzinaUgla: Vector2, prosla: Vector3? }
+local fenjeri: { [Model]: FenjerStanje } = {}
+
+local function skiniFenjerIK(lik: Model)
+	local s = fenjeri[lik]
+	if s and s.ik then
+		s.ik:Destroy()
+		s.ik = nil
+	end
+end
+
+RunService.PreSimulation:Connect(function(dt)
+	if dt <= 0 then
+		return
+	end
+	local cam = kamera.CFrame.Position
+	local maxUgao = math.rad(K.FENJER_NJIHANJE * 2)
+	for _, igrac in Players:GetPlayers() do
+		local lik = igrac.Character
+		if not lik then
+			continue
+		end
+		local f = lik:FindFirstChild("TD_Fenjer")
+		local weld = f and f:FindFirstChild("TD_FenjerWeld") :: Weld?
+		local koren = lik:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local hum = lik:FindFirstChildOfClass("Humanoid")
+		local s = fenjeri[lik]
+		local uRuci = weld ~= nil and weld:GetAttribute("TD_Rezim") == "Ruka"
+		if not weld or not koren or not hum or hum.Health <= 0 or (koren.Position - cam).Magnitude > 150 then
+			if s then
+				skiniFenjerIK(lik)
+				fenjeri[lik] = nil
+			end
+			continue
+		end
+		local w = weld :: Weld
+		local k = koren :: BasePart
+		if not s then
+			s = { ik = nil, ugao = Vector2.zero, brzinaUgla = Vector2.zero, prosla = nil } :: FenjerStanje
+			fenjeri[lik] = s
+		end
+		local st = s :: FenjerStanje
+		-- šaka na dršci (samo u ruci, i dok ruke ne drže jelu)
+		local trebaIK = uRuci and ruke[lik] == nil and hum.RigType == Enum.HumanoidRigType.R15
+		if trebaIK and not st.ik then
+			local drska = f and f:FindFirstChild("TD_Drska", true)
+			local nadlaktica = lik:FindFirstChild("RightUpperArm") :: BasePart?
+			local saka = lik:FindFirstChild("RightHand") :: BasePart?
+			if drska and drska:IsA("Attachment") and nadlaktica and saka then
+				local ik = Instance.new("IKControl")
+				ik.Name = "TD_FenjerRuka"
+				ik.Type = Enum.IKControlType.Position
+				ik.ChainRoot = nadlaktica
+				ik.EndEffector = saka
+				ik.Target = drska
+				ik.Weight = 1
+				ik.SmoothTime = 0.06
+				ik.Parent = hum
+				st.ik = ik
+			end
+		elseif not trebaIK and st.ik then
+			skiniFenjerIK(lik)
+		end
+		-- klatno: ubrzanje lika u njegovim osama gura fenjer unazad/u stranu, opruga ga vraća
+		local v = k.AssemblyLinearVelocity
+		local a = if st.prosla then (v - (st.prosla :: Vector3)) / dt else Vector3.zero
+		st.prosla = v
+		local lok = k.CFrame:VectorToObjectSpace(a)
+		local hor = Vector3.new(v.X, 0, v.Z).Magnitude
+		local korak = math.sin(os.clock() * (4 + hor * 0.45)) * math.min(hor / 12, 1.4) * 0.6
+		local sila = Vector2.new(lok.Z * 0.05, -lok.X * 0.05 + korak)
+		st.brzinaUgla += (sila - st.ugao * 28 - st.brzinaUgla * 4.5) * math.min(dt, 0.05)
+		st.ugao += st.brzinaUgla * math.min(dt, 0.05)
+		st.ugao = Vector2.new(math.clamp(st.ugao.X, -maxUgao, maxUgao), math.clamp(st.ugao.Y, -maxUgao, maxUgao))
+		local osnova = w:GetAttribute("TD_OsnovaC0")
+		if typeof(osnova) == "CFrame" then
+			w.C0 = if uRuci then osnova * CFrame.Angles(st.ugao.X, 0, st.ugao.Y) else osnova
+		end
+	end
+end)

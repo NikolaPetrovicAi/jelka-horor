@@ -257,22 +257,28 @@ local function osveziFenjer(igrac: Player)
 		end
 	end
 	local weld = f:FindFirstChild("TD_FenjerWeld") :: Weld?
-	local ruka = lik:FindFirstChild("RightHand") :: BasePart?
+	-- U ruci: fenjer visi ispred grudi (zavaren za UpperTorso), klijent IK-om stavlja desnu šaku na dršku
+	-- i njiše ga u hodu. Dok nosiš jelu: na desnom kuku.
+	local grudi = lik:FindFirstChild("UpperTorso") :: BasePart?
 	local pojas = lik:FindFirstChild("LowerTorso") :: BasePart?
 	if weld then
 		if naPojasu and pojas then
 			weld.Part0 = pojas
 			weld.C0 = K.FENJER_POJAS_CF
-		elseif ruka then
-			weld.Part0 = ruka
-			weld.C0 = K.FENJER_RUKA_CF
+			weld:SetAttribute("TD_Rezim", "Pojas")
+		elseif grudi then
+			weld.Part0 = grudi
+			weld.C0 = K.FENJER_ISPRED_CF
+			weld:SetAttribute("TD_Rezim", "Ruka")
 		end
+		weld:SetAttribute("TD_OsnovaC0", weld.C0)
 	end
 end
 
 local function dodajFenjer(igrac: Player, lik: Model)
-	local ruka = lik:WaitForChild("RightHand", 10) :: BasePart?
+	local ruka = lik:WaitForChild("UpperTorso", 10) :: BasePart?
 	lik:WaitForChild("LowerTorso", 10)
+	lik:WaitForChild("RightHand", 10)
 	if not ruka or lik.Parent == nil or lik:FindFirstChild("TD_Fenjer") then
 		return
 	end
@@ -299,6 +305,10 @@ local function dodajFenjer(igrac: Player, lik: Model)
 	weld.Part1 = glavni
 	weld.C1 = if typeof(vesanje) == "CFrame" then vesanje else CFrame.new(0, 0.5, 0)
 	weld.Parent = f
+	local drska = Instance.new("Attachment") -- cilj za desnu šaku (klijent, IKControl)
+	drska.Name = "TD_Drska"
+	drska.CFrame = weld.C1
+	drska.Parent = glavni
 	f.Parent = lik
 	osveziFenjer(igrac)
 end
