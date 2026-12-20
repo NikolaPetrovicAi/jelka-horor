@@ -129,6 +129,10 @@ local function napraviLomacu(model: Model)
 	if lomaceGotove[model] then
 		return
 	end
+	-- StreamingEnabled: model stigne pre svojih delova; sačekaj plamen i pepeo (dno), pa tek onda pravi efekte
+	if deoModela(model, "_Plamen") == nil or deoModela(model, "_Pepeo") == nil then
+		return
+	end
 	lomaceGotove[model] = true
 
 	local cf, vel = model:GetBoundingBox()
@@ -538,6 +542,15 @@ local function proveri(d: Instance)
 	if d:IsA("Light") then
 		proveriSvetlo(d)
 		return
+	end
+	if d:IsA("BasePart") then
+		-- deo koji je stigao posle svog modela (StreamingEnabled): ponovo proveri model kome pripada
+		local m = d:FindFirstAncestorWhichIsA("Model")
+		if m and string.sub(m.Name, 1, 4) == "Trg_" then
+			d = m
+		else
+			return
+		end
 	end
 	if not d:IsA("Model") then
 		return
