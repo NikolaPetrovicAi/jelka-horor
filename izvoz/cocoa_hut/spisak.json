@@ -1,0 +1,331 @@
+{
+ "modeli": [
+  {
+   "model": "Gradjevina_CocoaHut_01",
+   "fbx": "Gradjevina_CocoaHut_01.fbx",
+   "trouglova": 57394,
+   "delovi": [
+    {
+     "deo": "Gradjevina_CocoaHut_01__Led",
+     "trouglova": 4840,
+     "tekstura": "Led",
+     "studova_po_plocici": 2.0,
+     "AlphaMode": "Transparency",
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Kamen_Zid",
+     "trouglova": 44,
+     "tekstura": "Kamen_Zid",
+     "studova_po_plocici": 7.0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": true
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Daska_A",
+     "trouglova": 10032,
+     "tekstura": "Daska_A",
+     "studova_po_plocici": 6.0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Daska_C",
+     "trouglova": 6732,
+     "tekstura": "Daska_C",
+     "studova_po_plocici": 6.0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Daska_B",
+     "trouglova": 6908,
+     "tekstura": "Daska_B",
+     "studova_po_plocici": 6.0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Farba_Drvo_Crvena",
+     "trouglova": 3682,
+     "tekstura": "Farba_Drvo_Crvena",
+     "studova_po_plocici": 4.0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": true
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Farba_Drvo_Bela",
+     "trouglova": 6776,
+     "tekstura": "Farba_Drvo_Bela",
+     "studova_po_plocici": 4.0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Metal",
+     "trouglova": 7150,
+     "tekstura": "Metal",
+     "studova_po_plocici": 4.0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Tabla",
+     "trouglova": 88,
+     "tekstura": "Tabla",
+     "studova_po_plocici": 3.0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Rdja",
+     "trouglova": 156,
+     "tekstura": "Rdja",
+     "studova_po_plocici": 4.0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Kora",
+     "trouglova": 320,
+     "tekstura": "Kora",
+     "studova_po_plocici": 5.0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Keramika_Crvena",
+     "trouglova": 1968,
+     "tekstura": "Keramika_Crvena",
+     "studova_po_plocici": 2.0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Keramika_Bela",
+     "trouglova": 1968,
+     "tekstura": "Keramika_Bela",
+     "studova_po_plocici": 2.0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Brvno_B",
+     "trouglova": 248,
+     "tekstura": "Brvno_B",
+     "studova_po_plocici": 4.0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": true
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Sneg",
+     "trouglova": 2841,
+     "tekstura": "Sneg",
+     "studova_po_plocici": 4.0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Brvno_C",
+     "trouglova": 96,
+     "tekstura": "Brvno_C",
+     "studova_po_plocici": 4.0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": true
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Brvno_A",
+     "trouglova": 56,
+     "tekstura": "Brvno_A",
+     "studova_po_plocici": 4.0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": true
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Kakao",
+     "trouglova": 340,
+     "tekstura": "Kakao",
+     "studova_po_plocici": 1.0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Presek",
+     "trouglova": 84,
+     "tekstura": "Presek",
+     "studova_po_plocici": 0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Kamen",
+     "trouglova": 1526,
+     "tekstura": "Kamen",
+     "studova_po_plocici": 6.0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": true
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Sneg_Tanak",
+     "trouglova": 537,
+     "tekstura": "Sneg_Tanak",
+     "studova_po_plocici": 3.0,
+     "AlphaMode": "Transparency",
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Mahovina",
+     "trouglova": 426,
+     "tekstura": "Mahovina",
+     "studova_po_plocici": 3.0,
+     "AlphaMode": "Overlay",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01_Sjaj",
+     "trouglova": 576,
+     "tekstura": null,
+     "Material": "Neon",
+     "Color": [
+      255,
+      170,
+      90
+     ],
+     "Transparency": 0.0,
+     "CastShadow": false,
+     "CanCollide": false
+    }
+   ]
+  },
+  {
+   "model": "Trg_Bure_Vatra_01",
+   "fbx": "Trg_Bure_Vatra_01.fbx",
+   "trouglova": 2108,
+   "delovi": [
+    {
+     "deo": "Trg_Bure_Vatra_01",
+     "trouglova": 1888,
+     "tekstura": "Trg_Bure_Vatra_01",
+     "slike": "pečena slika: <deo>_ColorMap/NormalMap/RoughnessMap.png",
+     "CastShadow": true,
+     "CanCollide": true,
+     "CollisionFidelity": "Hull"
+    },
+    {
+     "deo": "Trg_Bure_Vatra_01_Sjaj",
+     "trouglova": 220,
+     "tekstura": null,
+     "Material": "Neon",
+     "Color": [
+      255,
+      170,
+      90
+     ],
+     "Transparency": 0.0,
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Bure_Vatra_01_Plamen",
+     "tekstura": null,
+     "Material": "Neon",
+     "Color": [
+      255,
+      140,
+      40
+     ],
+     "Transparency": 0.35,
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Bure_Vatra_01_Plamen_Jezgro",
+     "tekstura": null,
+     "Material": "Neon",
+     "Color": [
+      255,
+      236,
+      170
+     ],
+     "Transparency": 0.05,
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Bure_Vatra_01_Plamen_Plavo",
+     "tekstura": null,
+     "Material": "Neon",
+     "Color": [
+      70,
+      110,
+      255
+     ],
+     "Transparency": 0.55,
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Bure_Vatra_01_Plamen_Zar",
+     "tekstura": null,
+     "Material": "Neon",
+     "Color": [
+      255,
+      70,
+      20
+     ],
+     "Transparency": 0.0,
+     "CastShadow": false,
+     "CanCollide": false
+    }
+   ]
+  },
+  {
+   "model": "Trg_Sanke_01",
+   "fbx": "Trg_Sanke_01.fbx",
+   "trouglova": 2392,
+   "delovi": [
+    {
+     "deo": "Trg_Sanke_01",
+     "trouglova": 2392,
+     "tekstura": "Trg_Sanke_01",
+     "slike": "pečena slika: <deo>_ColorMap/NormalMap/RoughnessMap.png",
+     "CastShadow": true,
+     "CanCollide": true,
+     "CollisionFidelity": "Hull"
+    }
+   ]
+  }
+ ],
+ "raspored": {
+  "Gradjevina_CocoaHut_01": "menja privremeni blok workspace.Mapa.Baza4x4.Zgrade.CocoaHut na (-38,-38); tezga (tabla HOT COCOA) okrenuta ka lomači (0,0), tj. ka jugoistoku",
+  "Trg_Bure_Vatra_01": "2 kom, lokalno u odnosu na kućicu (front = strana tezge): desno-napred (5.6 desno, 6.6 ispred) i levo-napred (7.6 levo, 5.0 ispred)",
+  "Trg_Sanke_01": "naslonjene na bok kućice sa vratima, iza vrata (vidi snimak 3_dan_bok_vrata_sanke.jpg u till_dawn/trg/cocoa_hut_v1/snimci)"
+ },
+ "svetla": [
+  "PointLight u kućici kod fenjera iznad tezge: Color 255,170,90, Range 14, Brightness 1.2, Shadows false",
+  "PointLight u svakom buretu ~1 stud iznad ivice: Color 255,120,40, Range 16, Brightness 1.5, Shadows false, blago treperenje",
+  "Sijalice, prozori i lampice table = samo Neon (_Sjaj), bez pravih svetala"
+ ]
+}
