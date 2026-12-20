@@ -1,0 +1,346 @@
+{
+ "model": "Gradjevina_Lodge_01",
+ "fbx": "Gradjevina_Lodge_01.fbx",
+ "mesto_u_studiju": "workspace.Mapa.Baza4x4.Zgrade.Lodge (zameni privremeni blok, centar kuce na x=38, z=-38, trem ka jugu +Z)",
+ "delovi": [
+  {
+   "deo": "Gradjevina_Lodge_01__Farba_Crvena",
+   "tekstura": "Farba_Crvena",
+   "trouglova": 1108,
+   "studova_po_plocici": 3.0
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Farba_Zelena",
+   "tekstura": "Farba_Zelena",
+   "trouglova": 12,
+   "studova_po_plocici": 3.0
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Fitilj",
+   "tekstura": null,
+   "trouglova": 32,
+   "Material": "SmoothPlastic",
+   "Color": [
+    20,
+    16,
+    12
+   ],
+   "Transparency": 0.0,
+   "CastShadow": false
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Iglice_Zelene",
+   "tekstura": "Iglice_Zelene",
+   "trouglova": 5920,
+   "studova_po_plocici": 3.0
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Kamen_Zid_1",
+   "tekstura": "Kamen_Zid",
+   "trouglova": 9000,
+   "studova_po_plocici": 5.0
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Kamen_Zid_2",
+   "tekstura": "Kamen_Zid",
+   "trouglova": 1594,
+   "studova_po_plocici": 5.0
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Led_1",
+   "tekstura": "Led",
+   "trouglova": 9000,
+   "studova_po_plocici": 2.0,
+   "AlphaMode": "Transparency",
+   "CastShadow": false
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Led_2",
+   "tekstura": "Led",
+   "trouglova": 2294,
+   "studova_po_plocici": 2.0,
+   "AlphaMode": "Transparency",
+   "CastShadow": false
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Lodge_Brvno_A",
+   "tekstura": "Lodge_Brvno_A",
+   "trouglova": 4474,
+   "studova_po_plocici": 4.0
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Lodge_Brvno_B",
+   "tekstura": "Lodge_Brvno_B",
+   "trouglova": 4162,
+   "studova_po_plocici": 4.0
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Lodge_Brvno_C",
+   "tekstura": "Lodge_Brvno_C",
+   "trouglova": 2464,
+   "studova_po_plocici": 4.0
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Lodge_Daska_A",
+   "tekstura": "Lodge_Daska_A",
+   "trouglova": 348,
+   "studova_po_plocici": 6.0
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Lodge_Daska_B",
+   "tekstura": "Lodge_Daska_B",
+   "trouglova": 288,
+   "studova_po_plocici": 6.0
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Lodge_Daska_C",
+   "tekstura": "Lodge_Daska_C",
+   "trouglova": 636,
+   "studova_po_plocici": 6.0
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Metal",
+   "tekstura": "Metal",
+   "trouglova": 470,
+   "studova_po_plocici": 4.0
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Natpis",
+   "tekstura": "Natpis",
+   "trouglova": 1004,
+   "studova_po_plocici": 2.0
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Plamen",
+   "tekstura": null,
+   "trouglova": 224,
+   "Material": "Neon",
+   "Color": [
+    255,
+    140,
+    40
+   ],
+   "Transparency": 0.35,
+   "CastShadow": false
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Plamen_Jezgro",
+   "tekstura": null,
+   "trouglova": 96,
+   "Material": "Neon",
+   "Color": [
+    255,
+    236,
+    170
+   ],
+   "Transparency": 0.05,
+   "CastShadow": false
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Plamen_Plavo",
+   "tekstura": null,
+   "trouglova": 72,
+   "Material": "Neon",
+   "Color": [
+    70,
+    110,
+    255
+   ],
+   "Transparency": 0.55,
+   "CastShadow": false
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Plamen_Zar",
+   "tekstura": null,
+   "trouglova": 32,
+   "Material": "Neon",
+   "Color": [
+    255,
+    70,
+    20
+   ],
+   "Transparency": 0.0,
+   "CastShadow": false
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Presek",
+   "tekstura": "Presek",
+   "trouglova": 3657,
+   "studova_po_plocici": null
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Prozor_Sjaj",
+   "tekstura": null,
+   "trouglova": 14,
+   "Material": "Neon",
+   "Color": [
+    255,
+    178,
+    96
+   ],
+   "Transparency": 0.0,
+   "CastShadow": false
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Sindra_A",
+   "tekstura": "Sindra_A",
+   "trouglova": 3196,
+   "studova_po_plocici": 6.0
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Sindra_B",
+   "tekstura": "Sindra_B",
+   "trouglova": 2404,
+   "studova_po_plocici": 6.0
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Sindra_C",
+   "tekstura": "Sindra_C",
+   "trouglova": 1440,
+   "studova_po_plocici": 6.0
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Sneg_1",
+   "tekstura": "Sneg",
+   "trouglova": 2879,
+   "studova_po_plocici": 4.0
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Sneg_2",
+   "tekstura": "Sneg",
+   "trouglova": 2880,
+   "studova_po_plocici": 4.0
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Sneg_3",
+   "tekstura": "Sneg",
+   "trouglova": 1950,
+   "studova_po_plocici": 4.0
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Sneg_Tanak_1",
+   "tekstura": "Sneg_Tanak",
+   "trouglova": 2699,
+   "studova_po_plocici": 4.0,
+   "AlphaMode": "Transparency",
+   "CastShadow": false
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Sneg_Tanak_2",
+   "tekstura": "Sneg_Tanak",
+   "trouglova": 2499,
+   "studova_po_plocici": 4.0,
+   "AlphaMode": "Transparency",
+   "CastShadow": false
+  },
+  {
+   "deo": "Gradjevina_Lodge_01__Zavesa",
+   "tekstura": "Zavesa",
+   "trouglova": 768,
+   "studova_po_plocici": 2.5
+  }
+ ],
+ "svetla": [
+  {
+   "ime": "Fenjer_Vrata",
+   "pozicija_blender": [
+    2.55,
+    -8.0,
+    6.6
+   ],
+   "preporuka": "PointLight Color 255,170,90 Range 14 Brightness 1.3 Shadows false"
+  },
+  {
+   "ime": "Fenjer_Trem",
+   "pozicija_blender": [
+    -4.15,
+    -11.55,
+    7.0
+   ],
+   "preporuka": "PointLight Color 255,170,90 Range 14 Brightness 1.3 Shadows false"
+  }
+ ],
+ "dim_iz_dimnjaka_blender": [
+  11.62,
+  0.0,
+  20.73
+ ],
+ "prozori": [
+  {
+   "zid": "F",
+   "centar": [
+    -4.6,
+    -7.51,
+    5.1
+   ],
+   "sirina": 2.6,
+   "visina": 3.4
+  },
+  {
+   "zid": "F",
+   "centar": [
+    4.6,
+    -7.51,
+    5.1
+   ],
+   "sirina": 2.6,
+   "visina": 3.4
+  },
+  {
+   "zid": "Bk",
+   "centar": [
+    -5.0,
+    7.51,
+    5.1
+   ],
+   "sirina": 2.6,
+   "visina": 3.4
+  },
+  {
+   "zid": "Bk",
+   "centar": [
+    5.0,
+    7.51,
+    5.1
+   ],
+   "sirina": 2.6,
+   "visina": 3.4
+  },
+  {
+   "zid": "L",
+   "centar": [
+    -10.51,
+    -2.2,
+    5.1
+   ],
+   "sirina": 2.4,
+   "visina": 3.4
+  },
+  {
+   "zid": "Rt",
+   "centar": [
+    10.51,
+    -4.4,
+    5.1
+   ],
+   "sirina": 2.2,
+   "visina": 3.4
+  },
+  {
+   "zid": "Rt",
+   "centar": [
+    10.51,
+    4.4,
+    5.1
+   ],
+   "sirina": 2.2,
+   "visina": 3.4
+  }
+ ],
+ "mere": {
+  "kuca": "22 x 16 (sa uglovima brvana)",
+  "trem_do_y": -13.3,
+  "sleme_z": 18.33,
+  "dimnjak_z": 20.63
+ }
+}
