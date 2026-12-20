@@ -7,6 +7,8 @@
 	   - jedno PointLight svetlo koje treperi (bez senke),
 	   - jezici vatre (čestice preko 3D plamena v1), plamen i žar blago trepere,
 	   - VARNICE i STUB DIMA obasjan narandžasto odozdo, koji se diže iznad krošnji (svetionik: "kuda nazad").
+	1b) Svako svetlo (PointLight/SpotLight/SurfaceLight) koje ima atribut Treperi = true (na svetlu, ili na delu/modelu
+	   iznad njega, npr. burad sa vatrom kod Cocoa Hut-a) treperi kao vatra, oko svoje zadate jačine.
 	2) Šolje na kružnoj klupi ("Trg_Klupa_Krug_01"): tanka para.
 	3) Girlande toplih sijalica: svaki stub "Trg_Stub_Girlanda_*" se kači na najbliži jarbol "Trg_Jarbol_Girlanda_*",
 	   a susedni jarboli se kače međusobno. Žica = Beam, sijalice = male Neon kugle (jedna-dve pregorele).
@@ -279,6 +281,45 @@ local function napraviLomacu(model: Model)
 	end)
 end
 
+------------------------------------------------------------------ 1b) SVETLA SA ATRIBUTOM Treperi
+type Treperavo = { svetlo: Light, osnova: number, faza: number }
+local treperava: { [Light]: Treperavo } = {}
+
+local function imaTreperi(x: Instance): boolean
+	local cur: Instance? = x
+	for _ = 1, 3 do
+		if cur == nil or cur == workspace then
+			return false
+		end
+		if cur:GetAttribute("Treperi") == true then
+			return true
+		end
+		cur = cur.Parent
+	end
+	return false
+end
+
+local function proveriSvetlo(d: Instance)
+	if d:IsA("Light") and not treperava[d] and imaTreperi(d) then
+		treperava[d] = { svetlo = d, osnova = d.Brightness, faza = math.random() * 100 }
+	end
+end
+
+RunService.RenderStepped:Connect(function()
+	if next(treperava) == nil then
+		return
+	end
+	local t = os.clock()
+	for l, s in treperava do
+		if l.Parent == nil then
+			treperava[l] = nil
+		else
+			local tr = math.noise(t * 2.6, s.faza) * 0.6 + math.noise(t * 8.3, s.faza + 7) * 0.4
+			l.Brightness = s.osnova * (1 + tr * 0.25)
+		end
+	end
+end)
+
 ------------------------------------------------------------------ 2) PARA IZ ŠOLJA
 local paraGotova: { [Instance]: boolean } = {}
 local function napraviParu(model: Model)
@@ -494,6 +535,10 @@ local function zakaziGirlande()
 end
 
 local function proveri(d: Instance)
+	if d:IsA("Light") then
+		proveriSvetlo(d)
+		return
+	end
 	if not d:IsA("Model") then
 		return
 	end
