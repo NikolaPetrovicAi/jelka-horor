@@ -66,6 +66,8 @@ end
 
 -- ploča poda (kaldrma): deli se na komade 12×12 da prati neravan teren
 local function pod(rod: Instance, ime: string, x0: number, z0: number, x1: number, z1: number, boja: Color3)
+	x0, x1 = math.min(x0, x1), math.max(x0, x1)
+	z0, z1 = math.min(z0, z1), math.max(z0, z1)
 	local f = Instance.new("Folder"); f.Name = ime; f.Parent = rod
 	local K = 12
 	local x = x0
