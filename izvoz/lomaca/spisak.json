@@ -1,0 +1,412 @@
+{
+ "modeli": [
+  {
+   "model": "Trg_Lomaca_01",
+   "fbx": "Trg_Lomaca_01.fbx",
+   "trouglova": 11852,
+   "delovi": [
+    {
+     "deo": "Trg_Lomaca_01_Drva",
+     "trouglova": 4246,
+     "tekstura": "Drva",
+     "CastShadow": true,
+     "CanCollide": true,
+     "CollisionFidelity": "Hull"
+    },
+    {
+     "deo": "Trg_Lomaca_01_Kamen",
+     "trouglova": 1320,
+     "tekstura": "Kamen",
+     "CastShadow": true,
+     "CanCollide": true,
+     "CollisionFidelity": "Hull"
+    },
+    {
+     "deo": "Trg_Lomaca_01_Pepeo",
+     "trouglova": 600,
+     "tekstura": "Tlo",
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Lomaca_01_Tlo",
+     "trouglova": 448,
+     "tekstura": "Tlo",
+     "AlphaMode": "Transparency",
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Lomaca_01_Zar",
+     "trouglova": 374,
+     "tekstura": null,
+     "Material": "Neon",
+     "Color": [
+      255,
+      70,
+      20
+     ],
+     "Transparency": 0.0,
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Lomaca_01_Plamen",
+     "trouglova": 3344,
+     "tekstura": null,
+     "Material": "Neon",
+     "Color": [
+      255,
+      140,
+      40
+     ],
+     "Transparency": 0.35,
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Lomaca_01_Plamen_Jezgro",
+     "trouglova": 1520,
+     "tekstura": null,
+     "Material": "Neon",
+     "Color": [
+      255,
+      236,
+      170
+     ],
+     "Transparency": 0.05,
+     "CastShadow": false,
+     "CanCollide": false
+    }
+   ]
+  },
+  {
+   "model": "Trg_Klupa_Krug_01",
+   "fbx": "Trg_Klupa_Krug_01.fbx",
+   "trouglova": 7874,
+   "delovi": [
+    {
+     "deo": "Trg_Klupa_Krug_01_Drva",
+     "trouglova": 2880,
+     "tekstura": "Drva",
+     "CastShadow": true,
+     "CanCollide": true,
+     "CollisionFidelity": "Hull"
+    },
+    {
+     "deo": "Trg_Klupa_Krug_01_Daske",
+     "trouglova": 1680,
+     "tekstura": "Daske",
+     "CastShadow": true,
+     "CanCollide": true,
+     "CollisionFidelity": "Hull"
+    },
+    {
+     "deo": "Trg_Klupa_Krug_01_Cebad",
+     "trouglova": 2544,
+     "tekstura": "Cebad",
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Klupa_Krug_01__Sneg",
+     "trouglova": 586,
+     "tekstura": "Sneg",
+     "studova_po_plocici": 4.0,
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Klupa_Krug_01_Solja",
+     "trouglova": 184,
+     "tekstura": null,
+     "Material": "SmoothPlastic",
+     "Color": [
+      232,
+      226,
+      210
+     ],
+     "Transparency": 0.0,
+     "CastShadow": true,
+     "CanCollide": false
+    }
+   ]
+  },
+  {
+   "model": "Trg_Drva_Slozena_01",
+   "fbx": "Trg_Drva_Slozena_01.fbx",
+   "trouglova": 3190,
+   "delovi": [
+    {
+     "deo": "Trg_Drva_Slozena_01_Drva",
+     "trouglova": 2806,
+     "tekstura": "Drva",
+     "CastShadow": true,
+     "CanCollide": true,
+     "CollisionFidelity": "Hull"
+    },
+    {
+     "deo": "Trg_Drva_Slozena_01__Sneg",
+     "trouglova": 384,
+     "tekstura": "Sneg",
+     "studova_po_plocici": 4.0,
+     "CastShadow": false,
+     "CanCollide": false
+    }
+   ]
+  },
+  {
+   "model": "Trg_Stub_Girlanda_01",
+   "fbx": "Trg_Stub_Girlanda_01.fbx",
+   "trouglova": 494,
+   "delovi": [
+    {
+     "deo": "Trg_Stub_Girlanda_01_Drva",
+     "trouglova": 140,
+     "tekstura": "Drva",
+     "CastShadow": true,
+     "CanCollide": true,
+     "CollisionFidelity": "Hull"
+    },
+    {
+     "deo": "Trg_Stub_Girlanda_01_Gvozdje",
+     "trouglova": 96,
+     "tekstura": null,
+     "Material": "Metal",
+     "Color": [
+      40,
+      36,
+      33
+     ],
+     "Transparency": 0.0,
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Stub_Girlanda_01__Sneg",
+     "trouglova": 134,
+     "tekstura": "Sneg",
+     "studova_po_plocici": 4.0,
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Stub_Girlanda_01_Masna",
+     "trouglova": 108,
+     "tekstura": null,
+     "Material": "Fabric",
+     "Color": [
+      150,
+      22,
+      20
+     ],
+     "Transparency": 0.0,
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Stub_Girlanda_01_Kuka",
+     "trouglova": 16,
+     "tekstura": null,
+     "Material": "Metal",
+     "Color": [
+      40,
+      36,
+      33
+     ],
+     "Transparency": 0.0,
+     "CastShadow": true,
+     "CanCollide": false
+    }
+   ],
+   "kuke_lokalno_studovi": [
+    [
+     0.54,
+     -0.05,
+     8.15
+    ]
+   ]
+  },
+  {
+   "model": "Trg_Jarbol_Girlanda_01",
+   "fbx": "Trg_Jarbol_Girlanda_01.fbx",
+   "trouglova": 774,
+   "delovi": [
+    {
+     "deo": "Trg_Jarbol_Girlanda_01_Drva",
+     "trouglova": 308,
+     "tekstura": "Drva",
+     "CastShadow": true,
+     "CanCollide": true,
+     "CollisionFidelity": "Hull"
+    },
+    {
+     "deo": "Trg_Jarbol_Girlanda_01_Gvozdje",
+     "trouglova": 144,
+     "tekstura": null,
+     "Material": "Metal",
+     "Color": [
+      40,
+      36,
+      33
+     ],
+     "Transparency": 0.0,
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Jarbol_Girlanda_01__Sneg",
+     "trouglova": 134,
+     "tekstura": "Sneg",
+     "studova_po_plocici": 4.0,
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Jarbol_Girlanda_01_Masna",
+     "trouglova": 108,
+     "tekstura": null,
+     "Material": "Fabric",
+     "Color": [
+      150,
+      22,
+      20
+     ],
+     "Transparency": 0.0,
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Jarbol_Girlanda_01_Kuka",
+     "trouglova": 80,
+     "tekstura": null,
+     "Material": "Metal",
+     "Color": [
+      40,
+      36,
+      33
+     ],
+     "Transparency": 0.0,
+     "CastShadow": true,
+     "CanCollide": false
+    }
+   ],
+   "kuke_lokalno_studovi": [
+    [
+     1.317,
+     1.187,
+     13.85
+    ],
+    [
+     -1.157,
+     1.187,
+     13.85
+    ],
+    [
+     -1.157,
+     -1.287,
+     13.85
+    ],
+    [
+     1.317,
+     -1.287,
+     13.85
+    ],
+    [
+     0.08,
+     -0.05,
+     15.1
+    ]
+   ]
+  }
+ ],
+ "raspored": {
+  "rod": "workspace.Mapa.Baza4x4.Lomaca (zameni privremeni model Lomaca)",
+  "Trg_Lomaca_01": [
+   [
+    0,
+    0
+   ]
+  ],
+  "Trg_Klupa_Krug_01": [
+   [
+    0,
+    0
+   ]
+  ],
+  "Trg_Jarbol_Girlanda_01": [
+   [
+    12.7,
+    12.7
+   ],
+   [
+    -12.7,
+    12.7
+   ],
+   [
+    -12.7,
+    -12.7
+   ],
+   [
+    12.7,
+    -12.7
+   ]
+  ],
+  "Trg_Drva_Slozena_01": [
+   [
+    16.2,
+    9.8,
+    "duza strana tangentno na krug"
+   ],
+   [
+    -9.8,
+    16.2,
+    ""
+   ],
+   [
+    -16.2,
+    -9.8,
+    ""
+   ],
+   [
+    9.8,
+    -16.2,
+    ""
+   ]
+  ],
+  "Trg_Stub_Girlanda_01": [
+   [
+    20,
+    -60
+   ],
+   [
+    -20,
+    -60
+   ],
+   [
+    20,
+    60
+   ],
+   [
+    -20,
+    60
+   ],
+   [
+    60,
+    20
+   ],
+   [
+    60,
+    -20
+   ],
+   [
+    -60,
+    20
+   ],
+   [
+    -60,
+    -20
+   ]
+  ]
+ }
+}
