@@ -39,8 +39,10 @@ local function tlo(x: number, z: number): number
 	local iskljuci = {}
 	local stara = Workspace:FindFirstChild("Mapa") and Workspace.Mapa:FindFirstChild("Baza4x4")
 	if stara then table.insert(iskljuci, stara) end
-	local pl = Workspace:FindFirstChild("TillDawn_Placevi")
-	if pl then table.insert(iskljuci, pl) end
+	for _, ime in { "TillDawn_Placevi", "Testovi" } do
+		local x = Workspace:FindFirstChild(ime)
+		if x then table.insert(iskljuci, x) end
+	end
 	p.FilterDescendantsInstances = iskljuci
 	local r = Workspace:Raycast(Vector3.new(x, 400, z), Vector3.new(0, -800, 0), p)
 	return r and r.Position.Y or 0
@@ -258,22 +260,35 @@ function B.izvestaj()
 	return out
 end
 
--- skloni poznati stari blokaut baze (krug placeva, trg r100, privremeni lampioni, stari spawn)
+-- skloni stari krug baze u ServerStorage.Sklonjeno_Baza_Krug (ništa se ne briše; atribut SklonjenoIz = stara putanja)
+--   krug placeva, Trg_R100, Lampioni_Privremeni, stari spawn-ovi (u Mapa.Blokaut i workspace.Baza),
+--   stara ograda/kapije/lampioni (workspace.Baza.Ograda_I_Svetla), table bioma (Mapa.Blokaut.Natpisi), workspace.Testovi
 function B.skloniStaro()
 	local kuda = ServerStorage:FindFirstChild("Sklonjeno_Baza_Krug") or Instance.new("Folder")
 	kuda.Name = "Sklonjeno_Baza_Krug"; kuda.Parent = ServerStorage
-	local blok = Workspace:FindFirstChild("Mapa") and Workspace.Mapa:FindFirstChild("Blokaut")
 	local n = 0
-	if blok then
-		for _, c in blok:GetDescendants() do
+	local function skloni(c: Instance)
+		c:SetAttribute("SklonjenoIz", c:GetFullName())
+		c.Parent = kuda; n += 1
+	end
+	local mapa = Workspace:FindFirstChild("Mapa")
+	for _, koren in { mapa and mapa:FindFirstChild("Blokaut"), Workspace:FindFirstChild("Baza") } do
+		if not koren then continue end
+		for _, c in koren:GetDescendants() do
+			if c.Parent == nil or c:IsDescendantOf(kuda) then continue end
 			local ime = c.Name
-			if ime == "Trg_R100" or ime == "Lampioni_Privremeni" or ime:match("^Plac_%d+$") or (c:IsA("SpawnLocation")) or ime == "Spawn" then
-				c.Parent = kuda; n += 1
+			if ime == "Trg_R100" or ime == "Lampioni_Privremeni" or ime == "Ograda_I_Svetla" or ime:match("^Plac_%d+$")
+				or c:IsA("SpawnLocation") or ime == "Spawn" then
+				skloni(c)
 			end
 		end
 	end
+	local natpisi = mapa and mapa:FindFirstChild("Blokaut") and mapa.Blokaut:FindFirstChild("Natpisi")
+	if natpisi then skloni(natpisi) end
+	local testovi = Workspace:FindFirstChild("Testovi")
+	if testovi then skloni(testovi) end
 	for _, c in Workspace:GetChildren() do
-		if c:IsA("SpawnLocation") then c.Parent = kuda; n += 1 end
+		if c:IsA("SpawnLocation") then skloni(c) end
 	end
 	print(("[Baza4x4] sklonjeno: %d"):format(n))
 	return n
