@@ -112,40 +112,53 @@ function K.dugme(id: any): Dugme?
 	return dugmici[id]
 end
 
------------------------------------------------------------------- placevi
-K.BROJ_PLACEVA = 8
-K.VELICINA = 110 -- plac je VELICINA × VELICINA
--- Ako na mapi nema Plac_N (blokaut), centar se računa: poluprečnik i ugao (od severa, u smeru kazaljke).
-K.POLUPRECNIK = 200
-K.UGAO_PRVOG = 22.5
-K.UGAO_KORAK = 45
+------------------------------------------------------------------ uključeno u novoj igri (skrivalica, Nikola 20.12.)
+-- Plac iz Till Dawn se koristi u novoj igri samo kao: dodela placa, spawn kod kapije i mesta za spajanje jela.
+-- Dugmići za kupovinu, zarada $/s, offline zarada i Keep/Sell su ISKLJUČENI dok se ne odluči šta ostaje.
+K.DUGMAD_UKLJUCENA = false -- dugmići za kupovinu i modeli kupljenog (Fence, Lanterns ...)
+K.ZARADA_UKLJUCENA = false -- isplata gaja $/s i offline zarada
+K.ODLUKE_UKLJUCENE = false -- Keep/Sell posle sadnje retke jele
+
+------------------------------------------------------------------ placevi (baza 4 × 4, 10 igrača; plan trga v3, 20.12.)
+-- Polja 60 × 60, ulice 12, trg u sredini (x i z od -66 do 66), ograda baze na ±138.
+-- smer = gde gleda kapija placa (izlaz u šumu): Sever = -Z, Istok = +X, Jug = +Z, Zapad = -X.
+-- Uglovi (108, -108) i (-108, 108) nisu placevi.
+K.BROJ_PLACEVA = 10
+K.VELICINA = 60 -- plac je VELICINA × VELICINA
+K.PLACEVI = table.freeze({
+	{ x = 36, z = -108, smer = "Sever" },
+	{ x = 108, z = -36, smer = "Istok" },
+	{ x = 108, z = 36, smer = "Istok" },
+	{ x = 108, z = 108, smer = "Jug" },
+	{ x = 36, z = 108, smer = "Jug" },
+	{ x = -36, z = 108, smer = "Jug" },
+	{ x = -108, z = 36, smer = "Zapad" },
+	{ x = -108, z = -36, smer = "Zapad" },
+	{ x = -108, z = -108, smer = "Sever" },
+	{ x = -36, z = -108, smer = "Sever" },
+}) :: { { x: number, z: number, smer: string } }
+K.SMEROVI = table.freeze({
+	Sever = { 0, -1 },
+	Istok = { 1, 0 },
+	Jug = { 0, 1 },
+	Zapad = { -1, 0 },
+}) :: { [string]: { number } }
 
 ------------------------------------------------------------------ raspored na placu (lokalno, vidi gore)
--- Gaj u obliku slova U (Nikola 15.12.): leva kolona, zadnji red i desna kolona mreže 8 × 5, sredina prazna.
--- Otvor U-a gleda ka kapiji. Redosled: leva kolona od kapije ka nazad, zadnji red sleva nadesno, desna kolona od nazad ka kapiji.
--- 16 mesta = najviše slotova (3 na početku + 13 iz dugmića Grove Slot/Greenhouse).
-K.SLOT_X0 = -38.5 -- leva kolona
-K.SLOT_DX = 11 -- razmak u redu
-K.SLOT_Z0 = 6 -- prvi (najbliži kapiji) red
-K.SLOT_DZ = 10 -- razmak između redova
-K.SLOT_KOLONA = 8
-K.SLOT_REDOVA = 5
-local slotovi: { { number } } = {}
-do
-	local xL = K.SLOT_X0
-	local xD = K.SLOT_X0 + (K.SLOT_KOLONA - 1) * K.SLOT_DX
-	local zZadnji = K.SLOT_Z0 + (K.SLOT_REDOVA - 1) * K.SLOT_DZ
-	for red = 0, K.SLOT_REDOVA - 1 do
-		table.insert(slotovi, { xL, K.SLOT_Z0 + red * K.SLOT_DZ })
-	end
-	for kol = 1, K.SLOT_KOLONA - 2 do
-		table.insert(slotovi, { K.SLOT_X0 + kol * K.SLOT_DX, zZadnji })
-	end
-	for red = K.SLOT_REDOVA - 1, 0, -1 do
-		table.insert(slotovi, { xD, K.SLOT_Z0 + red * K.SLOT_DZ })
-	end
-end
-K.SLOTOVI = table.freeze(slotovi) -- [n] = { x, z } lokalno
+-- 10 mesta za spajanje u obliku slova U (Nikola 15.12. i 19.12.: 3 na početku, nadogradnja do 10).
+-- Leva kolona od kapije ka nazad, zadnji red sleva nadesno, desna kolona od nazad ka kapiji. Otvor U-a gleda ka kapiji.
+K.SLOTOVI = table.freeze({
+	{ -21, -6 },
+	{ -21, 4 },
+	{ -21, 14 },
+	{ -21, 24 },
+	{ -7, 24 },
+	{ 7, 24 },
+	{ 21, 24 },
+	{ 21, 14 },
+	{ 21, 4 },
+	{ 21, -6 },
+}) :: { { number } } -- [n] = { x, z } lokalno
 
 -- Mesta za dugmiće koji se trenutno mogu kupiti (popunjavaju se redom, najjeftiniji prvi).
 K.DUGMAD_MESTA = table.freeze({
@@ -161,7 +174,7 @@ K.DUGMAD_MESTA = table.freeze({
 K.DUGME_DOMET = 12 -- Plac_Kupi preko remote-a: igrač mora biti bliže od ovoga dugmetu
 
 -- Gde se igrač pojavi (unutra, kod kapije, gleda ka kapiji i šumi).
-K.SPAWN = table.freeze({ x = 0, y = 3, z = -42 })
+K.SPAWN = table.freeze({ x = 0, y = 3, z = -22 })
 
 ------------------------------------------------------------------ zarada i odluke
 K.ISPLATA_SEKUNDI = 2 -- koliko često gaj isplaćuje (igrač ima atribut TD_Zarada = $/s za glatko brojanje)

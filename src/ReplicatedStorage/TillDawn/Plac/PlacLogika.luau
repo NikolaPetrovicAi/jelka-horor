@@ -6,7 +6,7 @@
 
 	API:
 	  PlacLogika.efekti(kupljeno) -> Efekat                     zbir efekata kupljenih dugmića (svetlo = najveće)
-	  PlacLogika.brojSlotova(kupljeno) -> number                POCETNI_SLOTOVI + slotovi, najviše #KonfigPlaca.SLOTOVI (16, oblik U)
+	  PlacLogika.brojSlotova(kupljeno, trenutno?) -> number     3..#SLOTOVI (10); bez dugmića = trenutno (nadogradnja), sa dugmićima iz kupljenog
 	  PlacLogika.jeKupljeno(dugme, kupljeno, oprema) -> boolean
 	  PlacLogika.dostupni(kupljeno, oprema) -> { id }           mogu da se kupe sad (uslov ispunjen), po ceni
 	  PlacLogika.mozeKupiti(id, kupljeno, oprema, pare) -> (boolean, razlog?)
@@ -16,7 +16,7 @@
 	  PlacLogika.slobodanSlot(gaj, brojSlotova, zeljeni?) -> number?
 	  PlacLogika.najredjaNezasticena(gaj) -> (JelaUGaju?, slot?)
 	  PlacLogika.slotLokalno(n) -> (x, z)                       lokalna pozicija slota na placu
-	  PlacLogika.ugaoPlaca(broj) -> stepeni; PlacLogika.centarPlaca(broj) -> (x, z)  (kad nema blokauta)
+	  PlacLogika.centarPlaca(broj) -> (x, z);  PlacLogika.smerPlaca(broj) -> (dx, dz)  (kapija gleda u smeru dx, dz)
 ]]
 
 local Osnova = script.Parent.Parent.Osnova
@@ -90,8 +90,12 @@ function L.efekti(kupljeno: { [string]: boolean }): Efekat
 	return e
 end
 
-function L.brojSlotova(kupljeno: { [string]: boolean }): number
-	return math.clamp(C.POCETNI_SLOTOVI + (L.efekti(kupljeno).slotovi or 0), C.POCETNI_SLOTOVI, math.min(C.MAX_SLOTOVA, #K.SLOTOVI))
+function L.brojSlotova(kupljeno: { [string]: boolean }, trenutno: number?): number
+	local max = math.min(C.MAX_SLOTOVA, #K.SLOTOVI)
+	if not K.DUGMAD_UKLJUCENA then
+		return math.clamp(math.floor(trenutno or C.POCETNI_SLOTOVI), C.POCETNI_SLOTOVI, max)
+	end
+	return math.clamp(C.POCETNI_SLOTOVI + (L.efekti(kupljeno).slotovi or 0), C.POCETNI_SLOTOVI, max)
 end
 
 function L.dostupni(kupljeno: { [string]: boolean }, oprema: { [string]: boolean }): { string }
@@ -187,14 +191,17 @@ function L.slotLokalno(n: number): (number, number)
 	return s[1], s[2]
 end
 
-function L.ugaoPlaca(broj: number): number
-	return K.UGAO_PRVOG + (broj - 1) * K.UGAO_KORAK
+function L.centarPlaca(broj: number): (number, number)
+	local p = K.PLACEVI[broj]
+	assert(p, "PlacLogika: nema placa " .. tostring(broj))
+	return p.x, p.z
 end
 
--- Sever = -Z, istok = +X, ugao od severa u smeru kazaljke (kao blokaut).
-function L.centarPlaca(broj: number): (number, number)
-	local t = math.rad(L.ugaoPlaca(broj))
-	return K.POLUPRECNIK * math.sin(t), -K.POLUPRECNIK * math.cos(t)
+function L.smerPlaca(broj: number): (number, number)
+	local p = K.PLACEVI[broj]
+	assert(p, "PlacLogika: nema placa " .. tostring(broj))
+	local s = K.SMEROVI[p.smer]
+	return s[1], s[2]
 end
 
 return table.freeze(L)

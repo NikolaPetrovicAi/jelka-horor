@@ -2,7 +2,8 @@
 --[[
 	PLAC  (ModuleScript "Plac" u ServerScriptService.TillDawn.Plac) — nit T7, samo server
 
-	Tycoon placevi Till Dawn: 8 placeva (110 × 110) oko trga, svaki igrač dobija jedan.
+	Placevi: 10 placeva (60 × 60) u bazi 4 × 4 oko trga (20.12.), svaki igrač dobija jedan.
+	Nova igra (skrivalica): koriste se dodela, spawn i 10 mesta za spajanje; dugmići, zarada i Keep/Sell su isključeni (KonfigPlaca).
 	Na placu: gaj sa slotovima (jele zarađuju $/s), dugmići za kupovinu (KonfigPlaca), modeli kupljenog.
 	U bazi: Peddler (Sell). Offline rast do 8 h se plaća pri ulasku.
 
@@ -18,7 +19,7 @@
 	Šabloni (ako postoje, inače privremeni delovi):
 	  ServerStorage.TillDawn.Plac.Modeli.<dugmeId> | Dugme | SlotOznaka | Peddler | Saksija | Saksija_Bound   (T9)
 	  ServerStorage.TillDawn.Jele.Jela_<vrsta>                                                            (T2)
-	Centar placa: Plac_N sa mape (workspace.Mapa, npr. Blokaut), inače KonfigPlaca (r200, 22.5° + 45°·k).
+	Centar i smer kapije placa: KonfigPlaca.PLACEVI (visina tla se meri zrakom).
 
 	API (docs/API_UGOVOR.md, T7):
 	  Plac.pokreni()
@@ -26,7 +27,7 @@
 	  Plac.posadi(igrac, vrstaId, slot?) -> JelaUGaju?
 	  Plac.ukloni(igrac, uid) -> JelaUGaju?;  Plac.vrati(igrac, jela) -> boolean;  Plac.postaviBound(igrac, uid) -> boolean
 	  Plac.jeKeep(igrac, uid) -> boolean;  Plac.najredjaNezasticena(igrac) -> JelaUGaju?
-	  Plac.zaradaPoSekundi(igrac) -> number
+	  Plac.zaradaPoSekundi(igrac) -> number;  Plac.postaviBrojSlotova(igrac, n) -> boolean
 	  Plac.modelJele(igrac, uid) -> Model?;  Plac.naPlac(igrac);  Plac.efekti(igrac) -> Efekat;  Plac.oprema(igrac) -> { [mesto]: Efekat }
 	  Signali: Plac.Dodeljen(igrac, plac), Plac.Kupljeno(igrac, dugmeId), Plac.Odluka(igrac, uid, "Keep" | "Sell")
 ]]
@@ -389,7 +390,7 @@ local function napraviJelu(plac: PlacStanje, igrac: Player, slot: number, j: Jel
 	local r = KonfigJela.retkost(j.vrsta)
 	local glavni = m.PrimaryPart or m:FindFirstChildWhichIsA("BasePart", true)
 	if v and r and glavni then
-		local tekst = v.ime .. "\n" .. Ekonomija.formatPara(Ekonomija.zaradaJele(j, keep)) .. "/s"
+		local tekst = if K.ZARADA_UKLJUCENA then v.ime .. "\n" .. Ekonomija.formatPara(Ekonomija.zaradaJele(j, keep)) .. "/s" else v.ime
 		if j.bound then
 			tekst ..= "  BOUND"
 		elseif keep then
@@ -572,9 +573,9 @@ local function osveziSve(igrac: Player)
 	if not st or not profil then
 		return
 	end
-	prikaziKupljeno(st.plac, profil)
+	prikaziKupljeno(st.plac, if K.DUGMAD_UKLJUCENA then profil else nil)
 	prikaziGaj(igrac, st.plac, profil)
-	prikaziDugmad(st.plac, profil)
+	prikaziDugmad(st.plac, if K.DUGMAD_UKLJUCENA then profil else nil)
 	osveziZaradu(igrac)
 	osveziOpremu(igrac, profil)
 end
@@ -620,7 +621,7 @@ kupi = function(igrac: Player, id: string): boolean
 			end
 		else
 			p.kupljeno[id] = true
-			p.brojSlotova = L.brojSlotova(p.kupljeno)
+			p.brojSlotova = L.brojSlotova(p.kupljeno, p.brojSlotova)
 		end
 	end)
 	osveziSve(igrac)
@@ -694,15 +695,6 @@ end
 
 ------------------------------------------------------------------ placevi: pravljenje, dodela, oslobađanje
 
-local function nadjiNaMapi(broj: number): PVInstance?
-	local mapa = workspace:FindFirstChild("Mapa")
-	if not mapa then
-		return nil
-	end
-	local p = mapa:FindFirstChild("Plac_" .. broj, true)
-	return if p and p:IsA("PVInstance") then p else nil
-end
-
 local function napraviPlaceve()
 	local f = workspace:FindFirstChild("TillDawn_Placevi")
 	if not f then
@@ -714,17 +706,10 @@ local function napraviPlaceve()
 	folderPlaceva = f :: Folder
 	for broj = 1, K.BROJ_PLACEVA do
 		local x, z = L.centarPlaca(broj)
-		local y = 0
-		local naMapi = nadjiNaMapi(broj)
-		if naMapi then
-			local pos = naMapi:GetPivot().Position
-			x, z, y = pos.X, pos.Z, pos.Y
-		end
-		y = visinaTla(x, z, y)
+		local dx, dz = L.smerPlaca(broj)
+		local y = visinaTla(x, z, 0)
 		local centar = Vector3.new(x, y, z)
-		local napolje = Vector3.new(x, 0, z)
-		napolje = if napolje.Magnitude > 1 then napolje.Unit else Vector3.new(0, 0, -1)
-		local cf = CFrame.lookAt(centar, centar + napolje)
+		local cf = CFrame.lookAt(centar, centar + Vector3.new(dx, 0, dz)) -- LookVector = ka kapiji i šumi
 
 		local stari = (f :: Folder):FindFirstChild("Plac_" .. broj)
 		if stari then
@@ -869,7 +854,7 @@ local function dodeli(igrac: Player, profil: Profil)
 
 	-- slotovi prate kupljeno (ako se konfig promenio, npr. 40 -> 16 mesta 15.12.):
 	-- jele sa mesta koja više ne postoje se presele na slobodna; ako mesta nema, Peddler ih otkupi.
-	local slotovi = L.brojSlotova(profil.kupljeno)
+	local slotovi = L.brojSlotova(profil.kupljeno, profil.brojSlotova)
 	if slotovi ~= profil.brojSlotova then
 		local otkup = 0
 		Profili.izmeni(igrac, function(p)
@@ -897,7 +882,7 @@ local function dodeli(igrac: Player, profil: Profil)
 	end
 
 	-- offline rast (najviše 8 h)
-	local offline = L.offlineIsplata(profil.gaj, Profili.offlineSekundi(igrac), profil.kupljeno)
+	local offline = if K.ZARADA_UKLJUCENA then L.offlineIsplata(profil.gaj, Profili.offlineSekundi(igrac), profil.kupljeno) else 0
 	if offline > 0 then
 		Profili.dodajPare(igrac, offline, "Offline")
 		task.delay(3, function()
@@ -950,8 +935,10 @@ function M.posadi(igrac: Player, vrstaId: string, slot: number?): JelaUGaju?
 		end
 	end)
 	osveziSve(igrac)
-	poruka(igrac, "+" .. Ekonomija.formatPara(Ekonomija.zaradaJele(j)) .. "/s", "Nagrada")
-	if KonfigJela.budiCuvara(vrstaId) then
+	if K.ZARADA_UKLJUCENA then
+		poruka(igrac, "+" .. Ekonomija.formatPara(Ekonomija.zaradaJele(j)) .. "/s", "Nagrada")
+	end
+	if K.ODLUKE_UKLJUCENE and KonfigJela.budiCuvara(vrstaId) then
 		pitajOdluku(igrac, j)
 	end
 	return j
@@ -1030,6 +1017,30 @@ function M.postaviBound(igrac: Player, uid: string): boolean
 	return true
 end
 
+-- Nadogradnja mesta za spajanje (3 na početku, do #KonfigPlaca.SLOTOVI = 10). Zove je sistem nadogradnje nove igre.
+function M.postaviBrojSlotova(igrac: Player, n: number): boolean
+	local profil = Profili.dohvati(igrac)
+	if not igraci[igrac] or not profil or type(n) ~= "number" or n ~= n then
+		return false
+	end
+	local novi = L.brojSlotova(profil.kupljeno, n)
+	if novi == profil.brojSlotova then
+		return false
+	end
+	if novi < profil.brojSlotova then
+		for k in profil.gaj do
+			if (tonumber(k) or 0) > novi then
+				return false -- ne smanjuj ispod zauzetog mesta
+			end
+		end
+	end
+	Profili.izmeni(igrac, function(p)
+		p.brojSlotova = novi
+	end)
+	osveziSve(igrac)
+	return true
+end
+
 function M.jeKeep(igrac: Player, uid: string): boolean
 	local st = igraci[igrac]
 	return st ~= nil and st.keep[uid] == true
@@ -1047,7 +1058,7 @@ end
 function M.zaradaPoSekundi(igrac: Player): number
 	local st = igraci[igrac]
 	local profil = Profili.dohvati(igrac)
-	if not st or not profil then
+	if not st or not profil or not K.ZARADA_UKLJUCENA then
 		return 0
 	end
 	return L.zaradaPoSekundi(profil.gaj, st.keep, profil.kupljeno)

@@ -168,7 +168,7 @@ Ako menjaš značenje postojećeg polja: `ProfilSema.VERZIJA += 1` i korak migra
 | --- | --- | --- | --- |
 | Player | `TD_Ucitan` | bool | T1 |
 | Player | `Pare` | number | T1 (i `leaderstats.Money`) |
-| Player | `TD_Plac` | number 1..8 | T7 |
+| Player | `TD_Plac` | number 1..10 | T7 |
 | Player | `TD_Zarada` | number ($/s gaja sada) | T7 |
 | Player | `TD_Oprema_<Mesto>` | string? (id opreme; Noge/Jela/Fenjer/Sanke) | T7 |
 | Player | `TD_Nosi` | string? (id vrste) | T5 |
@@ -279,11 +279,14 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Fajlovi: server `ServerScriptService/TillDawn/Plac/{Plac.luau, Pokreni.server.luau}`, deljeno
   `ReplicatedStorage/TillDawn/Plac/{KonfigPlaca, PlacLogika, PlacKlijent}`, klijent `StarterPlayerScripts/TillDawn/Plac/Plac.client.luau`.
   Testovi: `python3 testovi/plac_pokreni.py <luau>`.
-- U igri: `workspace.TillDawn_Placevi.Plac_1..8` (Model; pivot = centar placa na tlu, napred `-Z` = kapija, gleda od centra mape ka šumi;
-  PrimaryPart `Centar` = nevidljiva ploča 110 × 110, pa `GetBoundingBox()` = ceo plac). Atributi `TD_Broj`, `TD_Vlasnik` (UserId, 0 = slobodan).
+- **Nova igra (20.12.):** 10 placeva 60 × 60 u bazi 4 × 4 (plan trga v3), centri i smer kapije u `KonfigPlaca.PLACEVI`.
+  Koriste se dodela, spawn kod kapije i **10 mesta za spajanje** (`KonfigPlaca.SLOTOVI`, oblik U; 3 na početku,
+  `Plac.postaviBrojSlotova(igrac, n)` za nadogradnju do 10). Dugmići, zarada $/s, offline i Keep/Sell su isključeni
+  (`KonfigPlaca.DUGMAD_UKLJUCENA / ZARADA_UKLJUCENA / ODLUKE_UKLJUCENE = false`); opis ispod važi kad se uključe.
+- U igri: `workspace.TillDawn_Placevi.Plac_1..10` (Model; pivot = centar placa na tlu, napred `-Z` = kapija, gleda napolje ka šumi;
+  PrimaryPart `Centar` = nevidljiva ploča 60 × 60, pa `GetBoundingBox()` = ceo plac). Atributi `TD_Broj`, `TD_Vlasnik` (UserId, 0 = slobodan).
   Podfolderi `Gaj` (oznake `Slot_N` + jele `Jela_<vrsta>` sa `TD_Uid`, `TD_Vrsta`, `TD_Slot`, `TD_Bound`, `TD_Keep`, `TD_Vlasnik`),
-  `Kupljeno` (`<dugmeId>` modeli), `Dugmad` (`Dugme_<id>`, atribut `TD_Dugme`). Centar placa se uzima od `Plac_N` iz `workspace.Mapa`
-  (blokaut), inače r200 / 22.5° + 45°·k.
+  `Kupljeno` (`<dugmeId>` modeli), `Dugmad` (`Dugme_<id>`, atribut `TD_Dugme`). Centar placa: `KonfigPlaca.PLACEVI` (više ne blokaut).
 - `Plac.placIgraca(igrac) -> Model?`, `Plac.vlasnik(plac) -> Player?`
 - Gaj: najviše **16 mesta u obliku slova U** (Nikola 15.12.; `KonfigPlaca.SLOTOVI`), 3 na početku. `MAX_SLOTOVA = 40` iz Osnove je samo gornja granica profila.
 - `Plac.posadi(igrac, vrstaId, slot?) -> JelaUGaju?` (upis u gaj + kolekciju; nil = gaj pun ili nema placa; za Retku+ šalje `Plac_PitajOdluku`)
