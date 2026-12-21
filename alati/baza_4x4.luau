@@ -161,8 +161,7 @@ function B.napravi()
 	pod(podF, "Ulica_W", -78, -66, -66, 66, KALDRMA)
 	pod(podF, "Ulica_E", 66, -66, 78, 66, KALDRMA)
 	for _, s in { -1, 1 } do
-		pod(podF, "Ulica_X" .. s, s * 78, -6, s * POLA, 6, KALDRMA)      -- ka izlazu istok/zapad
-		pod(podF, "Ulica_Z" .. s, -6, s * 78, 6, s * POLA, KALDRMA)      -- ka izlazu sever/jug
+		-- ulice ka 4 izlaza (|x|<6 / |z|<6) NEMAJU kaldrmu: tu je staza bioma iz terena (Nikola 21.12.)
 		pod(podF, "Ulica_XN" .. s, s * 66, -POLA, s * 78, -78, KALDRMA)  -- između placeva (uglovi)
 		pod(podF, "Ulica_XS" .. s, s * 66, 78, s * 78, POLA, KALDRMA)
 		pod(podF, "Ulica_ZW" .. s, -POLA, s * 66, -78, s * 78, KALDRMA)

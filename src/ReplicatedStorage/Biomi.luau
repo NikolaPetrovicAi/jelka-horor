@@ -7,7 +7,7 @@
 	/mnt/project-files/tlo_biomi/B_mapa_bioma/biomi_mapa.py — ako menjaš ovde, menjaj i tamo.
 
 	Koordinate: centar (0,0), sever = -Z, istok = +X. Biomi su sektori od 90° sa nepravilnim
-	granicama na dijagonalama (pojas prelaza 40–80 studova), baza do r≈360 (takođe sa šumom).
+	granicama na dijagonalama (pojas prelaza 40–80 studova), baza do r≈360 (takođe sa šumom). OD 21.12.2026: baza = kvadrat ±146 (baza 4×4), staze od ivice trga (66).
 
 	API:
 	  Biomi.uTacki(x, z, normalaY?) -> Rezultat
@@ -79,8 +79,10 @@ local PRAGOVI: { [number]: { number } } = {
 	[4] = { 0.487, 0.6109 },
 }
 
-local R_BAZA = 360
-local R_TRG = 105
+-- 21.12.2026 baza 4×4 (nit trga): baza = kvadrat do ograde, tlo bioma počinje odmah iza nje; staze do trga
+local BAZA_KV = 146 -- pola stranice kvadrata baze (ograda 138 + 8)
+local TRG_KV = 66 -- trg (kaldrma) = kvadrat |x|,|z| < 66
+local STAZA_POCETAK = 66 -- staze počinju na ivici trga
 local CIST_X, CIST_Z, CIST_R = 0, -1306, (70 + 105) / 2
 local BARA_X, BARA_Z, BARA_R = -333, 1243, 40
 local ZONE_RAVNE = {
@@ -169,11 +171,9 @@ end
 ------------------------------------------------------------------ račun
 -- vraća: wB (baza), wx (deo van baze koji pripada X-biomu), ix, iz (id biomâ sa strane X i Z)
 local function osnova(x: number, z: number): (number, number, number, number)
-	local r = math.sqrt(x * x + z * z)
-	local rn = r + 22 * (2 * fbm(x / 110, z / 110, 11, 3) - 1)
-	local wb = 40 + 40 * fbm(x / 230, z / 230, 12, 2)
-	local wB = 1 - ss(R_BAZA - wb / 2, R_BAZA + wb / 2, rn)
 	local ax, az = math.abs(x), math.abs(z)
+	local kv = math.max(ax, az) + 3 * (2 * fbm(x / 40, z / 40, 13, 2) - 1)
+	local wB = 1 - ss(BAZA_KV - 3, BAZA_KV + 3, kv)
 	local t = (ax - az) * SQ
 	local a = (ax + az) * SQ
 	local q = (if x >= 0 then 0 else 1) + (if z < 0 then 0 else 2)
@@ -215,9 +215,12 @@ local function stazaU(x: number, z: number): (string?, string?)
 		else
 			s, lat = x * st.znak, z
 		end
-		if s >= 280 and s <= st.kraj + 30 then
+		if s >= STAZA_POCETAK - 10 and s <= st.kraj + 30 then
 			lat -= meander(s, k - 1)
-			local p = (1 - ss(st.hw, st.hw + 8, math.abs(lat))) * ss(290, 320, s) * (1 - ss(st.kraj - 40, st.kraj + 20, s))
+			local hwe = 1.5 + (st.hw - 1.5) * ss(BAZA_KV, BAZA_KV + 30, s) -- u bazi uže (ulica 12)
+			local p = (1 - ss(hwe, hwe + 8, math.abs(lat)))
+				* ss(STAZA_POCETAK - 6, STAZA_POCETAK + 6, s)
+				* (1 - ss(st.kraj - 40, st.kraj + 20, s))
 			if p > bp then
 				bp = p
 				best = st
@@ -236,8 +239,7 @@ function Biomi.uTacki(x: number, z: number, normalaY: number?): Rezultat
 	local biom = Biomi.BIOMI[bid + 1]
 	local var
 	if bid == 0 then
-		local rt = math.sqrt(x * x + z * z) + 10 * (2 * fbm(x / 25, z / 25, 50, 2) - 1)
-		var = if rt < R_TRG then 2 else 1
+		var = if math.max(math.abs(x), math.abs(z)) < TRG_KV then 2 else 1
 	else
 		local v = fbm(x / 60, z / 60, 100 + bid * 13, 3)
 		local p = PRAGOVI[bid]
@@ -300,7 +302,7 @@ end
 -- { x, z, biomId, varijanta, tipTla, tezina Sever (4 dec.), zona, staza }  (iz test_tacke.json)
 local TEST: { { any } } = {
 	{ 821.87, 505.21, 2, 3, "Kamen", 0.0, "", "" },
-	{ -183.36, -86.71, 0, 1, "UtabanSneg", 0.0, "", "" },
+	{ -183.36, -86.71, 4, 2, "Sneg", 0.0, "", "" },
 	{ 1075.79, 195.71, 2, 1, "Sljunak", 0.0, "", "" },
 	{ 592.1, 795.0, 3, 1, "UtabanSneg", 0.0, "", "" },
 	{ -1217.47, 404.15, 4, 3, "Sneg", 0.0, "", "" },
@@ -308,7 +310,7 @@ local TEST: { { any } } = {
 	{ 783.42, 177.62, 2, 3, "Kamen", 0.0, "", "" },
 	{ 858.19, -588.15, 2, 3, "Kamen", 0.0, "", "" },
 	{ -1115.66, -1407.55, 1, 2, "Zemlja", 1.0, "", "" },
-	{ -148.84, -189.85, 0, 1, "UtabanSneg", 0.0, "", "" },
+	{ -148.84, -189.85, 1, 1, "Iglice", 1.0, "", "" },
 	{ -387.61, -856.25, 1, 1, "Iglice", 1.0, "", "" },
 	{ 1280.29, -274.41, 2, 1, "Sljunak", 0.0, "", "" },
 	{ 431.6, 1060.21, 3, 2, "Blato", 0.0, "", "" },
@@ -371,10 +373,20 @@ local TEST: { { any } } = {
 	{ -900, -880, 1, 1, "Iglice", 0.0093, "", "" },
 	{ 1000, 1010, 2, 3, "Kamen", 0.0, "", "" },
 	{ 380, 15, 2, 1, "Sljunak", 0.0, "", "" },
-	{ -20, 355, 0, 1, "UtabanSneg", 0.0, "", "" },
-	{ 250, -262, 1, 2, "Zemlja", 0.4899, "", "" },
+	{ -20, 355, 3, 1, "UtabanSneg", 0.0, "", "" },
+	{ 250, -262, 1, 2, "Zemlja", 0.9562, "", "" },
 	{ 820, -790, 2, 1, "Sljunak", 0.0, "", "" },
 	{ 0, 1000, 3, 1, "Sljunak", 0.0, "", "Jug_Kamp_Makadam" },
+	{ 0, -100, 0, 1, "Zemlja", 0.0, "", "Sever_CrnaSuma" },
+	{ 0, -200, 1, 2, "Zemlja", 1.0, "", "Sever_CrnaSuma" },
+	{ 150, 0, 2, 1, "Sljunak", 0.0, "", "Istok_Rudnik" },
+	{ -170, 90, 4, 1, "DubokSneg", 0.0, "", "" },
+	{ -200, -200, 1, 1, "Iglice", 0.8123, "", "" },
+	{ 120, -120, 0, 1, "UtabanSneg", 0.0, "", "" },
+	{ 5, -120, 0, 1, "Zemlja", 0.0, "", "Sever_CrnaSuma" },
+	{ 30, -120, 0, 1, "UtabanSneg", 0.0, "", "" },
+	{ -250, 0, 4, 1, "Kamen", 0.0, "", "Zapad_Breze" },
+	{ 0, 250, 3, 2, "Sljunak", 0.0, "", "Jug_Kamp_Makadam" },
 }
 
 function Biomi.samoTest(): (number, number)
