@@ -1,0 +1,8 @@
+{
+ "modeli": {"SnowshoeTracks":92101567688686,"HobnailTracks":88347004019951,"SawdustTracks":112295289954169,"CrowTracks":119147336473312,
+  "HollowLogPack":102649155013873,"OreCartPack":75315350207949,"LogCarrierPack":99946582216197,"BirchBarkPack":122760866362499,
+  "StarjarLantern":94238138952302,"CrystalLamp":133505746801681,"TinCanLantern":108979416639263,"ChapelLantern":97123521343118,"SnowGlobeLantern":95168582688512,
+  "PineListener":132388997918837,"CrystalListener":71439623422043,"FrostbiteListener":82025278368970,"BirchListener":113803959421943,"GingerbreadListener":78898175395866},
+ "teksture": "ID-jevi su na SurfaceAppearance u ServerStorage.TillDawn.Skinovi",
+ "napomena": "Otisci: 9 FBX spojeno u <SkinId>_spojeno.fbx (razmak 2.6), u Studiju ScaleTo 0.01. Mesto v227."
+}
