@@ -56,7 +56,7 @@ K.GRANJE_MIN_BRZINA = 2 -- stojiš u granju = tišina
 
 -- Zvuk šuškanja (Nikola 22.12.: pravi zvuk umesto natpisa). Sintetički atlas izvoz/granje_zvuk/granje_atlas.ogg
 -- (pravi ga alati/granje_zvuk_atlas.py). Čuje ga igrač koji prolazi i drugi tragači do GRANJE_ZVUK_DOMET studova.
-K.GRANJE_ZVUK_ID = "" -- rbxassetid://... posle uvoza u Studio; prazno = bez zvuka
+K.GRANJE_ZVUK_ID = "rbxassetid://97399103426300" -- rbxassetid://... posle uvoza u Studio; prazno = bez zvuka
 K.GRANJE_ZVUK_REGIJE = { -- od, do (s) u atlasu; jačina < 0.4 Tiho, < 0.7 Hod, inače Trk
 	Tiho = { { 0.0, 0.65 }, { 1.0, 1.75 }, { 2.0, 2.6 } },
 	Hod = { { 3.0, 3.85 }, { 4.0, 4.8 }, { 5.0, 5.9 } },
