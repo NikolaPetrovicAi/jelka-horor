@@ -16,6 +16,7 @@
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ContentProvider = game:GetService("ContentProvider")
 local TweenService = game:GetService("TweenService")
 
 local TD = RS:WaitForChild("TillDawn")
@@ -95,6 +96,19 @@ end
 local zvukovi = Instance.new("Folder")
 zvukovi.Name = "TillDawn_GranjeZvuk"
 zvukovi.Parent = workspace
+
+-- učitaj atlas unapred (proba 22.12.: prvo šuškanje je kasnilo ~0,35 s dok se zvuk učitavao)
+task.spawn(function()
+	local id = K.GRANJE_ZVUK_ID
+	if type(id) == "string" and id ~= "" then
+		local s = Instance.new("Sound")
+		s.SoundId = id
+		s.Parent = zvukovi
+		pcall(function()
+			ContentProvider:PreloadAsync({ s })
+		end)
+	end
+end)
 
 local function pustiSuskanje(j: number, pozicija: Vector3, moj: boolean)
 	local id = K.GRANJE_ZVUK_ID
