@@ -1,0 +1,56 @@
+{
+ "modeli": {
+  "RangerCoat": 128685323759053,
+  "ForemansCoat": 86625961644485,
+  "FlannelJacket": 80196152429935,
+  "GravekeeperCoat": 98493953674562
+ },
+ "teksture": {
+  "RangerCoat": [
+   101495042472634,
+   72020629978513,
+   104721924532595
+  ],
+  "ForemansCoat": [
+   102507154824226,
+   87987476977874,
+   91762171432235,
+   96371404220938
+  ],
+  "FlannelJacket": [
+   70956787269576,
+   86861876918710,
+   80843738601661
+  ],
+  "GravekeeperCoat": [
+   99675962564635,
+   116669611171108,
+   91679143955141,
+   74711103810893
+  ]
+ },
+ "redosled": "ColorMap, NormalMap, RoughnessMap, MetalnessMap",
+ "mesh_outerCage_innerCage": {
+  "RangerCoat": [
+   83184779594081,
+   96725267018707,
+   76716981177369
+  ],
+  "ForemansCoat": [
+   104684262305580,
+   130330265738736,
+   86500028286195
+  ],
+  "FlannelJacket": [
+   113823433984210,
+   104518251449574,
+   76716981177369
+  ],
+  "GravekeeperCoat": [
+   105371946084971,
+   124739035260481,
+   122525633446671
+  ]
+ },
+ "napomena": "115478968427464 je prva verzija GravekeeperCoat (siroka suknja), ne koristi se"
+}
