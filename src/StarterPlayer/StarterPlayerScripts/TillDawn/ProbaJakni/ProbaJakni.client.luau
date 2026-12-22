@@ -1,6 +1,6 @@
 --!strict
 --[[
-	PROBA JAKNI  (LocalScript) — SAMO U STUDIJU: dugme "Try jackets" levo otvara panel za jaknu, telo i lutke. Tekst na panelu je engleski (pravilo projekta).
+	PROBA JAKNI  (LocalScript) — SAMO U STUDIJU: dugme "Try jackets" dole levo otvara panel za jaknu, telo i lutke. Tekst na panelu je engleski (pravilo projekta).
 ]]
 
 local Players = game:GetService("Players")
@@ -25,8 +25,8 @@ gui.ResetOnSpawn = false
 gui.DisplayOrder = 50
 
 local okvir = Instance.new("Frame")
-okvir.AnchorPoint = Vector2.new(0, 0.5)
-okvir.Position = UDim2.new(0, 12, 0.5, 0)
+okvir.AnchorPoint = Vector2.new(0, 1)
+okvir.Position = UDim2.new(0, 12, 1, -46)
 okvir.Size = UDim2.fromOffset(170, 0)
 okvir.AutomaticSize = Enum.AutomaticSize.Y
 okvir.BackgroundColor3 = Color3.fromRGB(18, 20, 25)
@@ -111,7 +111,7 @@ end)
 okvir.Visible = false
 local otvori = Instance.new("TextButton")
 otvori.AnchorPoint = Vector2.new(0, 1)
-otvori.Position = UDim2.new(0, 12, 0.5, -245)
+otvori.Position = UDim2.new(0, 12, 1, -12)
 otvori.Size = UDim2.fromOffset(170, 28)
 otvori.BackgroundColor3 = OBICNA
 otvori.BorderSizePixel = 0
