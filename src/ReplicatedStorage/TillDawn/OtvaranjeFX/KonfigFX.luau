@@ -153,7 +153,7 @@ K.REGIJE = table.freeze({
 ------------------------------------------------------------------ teksture (izvoz/otvaranje_fx/teksture)
 -- Prazno = privremena Roblox tekstura ili običan okvir, da sve radi i pre uvoza.
 K.TEKSTURE = {
-	Cest_Grancica = "rbxassetid://123869170324877",
+	Cest_Grancica = "rbxassetid://134579434939243",
 	Cest_Pahulja = "rbxassetid://112283263159268",
 	Cest_Dim = "rbxassetid://113566901119410",
 	Cest_Sjaj = "rbxassetid://71843009079798",

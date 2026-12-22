@@ -19,7 +19,7 @@ UVEZENO 22.12. (mesto v230): Krhotine 87081213789378, Lampica 119740448331782, P
 Skinovi na karti: Model sa imenom = id skina u `Modeli.Skinovi` (klijent ne vidi ServerStorage). Bez njega se vidi vrh jele.
 
 ## 2. Slike
-Otpremiti `teksture/*.png` kao Image i upisati id-jeve u `KonfigFX.TEKSTURE` (ključ = ime fajla), pa commit. Upisano 22.12.; `Cest_Grancica.png` je posle toga promenjena u sivu (boju daje biom), treba je otpremiti ponovo.
+Otpremiti `teksture/*.png` kao Image i upisati id-jeve u `KonfigFX.TEKSTURE` (ključ = ime fajla), pa commit. Upisano 22.12. (`Cest_Grancica` je siva, boju daje biom).
 
 ## 3. Zvuk
 `zvuk/otvaranje_atlas.ogg` (31 s, sintetički, bez tuđih snimaka, pravi ga `alati/otvaranje_zvuk_atlas.py`) kao Audio,
