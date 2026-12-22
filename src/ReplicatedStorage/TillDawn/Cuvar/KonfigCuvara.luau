@@ -56,17 +56,17 @@ K.PAO_BOJA = { 255, 190, 150 } -- tragač koji puzi (čuvar ga stalno vidi)
 -- Id-jevi posle Publish u Animation Editoru ("rbxassetid://..."). Prazno = ta animacija se ne pušta.
 -- prirodna = brzina (studova/s) pri kojoj noge ne klize; skripta radi AdjustSpeed(brzina / prirodna).
 K.ANIMACIJE = {
-	Osluskivanje = { id = "", petlja = true, prirodna = 0 },
-	Hod = { id = "", petlja = true, prirodna = 2.0 },
-	Sunjanje = { id = "", petlja = true, prirodna = 1.0 },
-	Trk = { id = "", petlja = true, prirodna = 6.9 },
-	Hvatanje = { id = "", petlja = false, prirodna = 0 },
-	OkretKaZvuku_Desno = { id = "", petlja = false, prirodna = 0 },
-	OkretKaZvuku_Levo = { id = "", petlja = false, prirodna = 0 },
-	PokrivaUsi = { id = "", petlja = false, prirodna = 0 },
-	Nosenje = { id = "", petlja = true, prirodna = 1.8 },
-	TrkSaJelom = { id = "", petlja = true, prirodna = 6.7 },
-	BekstvoOdSvetla = { id = "", petlja = false, prirodna = 0 },
+	Osluskivanje = { id = "rbxassetid://124517833574269", petlja = true, prirodna = 0 },
+	Hod = { id = "rbxassetid://97413861457016", petlja = true, prirodna = 2.0 },
+	Sunjanje = { id = "rbxassetid://111245696279636", petlja = true, prirodna = 1.0 },
+	Trk = { id = "rbxassetid://106743982990262", petlja = true, prirodna = 6.9 },
+	Hvatanje = { id = "rbxassetid://85761089963031", petlja = false, prirodna = 0 },
+	OkretKaZvuku_Desno = { id = "rbxassetid://73202142996982", petlja = false, prirodna = 0 },
+	OkretKaZvuku_Levo = { id = "rbxassetid://77913372237155", petlja = false, prirodna = 0 },
+	PokrivaUsi = { id = "rbxassetid://82385615710381", petlja = false, prirodna = 0 },
+	Nosenje = { id = "rbxassetid://101390997816153", petlja = true, prirodna = 1.8 },
+	TrkSaJelom = { id = "rbxassetid://94830405630950", petlja = true, prirodna = 6.7 },
+	BekstvoOdSvetla = { id = "rbxassetid://84817218655213", petlja = false, prirodna = 0 },
 }
 K.ANIM_STOJI_ISPOD = 0.6 -- studova/s: ispod ovoga = Osluskivanje
 K.ANIM_TRK_OD = 9 -- studova/s: od ovoga Trk, ispod Hod (Listener je visok, hod igrača 12 = njegov trk)
