@@ -54,6 +54,17 @@ K.GRANJE_HOD = 0.55
 K.GRANJE_TRK = 0.8
 K.GRANJE_MIN_BRZINA = 2 -- stojiš u granju = tišina
 
+-- Zvuk šuškanja (Nikola 22.12.: pravi zvuk umesto natpisa). Sintetički atlas izvoz/granje_zvuk/granje_atlas.ogg
+-- (pravi ga alati/granje_zvuk_atlas.py). Čuje ga igrač koji prolazi i drugi tragači do GRANJE_ZVUK_DOMET studova.
+K.GRANJE_ZVUK_ID = "" -- rbxassetid://... posle uvoza u Studio; prazno = bez zvuka
+K.GRANJE_ZVUK_REGIJE = { -- od, do (s) u atlasu; jačina < 0.4 Tiho, < 0.7 Hod, inače Trk
+	Tiho = { { 0.0, 0.65 }, { 1.0, 1.75 }, { 2.0, 2.6 } },
+	Hod = { { 3.0, 3.85 }, { 4.0, 4.8 }, { 5.0, 5.9 } },
+	Trk = { { 6.0, 6.9 }, { 7.0, 7.85 } },
+} :: { [string]: { { number } } }
+K.GRANJE_ZVUK_GLASNOCA = 0.9
+K.GRANJE_ZVUK_DOMET = 60 -- drugi tragači čuju šuškanje do ovoliko studova (čuvar dobija talas, ne ovaj zvuk)
+
 ------------------------------------------------------------------ server
 K.UZORAK_SEKUNDI = 0.1 -- koliko često server meri pomeraj
 K.TELEPORT_PRAG = 40 -- pomeraj veći od ovoga za jedan uzorak = teleport, ne broji se

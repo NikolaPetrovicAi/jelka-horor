@@ -236,7 +236,7 @@ KS = klijent → server (server proverava sve), SK = server → klijent. URE = U
 | `Cuvar_ProbaStudio` | RE | KS | `("Listener" \| "Biom")` samo Studio: taster L = postani čuvar / nazad, N = sledeći biom (atribut igrača `TD_Proba`) | L |
 | `Napetost_Nivo` | URE | SK | `(nivo: 0..1)` | klijent: T12 |
 | `BukaTalas` | URE | SK | `(pozicija: Vector3, jacina: 0..1)` samo klijentima čuvara u dometu | klijent: nit L (šalje nit B) |
-| `Buka_Granje` | URE | SK | `(jacina: 0..1)` tragaču koji je prošao kroz granje | klijent: nit B (znak "*rustle*") |
+| `Buka_Granje` | URE | SK | `(jacina: 0..1, pozicija: Vector3, izvorUserId)` tragaču koji je prošao kroz granje i drugim tragačima do 60 studova | klijent: nit B (zvuk šuškanja, skok merača buke) |
 | `Skrivanje_Pomoc` | RE | KS | `(oboren: Player, drzi: boolean)` drži/pusti "Help up" | nit B |
 | `Runda_Glas` | RE | KS | `(biom: string)` glas za biom (samo faza Glasanje) | R |
 | `Otvaranje_Otvori` | RF | KS | `(ids: {string}) -> { ok, razlog?, rezultati }` 1 do 3 jele iz ranca, van runde | Otvaranje |
@@ -375,7 +375,8 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - **Buka** (`ServerScriptService.TillDawn.Buka.Buka`): server meri pređeni put lika svakih 0,1 s (ne veruje klijentu), broji korake
   i prijavljuje buku po koraku: trk 0.85 > hod 0.35 > čučanj 0.04 (čučanj važi samo uz `TD_Cucanj` I stvarno sporo kretanje).
   Doskok sa visine 0.6. Granje: server indeksira `workspace.Mapa.Objekti` (atribut `Vrsta`: Mlada, Obicna, Suva, ZbunS/K/Suvi,
-  poluprečnici u `KonfigBuke.GRANJE_VRSTE`); prolaz kroz granje = buka (čučanj 0.3, hod 0.55, trk 0.8) + `Buka_Granje` tom igraču.
+  poluprečnici u `KonfigBuke.GRANJE_VRSTE`); prolaz kroz granje = buka (čučanj 0.3, hod 0.55, trk 0.8) + `Buka_Granje`
+  (zvuk šuškanja iz atlasa `KonfigBuke.GRANJE_ZVUK_ID`, merač buke skoči i zatrese se; bez natpisa, Nikola 22.12.).
   - `Buka.prijavi(pozicija, jacina, izvor?)` (bilo koji zvuk: powerupi, botovi), `Buka.poslednja(igrac)`, `Buka.brzina(igrac)`, signal `Buka.Zvuk(pozicija, jacina, izvor)`.
   - Čuvar čuje do `KonfigBuke.DOMET_SLUHA * jacina` studova (140: trk ~119, hod ~49, čučanj ~6). `BukaTalas` ide samo igračima
     sa `TD_Uloga == "Cuvar"` u tom dometu; zvuk samog čuvara se ne šalje.

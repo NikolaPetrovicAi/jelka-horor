@@ -6,7 +6,7 @@
 	korak se broji posle svakih ~5 studova puta, jačina po brzini (trk > hod > čučanj = skoro ništa).
 	Čučanj važi samo ako je atribut TD_Cucanj (T5) I lik zaista ide sporo.
 	Granje: server zna gde su mlade/obične jele i žbunje (workspace.Mapa.Objekti, atribut "Vrsta");
-	kad tragač ide kroz njih, šuška (buka + znak na ekranu tom igraču, remote Buka_Granje).
+	kad tragač ide kroz njih, šuška (buka za čuvara + remote Buka_Granje: zvuk šuškanja i skok merača buke).
 	Brojke: ReplicatedStorage.TillDawn.Buka.KonfigBuke, čiste funkcije: BukaLogika.
 
 	API:
@@ -299,7 +299,17 @@ local function uzorak(igrac: Player, s: Pracenje, dt: number)
 			if j > 0 and uGranju(poz.X, poz.Z) then
 				s.granjeDo = sada + K.GRANJE_PAUZA
 				Buka.prijavi(poz, j, igrac)
-				RemotesServer.posalji("Buka_Granje", igrac, j)
+				-- zvuk šuškanja: igrač koji prolazi + drugi tragači blizu (čuvar ga ne dobija, on ima talas)
+				for _, p in Players:GetPlayers() do
+					if p == igrac then
+						RemotesServer.posalji("Buka_Granje", p, j, poz, igrac.UserId)
+					elseif p:GetAttribute("TD_Uloga") ~= "Cuvar" then
+						local h = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+						if h and (h.Position - poz).Magnitude <= K.GRANJE_ZVUK_DOMET then
+							RemotesServer.posalji("Buka_Granje", p, j, poz, igrac.UserId)
+						end
+					end
+				end
 			end
 		end
 	end

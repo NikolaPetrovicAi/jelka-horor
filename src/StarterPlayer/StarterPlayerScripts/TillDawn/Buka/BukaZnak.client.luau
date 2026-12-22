@@ -1,13 +1,16 @@
 --!strict
 --[[
-	BUKA – ZNAK NA EKRANU  (LocalScript u StarterPlayerScripts.TillDawn.Buka) — nit B skrivalice
+	BUKA – MERAČ I ZVUK GRANJA  (LocalScript u StarterPlayerScripts.TillDawn.Buka) — nit B skrivalice
 
-	Tragač vidi koliko je glasan:
-	  - Merač buke (dole u sredini, iznad izdržljivosti; levo je palac na telefonu): ikonica + traka; računa se lokalno istim BukaLogika kao na serveru
-	    (server ipak odlučuje šta čuvar čuje). Siv = tiho, narandžast = hod, crven = trk.
-	  - Znak granja: kad server javi Buka_Granje (prošao si kroz granje/žbun), u sredini ekrana
-	    kratko iskoči "*rustle*" i merač bljesne.
-	Čuvar (TD_Uloga == "Cuvar") ne vidi ništa od ovoga.
+	Tragač vidi i čuje koliko je glasan:
+	  - Merač buke (dole u sredini, iznad izdržljivosti; levo je palac na telefonu): traka;
+	    računa se lokalno istim BukaLogika kao na serveru (server ipak odlučuje šta čuvar čuje).
+	    Siv = tiho, narandžast = hod, crven = trk.
+	  - Granje (remote Buka_Granje): kad prođeš kroz granje/žbun, čuje se šuškanje, merač skoči,
+	    okvir mu se zažari i kratko zatrese (Nikola 22.12.: bez natpisa na ekranu).
+	    Šuškanje drugog tragača u blizini se čuje sa njegovog mesta (3D zvuk), merač se tad ne menja.
+	Čuvar (TD_Uloga == "Cuvar") ne vidi merač.
+	Zvuk: KonfigBuke.GRANJE_ZVUK_ID (atlas, delovi u GRANJE_ZVUK_REGIJE). Dok je prazan, nema zvuka.
 ]]
 
 local Players = game:GetService("Players")
@@ -30,12 +33,14 @@ gui.ResetOnSpawn = false
 gui.DisplayOrder = 8
 gui.Parent = ja:WaitForChild("PlayerGui")
 
--- merač (dole levo, iznad izdržljivosti)
+local MESTO = UDim2.new(0.5, 0, 1, -60)
+local VELICINA = UDim2.fromOffset(200, 34)
+
 local okvir = Instance.new("Frame")
 okvir.Name = "Merac"
 okvir.AnchorPoint = Vector2.new(0.5, 1)
-okvir.Position = UDim2.new(0.5, 0, 1, -60)
-okvir.Size = UDim2.fromOffset(200, 34)
+okvir.Position = MESTO
+okvir.Size = VELICINA
 okvir.BackgroundColor3 = Color3.fromRGB(12, 14, 18)
 okvir.BackgroundTransparency = 0.35
 okvir.BorderSizePixel = 0
@@ -43,6 +48,12 @@ okvir.Parent = gui
 local uk = Instance.new("UICorner")
 uk.CornerRadius = UDim.new(0, 8)
 uk.Parent = okvir
+local zar = Instance.new("UIStroke")
+zar.Color = Color3.fromRGB(255, 170, 80)
+zar.Thickness = 3
+zar.Transparency = 1
+zar.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+zar.Parent = okvir
 
 local natpis = Instance.new("TextLabel")
 natpis.BackgroundTransparency = 1
@@ -71,23 +82,6 @@ for _, f in { traka, puno } do
 	u.Parent = f
 end
 
--- znak granja (sredina, malo ispod nišana)
-local znak = Instance.new("TextLabel")
-znak.Name = "Granje"
-znak.BackgroundTransparency = 1
-znak.AnchorPoint = Vector2.new(0.5, 0.5)
-znak.Position = UDim2.fromScale(0.5, 0.62)
-znak.Size = UDim2.fromOffset(320, 48)
-znak.FontFace = FONT
-znak.TextSize = 34
-znak.TextColor3 = Color3.fromRGB(255, 200, 120)
-znak.TextStrokeTransparency = 0.35
-znak.TextTransparency = 1
-znak.TextStrokeTransparency = 1
-znak.Text = "*rustle*"
-znak.Parent = gui
-
-local bljesak = 0
 local function boja(j: number): Color3
 	if j < 0.1 then
 		return Color3.fromRGB(150, 160, 170)
@@ -97,19 +91,78 @@ local function boja(j: number): Color3
 	return Color3.fromRGB(230, 70, 60)
 end
 
-local rGranje = Remotes.nepouzdan("Buka_Granje")
-rGranje.OnClientEvent:Connect(function(j: any)
-	if type(j) ~= "number" or ja:GetAttribute("TD_Uloga") == "Cuvar" then
+------------------------------------------------------------------ zvuk šuškanja
+local zvukovi = Instance.new("Folder")
+zvukovi.Name = "TillDawn_GranjeZvuk"
+zvukovi.Parent = workspace
+
+local function pustiSuskanje(j: number, pozicija: Vector3, moj: boolean)
+	local id = K.GRANJE_ZVUK_ID
+	if type(id) ~= "string" or id == "" then
 		return
 	end
-	bljesak = math.clamp(j, 0, 1)
-	znak.Text = if j < 0.4 then "*rustle*" else "*RUSTLE*"
-	znak.TextTransparency = 0
-	znak.TextStrokeTransparency = 0.35
-	znak.Size = UDim2.fromOffset(360, 54)
-	local info = TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-	TweenService:Create(znak, info, { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
-	TweenService:Create(znak, TweenInfo.new(0.25), { Size = UDim2.fromOffset(320, 48) }):Play()
+	local grupa = if j < 0.4 then "Tiho" elseif j < 0.7 then "Hod" else "Trk"
+	local regije = K.GRANJE_ZVUK_REGIJE[grupa]
+	local r = regije[math.random(1, #regije)]
+	local s = Instance.new("Sound")
+	s.SoundId = id
+	s.PlaybackRegionsEnabled = true
+	s.PlaybackRegion = NumberRange.new(r[1], r[2])
+	s.Volume = K.GRANJE_ZVUK_GLASNOCA * (0.6 + 0.4 * math.clamp(j, 0, 1))
+	s.PlaybackSpeed = 0.92 + math.random() * 0.16
+	s.RollOffMode = Enum.RollOffMode.InverseTapered
+	s.RollOffMinDistance = 6
+	s.RollOffMaxDistance = K.GRANJE_ZVUK_DOMET
+	local lik = ja.Character
+	local hrp = lik and lik:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local nosac: Instance
+	if moj and hrp then
+		nosac = hrp -- svoj: zvuk ide sa likom
+	else
+		local a = Instance.new("Attachment")
+		a.WorldPosition = pozicija
+		a.Parent = workspace.Terrain
+		nosac = a
+		task.delay(2, function()
+			a:Destroy()
+		end)
+	end
+	s.Parent = nosac
+	s.Ended:Once(function()
+		s:Destroy()
+	end)
+	s:Play()
+	task.delay(2, function()
+		if s.Parent then
+			s:Destroy()
+		end
+	end)
+end
+
+------------------------------------------------------------------ skok merača
+local bljesak = 0
+local tresenjeDo = 0
+
+local function granjeNaMeracu(j: number)
+	bljesak = math.max(bljesak, math.clamp(j + 0.15, 0, 1))
+	tresenjeDo = os.clock() + 0.35
+	zar.Color = boja(math.max(j, 0.3))
+	zar.Transparency = 0
+	TweenService:Create(zar, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Transparency = 1 }):Play()
+	okvir.Size = UDim2.fromOffset(VELICINA.X.Offset * 1.18, VELICINA.Y.Offset * 1.18)
+	TweenService:Create(okvir, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Size = VELICINA }):Play()
+end
+
+local rGranje = Remotes.nepouzdan("Buka_Granje")
+rGranje.OnClientEvent:Connect(function(j: any, pozicija: any, izvor: any)
+	if type(j) ~= "number" or typeof(pozicija) ~= "Vector3" then
+		return
+	end
+	local moj = izvor == ja.UserId
+	pustiSuskanje(j, pozicija, moj)
+	if moj and ja:GetAttribute("TD_Uloga") ~= "Cuvar" then
+		granjeNaMeracu(j)
+	end
 end)
 
 local prikaz = 0
@@ -127,15 +180,24 @@ RunService.RenderStepped:Connect(function(dt)
 		local v = hrp.AssemblyLinearVelocity
 		local brz = Vector3.new(v.X, 0, v.Z).Magnitude
 		if stanje == "Pao" then
-			j = if brz >= K.MIN_BRZINA then K.BUKA_PUZANJE else 0
+			j = if brz >= K.MIN_BRZINA_PUZANJE then K.BUKA_PUZANJE else 0
 		else
 			j = L.jacinaKoraka(brz, ja:GetAttribute("TD_Cucanj") == true, K)
 		end
 	end
 	j = math.max(j, bljesak)
-	bljesak = math.max(0, bljesak - dt * 1.2)
-	prikaz += (j - prikaz) * math.min(1, dt * 10)
+	bljesak = math.max(0, bljesak - dt * 0.9)
+	prikaz += (j - prikaz) * math.min(1, dt * 12)
 	puno.Size = UDim2.fromScale(math.max(prikaz, 0.02), 1)
 	puno.BackgroundColor3 = boja(prikaz)
 	natpis.Text = if prikaz < 0.1 then "Quiet" else "Noise"
+	natpis.TextColor3 = if bljesak > 0.05 then boja(math.max(bljesak, 0.3)) else Color3.fromRGB(232, 228, 218)
+	-- kratko tresenje okvira posle granja
+	local sada = os.clock()
+	if sada < tresenjeDo then
+		local k = (tresenjeDo - sada) / 0.35
+		okvir.Position = MESTO + UDim2.fromOffset(math.random(-4, 4) * k, math.random(-2, 2) * k)
+	elseif okvir.Position ~= MESTO then
+		okvir.Position = MESTO
+	end
 end)
