@@ -1,0 +1,100 @@
+-- Unit testovi: TillDawn/Cuvar (CuvarLogika). Pokreni: python3 testovi/pokreni_cuvar.py <luau>
+local K = require("./KonfigCuvara")
+local L = require("./CuvarLogika")
+
+local prosli, pali = 0, 0
+local function test(ime: string, fn: () -> ())
+	local ok, greska = pcall(fn)
+	if ok then
+		prosli += 1
+	else
+		pali += 1
+		print("PAO: " .. ime .. "\n   " .. tostring(greska))
+	end
+end
+local function jednako(a: any, b: any, poruka: string?)
+	if a ~= b then
+		error((poruka or "") .. " ocekivano " .. tostring(b) .. ", dobijeno " .. tostring(a), 2)
+	end
+end
+
+-- čuvar u (0,0,0) gleda ka -Z
+local C = { x = 0, y = 0, z = 0, lookX = 0, lookZ = -1 }
+
+test("zgrabi: najbliži ispred u dometu", function()
+	local i = L.izaberiMetu(C, {
+		{ x = 0, y = 0, z = -6, aktivan = true },
+		{ x = 0, y = 0, z = -3, aktivan = true },
+	}, K)
+	jednako(i, 2)
+end)
+
+test("zgrabi: iza leđa ne", function()
+	jednako(L.izaberiMetu(C, { { x = 0, y = 0, z = 4, aktivan = true } }, K), nil)
+end)
+
+test("zgrabi: pod nogama (< 2) i iza leđa da", function()
+	jednako(L.izaberiMetu(C, { { x = 0, y = 0, z = 1.5, aktivan = true } }, K), 1)
+end)
+
+test("zgrabi: van dometa ne (sa tolerancijom)", function()
+	local d = K.ZGRABI_DOMET + K.ZGRABI_TOLERANCIJA + 0.5
+	jednako(L.izaberiMetu(C, { { x = 0, y = 0, z = -d, aktivan = true } }, K), nil)
+	jednako(L.izaberiMetu(C, { { x = 0, y = 0, z = -(K.ZGRABI_DOMET + 1), aktivan = true } }, K), 1)
+end)
+
+test("zgrabi: oboren (nije aktivan) se ne hvata", function()
+	jednako(L.izaberiMetu(C, { { x = 0, y = 0, z = -3, aktivan = false } }, K), nil)
+end)
+
+test("zgrabi: previsoko ne", function()
+	jednako(L.izaberiMetu(C, { { x = 0, y = K.ZGRABI_VISINA + 1, z = -3, aktivan = true } }, K), nil)
+end)
+
+test("zgrabi: sa strane van ugla ne", function()
+	jednako(L.izaberiMetu(C, { { x = 5, y = 0, z = 0.5, aktivan = true } }, K), nil)
+	jednako(L.izaberiMetu(C, { { x = 4, y = 0, z = -4, aktivan = true } }, K), 1) -- 45°
+end)
+
+test("animacija: stoji, hod, trk, šunjanje", function()
+	jednako((L.animacija(0, false, K)), "Osluskivanje")
+	jednako((L.animacija(5, false, K)), "Hod")
+	jednako((L.animacija(13, false, K)), "Trk")
+	jednako((L.animacija(6, true, K)), "Sunjanje")
+	local _, b = L.animacija(100, false, K)
+	jednako(b, K.ANIM_BRZINA_MAX)
+end)
+
+test("talas: raste, bledi, nestane", function()
+	local r1, p1 = L.talasPoluprecnik(1, 0.05, K)
+	local r2, p2 = L.talasPoluprecnik(1, K.TALAS_RAST, K)
+	assert(r1 and r2 and p1 and p2)
+	assert(r2 > r1, "raste")
+	assert(math.abs(r2 - K.TALAS_MAX) < 1e-6, "pun poluprečnik")
+	assert(p2 > p1, "bledi")
+	jednako((L.talasPoluprecnik(1, K.TALAS_TRAJANJE, K)), nil)
+	local rt = L.talasPoluprecnik(0, K.TALAS_RAST, K)
+	assert(rt and math.abs(rt - K.TALAS_MIN) < 1e-6, "tih = mali")
+end)
+
+test("obris: bliže jasnije", function()
+	assert(L.providnostObrisa(0, K) < L.providnostObrisa(K.OBRIS_RADIJUS, K))
+end)
+
+test("sečenje kod kamere", function()
+	local a, b = L.preseciKodKamere(-5, -10, 0.1)
+	jednako(a, 0)
+	jednako(b, 1)
+	jednako((L.preseciKodKamere(5, 10, 0.1)), nil)
+	local t1, t2 = L.preseciKodKamere(-10, 10, 0.1)
+	jednako(t1, 0)
+	assert(t2 and math.abs(t2 - 0.495) < 1e-9)
+	local u1, u2 = L.preseciKodKamere(10, -10, 0.1)
+	assert(u1 and math.abs(u1 - 0.505) < 1e-9)
+	jednako(u2, 1)
+end)
+
+print(("Cuvar: %d prošlo, %d palo"):format(prosli, pali))
+if pali > 0 then
+	error("testovi pali")
+end

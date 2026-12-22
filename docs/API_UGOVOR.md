@@ -231,6 +231,7 @@ KS = klijent → server (server proverava sve), SK = server → klijent. URE = U
 | `Oprema_Opremi` | RE | KS | `(opremaId: string)` | T7 |
 | `Cuvar_Smer` | URE | SK | `(cuvar: string, ugaoStepeni: number?)` nil = nema; **svetski** ugao igrač→čuvar, 0 = sever (−Z), 90 = istok (+X): `UI.Kompas.svetskiUgao(igracPoz, cuvarPoz)` | klijent: T8 (šalju T10/T11) |
 | `Hvatanje` | RE | SK | `(cuvar: string)` | klijent: T8 (šalje T10) |
+| `Cuvar_Zgrabi` | RE | KS | `()` čuvar hvata; server bira metu | L |
 | `Napetost_Nivo` | URE | SK | `(nivo: 0..1)` | klijent: T12 |
 | `BukaTalas` | URE | SK | `(pozicija: Vector3, jacina: 0..1)` samo klijentima čuvara u dometu | klijent: nit L (šalje nit B) |
 | `Buka_Granje` | URE | SK | `(jacina: 0..1)` tragaču koji je prošao kroz granje | klijent: nit B (znak "*rustle*") |
@@ -381,6 +382,29 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   - `TD_Stanje` se vraća na "Aktivan" kad se promeni `TD_Uloga` (Runda postavlja uloge na početku i kraju).
   - Studio: `igrac:SetAttribute("TD_ProbaObori", true)` sa servera obori tog igrača.
 - Iz Nosenje (T5) je ugašeno podizanje jela i sadnja (`KonfigNosenja.PODIZANJE_UKLJUCENO = false`); čučanj i fenjer rade, čučanj ne radi dok puziš.
+
+### L Cuvar (skrivalica) – `ServerScriptService.TillDawn.Cuvar.Cuvar`
+- Fajlovi: server `ServerScriptService/TillDawn/Cuvar/{Cuvar.luau, Pokreni.server.luau}`, deljeno
+  `ReplicatedStorage/TillDawn/Cuvar/{KonfigCuvara, CuvarLogika}`, klijent `StarterPlayerScripts/TillDawn/Cuvar/Cuvar.client.luau`.
+  Testovi: `python3 testovi/pokreni_cuvar.py <luau>`. Uvoz modela/animacija: `izvoz/listener/PROCITAJ.md`.
+- `Cuvar.postavi(igrac) -> boolean` (Runda na početku runde: igrač postaje The Listener), `Cuvar.skini(igrac)`
+  (pre vraćanja na plac), `Cuvar.jeCuvar(igrac)`, `Cuvar.cuvari() -> { Player }`. Ako se `TD_Uloga` promeni u nešto
+  drugo od `"Cuvar"`, Cuvar sam zove `skini`. Novi lik (smrt/LoadCharacter) dok je čuvar = ponovo obučen.
+- Signali: `Cuvar.Zgrabio(cuvar, tragac)` (statistika „uhvatio“), `Cuvar.Promasio(cuvar)`.
+- Izgled: lik igrača ostaje (kolizija, kretanje), ali je nevidljiv svima (i svetla/čestice u njemu ugašene);
+  model `ServerStorage.TillDawn.Cuvar.TheListener` zavaren za koren (dok ga nema: zamenski od delova).
+  Animacije pušta server po brzini (`KonfigCuvara.ANIMACIJE`, id-jevi posle Publish).
+  Atribut lika `TD_Listener = true`; Humanoid `BrzinaMnozilac = KonfigCuvara.BRZINA_MNOZILAC` (posle čučnja se vraća).
+- Zgrabi: remote `Cuvar_Zgrabi()` (KS). Server: najbliži `Tragac` sa `TD_Stanje` "Aktivan" (ili nil) u dometu
+  (`ZGRABI_DOMET` + tolerancija, visina, ugao ispred). Pogodak -> `Skrivanje.obori(tragac, cuvar)`
+  (bez teme Skrivanje: samo `TD_Stanje = "Pao"`), čuvar stoji `ZGRABI_TRAJANJE`. Promašaj -> stoji `PROMASAJ_STOJI` (2 s).
+  Stajanje = `HumanoidRootPart.Anchored` na serveru; Player atribut `TD_CuvarStojiDo` (GetServerTimeNow).
+- Pogled (klijent, samo dok je `TD_Listener`): crn ScreenGui `TillDawn_CuvarPogled` (DisplayOrder 1, ispod UI-a);
+  linije: obrisi čvrstih delova mape (CanCollide, bez likova i `TillDawn_Jele`) u `OBRIS_RADIJUS`, krug oko nogu,
+  talasi iz `BukaTalas` (pravi i šalje tema Buka: `(pozicija, jacina 0..1)`), tragači sa `TD_Stanje == "Pao"` (stalno).
+  Dugme Grab: E / levi klik / R2 / dugme na telefonu (ContextActionService).
+- Samo Studio: `Cuvar.proba(igrac?)`, `Cuvar.probaTalas(pozicija, jacina)`, atribut `Cuvar_Proba = true/false`
+  na `ReplicatedStorage.TillDawn` (prvi igrač postaje / prestaje da bude čuvar).
 
 ### T10 Cuvari – `ServerScriptService.TillDawn.Cuvari.Cuvari`
 - `Cuvari.probudi(cuvarIme, meta: { igrac: Player, jela: Model?, uid: string?, cilj: "Nosac" | "Gaj" })`
