@@ -707,6 +707,11 @@ RunService.PreSimulation:Connect(function(dt)
 		local st = s :: FenjerStanje
 		-- šaka na dršci (samo u ruci, i dok ruke ne drže jelu)
 		local trebaIK = uRuci and ruke[lik] == nil and hum.RigType == Enum.HumanoidRigType.R15
+		-- fenjer zamenjen (skin): stari cilj nestao, IK ponovo na novu dršku
+		local cilj = st.ik and st.ik.Target
+		if st.ik and (cilj == nil or not cilj:IsDescendantOf(lik)) then
+			skiniFenjerIK(lik)
+		end
 		if trebaIK and not st.ik then
 			local drska = f and f:FindFirstChild("TD_Drska", true)
 			local nadlaktica = lik:FindFirstChild("RightUpperArm") :: BasePart?

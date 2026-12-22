@@ -90,10 +90,58 @@ for _, m in ipairs(Folder:GetChildren()) do
 end
 Folder.ChildAdded:Connect(razvrstaj)
 
-local function izaberi(grupa, rezerva)
-	local t = MODELI[grupa]
+-- skin otisaka (atribut igrača TD_Skin_Otisci = id): delovi iz ReplicatedStorage.TillDawn.Skinovi.Otisci.<id>
+-- (server tema Skinovi ih kopira tamo). Imena se razvrstavaju po delu imena: Trk_L_, Trk_D_, Doskok_, _L_01, _D_01
+-- (npr. Otisak_Hobnail_L_01, OtisakVrana_Trk_D_01).
+local SKIN_MODELI = {} -- id -> {L=..., D=..., ...} ili false (nema modela)
+local function grupaSkina(n)
+	if n:find("Trk_L_") then
+		return "TrkL"
+	elseif n:find("Trk_D_") then
+		return "TrkD"
+	elseif n:find("Doskok_") then
+		return "Doskok"
+	elseif n:find("_L_%d") then
+		return "L"
+	elseif n:find("_D_%d") then
+		return "D"
+	end
+	return nil
+end
+local function modeliSkina(id)
+	local m = SKIN_MODELI[id]
+	if m ~= nil then
+		return m or nil
+	end
+	local td = RS:FindFirstChild("TillDawn")
+	local sk = td and td:FindFirstChild("Skinovi")
+	local ot = sk and sk:FindFirstChild("Otisci")
+	local izvor = ot and ot:FindFirstChild(id)
+	if not izvor then
+		return nil -- možda još nije stiglo; probaj opet sledeći korak
+	end
+	local t = { L = {}, D = {}, TrkL = {}, TrkD = {}, Doskok = {} }
+	local ima = false
+	for _, d in ipairs(izvor:GetDescendants()) do
+		local g = d:IsA("BasePart") and grupaSkina(d.Name)
+		if g then
+			table.insert(t[g], d)
+			ima = true
+		end
+	end
+	SKIN_MODELI[id] = ima and t or false
+	return ima and t or nil
+end
+
+local function izaberi(grupa, rezerva, vlasnik)
+	local izvor = MODELI
+	local id = vlasnik and vlasnik:GetAttribute("TD_Skin_Otisci")
+	if type(id) == "string" then
+		izvor = modeliSkina(id) or MODELI
+	end
+	local t = izvor[grupa]
 	if #t == 0 then
-		t = MODELI[rezerva or "L"]
+		t = izvor[rezerva or "L"]
 	end
 	if #t == 0 then
 		return nil
@@ -355,7 +403,7 @@ local function korak(st, strana, trci, sad)
 		return
 	end
 	local grupa = trci and ("Trk" .. strana) or strana
-	local sablon = izaberi(grupa, strana)
+	local sablon = izaberi(grupa, strana, st.vlasnik)
 	if not sablon then
 		return
 	end
@@ -394,7 +442,7 @@ if Sat then
 		end
 		-- trčanje 20 × sneg u šumi 0,9 = 18, hod 12: granica 14,5
 		local trci = brzina > math.min(CFG.brzinaTrk, 14.5)
-		local sablon = izaberi(trci and ("Trk" .. strana) or strana, strana)
+		local sablon = izaberi(trci and ("Trk" .. strana) or strana, strana, st.vlasnik)
 		if not sablon then
 			return
 		end
@@ -433,7 +481,7 @@ RunService.Heartbeat:Connect(function(dt)
 			if st.vy < -CFG.brzinaDoskok and v.Y > -6 then
 				local hit = snegIspod(root.Position - Vector3.new(0, st.hum.HipHeight + root.Size.Y / 2 - 0.6, 0))
 				if hit then
-					local s = izaberi("Doskok")
+					local s = izaberi("Doskok", nil, st.vlasnik)
 					if s then
 						postavi(st.vlasnik, s, hit, root.CFrame.LookVector)
 					end

@@ -6,6 +6,8 @@
 	Svaka kartica: retkost (boja), slot, ime i 3D model koji se okreće, ako je model u igri
 	(ReplicatedStorage.TillDawn.Skinovi, ili ServerStorage.TillDawn.Skinovi preko PregledSkinova.server).
 	Bez modela: kartica kaže "Not in game yet". Otisci i Listener čulo nisu 3D modeli, pa imaju opis.
+	Klik na karticu = obuci skin (Nikola 22.12.): remote Skin_Probaj (Skinovi.server, samo Studio) postavi
+	atribut igrača TD_Skin_<Slot>; ponovni klik skida. Listener telo se vidi dok si čuvar (u Play-u taster L).
 	Tekst na panelu je engleski (pravilo projekta).
 ]]
 
@@ -21,12 +23,14 @@ local LP = Players.LocalPlayer
 local folder = RS:WaitForChild("TillDawn"):WaitForChild("Skinovi")
 local K = require(folder:WaitForChild("KonfigSkinova"))
 folder:WaitForChild("PregledModeli", 10)
+local probaj = folder:WaitForChild("Skin_Probaj", 10) :: RemoteEvent?
 
 local POZADINA = Color3.fromRGB(18, 20, 25)
 local KARTICA = Color3.fromRGB(32, 35, 42)
 local DUGME = Color3.fromRGB(45, 48, 56)
 local TEKST = Color3.fromRGB(220, 224, 232)
 local SIVO = Color3.fromRGB(140, 145, 155)
+local OBUCENO = Color3.fromRGB(120, 230, 140)
 
 local function nadjiModel(id: string): Instance?
 	for _, d in folder:GetDescendants() do
@@ -74,6 +78,16 @@ naslov.Position = UDim2.fromOffset(16, 12)
 naslov.Size = UDim2.new(1, -80, 0, 28)
 naslov.TextXAlignment = Enum.TextXAlignment.Left
 
+local uputstvo = tekst(
+	panel,
+	"Click a skin to wear it, click again to take it off. Listener skins show while you are The Listener (press L in Play).",
+	13,
+	SIVO
+)
+uputstvo.Position = UDim2.fromOffset(16, 40)
+uputstvo.Size = UDim2.new(1, -80, 0, 18)
+uputstvo.TextXAlignment = Enum.TextXAlignment.Left
+
 local zatvori = Instance.new("TextButton")
 zatvori.AnchorPoint = Vector2.new(1, 0)
 zatvori.Position = UDim2.new(1, -12, 0, 12)
@@ -88,8 +102,8 @@ zatvori.Parent = panel
 Instance.new("UICorner").Parent = zatvori
 
 local lista = Instance.new("ScrollingFrame")
-lista.Position = UDim2.fromOffset(12, 52)
-lista.Size = UDim2.new(1, -24, 1, -64)
+lista.Position = UDim2.fromOffset(12, 64)
+lista.Size = UDim2.new(1, -24, 1, -76)
 lista.BackgroundTransparency = 1
 lista.BorderSizePixel = 0
 lista.ScrollBarThickness = 8
@@ -106,6 +120,23 @@ redLista.Parent = lista
 type Okret = { model: Model, centar: Vector3, pocetni: CFrame, ugao: number }
 local okreti: { Okret } = {}
 local saModelom = 0
+
+-- obeležavanje obučenih: po kartici okvir + natpis, osveži kad se promeni atribut TD_Skin_<Slot>
+type Oznaka = { skin: K.Skin, okvir: UIStroke, natpis: TextLabel, boja: Color3 }
+local oznake: { Oznaka } = {}
+
+local function obuceno(skin: K.Skin): boolean
+	return LP:GetAttribute("TD_Skin_" .. skin.slot) == skin.id
+end
+
+local function osveziOznake()
+	for _, o in oznake do
+		local da = obuceno(o.skin)
+		o.okvir.Color = if da then OBUCENO else o.boja
+		o.okvir.Thickness = if da then 4 else 2
+		o.natpis.Visible = da
+	end
+end
 
 local function ubaciModel(vp: ViewportFrame, izvor: Instance)
 	local m: Model
@@ -191,6 +222,29 @@ local function kartica(roditelj: Instance, skin: K.Skin, red: number)
 	local ime = tekst(k, skin.ime, 15, TEKST, Enum.Font.GothamBold)
 	ime.Position = UDim2.fromOffset(6, 162)
 	ime.Size = UDim2.new(1, -12, 0, 36)
+
+	local natpis = tekst(k, "WEARING", 12, Color3.fromRGB(15, 20, 15), Enum.Font.GothamBold)
+	natpis.BackgroundTransparency = 0
+	natpis.BackgroundColor3 = OBUCENO
+	natpis.Position = UDim2.fromOffset(10, 10)
+	natpis.Size = UDim2.fromOffset(70, 18)
+	natpis.ZIndex = 3
+	natpis.Visible = false
+	Instance.new("UICorner").Parent = natpis
+
+	local klik = Instance.new("TextButton")
+	klik.BackgroundTransparency = 1
+	klik.Text = ""
+	klik.Size = UDim2.fromScale(1, 1)
+	klik.ZIndex = 4
+	klik.Parent = k
+	klik.Activated:Connect(function()
+		if probaj then
+			probaj:FireServer(skin.slot, if obuceno(skin) then "" else skin.id)
+		end
+	end)
+
+	table.insert(oznake, { skin = skin, okvir = okvir, natpis = natpis, boja = okvir.Color })
 end
 
 local redni = 0
@@ -222,6 +276,11 @@ for _, komplet in K.KOMPLETI do
 		end
 	end
 end
+
+for _, slot in { "Otisci", "Ranac", "Fenjer", "ListenerCulo", "ListenerTelo" } do
+	LP:GetAttributeChangedSignal("TD_Skin_" .. slot):Connect(osveziOznake)
+end
+osveziOznake()
 
 naslov.Text = ("All skins  ·  %d total  ·  %d with a model in game"):format(#K.SKINOVI, saModelom)
 

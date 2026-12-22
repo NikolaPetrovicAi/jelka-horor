@@ -118,10 +118,23 @@ local function zamenskiModel(): Model
 	return m
 end
 
-local function sablon(): Model
+-- skin tela (atribut igrača TD_Skin_ListenerTelo = id, tema Skinovi): ServerStorage.TillDawn.Skinovi.ListenerTelo.<id>
+local function sablonSkina(igrac: Player): Instance?
+	local id = igrac:GetAttribute("TD_Skin_ListenerTelo")
+	if type(id) ~= "string" then
+		return nil
+	end
+	local f = ServerStorage:FindFirstChild("TillDawn")
+	f = f and f:FindFirstChild("Skinovi")
+	f = f and f:FindFirstChild("ListenerTelo")
+	return f and f:FindFirstChild(id)
+end
+
+local function sablon(igrac: Player): Model
 	local f = ServerStorage:FindFirstChild("TillDawn")
 	f = f and f:FindFirstChild("Cuvar")
-	local m = f and f:FindFirstChild(K.MODEL)
+	local skin = sablonSkina(igrac)
+	local m = if skin and skin:IsA("Model") then skin else f and f:FindFirstChild(K.MODEL)
 	if m and m:IsA("Model") then
 		return m:Clone()
 	end
@@ -275,7 +288,7 @@ local function obuci(igrac: Player, s: Stanje): boolean
 	)
 	sacuvaj(s, hum, "DisplayDistanceType", Enum.HumanoidDisplayDistanceType.None)
 
-	local model = sablon()
+	local model = sablon(igrac)
 	s.model = model
 	zavari(model, lik, kor, hum)
 	s.animator = animatorZa(model)
@@ -533,6 +546,14 @@ function Cuvar.pokreni()
 			lik:WaitForChild("Humanoid", 10)
 			task.wait() -- da Nosenje/Telo stignu da dodaju svoje
 			if poIgracu[p] == s then
+				obuci(p, s)
+			end
+		end)
+		-- skin tela promenjen dok je čuvar: presvuci odmah
+		p:GetAttributeChangedSignal("TD_Skin_ListenerTelo"):Connect(function()
+			local s = poIgracu[p]
+			if s then
+				svuci(s)
 				obuci(p, s)
 			end
 		end)

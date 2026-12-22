@@ -215,10 +215,22 @@ local function tackaVesanja(m: Model, g: BasePart): CFrame
 	return CFrame.fromMatrix(vrh, desno, gore)
 end
 
-local function napraviFenjer(): Model
+-- skin fenjera (atribut igrača TD_Skin_Fenjer = id, tema Skinovi): ServerStorage.TillDawn.Skinovi.Fenjer.<id>
+local function sablonSkinaFenjera(igrac: Player?): Instance?
+	local id = igrac and igrac:GetAttribute("TD_Skin_Fenjer")
+	if type(id) ~= "string" then
+		return nil
+	end
+	local ss = ServerStorage:FindFirstChild("TillDawn")
+	local skinovi = ss and ss:FindFirstChild("Skinovi")
+	local fenjeri = skinovi and skinovi:FindFirstChild("Fenjer")
+	return fenjeri and fenjeri:FindFirstChild(id)
+end
+
+local function napraviFenjer(igrac: Player?): Model
 	local ss = ServerStorage:FindFirstChild("TillDawn")
 	local folder = ss and ss:FindFirstChild("Nosenje")
-	local sablon = folder and folder:FindFirstChild("Fenjer")
+	local sablon = sablonSkinaFenjera(igrac) or (folder and folder:FindFirstChild("Fenjer"))
 	local m: Model
 	if sablon and sablon:IsA("Model") and sablon:FindFirstChildWhichIsA("BasePart", true) then
 		m = sablon:Clone()
@@ -332,7 +344,7 @@ local function dodajFenjer(igrac: Player, lik: Model)
 	if not ruka or lik.Parent == nil or lik:FindFirstChild("TD_Fenjer") then
 		return
 	end
-	local f = napraviFenjer()
+	local f = napraviFenjer(igrac)
 	local glavni = f.PrimaryPart
 	if not glavni then
 		f:Destroy()
@@ -839,6 +851,15 @@ local function noviIgrac(igrac: Player)
 	igrac.CharacterRemoving:Connect(function()
 		if poIgracu[igrac] then
 			Nosenje.ispusti(igrac, "Izasao")
+		end
+	end)
+	-- promena skina fenjera: stari TD_Fenjer van, novi iz skina (ili osnovni)
+	igrac:GetAttributeChangedSignal("TD_Skin_Fenjer"):Connect(function()
+		local lik = igrac.Character
+		local stari = lik and lik:FindFirstChild("TD_Fenjer")
+		if lik and stari then
+			stari:Destroy()
+			task.spawn(dodajFenjer, igrac, lik)
 		end
 	end)
 	if igrac.Character then
