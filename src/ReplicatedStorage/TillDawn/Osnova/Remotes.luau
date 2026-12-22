@@ -54,6 +54,17 @@ local LISTA: { [string]: Opis } = {
 	Cuvar_Zgrabi = { vrsta = "RE", smer = "KS", vlasnik = "L", argumenti = "()" },
 	Cuvar_ProbaStudio = { vrsta = "RE", smer = "KS", vlasnik = "L", argumenti = "(sta: \"Listener\" | \"Biom\") samo Studio" },
 
+	-------------------------------------------------- Skrivalica: Otvaranje jela
+	Otvaranje_Otvori = { vrsta = "RF", smer = "KS", vlasnik = "Otvaranje", argumenti = "(ids: { string }) -> OtvaranjeLogika odgovor" },
+	Otvaranje_Vidjeno = { vrsta = "RE", smer = "KS", vlasnik = "Otvaranje", argumenti = "(jelaId: string)" },
+	Otvaranje_Objava = {
+		vrsta = "RE",
+		smer = "SK",
+		vlasnik = "Otvaranje",
+		argumenti = "(objava: { igrac: string, userId: number, retkost: string, ime: string, plac: number?, drugiServer: boolean })",
+	},
+	Otvaranje_ProbaStudio = { vrsta = "RE", smer = "KS", vlasnik = "Otvaranje", argumenti = "(vrsta: string, retkost: string) samo Studio" },
+
 	-------------------------------------------------- T10 Cuvari / T11 Noc / T12 Napetost (server -> klijent)
 	Cuvar_Smer = { vrsta = "URE", smer = "SK", vlasnik = "T8", argumenti = "(cuvar: string, ugaoStepeni: number?)" },
 	Hvatanje = { vrsta = "RE", smer = "SK", vlasnik = "T8", argumenti = "(cuvar: string)" },

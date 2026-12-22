@@ -239,6 +239,10 @@ KS = klijent → server (server proverava sve), SK = server → klijent. URE = U
 | `Buka_Granje` | URE | SK | `(jacina: 0..1)` tragaču koji je prošao kroz granje | klijent: nit B (znak "*rustle*") |
 | `Skrivanje_Pomoc` | RE | KS | `(oboren: Player, drzi: boolean)` drži/pusti "Help up" | nit B |
 | `Runda_Glas` | RE | KS | `(biom: string)` glas za biom (samo faza Glasanje) | R |
+| `Otvaranje_Otvori` | RF | KS | `(ids: {string}) -> { ok, razlog?, rezultati }` 1 do 3 jele iz ranca, van runde | Otvaranje |
+| `Otvaranje_Vidjeno` | RE | KS | `(jelaId: string)` karta je na ekranu (tad ide objava) | Otvaranje |
+| `Otvaranje_Objava` | RE | SK | `({ igrac, userId, retkost, ime, plac?, drugiServer })` Legendary i ređe | klijent: Otvaranje |
+| `Otvaranje_ProbaStudio` | RE | KS | `(vrsta, retkost)` samo Studio, dugme "Test trees" | Otvaranje |
 
 Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom commit-u.
 
@@ -408,6 +412,20 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   (kvadrat ±175), inače `Plac.naPlac`. Plac ne vraća na plac lik igrača čija je uloga Tragac/Cuvar (novi lik u rundi).
 - Veze: zove `Cuvar.postavi` na početku i `Cuvar.skini` na kraju; sluša `Skrivanje.Ispao`; svetlo je lično (na placu dan i dok traje runda).
 - Studio: `workspace.TD_Runda_Preskoci = true` (sledeća faza; sa 1 igračem pokreće rundu), `workspace.TD_Runda_Min = n`.
+
+### Skrivalica – Otvaranje jela **(22.12., čeka probu u Studiju)**
+- Fajlovi: server `ServerScriptService/TillDawn/Otvaranje/{Otvaranje.luau, Pokreni.server.luau}`, deljeno
+  `ReplicatedStorage/TillDawn/Otvaranje/{KonfigOtvaranja, OtvaranjeLogika}` i `ReplicatedStorage/TillDawn/Powerupi/KonfigPowerupa`,
+  klijent `StarterPlayerScripts/TillDawn/Otvaranje/{Otvaranje.client, RezervnaPredstava}`. Testovi: `python3 testovi/otvaranje.py <luau>`.
+- `Otvaranje.otvori(igrac, { jelaId, ... })`, signal `Otvaranje.Otvoreno(igrac, rezultat)`. Server izvuče nagradu i upiše je u profil
+  **pre** animacije. Ko dodaje jele igraču: samo `Inventar.dodajJelu` u `Profili.izmeni`, UI ih sam prikaže.
+- **Šanse, sreća po nivou i pity su samo u `KonfigOtvaranja`.** Prozor pokazuje iste brojke koje server koristi.
+  Pity ključevi u profilu: `Powerup_<vrsta>_Rare`, `Powerup_<vrsta>_<biom>_Legendary|Mythic`, `Skin_Legendary`, `Skin_Mythic`.
+- `KonfigPowerupa.POWERUPI` = spisak 24 powerupa (id, ime, opis, strana, biom, retkost, pasivni, upotrebe). Efekti nisu ovde.
+- Predstavu crta tema `OtvaranjeFX` (druga nit). Dok je nema ili ako pukne, radi `RezervnaPredstava` (prosta karta).
+- Objava: tek kad je karta viđena. Legendary/Mythic ovaj server, Secret svi serveri (MessagingService `TillDawn_RetkoOtvaranje`).
+- Player atributi `TD_ManjeTresenja`, `TD_PreskociAnimaciju` (Settings meni, čuva `PodesavanjaServer`).
+  `profil.tutorijal`: `Otvaranje_Prvo`, `Otvaranje_Vidjeno_<retkost>` (Legendary+ se preskače tek kad je jednom viđen).
 
 ### L Cuvar (skrivalica) – `ServerScriptService.TillDawn.Cuvar.Cuvar`
 - Fajlovi: server `ServerScriptService/TillDawn/Cuvar/{Cuvar.luau, Pokreni.server.luau}`, deljeno

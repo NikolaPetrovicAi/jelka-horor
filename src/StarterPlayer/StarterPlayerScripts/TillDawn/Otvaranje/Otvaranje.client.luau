@@ -1,0 +1,816 @@
+--!strict
+--[[
+	OTVARANJE  (LocalScript u StarterPlayerScripts.TillDawn.Otvaranje)
+
+	Van runde: dugme "Open trees (3)" u levoj koloni -> prozor sa jelama iz ranca (grupisane), šansama i
+	pity trakom -> "Open" ili "Open 3". Predstavu crta OtvaranjeFX (nit za animacije); ovde su izbor jele,
+	zahtev serveru, dugmad Open next / Done, pity ispod karte i objave drugih igrača.
+	Server izvlači nagradu; ovde se ništa ne odlučuje. Tekst je engleski.
+	Kad počne runda ili lik umre, predstava se odmah prekida (nagrada je već u profilu, stigne poruka).
+]]
+
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TextChatService = game:GetService("TextChatService")
+
+local TD = RS:WaitForChild("TillDawn")
+local Osnova = TD:WaitForChild("Osnova")
+local ProfilKlijent = require(Osnova:WaitForChild("ProfilKlijent"))
+local Remotes = require(Osnova:WaitForChild("Remotes"))
+local KonfigProfila = require(Osnova:WaitForChild("KonfigProfila"))
+local KO = require(TD:WaitForChild("Otvaranje"):WaitForChild("KonfigOtvaranja"))
+local L = require(TD:WaitForChild("Otvaranje"):WaitForChild("OtvaranjeLogika"))
+local KS = require(TD:WaitForChild("Skinovi"):WaitForChild("KonfigSkinova"))
+local RK = require(TD:WaitForChild("Runda"):WaitForChild("RundaKlijent"))
+local UIDogadjaji = require(TD:WaitForChild("UI"):WaitForChild("UIDogadjaji"))
+local Biomi = require(RS:WaitForChild("Biomi"))
+local TDK = script.Parent.Parent
+local Stil = require(TDK:WaitForChild("UI"):WaitForChild("Stil"))
+local Hud = require(TDK:WaitForChild("UI"):WaitForChild("Hud"))
+local Rezerva = require(script.Parent:WaitForChild("RezervnaPredstava"))
+
+local B = Stil.BOJE
+local LP = Players.LocalPlayer
+local PlayerGui = LP:WaitForChild("PlayerGui")
+local otvoriRemote = Remotes.funkcija("Otvaranje_Otvori")
+local vidjenoRemote = Remotes.dogadjaj("Otvaranje_Vidjeno")
+
+local CEKA_KARTU = 45 -- s; posle ovoga se predstava prekida (nešto je puklo)
+local KARTA_U_NIZU = 1.6 -- s; koliko karta stoji kad se otvaraju 3 zaredom
+
+local function imeBioma(b: string): string
+	return (Biomi.IMENA_EN :: any)[b] or b
+end
+
+local function bojaRetkosti(r: string): Color3
+	-- Secret je skoro crna: na tamnoj ploči treba svetla
+	return if r == "Secret" then Color3.fromRGB(205, 195, 230) else KS.BOJA_RETKOSTI[r] or B.tekst
+end
+
+------------------------------------------------------------------ predstava: OtvaranjeFX ili rezerva
+
+local fxModul: any = nil
+local function fx(): any
+	if fxModul then
+		return fxModul
+	end
+	local folder = TDK:FindFirstChild("OtvaranjeFX")
+	local modul = folder and folder:FindFirstChild("OtvaranjeFX")
+	if modul and modul:IsA("ModuleScript") then
+		local ok, m = pcall(require, modul)
+		if ok then
+			fxModul = m
+			return m
+		end
+		warn("[TillDawn] OtvaranjeFX se ne učitava: " .. tostring(m))
+	end
+	return Rezerva
+end
+
+local function pusti(podaci: any): any
+	local ok, p = pcall(fx().pusti, podaci)
+	if ok and p then
+		return p
+	end
+	warn("[TillDawn] OtvaranjeFX.pusti: " .. tostring(p))
+	return Rezerva.pusti(podaci)
+end
+
+------------------------------------------------------------------ ekran
+
+local gui = Stil.napravi("ScreenGui", {
+	Name = "TillDawn_Otvaranje",
+	DisplayOrder = 91,
+	IgnoreGuiInset = true,
+	ResetOnSpawn = false,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+}, PlayerGui) :: ScreenGui
+
+local SIRINA, VISINA = 560, 400
+local prozor = Stil.ploca({
+	Name = "Prozor",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.5),
+	Size = UDim2.fromOffset(SIRINA, VISINA),
+	BackgroundTransparency = 0.06,
+	Active = true,
+	Visible = false,
+}, gui)
+Stil.dodajSkalu(prozor, Vector2.new(SIRINA, VISINA))
+local naslov = Stil.tekst({
+	Position = UDim2.fromOffset(16, 8),
+	Size = UDim2.new(1, -80, 0, 34),
+	FontFace = Stil.FONT_NASLOV,
+	TextSize = 28,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	Text = "Your trees",
+}, prozor)
+local zatvoriDugme = Stil.dugme({
+	AnchorPoint = Vector2.new(1, 0),
+	Position = UDim2.new(1, -10, 0, 8),
+	Size = UDim2.fromOffset(40, 36),
+	Text = "X",
+}, prozor)
+
+local lista = Stil.napravi("ScrollingFrame", {
+	Position = UDim2.fromOffset(12, 52),
+	Size = UDim2.new(0, 262, 1, -64),
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ScrollBarThickness = 6,
+	AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	CanvasSize = UDim2.new(),
+	ScrollingDirection = Enum.ScrollingDirection.Y,
+}, prozor) :: ScrollingFrame
+Stil.napravi("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, lista)
+Stil.napravi("UIPadding", {
+	PaddingLeft = UDim.new(0, 3),
+	PaddingRight = UDim.new(0, 10),
+	PaddingTop = UDim.new(0, 3),
+	PaddingBottom = UDim.new(0, 3),
+}, lista)
+
+local desno = Stil.napravi("Frame", {
+	Position = UDim2.fromOffset(286, 52),
+	Size = UDim2.new(1, -300, 1, -64),
+	BackgroundTransparency = 1,
+}, prozor) :: Frame
+Stil.tekst({
+	Size = UDim2.new(1, 0, 0, 20),
+	FontFace = Stil.FONT_JAK,
+	TextSize = 16,
+	TextColor3 = B.tekstSlab,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	Text = "What can be inside",
+}, desno)
+local sanse = Stil.tekst({
+	Position = UDim2.fromOffset(0, 24),
+	Size = UDim2.new(1, 0, 0, 176),
+	RichText = true,
+	TextSize = 15,
+	LineHeight = 1.15,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	TextYAlignment = Enum.TextYAlignment.Top,
+	Text = "",
+}, desno)
+local pityTekst = Stil.tekst({
+	AnchorPoint = Vector2.new(0, 1),
+	Position = UDim2.new(0, 0, 1, -56),
+	Size = UDim2.new(1, 0, 0, 58),
+	RichText = true,
+	TextSize = 14,
+	TextColor3 = B.tekstSlab,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	TextYAlignment = Enum.TextYAlignment.Bottom,
+	Text = "",
+}, desno)
+local otvoriJednuDugme = Stil.dugme({
+	AnchorPoint = Vector2.new(0, 1),
+	Position = UDim2.fromScale(0, 1),
+	Size = UDim2.new(0.5, -4, 0, 48),
+	BackgroundColor3 = Color3.fromRGB(46, 92, 62),
+	Text = "Open",
+}, desno)
+local otvoriViseDugme = Stil.dugme({
+	AnchorPoint = Vector2.new(1, 1),
+	Position = UDim2.fromScale(1, 1),
+	Size = UDim2.new(0.5, -4, 0, 48),
+	Text = "Open 3",
+}, desno)
+
+-- ispod karte: pity + Open next / Done (donjih 18% ekrana je slobodno za ovo)
+local dno = Stil.napravi("Frame", {
+	Name = "Dno",
+	AnchorPoint = Vector2.new(0.5, 1),
+	Position = UDim2.new(0.5, 0, 1, -10),
+	Size = UDim2.fromOffset(380, 82),
+	BackgroundTransparency = 1,
+	Visible = false,
+}, gui) :: Frame
+Stil.dodajSkalu(dno, Vector2.new(380, 82))
+local dnoPity = Stil.tekst({
+	Size = UDim2.new(1, 0, 0, 20),
+	TextSize = 15,
+	TextStrokeTransparency = 0.5,
+	Text = "",
+}, dno)
+local traka = Stil.napravi("Frame", {
+	Position = UDim2.fromOffset(40, 22),
+	Size = UDim2.new(1, -80, 0, 6),
+	BackgroundColor3 = B.pozadina2,
+	BorderSizePixel = 0,
+}, dno) :: Frame
+Stil.uglovi(traka, UDim.new(1, 0))
+local trakaPuna = Stil.napravi("Frame", {
+	Size = UDim2.fromScale(0, 1),
+	BackgroundColor3 = B.fenjer,
+	BorderSizePixel = 0,
+}, traka) :: Frame
+Stil.uglovi(trakaPuna, UDim.new(1, 0))
+local sledecaDugme = Stil.dugme({
+	AnchorPoint = Vector2.new(0, 1),
+	Position = UDim2.fromScale(0, 1),
+	Size = UDim2.new(0.5, -5, 0, 46),
+	BackgroundColor3 = Color3.fromRGB(46, 92, 62),
+	Text = "Open next",
+}, dno)
+local gotovoDugme = Stil.dugme({
+	AnchorPoint = Vector2.new(1, 1),
+	Position = UDim2.fromScale(1, 1),
+	Size = UDim2.new(0.5, -5, 0, 46),
+	Text = "Done",
+}, dno)
+
+------------------------------------------------------------------ jele iz ranca, grupisane
+
+type Jela = { id: string, vrsta: string, biom: string, nivo: number }
+type Grupa = { kljuc: string, vrsta: string, biom: string, nivo: number, ids: { string } }
+
+local potrosene: { [string]: boolean } = {} -- otvorene, a novi pregled profila još nije stigao
+
+local function ranac(): { Jela }
+	local p = ProfilKlijent.pregled()
+	local izlaz: { Jela } = {}
+	if p then
+		for _, j in p.ranac do
+			if not potrosene[j.id] then
+				table.insert(izlaz, j)
+			end
+		end
+	end
+	return izlaz
+end
+
+local function kljucGrupe(j: Jela): string
+	return j.vrsta .. "|" .. j.biom .. "|" .. j.nivo
+end
+
+local function grupe(): { Grupa }
+	local poKljucu: { [string]: Grupa } = {}
+	local izlaz: { Grupa } = {}
+	for _, j in ranac() do
+		local k = kljucGrupe(j)
+		local g = poKljucu[k]
+		if not g then
+			g = { kljuc = k, vrsta = j.vrsta, biom = j.biom, nivo = j.nivo, ids = {} }
+			poKljucu[k] = g
+			table.insert(izlaz, g)
+		end
+		table.insert(g.ids, j.id)
+	end
+	table.sort(izlaz, function(a: Grupa, b: Grupa): boolean
+		if a.nivo ~= b.nivo then
+			return a.nivo > b.nivo
+		end
+		return a.kljuc < b.kljuc
+	end)
+	return izlaz
+end
+
+local izabrana: string? = nil
+local levoDugme: TextButton? = nil
+local u_toku = false
+
+local function pityRed(s: L.StanjePity): string
+	return ("%s or better in %d %s"):format(s.retkost, s.preostalo, if s.preostalo == 1 then "open" else "opens")
+end
+
+local function boja(c: Color3, t: string): string
+	return ('<font color="#%s">%s</font>'):format(c:ToHex(), t)
+end
+
+local function osvezi()
+	local broj = #ranac()
+	if levoDugme then
+		levoDugme.Visible = broj > 0 and not RK.uRundi()
+		levoDugme.Text = ("Open trees (%d)"):format(broj)
+	end
+	if not prozor.Visible then
+		return
+	end
+	local sve = grupe()
+	local nadjena: Grupa? = nil
+	for _, g in sve do
+		if g.kljuc == izabrana then
+			nadjena = g
+		end
+	end
+	local g = nadjena or sve[1]
+	izabrana = if g then g.kljuc else nil
+
+	for _, d in lista:GetChildren() do
+		if d:IsA("GuiButton") then
+			d:Destroy()
+		end
+	end
+	for i, x in sve do
+		local d = Stil.dugme({
+			LayoutOrder = i,
+			Size = UDim2.new(1, 0, 0, 58),
+			Text = "",
+			BackgroundTransparency = if x == g then 0 else 0.4,
+		}, lista)
+		local ivica = d:FindFirstChildOfClass("UIStroke") :: UIStroke
+		if x == g then
+			ivica.Color = KO.BOJA_JELE[x.vrsta] or B.ivica
+			ivica.Thickness = 2.5
+		end
+		Stil.tekst({
+			Position = UDim2.fromOffset(12, 6),
+			Size = UDim2.new(1, -60, 0, 24),
+			FontFace = Stil.FONT_JAK,
+			TextSize = 18,
+			TextColor3 = KO.BOJA_JELE[x.vrsta] or B.tekst,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			Text = ("%s  Lv %d"):format(KO.IME_JELE[x.vrsta] or x.vrsta, x.nivo),
+		}, d)
+		Stil.tekst({
+			Position = UDim2.fromOffset(12, 30),
+			Size = UDim2.new(1, -60, 0, 20),
+			TextSize = 14,
+			TextColor3 = B.tekstSlab,
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextWrapped = false,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			Text = imeBioma(x.biom),
+		}, d)
+		Stil.tekst({
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -10, 0.5, 0),
+			Size = UDim2.fromOffset(44, 28),
+			FontFace = Stil.FONT_JAK,
+			TextSize = 18,
+			TextXAlignment = Enum.TextXAlignment.Right,
+			Text = "x" .. #x.ids,
+		}, d)
+		d.Activated:Connect(function()
+			izabrana = x.kljuc
+			osvezi()
+		end)
+	end
+
+	naslov.Text = ("Your trees  %d/%d"):format(broj, KonfigProfila.RANAC_MAX)
+	otvoriJednuDugme.Visible = g ~= nil
+	otvoriViseDugme.Visible = broj >= 2
+	otvoriViseDugme.Text = ("Open %d"):format(math.min(broj, KO.NAJVISE_ODJEDNOM))
+	if not g then
+		sanse.Text = "No trees yet. Bring some back from the woods."
+		pityTekst.Text = ""
+		return
+	end
+	local linije = {}
+	for _, i in L.ishodi(g.vrsta, g.biom, g.nivo) do
+		table.insert(linije, boja(bojaRetkosti(i.retkost), i.ime) .. "  " .. L.procenat(i.sansa))
+	end
+	sanse.Text = table.concat(linije, "\n")
+	local p = ProfilKlijent.pregled()
+	local pity = {}
+	for _, s in L.stanjePity(if p then p.pity else {}, g.vrsta, g.biom) do
+		table.insert(pity, pityRed(s))
+	end
+	pityTekst.Text = table.concat(pity, "\n")
+end
+
+local function prikaziProzor(da: boolean)
+	if da and (u_toku or RK.uRundi()) then
+		return
+	end
+	if prozor.Visible == da then
+		return
+	end
+	prozor.Visible = da
+	UIDogadjaji.OtvorenProzor:Fire(if da then "Otvaranje" else nil)
+	osvezi()
+end
+
+------------------------------------------------------------------ dok predstava traje: HUD sakriven, lik stoji
+
+local SAKRIJ = { "TillDawn_UI", "TillDawn_Dugmad", "MeniPodesavanja", "Kretanje_Tuning", "PregledSkinova", "BiracHoda" }
+local sakriveni: { ScreenGui } = {}
+local kontrole: any = nil
+
+local function zamrzni(da: boolean)
+	if da then
+		for _, ime in SAKRIJ do
+			local g = PlayerGui:FindFirstChild(ime)
+			if g and g:IsA("ScreenGui") and g.Enabled then
+				g.Enabled = false
+				table.insert(sakriveni, g)
+			end
+		end
+		if not kontrole then
+			local ok, k = pcall(function()
+				local pm = LP:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 5)
+				return (require(pm :: any) :: any):GetControls()
+			end)
+			kontrole = if ok then k else nil
+		end
+		if kontrole then
+			kontrole:Disable()
+		end
+	else
+		for _, g in sakriveni do
+			g.Enabled = true
+		end
+		table.clear(sakriveni)
+		if kontrole then
+			kontrole:Enable()
+		end
+	end
+end
+
+------------------------------------------------------------------ tok otvaranja
+
+local trenutna: any = nil -- predstava koja traje
+local tok = 0 -- broj toka; prekid ga poveća, pa stari tok sam stane
+local neprikazane: { [string]: L.Rezultat } = {}
+
+local RAZLOZI = {
+	Zahtev = "That tree could not be opened.",
+	Runda = "You can't open trees during a round.",
+	NemaJele = "That tree is no longer in your backpack.",
+	Pun = "You can't carry any more of that powerup. Use some first.",
+} :: { [string]: string }
+
+local function poruka(tekst: string, vrsta: string)
+	UIDogadjaji.Poruka:Fire(tekst, vrsta, 5)
+end
+
+-- nagrade koje je server dao, a karta nije stigla da se pokaže
+local function javiNeprikazane()
+	for _, r in neprikazane do
+		poruka(("You got %s (%s)."):format(r.ime, r.retkost), "Nagrada")
+	end
+	table.clear(neprikazane)
+end
+
+local function kraj()
+	tok += 1
+	u_toku = false
+	trenutna = nil
+	dno.Visible = false
+	zamrzni(false)
+	javiNeprikazane()
+	osvezi()
+end
+
+local function prekini()
+	prikaziProzor(false)
+	if not u_toku then
+		return
+	end
+	local p = trenutna
+	if p then
+		pcall(p.otkazi, p)
+	end
+	kraj()
+end
+
+-- čeka signal, ali ne duže od max sekundi; false = isteklo ili je tok prekinut
+local function sacekaj(signal: any, max: number, moj: number, uradi: () -> ()): boolean
+	local stiglo = false
+	local veza = signal:Connect(function()
+		stiglo = true
+	end)
+	uradi()
+	local rok = os.clock() + max
+	while not stiglo and os.clock() < rok and tok == moj do
+		task.wait()
+	end
+	veza:Disconnect()
+	return stiglo and tok == moj
+end
+
+local function nagrada(r: L.Rezultat): any
+	local p = ProfilKlijent.pregled()
+	return {
+		tip = r.tip,
+		id = r.id,
+		retkost = r.retkost,
+		ime = r.ime,
+		opis = r.opis,
+		nov = r.nov,
+		slot = r.slot,
+		smePreskok = p ~= nil and L.smePreskok(p.tutorijal, r.retkost),
+	}
+end
+
+local function prikaziDno(r: L.Rezultat)
+	local s = r.pity[1]
+	dnoPity.Visible = s ~= nil
+	traka.Visible = s ~= nil
+	if s then
+		dnoPity.Text = if r.pityPogodak then "Lucky streak paid off! " .. pityRed(s) else pityRed(s)
+		trakaPuna.BackgroundColor3 = bojaRetkosti(s.retkost)
+		trakaPuna.Size = UDim2.fromScale(math.clamp((s.prag - s.preostalo) / s.prag, 0, 1), 1)
+	end
+	sledecaDugme.Visible = #ranac() > 0
+	gotovoDugme.Position = UDim2.fromScale(if sledecaDugme.Visible then 1 else 0.75, 1)
+	dno.Visible = true
+end
+
+-- Šalje zahtev i pamti nagrade. nil = odbijeno (poruka je već prikazana ako je tok još živ).
+local function trazi(ids: { string }, moj: number): { L.Rezultat }?
+	local ok, odgovor = pcall(function()
+		return otvoriRemote:InvokeServer(ids)
+	end)
+	local o = if ok then odgovor :: L.Odgovor? else nil
+	if o and o.ok then
+		for _, r in o.rezultati do
+			potrosene[r.jelaId] = true
+			neprikazane[r.jelaId] = r
+		end
+		if tok ~= moj then
+			javiNeprikazane() -- prekinuto dok je zahtev putovao
+			osvezi()
+			return nil
+		end
+		return o.rezultati
+	end
+	if tok == moj then
+		poruka(RAZLOZI[(o and o.razlog) or ""] or "Something went wrong. Please try again.", "Upozorenje")
+	end
+	return nil
+end
+
+local function kartaVidjena(r: L.Rezultat)
+	neprikazane[r.jelaId] = nil
+	vidjenoRemote:FireServer(r.jelaId)
+end
+
+local function otvori(jele: { Jela })
+	if #jele == 0 or RK.uRundi() then
+		return
+	end
+	prikaziProzor(false)
+	dno.Visible = false
+	tok += 1
+	local moj = tok
+	if not u_toku then
+		u_toku = true
+		zamrzni(true)
+	end
+	if #jele == 1 then
+		-- predstava kreće odmah, server odgovara dok igrač tapka
+		local j = jele[1]
+		local p = pusti({ jela = { vrsta = j.vrsta, biom = j.biom, nivo = j.nivo } })
+		trenutna = p
+		local r: L.Rezultat? = nil
+		local odbijeno = false
+		local vidi = sacekaj(p.Karta, CEKA_KARTU, moj, function()
+			task.spawn(function()
+				local rez = trazi({ j.id }, moj)
+				if rez and tok == moj then
+					r = rez[1]
+					p:postaviNagradu(nagrada(rez[1]))
+				elseif tok == moj then
+					odbijeno = true
+					prekini()
+				end
+			end)
+		end)
+		if odbijeno or tok ~= moj then
+			return
+		end
+		if not vidi or not r then
+			prekini()
+			return
+		end
+		kartaVidjena(r)
+		prikaziDno(r)
+		return
+	end
+
+	-- više jela: prvo rezultati (već poređani, najređa poslednja), pa jedna predstava za drugom
+	local ids = {}
+	for _, j in jele do
+		table.insert(ids, j.id)
+	end
+	local rezultati = trazi(ids, moj)
+	if tok ~= moj then
+		return
+	end
+	if not rezultati then
+		kraj()
+		return
+	end
+	for i, r in rezultati do
+		local zadnja = i == #rezultati
+		local p = pusti({ jela = r.jela, brzo = not zadnja })
+		trenutna = p
+		local vidi = sacekaj(p.Karta, CEKA_KARTU, moj, function()
+			p:postaviNagradu(nagrada(r))
+		end)
+		if tok ~= moj then
+			return
+		end
+		if not vidi then
+			prekini()
+			return
+		end
+		kartaVidjena(r)
+		if zadnja then
+			prikaziDno(r)
+		else
+			task.wait(KARTA_U_NIZU)
+			if tok ~= moj then
+				return
+			end
+		end
+	end
+end
+
+local function zavrsi()
+	local p = trenutna
+	if not u_toku or not p then
+		return
+	end
+	dno.Visible = false
+	trenutna = nil
+	local moj = tok
+	sacekaj(p.Kraj, 5, moj, function()
+		p:zatvori()
+	end)
+	if tok == moj then
+		kraj()
+	end
+end
+
+------------------------------------------------------------------ dugmad
+
+zatvoriDugme.Activated:Connect(function()
+	prikaziProzor(false)
+end)
+otvoriJednuDugme.Activated:Connect(function()
+	for _, j in ranac() do
+		if kljucGrupe(j) == izabrana then
+			otvori({ j })
+			return
+		end
+	end
+end)
+otvoriViseDugme.Activated:Connect(function()
+	-- poslednje dobijene (iz upravo završene runde)
+	local sve = ranac()
+	local jele = {}
+	for i = #sve, math.max(1, #sve - KO.NAJVISE_ODJEDNOM + 1), -1 do
+		table.insert(jele, sve[i])
+	end
+	otvori(jele)
+end)
+sledecaDugme.Activated:Connect(function()
+	if not dno.Visible then
+		return
+	end
+	local sve = ranac()
+	local sledeca = sve[#sve]
+	for _, j in sve do
+		if kljucGrupe(j) == izabrana then
+			sledeca = j
+			break
+		end
+	end
+	if sledeca then
+		-- novu predstavu FX pušta preko stare, bez skoka kamere; rezerva se mora zatvoriti
+		local stara = trenutna
+		if stara and fx() == Rezerva then
+			stara:zatvori()
+		end
+		otvori({ sledeca })
+	else
+		zavrsi()
+	end
+end)
+gotovoDugme.Activated:Connect(zavrsi)
+
+task.spawn(function()
+	while not Hud.levo do
+		task.wait(0.2)
+	end
+	local d = Stil.dugme({
+		Name = "OtvaranjeDugme",
+		LayoutOrder = 3,
+		Size = UDim2.fromOffset(150, 40),
+		BackgroundColor3 = Color3.fromRGB(46, 92, 62),
+		Text = "Open trees",
+		TextSize = 17,
+		Visible = false,
+	}, Hud.levo)
+	d.Activated:Connect(function()
+		prikaziProzor(not prozor.Visible)
+	end)
+	levoDugme = d
+	osvezi()
+end)
+
+UIDogadjaji.OtvorenProzor:Connect(function(ime: any)
+	if ime ~= nil and ime ~= "Otvaranje" and prozor.Visible then
+		prozor.Visible = false
+	end
+end)
+
+ProfilKlijent.Promenjen:Connect(function(p: any)
+	-- jele koje više nisu u rancu ne moramo da pamtimo
+	local ima: { [string]: boolean } = {}
+	for _, j in p.ranac do
+		ima[j.id] = true
+	end
+	for id in potrosene do
+		if not ima[id] then
+			potrosene[id] = nil
+		end
+	end
+	osvezi()
+end)
+
+LP:GetAttributeChangedSignal("TD_Uloga"):Connect(function()
+	if RK.uRundi() then
+		prekini()
+	end
+	osvezi()
+end)
+LP.CharacterAdded:Connect(prekini)
+
+------------------------------------------------------------------ objave (Legendary i ređe)
+
+local function uCetu(tekst: string, r: string)
+	local kanali = TextChatService:FindFirstChild("TextChannels")
+	local kanal = kanali and (kanali:FindFirstChild("RBXSystem") or kanali:FindFirstChild("RBXGeneral"))
+	if kanal and kanal:IsA("TextChannel") then
+		local cist = string.gsub(string.gsub(string.gsub(tekst, "&", "&amp;"), "<", "&lt;"), ">", "&gt;")
+		kanal:DisplaySystemMessage(boja(bojaRetkosti(r), cist))
+	end
+end
+
+Remotes.dogadjaj("Otvaranje_Objava").OnClientEvent:Connect(function(o: any)
+	if type(o) ~= "table" or type(o.igrac) ~= "string" or type(o.ime) ~= "string" or not KO.RANG[o.retkost] then
+		return
+	end
+	local tekst = if o.drugiServer
+		then ("%s opened a %s on another server: %s!"):format(o.igrac, string.upper(o.retkost), o.ime)
+		else ("%s opened a %s: %s!"):format(o.igrac, string.upper(o.retkost), o.ime)
+	uCetu(tekst, o.retkost)
+	-- ko je u rundi vidi samo red u četu: poruka i stub bi mu smetali u šumi
+	if RK.uRundi() then
+		return
+	end
+	if o.userId ~= LP.UserId then
+		poruka(tekst, "Server")
+	end
+	local placevi = workspace:FindFirstChild("TillDawn_Placevi")
+	local plac = if type(o.plac) == "number" and placevi then placevi:FindFirstChild("Plac_" .. o.plac) else nil
+	if plac and plac:IsA("Model") then
+		local ok, greska = pcall(fx().stub, plac:GetPivot().Position, o.retkost)
+		if not ok then
+			warn("[TillDawn] OtvaranjeFX.stub: " .. tostring(greska))
+		end
+	end
+end)
+
+------------------------------------------------------------------ samo Studio: dugme "Test trees"
+
+if RunService:IsStudio() then
+	local probaRemote = Remotes.dogadjaj("Otvaranje_ProbaStudio")
+	local vrste = KonfigProfila.VRSTE_JELA
+	local v = 1
+	local d = Stil.dugme({
+		Name = "Proba",
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 170, 1, -12),
+		Size = UDim2.fromOffset(110, 30),
+		TextSize = 14,
+		Text = "Test trees",
+	}, gui)
+	local panel = Stil.ploca({
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 170, 1, -48),
+		Size = UDim2.fromOffset(150, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Visible = false,
+	}, gui)
+	Stil.napravi("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, panel)
+	local function red(i: number, tekst: string, b: Color3, fn: (TextButton) -> ())
+		local x = Stil.dugme({ LayoutOrder = i, Size = UDim2.new(1, 0, 0, 28), TextSize = 14, TextColor3 = b, Text = tekst }, panel)
+		x.Activated:Connect(function()
+			fn(x)
+		end)
+	end
+	red(0, "Type: " .. KO.IME_JELE[vrste[v]], B.tekst, function(x)
+		v = v % #vrste + 1
+		x.Text = "Type: " .. KO.IME_JELE[vrste[v]]
+	end)
+	red(1, "+3 random trees", B.tekst, function()
+		probaRemote:FireServer(vrste[v], "Bilo")
+	end)
+	for i, r in KO.RETKOSTI do
+		red(i + 1, "+1 sure " .. r, bojaRetkosti(r), function()
+			probaRemote:FireServer(vrste[v], r)
+		end)
+	end
+	d.Activated:Connect(function()
+		panel.Visible = not panel.Visible
+	end)
+end
+
+osvezi()

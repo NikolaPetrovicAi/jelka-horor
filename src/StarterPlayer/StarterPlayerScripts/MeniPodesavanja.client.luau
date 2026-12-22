@@ -2,8 +2,9 @@
 	MENI PODEŠAVANJA  (LocalScript "MeniPodesavanja" u StarterPlayer.StarterPlayerScripts)
 
 	Za sve igrače (tekst na engleskom):
-	  - dugme "Settings" gore desno -> View Bobbing 0–100% (podrazumevano 70%) i Camera Effects On/Off
-	  - izbor se upisuje u atribute LocalPlayer-a (ViewBobbing, CameraEffects) i šalje serveru da ga sačuva
+	  - dugme "Settings" gore desno -> View Bobbing 0–100% (podrazumevano 70%), Camera Effects,
+	    Reduce Screen Shake i Skip Animation On/Off (poslednja dva za otvaranje jela)
+	  - izbor se upisuje u atribute LocalPlayer-a (ViewBobbing, CameraEffects, TD_ManjeTresenja, TD_PreskociAnimaciju) i šalje serveru da ga sačuva
 
 	PRIVREMENO (samo u Studiju ili za vlasnika igre): panel "Tuning" sa klizačima za fino podešavanje
 	ljuljanja uživo (menja tabelu Podesavanja u memoriji). Dugme "Print values" ispiše vrednosti u
@@ -40,7 +41,8 @@ local function posalji()
 		naCekanju = false
 		poslednjeSlanje = os.clock()
 		if sacuvaj then
-			sacuvaj:FireServer(LP:GetAttribute("ViewBobbing"), LP:GetAttribute("CameraEffects"))
+			sacuvaj:FireServer(LP:GetAttribute("ViewBobbing"), LP:GetAttribute("CameraEffects"),
+				LP:GetAttribute("TD_ManjeTresenja") == true, LP:GetAttribute("TD_PreskociAnimaciju") == true)
 		end
 	end)
 end
@@ -173,7 +175,7 @@ otvori.Size = UDim2.new(0, 110, 0, 40)
 local panel = napravi("Frame", {
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.new(0.5, 0, 0.5, 0),
-	Size = UDim2.new(0, 360, 0, 250),
+	Size = UDim2.new(0, 360, 0, 350),
 	BackgroundColor3 = BOJA_POZ,
 	BackgroundTransparency = 0.08,
 	Visible = false,
@@ -197,22 +199,35 @@ local vbRed = klizac(panel, "View Bobbing", 0, 100, LP:GetAttribute("ViewBobbing
 end)
 vbRed.LayoutOrder = 2
 
-local ceRed = napravi("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 40), LayoutOrder = 3 }, panel)
-local ceLbl = tekst(ceRed, "Camera Effects", 15)
-ceLbl.Size = UDim2.new(0.6, 0, 1, 0)
-local ceDugme = dugme(ceRed, "")
-ceDugme.AnchorPoint = Vector2.new(1, 0.5)
-ceDugme.Position = UDim2.new(1, 0, 0.5, 0)
-ceDugme.Size = UDim2.new(0, 90, 0, 36)
-local function prikaziCe()
-	ceDugme.Text = LP:GetAttribute("CameraEffects") == false and "Off" or "On"
+-- red "naziv + On/Off"; vrednost živi u atributu igrača
+local function prekidac(naziv, atribut, podrazumevano, red)
+	local r = napravi("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 40), LayoutOrder = red }, panel)
+	local lbl = tekst(r, naziv, 15)
+	lbl.Size = UDim2.new(0.7, 0, 1, 0)
+	local d = dugme(r, "")
+	d.AnchorPoint = Vector2.new(1, 0.5)
+	d.Position = UDim2.new(1, 0, 0.5, 0)
+	d.Size = UDim2.new(0, 90, 0, 36)
+	local function ukljuceno()
+		local v = LP:GetAttribute(atribut)
+		if v == nil then
+			return podrazumevano
+		end
+		return v == true
+	end
+	local function prikazi()
+		d.Text = ukljuceno() and "On" or "Off"
+	end
+	prikazi()
+	LP:GetAttributeChangedSignal(atribut):Connect(prikazi)
+	d.Activated:Connect(function()
+		LP:SetAttribute(atribut, not ukljuceno())
+		posalji()
+	end)
 end
-prikaziCe()
-ceDugme.Activated:Connect(function()
-	LP:SetAttribute("CameraEffects", LP:GetAttribute("CameraEffects") == false)
-	prikaziCe()
-	posalji()
-end)
+prekidac("Camera Effects", "CameraEffects", true, 3)
+prekidac("Reduce Screen Shake", "TD_ManjeTresenja", false, 5)
+prekidac("Skip Animation (tree opening)", "TD_PreskociAnimaciju", false, 6)
 
 local opis = tekst(panel, "Run field of view and landing shake.", 13)
 opis.Size = UDim2.new(1, 0, 0, 16)
@@ -221,7 +236,7 @@ opis.LayoutOrder = 4
 
 local zatvori = dugme(panel, "Close")
 zatvori.Size = UDim2.new(1, 0, 0, 40)
-zatvori.LayoutOrder = 5
+zatvori.LayoutOrder = 7
 
 otvori.Activated:Connect(function()
 	panel.Visible = not panel.Visible
@@ -231,7 +246,6 @@ zatvori.Activated:Connect(function()
 end)
 
 -- server je učitao sačuvano: osveži prikaz klizača
-LP:GetAttributeChangedSignal("CameraEffects"):Connect(prikaziCe)
 LP:GetAttributeChangedSignal("ViewBobbing"):Connect(function()
 	local v = LP:GetAttribute("ViewBobbing")
 	if typeof(v) == "number" and not panel.Visible and vbRed.Parent then

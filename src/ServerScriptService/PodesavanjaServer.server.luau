@@ -2,7 +2,7 @@
 	PODEŠAVANJA SERVER  (Script "PodesavanjaServer" u ServerScriptService)
 
 	Pravi ReplicatedStorage.Kretanje.SacuvajPodesavanja (RemoteEvent), učitava igračev izbor
-	(View Bobbing, Camera Effects) iz DataStore-a i postavlja ga kao atribute igrača, i čuva promene.
+	(View Bobbing, Camera Effects, Reduce Screen Shake, Skip Animation) iz DataStore-a i postavlja ga kao atribute igrača, i čuva promene.
 	Kad igra dobije pravi sistem podataka igrača, ovo se preseli tamo.
 
 	U Studiju DataStore radi samo ako je uključeno Game Settings > Security > Enable Studio Access
@@ -38,7 +38,8 @@ local function sacuvajSada(p)
 		return
 	end
 	prljavo[p] = nil
-	local podaci = { vb = p:GetAttribute("ViewBobbing"), ce = p:GetAttribute("CameraEffects") }
+	local podaci = { vb = p:GetAttribute("ViewBobbing"), ce = p:GetAttribute("CameraEffects"),
+		mt = p:GetAttribute("TD_ManjeTresenja"), pa = p:GetAttribute("TD_PreskociAnimaciju") }
 	for pokusaj = 1, 3 do
 		local uspeh = pcall(function()
 			store:SetAsync(kljuc(p), podaci, { p.UserId })
@@ -64,10 +65,16 @@ Players.PlayerAdded:Connect(function(p)
 		if type(podaci.ce) == "boolean" then
 			p:SetAttribute("CameraEffects", podaci.ce)
 		end
+		if type(podaci.mt) == "boolean" then
+			p:SetAttribute("TD_ManjeTresenja", podaci.mt)
+		end
+		if type(podaci.pa) == "boolean" then
+			p:SetAttribute("TD_PreskociAnimaciju", podaci.pa)
+		end
 	end
 end)
 
-dogadjaj.OnServerEvent:Connect(function(p, vb, ce)
+dogadjaj.OnServerEvent:Connect(function(p, vb, ce, mt, pa)
 	-- provera: tipovi i opseg, najviše jedna promena u sekundi
 	if type(vb) ~= "number" or vb ~= vb or type(ce) ~= "boolean" then
 		return
@@ -79,6 +86,8 @@ dogadjaj.OnServerEvent:Connect(function(p, vb, ce)
 	zadnje[p] = sad
 	p:SetAttribute("ViewBobbing", math.clamp(math.floor(vb + 0.5), 0, 100))
 	p:SetAttribute("CameraEffects", ce)
+	p:SetAttribute("TD_ManjeTresenja", mt == true)
+	p:SetAttribute("TD_PreskociAnimaciju", pa == true)
 	prljavo[p] = true
 end)
 
