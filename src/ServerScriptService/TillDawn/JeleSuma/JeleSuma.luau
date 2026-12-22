@@ -242,6 +242,23 @@ local function usidri(m: Model)
 	end
 end
 
+-- Roblox crta najviše 255 Highlight-a po igraču i broji i ugašene, a jela ima preko 250. Zato jela u šumi
+-- NEMA Highlight, nego samo opis obrisa u atributima; klijent (JeleSumaKlijent) ga pravi za najbliže.
+local function obrisUAtribute(m: Model)
+	for _, d in m:GetDescendants() do
+		if d:IsA("Highlight") then
+			if d.Name == "Obris" then
+				m:SetAttribute("TD_ObrisBoja", d.OutlineColor)
+				m:SetAttribute("TD_ObrisProvidnost", d.OutlineTransparency)
+				m:SetAttribute("TD_ObrisIspuna", d.FillColor)
+				m:SetAttribute("TD_ObrisIspunaProvidnost", d.FillTransparency)
+				m:SetAttribute("TD_ObrisKrozSve", d.DepthMode == Enum.HighlightDepthMode.AlwaysOnTop)
+			end
+			d:Destroy()
+		end
+	end
+end
+
 local function napraviModel(vrstaId: string): Model
 	local td = ServerStorage:FindFirstChild("TillDawn")
 	local jele = td and td:FindFirstChild("Jele")
@@ -255,6 +272,7 @@ local function napraviModel(vrstaId: string): Model
 	m.Name = "Jela_" .. vrstaId
 	m.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	usidri(m)
+	obrisUAtribute(m)
 	return m
 end
 

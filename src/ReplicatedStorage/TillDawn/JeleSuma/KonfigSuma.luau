@@ -84,8 +84,8 @@ K.LEBDI = table.freeze({ Ukleta = 1.2 }) :: { [string]: number }
 -- model sa atributom Lebdi = true (T2), a nije u LEBDI
 K.LEBDI_PODRAZUMEVANO = 1.2
 
--- Obris u boji retkosti: Highlight "Obris" u modelu (T2, u šablonu ugašen). Roblox crta najviše 31
--- Highlight-a odjednom, pa klijent pali samo najbližih MAX_OBRISA (ostatak ostaje za druge teme).
+-- Obris u boji retkosti (iz Highlight-a "Obris" u T2 modelu). Roblox crta najviše 255 Highlight-a i broji
+-- i ugašene, pa ga klijent pravi samo za najbližih MAX_OBRISA (ostatak ostaje za druge teme).
 -- Obris se vidi i danju (izviđanje), i kad jela spava.
 K.MAX_OBRISA = 28
 K.OBRIS_DALJINA = 220

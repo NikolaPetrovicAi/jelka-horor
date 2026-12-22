@@ -5,8 +5,9 @@
 	Samo izgled i zvuk jela u šumi (server odlučuje o svemu ostalom):
 	  - SJAJ: čestice u boji retkosti iz dela "_Iglice" (ili "_Sjaj"); PointLight-ovi modela (T2) gore
 	    samo blizu (ako ih nema, a retkost.svetlo, napravi ga). Samo MAX_SJAJA najbližih, do SJAJ_DALJINA (telefon).
-	  - OBRIS: Highlight "Obris" iz modela (T2, u šablonu ugašen) se pali na MAX_OBRISA najbližih
-	    (Roblox crta najviše 31 Highlight odjednom), do OBRIS_DALJINA, i danju.
+	  - OBRIS: Highlight se PRAVI na MAX_OBRISA najbližih jela (do OBRIS_DALJINA, i danju) i uništi kad jela
+	    više nije među njima: Roblox broji i ugašene (najviše 255). Boje su u atributima TD_Obris* (server ih
+	    prepiše iz Highlight-a "Obris" iz T2 modela). Dok sam čuvar, obrisa jela nema (ne vidi ih).
 	  - ŠAPAT: 3D zvuk iz jele, samo MAX_SAPATA najbližih, domet i glasnoća po retkosti.
 	    Zvuci: SoundService.TillDawn_Sapat (folder sa Sound-ovima; atribut "Regije" = "od-do;od-do").
 	    Bez tog foldera nema šapata (ostalo radi).
@@ -21,6 +22,7 @@ local KonfigJela = require(TD:WaitForChild("Osnova"):WaitForChild("KonfigJela"))
 local K = require(TD:WaitForChild("JeleSuma"):WaitForChild("KonfigSuma"))
 
 local folder = workspace:WaitForChild("TillDawn_Jele")
+local igrac = game:GetService("Players").LocalPlayer
 
 type Info = {
 	model: Model,
@@ -30,6 +32,7 @@ type Info = {
 	sidro: BasePart?,
 	cesticeSidro: BasePart?,
 	svetla: { PointLight },
+	imaObris: boolean,
 	obris: Highlight?,
 	sjajDelovi: { BasePart },
 	efekti: { Instance }?,
@@ -205,6 +208,33 @@ local function utisaj(info: Info)
 	end
 end
 
+------------------------------------------------------------------ obris
+local function skiniObris(info: Info)
+	if info.obris then
+		info.obris:Destroy()
+		info.obris = nil
+	end
+end
+
+local function napraviObris(info: Info)
+	if info.obris then
+		return
+	end
+	local m = info.model
+	local h = Instance.new("Highlight")
+	h.Name = "TD_ObrisJele"
+	h.OutlineColor = m:GetAttribute("TD_ObrisBoja") :: Color3
+	h.OutlineTransparency = m:GetAttribute("TD_ObrisProvidnost") :: number
+	h.FillColor = m:GetAttribute("TD_ObrisIspuna") :: Color3
+	h.FillTransparency = m:GetAttribute("TD_ObrisIspunaProvidnost") :: number
+	h.DepthMode = if m:GetAttribute("TD_ObrisKrozSve") == true
+		then Enum.HighlightDepthMode.AlwaysOnTop
+		else Enum.HighlightDepthMode.Occluded
+	h.Adornee = m
+	h.Parent = igrac:WaitForChild("PlayerGui")
+	info.obris = h
+end
+
 ------------------------------------------------------------------ jele
 local function ukloni(m: Model)
 	local info = jele[m]
@@ -217,9 +247,7 @@ local function ukloni(m: Model)
 	end
 	skiniEfekte(info)
 	utisaj(info)
-	if info.obris then
-		info.obris.Enabled = false
-	end
+	skiniObris(info)
 end
 
 local function dodaj(m: Instance)
@@ -248,12 +276,6 @@ local function dodaj(m: Instance)
 		end
 	end
 	local ig = m:FindFirstChild("_Iglice", true)
-	local obris = m:FindFirstChild("Obris")
-	local hl: Highlight? = nil
-	if obris and obris:IsA("Highlight") then
-		obris.Enabled = false
-		hl = obris
-	end
 	local info: Info = {
 		model = m,
 		nivo = r.nivo,
@@ -262,7 +284,8 @@ local function dodaj(m: Instance)
 		sidro = sidro,
 		cesticeSidro = if ig and ig:IsA("BasePart") then ig else nil,
 		svetla = svetla,
-		obris = hl,
+		imaObris = typeof(m:GetAttribute("TD_ObrisBoja")) == "Color3",
+		obris = nil,
 		sjajDelovi = sjajDelovi,
 		efekti = nil,
 		zvuk = nil,
@@ -309,6 +332,8 @@ while true do
 	local sada = os.clock()
 	table.clear(blizu)
 	table.clear(obrisi)
+	local lik = igrac.Character
+	local samCuvar = lik ~= nil and lik:GetAttribute("TD_Listener") == true
 	for m, info in jele do
 		if m.Parent == nil then
 			ukloni(m)
@@ -317,15 +342,16 @@ while true do
 		local sidro = info.sidro
 		if not sidro or not sidro.Parent then
 			skiniEfekte(info)
+			skiniObris(info)
 			utisaj(info)
 			continue
 		end
 		local d = (sidro.Position - oko).Magnitude
-		if info.obris then
-			if d <= K.OBRIS_DALJINA then
+		if info.imaObris then
+			if d <= K.OBRIS_DALJINA and not samCuvar then
 				table.insert(obrisi, { info = info, d = d })
 			else
-				info.obris.Enabled = false
+				skiniObris(info)
 			end
 		end
 		if d <= K.SJAJ_DALJINA and budna(m) then
@@ -338,11 +364,15 @@ while true do
 	table.sort(blizu, poDaljini)
 	table.sort(obrisi, poDaljini)
 	for i, b in obrisi do
-		local hl = b.info.obris :: Highlight
-		local treba = i <= K.MAX_OBRISA
-		if hl.Enabled ~= treba then
-			hl.Enabled = treba
+		if i > K.MAX_OBRISA then
+			skiniObris(b.info)
 		end
+	end
+	for i, b in obrisi do
+		if i > K.MAX_OBRISA then
+			break
+		end
+		napraviObris(b.info)
 	end
 	local sapuce = 0
 	for i, b in blizu do

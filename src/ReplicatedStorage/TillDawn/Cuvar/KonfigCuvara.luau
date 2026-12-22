@@ -35,15 +35,15 @@ K.POGLED = {
 	SAT = 20.5, -- mesec nisko, bočno svetlo: vide se brda i udubljenja
 	SVETLO = 3, -- Lighting.Brightness
 	SVETLO_BOJA = { 120, 130, 150 },
-	AMBIJENT = { 84, 92, 108 }, -- tlo se vidi i gde nema direktnog svetla
-	EKSPOZICIJA = 0,
+	AMBIJENT = { 130, 140, 160 }, -- tlo se vidi i gde nema direktnog svetla
+	EKSPOZICIJA = 0.5,
 	KONTRAST = 0.05, -- veće od ovoga pretvara tamno tlo u čisto crno
 	OSVETLJENOST = 0,
-	MAGLA_GUSTINA = 0.45, -- crna magla guta tlo brže nego noćna siva, pa je ređa od noćne (0.7)
+	MAGLA_GUSTINA = 0.36, -- crna magla guta tlo brže nego noćna siva, pa je ređa od noćne (0.7)
 	NIJANSA = { 200, 214, 235 }, -- hladna siva preko crno-bele slike
 }
 -- Obrisi po pravom obliku modela (Highlight; Roblox crta najviše 255 odjednom).
--- Troše se samo na ono što je u vidnom polju; mesta ostaju i za ugašene obrise jela (JeleSuma).
+-- Troše se samo na ono što je u vidnom polju; ostatak do 255 je rezerva za druge teme.
 K.OBRIS_NAJVISE = 215 -- računar
 K.OBRIS_NAJVISE_TELEFON = 70
 K.OBRIS_RADIJUS = 300 -- studova

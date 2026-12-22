@@ -355,8 +355,8 @@ local function napraviJelu(plac: PlacStanje, igrac: Player, slot: number, j: Jel
 		for _, d in m:GetDescendants() do
 			if d:IsA("BasePart") then
 				d.Anchored = true
-			elseif d:IsA("Script") or d:IsA("LocalScript") then
-				d:Destroy()
+			elseif d:IsA("Script") or d:IsA("LocalScript") or d:IsA("Highlight") then
+				d:Destroy() -- i ugašen Highlight troši jedno od 255 mesta kod svakog igrača
 			end
 		end
 	else
