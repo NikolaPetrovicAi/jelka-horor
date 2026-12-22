@@ -20,7 +20,7 @@
 
 	Modeli (nit za dizajn) idu u ServerStorage.TillDawn.Plac.Modeli: Plac_Stepen_1..4, Plac_Panj, Plac_Panj_Kamen, Plac_Zakljucano,
 	Plac_Bina, Plac_Koliba, Plac_Sto_Ogledalo, Plac_Panj_Drug, Plac_Slobodan. Dok ih nema, prave se prosti delovi.
-	Pivot: centar na tlu, napred -Z. Tekst se piše na delove Tabla_Ime i Tabla_Cilj (prednja strana).
+	Pivot: centar na tlu, napred -Z. Sudar uvek prave nevidljivi delovi (SUDAR), modeli ga nemaju. Tekst se piše na delove Tabla_Ime i Tabla_Cilj (prednja strana).
 ]]
 
 local RS = game:GetService("ReplicatedStorage")
@@ -83,8 +83,15 @@ local function sidro(m: Instance, ime: string, cf: CFrame): Part
 end
 
 local function pisi(m: Instance, tabla: string, tekst: string)
-	local p = m:FindFirstChild(tabla, true)
-	if not p or not p:IsA("BasePart") then
+	-- u uvezenim modelima deo se zove "<Model>__Tabla_Ime"
+	local p: BasePart? = nil
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") and (d.Name == tabla or string.sub(d.Name, -#tabla - 2) == "__" .. tabla) then
+			p = d
+			break
+		end
+	end
+	if not p then
 		return
 	end
 	local g = p:FindFirstChild("Tekst") :: SurfaceGui?
@@ -129,11 +136,6 @@ local function ograda(m: Instance, cf: CFrame)
 		for _, y in { 1.2, 2.6 } do
 			deo(m, "Letva", Vector3.new(z[3], 0.35, 0.3), o * CFrame.new(0, y, 0), DRVO, Enum.Material.Wood)
 		end
-		-- nevidljiv zid: ograda se ne preskače
-		local zid = deo(m, "Zid", Vector3.new(z[3], 12, 0.6), o * CFrame.new(0, 6, 0), DRVO, Enum.Material.Wood, true)
-		zid.Transparency = 1
-		zid.CanQuery = false
-		zid.CastShadow = false
 	end
 end
 
@@ -207,7 +209,92 @@ local PROSTI: { [string]: (Instance, CFrame) -> () } = {
 	end,
 	Plac_Slobodan = function(m, cf)
 		ograda(m, cf)
-		tabla(m, "Tabla", "FREE GROVE", cf * CFrame.new(0, 0, -24), 8, 2)
+		tabla(m, "Tabla", "FREE GROVE", cf * CFrame.new(0, 0, -26), 5.5, 2)
+	end,
+}
+
+------------------------------------------------------------------ sudar: nevidljivi delovi, isti za proste i prave modele
+-- Pravi modeli su spojeni u velike mreže, pa bi njihov sudar zatvorio ceo plac. Mere: nit za dizajn (izvoz plac_v2).
+
+local function blok(m: Instance, vel: Vector3, cf: CFrame, mat: Enum.Material?): Part
+	local p = deo(m, "Sudar", vel, cf, DRVO, mat or Enum.Material.Wood, true)
+	p.Transparency = 1
+	p.CastShadow = false
+	return p
+end
+
+local function krug(m: Instance, r: number, v: number, cf: CFrame, mat: Enum.Material?)
+	local p = blok(m, Vector3.new(v, r * 2, r * 2), cf * CFrame.new(0, v / 2, 0) * CFrame.Angles(0, 0, math.rad(90)), mat)
+	p.Shape = Enum.PartType.Cylinder
+end
+
+-- Ograda na ±30, otvor napred |x| < 7. Zid je viši od ograde, da se ne preskače.
+local function sudarOgrade(m: Instance, cf: CFrame)
+	local r, otvor, v = K.VELICINA / 2, 7, 12
+	local bocna = r - otvor
+	local zidovi = {
+		blok(m, Vector3.new(r * 2, v, 0.6), cf * CFrame.new(0, v / 2, r)),
+		blok(m, Vector3.new(0.6, v, r * 2), cf * CFrame.new(r, v / 2, 0)),
+		blok(m, Vector3.new(0.6, v, r * 2), cf * CFrame.new(-r, v / 2, 0)),
+		blok(m, Vector3.new(bocna, v, 0.6), cf * CFrame.new(otvor + bocna / 2, v / 2, -r)),
+		blok(m, Vector3.new(bocna, v, 0.6), cf * CFrame.new(-otvor - bocna / 2, v / 2, -r)),
+	}
+	for _, z in zidovi do
+		z.CanQuery = false
+	end
+end
+
+local function sudarStubova(m: Instance, cf: CFrame, z: number)
+	for _, x in { -15, 15 } do
+		krug(m, 0.4, 6, cf * CFrame.new(x, 0, z))
+	end
+end
+
+local SUDAR: { [string]: (Instance, CFrame) -> () } = {
+	Plac_Stepen_1 = function(m, cf)
+		sudarOgrade(m, cf)
+		for _, x in { -7, 7 } do
+			krug(m, 0.5, 10.5, cf * CFrame.new(x, 0, -30))
+		end
+	end,
+	Plac_Stepen_3 = function(m, cf)
+		krug(m, 7.8, K.VISINA_BINA, cf * CFrame.new(K.BINA.x, 0, K.BINA.z), Enum.Material.Cobblestone)
+		sudarStubova(m, cf, 4)
+	end,
+	Plac_Stepen_4 = function(m, cf)
+		sudarStubova(m, cf, -19)
+		blok(m, Vector3.new(5, 1.6, 1.6), cf * CFrame.new(-15.6, 0.8, -24.3)) -- klupa
+		krug(m, 1.4, 4, cf * CFrame.new(-24.6, 0, -23.6), Enum.Material.Snow) -- sneško
+	end,
+	Plac_Panj = function(m, cf)
+		krug(m, 1.95, K.VISINA_PANJ, cf)
+	end,
+	Plac_Panj_Drug = function(m, cf)
+		krug(m, 1.5, K.VISINA_PANJ_DRUG, cf)
+	end,
+	Plac_Zakljucano = function(m, cf)
+		krug(m, 2.3, 2.2, cf, Enum.Material.Snow)
+		blok(m, Vector3.new(4.8, 3.2, 0.3), cf * CFrame.new(0, 1.6, -2.7))
+	end,
+	Plac_Bina = function(m, cf)
+		krug(m, K.BINA.r, K.VISINA_BINA, cf)
+		blok(m, Vector3.new(5.2, 0.42, 1.4), cf * CFrame.new(0, 0.21, -K.BINA.r - 0.5))
+	end,
+	Plac_Koliba = function(m, cf)
+		blok(m, Vector3.new(13.6, 0.62, 7.5), cf * CFrame.new(0, 0.31, 0))
+		blok(m, Vector3.new(5.4, 0.37, 1), cf * CFrame.new(0, 0.185, -4.35))
+		blok(m, Vector3.new(13.6, 7.5, 0.85), cf * CFrame.new(0, 3.75, 3.4))
+		for _, x in { -6.6, 6.6 } do
+			blok(m, Vector3.new(0.85, 7.5, 7), cf * CFrame.new(x, 3.75, 0.6))
+			krug(m, 0.4, 7.5, cf * CFrame.new(x, 0, -3.45))
+		end
+	end,
+	Plac_Sto_Ogledalo = function(m, cf)
+		blok(m, Vector3.new(10.6, 5, 1.8), cf * CFrame.new(-0.2, 2.5, 0.3))
+	end,
+	Plac_Slobodan = function(m, cf)
+		sudarOgrade(m, cf)
+		blok(m, Vector3.new(5.5, 4.5, 0.4), cf * CFrame.new(0, 2.25, -26))
 	end,
 }
 
@@ -225,6 +312,18 @@ local function postavi(roditelj: Instance, ime: string, cf: CFrame, novoIme: str
 		m:SetAttribute("TD_Privremeno", true)
 		PROSTI[ime](m, cf)
 		m.WorldPivot = cf
+	end
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanTouch = false
+			d.CanQuery = false
+		end
+	end
+	local sudar = SUDAR[ime]
+	if sudar then
+		sudar(m, cf)
 	end
 	m.Name = novoIme or ime
 	m.Parent = roditelj

@@ -172,7 +172,7 @@ K.PANJEVI_DRUG = table.freeze({ { 17, -23 }, { 13, -23 } }) :: { { number } } --
 -- na kojoj visini od tla stoji jela
 K.VISINA_PANJ = 1.3
 K.VISINA_PANJ_DRUG = 1.1
-K.VISINA_BINA = 0.9
+K.VISINA_BINA = 0.75
 K.JELA_SKALA = 1.6 -- jele na placu su veće nego u šumi
 
 -- Mesta za dugmiće koji se trenutno mogu kupiti (popunjavaju se redom, najjeftiniji prvi).
