@@ -152,7 +152,8 @@ function M.pokreni(gui: ScreenGui)
 		proslo = 0
 		local f = TD:GetAttribute("Faza")
 		local kraj = TD:GetAttribute("FazaKraj")
-		if type(f) ~= "string" or type(kraj) ~= "number" then
+		-- FazaKraj = 0: nema ciklusa dan/noć (od 21.12. tajmer runde crta Runda HUD)
+		if type(f) ~= "string" or type(kraj) ~= "number" or kraj <= 0 then
 			faza.Visible = false
 			return
 		end
