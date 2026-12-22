@@ -1,0 +1,231 @@
+{
+ "tela": {
+  "Sever": {
+   "en": "Blackwood",
+   "trouglovi": {
+    "Telo_Sever_Deblo": 662,
+    "Telo_Sever_Iglice": 8858,
+    "Telo_Sever_Sjaj": 636
+   },
+   "vrh_tacka": [
+    0.05,
+    -0.005,
+    2.94
+   ],
+   "ruke": [
+    0,
+    1.037,
+    0
+   ],
+   "grudva_poluprecnik": 0.53
+  },
+  "Istok": {
+   "en": "The Old Mine",
+   "trouglovi": {
+    "Telo_Istok_Deblo": 662,
+    "Telo_Istok_Iglice": 8794,
+    "Telo_Istok_Sjaj": 306
+   },
+   "vrh_tacka": [
+    0.06,
+    -0.034,
+    2.94
+   ],
+   "ruke": [
+    0,
+    1.037,
+    0
+   ],
+   "grudva_poluprecnik": 0.53
+  },
+  "Jug": {
+   "en": "Lumber Camp",
+   "trouglovi": {
+    "Telo_Jug_Deblo": 662,
+    "Telo_Jug_Iglice": 8568,
+    "Telo_Jug_Sjaj": 1166
+   },
+   "vrh_tacka": [
+    0.01,
+    -0.066,
+    2.94
+   ],
+   "ruke": [
+    0,
+    1.037,
+    0
+   ],
+   "grudva_poluprecnik": 0.53
+  },
+  "Zapad": {
+   "en": "Graveyard",
+   "trouglovi": {
+    "Telo_Zapad_Deblo": 662,
+    "Telo_Zapad_Iglice": 8260,
+    "Telo_Zapad_Sjaj": 724
+   },
+   "vrh_tacka": [
+    -0.041,
+    -0.039,
+    2.94
+   ],
+   "ruke": [
+    0,
+    1.037,
+    0
+   ],
+   "grudva_poluprecnik": 0.53
+  }
+ },
+ "vrhovi": {
+  "Seeker": {
+   "en": "Seeker Fir",
+   "boja": [
+    255,
+    190,
+    30
+   ],
+   "visina": 0.976,
+   "trouglovi": {
+    "Vrh_Seeker": 196,
+    "Vrh_Seeker_Sjaj": 12
+   }
+  },
+  "Listener": {
+   "en": "Listener Fir",
+   "boja": [
+    255,
+    28,
+    40
+   ],
+   "visina": 0.843,
+   "trouglovi": {
+    "Vrh_Listener": 292,
+    "Vrh_Listener_Sjaj": 432
+   }
+  },
+  "Wardrobe": {
+   "en": "Wardrobe Fir",
+   "boja": [
+    20,
+    225,
+    255
+   ],
+   "visina": 1.348,
+   "trouglovi": {
+    "Vrh_Wardrobe": 212,
+    "Vrh_Wardrobe_Sjaj": 300
+   }
+  }
+ },
+ "jele": {
+  "SeverSeeker": {
+   "en": "Seeker Fir · Blackwood",
+   "obris_boja": [
+    255,
+    190,
+    30
+   ],
+   "ukupno": 10362
+  },
+  "SeverListener": {
+   "en": "Listener Fir · Blackwood",
+   "obris_boja": [
+    255,
+    28,
+    40
+   ],
+   "ukupno": 10878
+  },
+  "SeverWardrobe": {
+   "en": "Wardrobe Fir · Blackwood",
+   "obris_boja": [
+    20,
+    225,
+    255
+   ],
+   "ukupno": 10666
+  },
+  "IstokSeeker": {
+   "en": "Seeker Fir · The Old Mine",
+   "obris_boja": [
+    255,
+    190,
+    30
+   ],
+   "ukupno": 9968
+  },
+  "IstokListener": {
+   "en": "Listener Fir · The Old Mine",
+   "obris_boja": [
+    255,
+    28,
+    40
+   ],
+   "ukupno": 10484
+  },
+  "IstokWardrobe": {
+   "en": "Wardrobe Fir · The Old Mine",
+   "obris_boja": [
+    20,
+    225,
+    255
+   ],
+   "ukupno": 10272
+  },
+  "JugSeeker": {
+   "en": "Seeker Fir · Lumber Camp",
+   "obris_boja": [
+    255,
+    190,
+    30
+   ],
+   "ukupno": 10602
+  },
+  "JugListener": {
+   "en": "Listener Fir · Lumber Camp",
+   "obris_boja": [
+    255,
+    28,
+    40
+   ],
+   "ukupno": 11118
+  },
+  "JugWardrobe": {
+   "en": "Wardrobe Fir · Lumber Camp",
+   "obris_boja": [
+    20,
+    225,
+    255
+   ],
+   "ukupno": 10906
+  },
+  "ZapadSeeker": {
+   "en": "Seeker Fir · Graveyard",
+   "obris_boja": [
+    255,
+    190,
+    30
+   ],
+   "ukupno": 9852
+  },
+  "ZapadListener": {
+   "en": "Listener Fir · Graveyard",
+   "obris_boja": [
+    255,
+    28,
+    40
+   ],
+   "ukupno": 10368
+  },
+  "ZapadWardrobe": {
+   "en": "Wardrobe Fir · Graveyard",
+   "obris_boja": [
+    20,
+    225,
+    255
+   ],
+   "ukupno": 10156
+  }
+ }
+}
