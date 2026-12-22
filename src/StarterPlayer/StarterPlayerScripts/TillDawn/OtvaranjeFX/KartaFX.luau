@@ -198,14 +198,15 @@ local function modelNagrade(n: Nagrada, vrsta: string): Model?
 	end
 	local m = Instance.new("Model")
 	local ukus = K.UKUS[vrsta] or K.UKUS.Tragac
-	for _, sufiks in { "", "_Svetlo" } do
+	for _, sufiks in { "", "_Sjaj" } do
 		local ime = "Vrh_" .. ukus.vrh .. sufiks
 		local d = MJ.deo(ime)
 		if d then
-			MJ.postavi(d, ime, CFrame.new())
+			MJ.postavi(d, ime, CFrame.Angles(0, math.rad(K.JELA_OKRET), 0))
 			if sufiks ~= "" then
 				d.Material = Enum.Material.Neon
-				d.Color = Color3.fromRGB(255, 200, 110)
+				local b = K.BOJA_VRSTE[vrsta] or K.BOJA_VRSTE.Tragac
+				d.Color = Color3.fromRGB(b[1], b[2], b[3])
 			end
 			d.Parent = m
 		end

@@ -28,14 +28,17 @@ local PANJ = OSNOVA * CFrame.new(0, K.PANJ_VISINA, 0)
 local function rgb(t: { number }): Color3
 	return Color3.fromRGB(t[1], t[2], t[3])
 end
-local BELA = Color3.new(1, 1, 1)
 local UGASENA = Color3.fromRGB(74, 70, 66)
 local SJAJ = rgb(K.BOJA_SECRET_SJAJ)
 
 type Sacuvano = { inst: Instance, svojstvo: string, vrednost: any }
-type Lampica = { deo: BasePart, mesto: number, boja: Color3?, crna: boolean }
+type Lampica = { deo: BasePart, mesto: number, boja: Color3?, crna: boolean, pre: Color3? }
 type Svetleci = { deo: BasePart, boja: Color3 }
 type Komad = { deo: BasePart, k: T.Komad, od: Vector3 }
+type Slot = {
+	jela: Model?, delovi: { BasePart }, pomaci: { CFrame }, obris: Highlight?, lampice: { Lampica }, svetleci: { Svetleci },
+	velicina: number, ukus: K.Ukus, pomak: number, biom: string,
+}
 type Polja = {
 	folder: Folder,
 	sacuvano: { Sacuvano },
@@ -59,6 +62,15 @@ type Polja = {
 	komadi: { Komad },
 	kugle: { BasePart },
 	stub: Stub.Stub?,
+	-- više jela odjednom: polja iznad (jela, delovi, lampice...) su uvek od izabrane, ostale čekaju u slotovima
+	slotovi: { Slot },
+	izabrana: number,
+	pomak: number, -- x izabrane jele
+	razmak: number,
+	kamX: number,
+	siroko: number, -- 0 = kadar jedne jele, 1 = sve jele
+	panjevi: { BasePart },
+	nosaci: { [string]: BasePart }, -- nevidljivi delovi sa česticama i svetlima
 }
 export type Scena = typeof(setmetatable({} :: Polja, S))
 
@@ -118,6 +130,7 @@ local function napraviSvet(f: Folder)
 	if panj then
 		-- okrenut da se između dva korena vidi kora, koren ne štrči u kameru
 		MJ.postavi(panj, "Otv_Panj", OSNOVA * CFrame.Angles(0, math.rad(35), 0))
+		panj.Name = "Panj"
 		panj.Parent = f
 	else
 		local p = nevidljiv("Panj", Vector3.new(K.PANJ_VISINA, 3.6, 3.6), OSNOVA * CFrame.new(0, K.PANJ_VISINA / 2, 0) * CFrame.Angles(0, 0, math.pi / 2), f)
@@ -151,7 +164,7 @@ local function napraviCestice(f: Folder): { [string]: ParticleEmitter }
 
 	local g = cestica("Grancice", "Cest_Grancica", "sparkles_main.dds", naJeli)
 	g.Size = niz({ { 0, 0.42 }, { 1, 0.3 } })
-	g.Color = ColorSequence.new(if K.TEKSTURE.Cest_Grancica ~= "" then BELA else Color3.fromRGB(70, 130, 70))
+	g.Color = ColorSequence.new(rgb(K.BOJA_IGLICA.Sever)) -- slika je siva; boju bioma stavlja staviJelu
 	g.Lifetime = NumberRange.new(1.1, 2)
 	g.Speed = NumberRange.new(5, 13)
 	g.SpreadAngle = Vector2.new(180, 180)
@@ -230,6 +243,11 @@ local function cuvaj(self: Scena, inst: Instance, svojstvo: string)
 	table.insert(self.sacuvano, { inst = inst, svojstvo = svojstvo, vrednost = (inst :: any)[svojstvo] })
 end
 
+-- mesto izabrane jele na panju
+local function panj(self: Scena): CFrame
+	return PANJ * CFrame.new(self.pomak, 0, 0)
+end
+
 function S.nova(): Scena
 	local f = Instance.new("Folder")
 	f.Name = "TD_OtvaranjeScena"
@@ -254,6 +272,8 @@ function S.nova(): Scena
 		folder = f, sacuvano = {}, pauzaBila = nil, kamera = nil, filter = filter, atm = nil, ukus = K.UKUS.Tragac, jela = nil,
 		delovi = {}, pomaci = {}, obris = nil, lampice = {}, svetleci = {}, uMraku = false, velicina = 1, seme = 1, svetloJele = svetloJele,
 		svetloPrednje = svetloPrednje, cest = cest, komadi = {}, kugle = {}, stub = nil,
+		slotovi = {}, izabrana = 1, pomak = 0, razmak = 0, kamX = 0, siroko = 0, panjevi = {},
+		nosaci = { cest = cest.sneg.Parent :: BasePart, oko = cest.dize.Parent :: BasePart, tacka = tacka, prednja = prednja },
 	}
 	local self = setmetatable(polja, S)
 
@@ -312,10 +332,15 @@ function S.ugasi(self: Scena)
 end
 
 ------------------------------------------------------------------ jela i lampice
-function S.staviJelu(self: Scena, biom: string, vrsta: string, nivo: number, seme: number)
-	self:skloniJelu()
+-- pravi jelu u poljima izabranog mesta (ne sklanja ništa)
+local function napraviJelu(self: Scena, biom: string, vrsta: string, nivo: number, seme: number)
+	self.lampice = {}
+	self.delovi = {}
+	self.pomaci = {}
+	self.svetleci = {}
 	self.ukus = K.UKUS[vrsta] or K.UKUS.Tragac
 	self.seme = seme
+	self.cest.grancice.Color = ColorSequence.new(rgb(K.BOJA_IGLICA[biom] or K.BOJA_IGLICA.Sever))
 	local m = MJ.napravi(biom, vrsta, nivo, true)
 	local mesta = Mere.LAMPICE[biom] or Mere.LAMPICE.Sever
 	local izabrane = T.izaberiLampice(#mesta, T.brojLampica(nivo))
@@ -372,15 +397,12 @@ function S.staviJelu(self: Scena, biom: string, vrsta: string, nivo: number, sem
 	self.velicina = 1 + K.VELICINA_PO_NIVOU * (math.min(nivo, 6) - 1)
 	m:ScaleTo(self.velicina)
 	m:PivotTo(CFrame.new())
-	table.clear(self.delovi)
-	table.clear(self.pomaci)
 	for _, d in m:GetDescendants() do
 		if d:IsA("BasePart") then
 			table.insert(self.delovi, d)
 			table.insert(self.pomaci, d.CFrame)
 		end
 	end
-	table.clear(self.svetleci)
 	self.uMraku = false
 	for _, d in self.delovi do
 		if d.Material == Enum.Material.Neon and d.Name ~= "Lampica" then
@@ -406,11 +428,31 @@ function S.skloniJelu(self: Scena)
 		self.jela:Destroy()
 		self.jela = nil
 	end
+	for _, x in self.slotovi do
+		if x.jela then
+			x.jela:Destroy()
+		end
+	end
+	self.slotovi = {}
+	self.izabrana, self.pomak, self.kamX, self.siroko = 1, 0, 0, 0
 	self.obris = nil
-	table.clear(self.lampice)
-	table.clear(self.svetleci)
-	table.clear(self.delovi)
-	table.clear(self.pomaci)
+	self.lampice, self.svetleci, self.delovi, self.pomaci = {}, {}, {}, {}
+	if #self.panjevi > 0 then
+		for _, p in self.panjevi do
+			p:Destroy()
+		end
+		table.clear(self.panjevi)
+		local veliki = self.folder:FindFirstChild("Panj") :: BasePart?
+		if veliki then
+			veliki.Transparency = 0
+			veliki.CastShadow = true
+		end
+	end
+	self:pocisti()
+end
+
+-- ostaci pucanja: komadi, svetla koja kruže, stub
+function S.pocisti(self: Scena)
 	for _, k in self.komadi do
 		k.deo:Destroy()
 	end
@@ -428,11 +470,107 @@ function S.skloniJelu(self: Scena)
 end
 
 -- visina iznad panja, nagibi u radijanima
+-- čestice i svetla stoje kod izabrane jele; siroko = preko cele grupe (tapovi)
+local function pomeriNosace(self: Scena, siroko: boolean)
+	local x = if siroko then 0 else self.pomak
+	local n = self.nosaci
+	n.cest.Size = Vector3.new(if siroko then self.razmak * (#self.slotovi - 1) + 2 else 2, 2.4, 2)
+	n.cest.CFrame = PANJ * CFrame.new(x, 1.7, 0)
+	n.oko.CFrame = OSNOVA * CFrame.new(x, 0.3, 0)
+	n.tacka.CFrame = PANJ * CFrame.new(x, 1.7, if siroko then 3.4 else 1.9)
+	n.prednja.CFrame = PANJ * CFrame.new(x - 4.2, 3.6, 5.5)
+end
+
+local function sacuvajSlot(self: Scena, biom: string?)
+	local stari = self.slotovi[self.izabrana]
+	self.slotovi[self.izabrana] = {
+		jela = self.jela, delovi = self.delovi, pomaci = self.pomaci, obris = self.obris, lampice = self.lampice, svetleci = self.svetleci,
+		velicina = self.velicina, ukus = self.ukus, pomak = self.pomak, biom = biom or (if stari then stari.biom else "Sever"),
+	}
+end
+
+function S.staviJelu(self: Scena, biom: string, vrsta: string, nivo: number, seme: number)
+	self:skloniJelu()
+	napraviJelu(self, biom, vrsta, nivo, seme)
+	sacuvajSlot(self, biom)
+	pomeriNosace(self, false)
+end
+
+-- jele jedna pored druge, svaka na svom panju
+function S.staviGrupu(self: Scena, jele: { { vrsta: string, biom: string, nivo: number } }, seme: number)
+	self:skloniJelu()
+	local kam = workspace.CurrentCamera
+	local uzak = kam ~= nil and kam.ViewportSize.X < kam.ViewportSize.Y * 1.3
+	self.razmak = if uzak then K.GRUPA.razmakUzak else K.GRUPA.razmak
+	local veliki = self.folder:FindFirstChild("Panj") :: BasePart?
+	for i, j in jele do
+		self.izabrana = i
+		self.pomak = (i - (#jele + 1) / 2) * self.razmak
+		napraviJelu(self, j.biom, j.vrsta, j.nivo, seme + i)
+		sacuvajSlot(self, j.biom)
+		if veliki then
+			local p = veliki:Clone()
+			p.Name = "PanjGrupe"
+			local s = K.GRUPA.panj
+			-- rezervni panj je položen valjak: njemu je visina po X
+			p.Size = if p:IsA("Part") then Vector3.new(p.Size.X, p.Size.Y * s, p.Size.Z * s) else Vector3.new(p.Size.X * s, p.Size.Y, p.Size.Z * s)
+			local od = veliki.CFrame.Position - OSNOVA.Position
+			p.CFrame = OSNOVA * CFrame.new(self.pomak, 0, 0) * CFrame.Angles(0, i * 1.9, 0) * CFrame.new(od.X * s, od.Y, od.Z * s) * veliki.CFrame.Rotation
+			p.Transparency = 0
+			p.Parent = self.folder
+			table.insert(self.panjevi, p)
+		end
+	end
+	if veliki then
+		veliki.Transparency = 1
+		veliki.CastShadow = false
+	end
+	self.kamX = 0
+	self.siroko = 1
+	self:izaberi(1)
+	pomeriNosace(self, true)
+end
+
+function S.broj(self: Scena): number
+	return #self.slotovi
+end
+
+-- prebaci polja na jelu i (ostale ostaju kako stoje)
+function S.izaberi(self: Scena, i: number)
+	local x = self.slotovi[i]
+	if not x or i == self.izabrana then
+		return
+	end
+	sacuvajSlot(self)
+	self.izabrana = i
+	self.jela, self.delovi, self.pomaci, self.obris = x.jela, x.delovi, x.pomaci, x.obris
+	self.lampice, self.svetleci, self.velicina, self.ukus, self.pomak = x.lampice, x.svetleci, x.velicina, x.ukus, x.pomak
+end
+
+-- jela i dolazi na red: ostaci prethodne se sklone, ostale miruju
+function S.naRedu(self: Scena, i: number)
+	self:pocisti()
+	self:mrak(false)
+	self:izaberi(i)
+	self.cest.grancice.Color = ColorSequence.new(rgb(K.BOJA_IGLICA[(self.slotovi[i] or self.slotovi[1]).biom] or K.BOJA_IGLICA.Sever))
+	pomeriNosace(self, false)
+end
+
+-- kamera klizi ka izabranoj jeli ili ka celoj grupi
+function S.vodiKameru(self: Scena, sve: boolean, dt: number)
+	if #self.slotovi < 2 then
+		return
+	end
+	local u = 1 - math.exp(-dt * K.GRUPA.kamera)
+	self.kamX += ((if sve then 0 else self.pomak) - self.kamX) * u
+	self.siroko += ((if sve then 1 else 0) - self.siroko) * u
+end
+
 function S.pomeriJelu(self: Scena, visina: number, nagibX: number, okret: number, nagibZ: number)
 	if #self.delovi == 0 then
 		return
 	end
-	local osnova = PANJ * CFrame.new(0, visina, 0) * CFrame.Angles(nagibX, okret, nagibZ)
+	local osnova = panj(self) * CFrame.new(0, visina, 0) * CFrame.Angles(nagibX, okret, nagibZ) * CFrame.Angles(0, math.rad(K.JELA_OKRET), 0)
 	local cf: { CFrame } = table.create(#self.delovi, CFrame.new())
 	for i, p in self.pomaci do
 		cf[i] = osnova * p
@@ -487,6 +625,26 @@ function S.mrak(self: Scena, da: boolean)
 		return
 	end
 	self.uMraku = da
+	-- jele koje čekaju se ugase zajedno sa izabranom
+	for i, ceka in self.slotovi do
+		if i ~= self.izabrana and ceka.jela then
+			for _, x in ceka.svetleci do
+				x.deo.Material = if da then Enum.Material.SmoothPlastic else Enum.Material.Neon
+				x.deo.Color = if da then Color3.new() else x.boja
+			end
+			for _, l in ceka.lampice do
+				if da then
+					l.pre = l.boja
+					obojiLampicu(l, nil, false)
+				else
+					obojiLampicu(l, l.pre, false)
+				end
+			end
+			if ceka.obris then
+				ceka.obris.Enabled = not da
+			end
+		end
+	end
 	for _, x in self.svetleci do
 		x.deo.Material = if da then Enum.Material.SmoothPlastic else Enum.Material.Neon
 		x.deo.Color = if da then Color3.new() else x.boja
@@ -496,6 +654,18 @@ function S.mrak(self: Scena, da: boolean)
 		local tr = k:FindFirstChildOfClass("Trail")
 		if tr then
 			tr.Enabled = not da
+		end
+	end
+end
+
+-- sjaj jele (lice, kristali, srce, vrh) prati boju lestvice
+function S.bojaSjaja(self: Scena, boja: Color3)
+	for _, x in self.svetleci do
+		if x.boja ~= boja then
+			x.boja = boja
+			if not self.uMraku then
+				x.deo.Color = boja
+			end
 		end
 	end
 end
@@ -543,7 +713,14 @@ function S.kadar(self: Scena, blizu: number, tres: number, t: number)
 	-- uzak ekran (uspravan telefon): odmakni se da jela stane po širini
 	local uzak = math.max(1, 1.05 / math.max(0.4, vp.X / math.max(1, vp.Y)))
 	local d = (V.daljina - V.blize * blizu) * uzak * (1 + (self.velicina - 1) * 0.7)
-	local meta = PANJ * Vector3.new(0, 1.35 * self.velicina - 0.1 - V.spusti, 0)
+	if self.siroko > 0.001 then
+		-- sve jele u kadru: pola niza + pola jele, po širini ekrana
+		local pola = self.razmak * (#self.slotovi - 1) / 2 + 1.9
+		local odnos = vp.X / math.max(1, vp.Y)
+		local dg = math.min(K.GRUPA.najdalje, math.max(V.daljina, pola / (math.tan(math.rad(V.fov / 2)) * odnos)))
+		d += (dg - d) * self.siroko
+	end
+	local meta = PANJ * Vector3.new(self.kamX, V.sredina * self.velicina - 0.1 - V.spusti, 0)
 	local lebdi = Vector3.new(0.16 * math.sin(t * 0.35), 0.07 * math.sin(t * 0.5), 0)
 	local poz = meta + Vector3.new(0, V.visina + V.spusti, d) + lebdi
 	local sx, sy = T.sum(t, 1) * tres, T.sum(t, 2) * tres
@@ -558,7 +735,7 @@ function S.jelaNaEkranu(self: Scena): Vector2
 	if not kam then
 		return Vector2.new(0.5, 0.5)
 	end
-	local p = kam:WorldToViewportPoint(PANJ * Vector3.new(0, 1.6 * self.velicina, 0))
+	local p = kam:WorldToViewportPoint(panj(self) * Vector3.new(0, 1.6 * self.velicina, 0))
 	return Vector2.new(p.X / math.max(1, kam.ViewportSize.X), p.Y / math.max(1, kam.ViewportSize.Y))
 end
 
@@ -609,17 +786,26 @@ function S.pukni(self: Scena, biom: string, vrsta: string, retkost: string, boja
 		if not d then
 			local p = Instance.new("Part")
 			p.Size = Vector3.new(0.3 + 0.3 * T.kocka(i, 8), 0.12, 0.2)
-			p.Color = if i % 3 == 0 then Color3.fromRGB(236, 241, 252) elseif i % 4 == 0 then Color3.fromRGB(120, 86, 58) else Color3.fromRGB(44, 110, 58)
+			p.Color = if i % 3 == 0 then Color3.fromRGB(236, 241, 252) elseif i % 4 == 0 then Color3.fromRGB(120, 86, 58) else rgb(K.BOJA_IGLICA[biom] or K.BOJA_IGLICA.Sever)
 			mirno(p)
 			d = p
 		end
 		local deo = d :: BasePart
+		local grana = string.find(ime, "Grana") ~= nil
+		if grana or ime == "Otv_Kristal" then
+			local sa = deo:FindFirstChildOfClass("SurfaceAppearance")
+			if sa then
+				sa:Destroy() -- jednobojno: iglice u boji bioma, kristal kao komad sjaja
+			end
+			deo.Material = if grana then Enum.Material.SmoothPlastic else Enum.Material.Neon
+			deo.Color = if grana then rgb(K.BOJA_IGLICA[biom] or K.BOJA_IGLICA.Sever) else boja
+		end
 		deo.Size *= 0.85 + 0.5 * T.kocka(i, 9)
 		deo.CastShadow = false
 		local k = T.komad(i, n, self.seme)
 		local a = math.atan2(k.vz, k.vx)
 		local od = Vector3.new(math.cos(a) * k.r * 0.7, K.PANJ_VISINA + 0.4 + 2.3 * k.visina * self.velicina, math.sin(a) * k.r * 0.7)
-		deo.CFrame = OSNOVA * CFrame.new(od)
+		deo.CFrame = OSNOVA * CFrame.new(self.pomak, 0, 0) * CFrame.new(od)
 		deo.Parent = self.folder
 		table.insert(self.komadi, { deo = deo, k = k, od = od })
 	end
@@ -637,7 +823,7 @@ function S.pomeriKomade(self: Scena, t: number)
 		local dx, y, dz, ugao = T.putanja(x.k, t, x.od.Y, 0.08)
 		local osa = Vector3.new(x.k.ox, x.k.oy, x.k.oz)
 		delovi[i] = x.deo
-		cf[i] = OSNOVA * CFrame.new(x.od.X + dx, y, x.od.Z + dz)
+		cf[i] = OSNOVA * CFrame.new(self.pomak + x.od.X + dx, y, x.od.Z + dz)
 			* CFrame.fromAxisAngle(if osa.Magnitude > 0.05 then osa.Unit else Vector3.yAxis, ugao)
 	end
 	workspace:BulkMoveTo(delovi, cf, Enum.BulkMoveMode.FireCFrameChanged)
@@ -667,7 +853,7 @@ function S.kruzi(self: Scena, broj: number, boja: Color3, t: number, jacina: num
 		tr.FaceCamera = true
 		tr.Transparency = niz({ { 0, 0.25 }, { 1, 1 } })
 		tr.Parent = p
-		p.CFrame = PANJ
+		p.CFrame = panj(self)
 		p.Parent = self.folder
 		table.insert(self.kugle, p)
 	end
@@ -676,7 +862,7 @@ function S.kruzi(self: Scena, broj: number, boja: Color3, t: number, jacina: num
 		local r = (2.5 + 0.5 * math.sin(t * 1.3 + i * 2)) * (0.4 + 0.6 * jacina)
 		p.Size = Vector3.one * math.max(0.02, (0.13 + 0.07 * T.kocka(i, 11)) * jacina)
 		p.Color = boja
-		p.CFrame = PANJ * CFrame.new(math.cos(a) * r, 1.6 + 1.2 * math.sin(t * 0.9 + i * 1.7), math.sin(a) * r)
+		p.CFrame = panj(self) * CFrame.new(math.cos(a) * r, 1.6 + 1.2 * math.sin(t * 0.9 + i * 1.7), math.sin(a) * r)
 		local tr = p:FindFirstChildOfClass("Trail")
 		if tr then
 			tr.Color = ColorSequence.new(boja)
@@ -687,7 +873,7 @@ end
 function S.stubSvetla(self: Scena, retkost: string, jacina: number)
 	local s = self.stub
 	if not s then
-		s = Stub.napravi(self.folder, (PANJ * CFrame.new(0, -0.1, -0.8)).Position, retkost, 46, if retkost == "Secret" then 3.8 else 2.6)
+		s = Stub.napravi(self.folder, (panj(self) * CFrame.new(0, -0.1, -0.8)).Position, retkost, 46, if retkost == "Secret" then 3.8 else 2.6)
 		self.stub = s
 	end
 	if s then

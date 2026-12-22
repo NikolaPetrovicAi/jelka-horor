@@ -11,6 +11,10 @@
 	p:zatvori()            karta ode u ranac, kamera se vrati
 	p:otkazi()             odmah sve očisti (sme uvek, i više puta)
 	p.Kraj:Connect(razlog) "Zatvoreno" | "Otkazano"
+	Više jela odjednom: pusti({ jela = jele[i], grupa = jele, red = i }) redom za i = 1..n. Za red 1 sve jele stoje jedna pored
+	druge i tapovi tresu sve; posle trećeg tapa puca samo prva, ostale miruju. Za red > 1 (preko stare predstave) kamera pređe na
+	sledeću i ona odmah kreće kroz boje, bez novih tapova.
+	p.Dodir:Connect(...)   igrač je tapnuo dok karta stoji
 	OtvaranjeFX.uToku() -> boolean
 	OtvaranjeFX.stub(centarPlaca, retkost)
 
@@ -36,14 +40,16 @@ local Stub = require(script.Parent:WaitForChild("StubFX"))
 local igrac = Players.LocalPlayer
 local VEZA = "TD_OtvaranjeFX"
 
-export type Zahtev = { jela: { vrsta: string, biom: string, nivo: number }, brzo: boolean?, smePreskok: boolean? }
-type Faza = string -- "Ulaz" | "Tapovi" | "Lestvica" | "Otkrivanje" | "Karta" | "Izlaz" | "Gotovo"
+type Jela = { vrsta: string, biom: string, nivo: number }
+export type Zahtev = { jela: Jela, brzo: boolean?, smePreskok: boolean?, grupa: { Jela }?, red: number? }
+type Faza = string -- "Ulaz" | "Tapovi" | "Prelaz" | "Lestvica" | "Otkrivanje" | "Karta" | "Izlaz" | "Gotovo"
 
 local P = {}
 P.__index = P
 type Polja = {
 	Karta: Signal.Signal,
 	Kraj: Signal.Signal,
+	Dodir: Signal.Signal,
 	zahtev: Zahtev,
 	nagrada: Karta.Nagrada?,
 	smePreskok: boolean,
@@ -128,7 +134,16 @@ local function tapni(p: Predstava)
 	p.tapova += 1
 	p.odTapa = 0
 	s:tapni(p.tapova)
-	s:lampiceTap(p.tapova / K.TAPOVA, p.zahtev.jela.vrsta, p.zahtev.jela.nivo)
+	local grupa = p.zahtev.grupa
+	if grupa then
+		for i, j in grupa do
+			s:izaberi(i)
+			s:lampiceTap(p.tapova / K.TAPOVA, j.vrsta, j.nivo)
+		end
+		s:izaberi(1)
+	else
+		s:lampiceTap(p.tapova / K.TAPOVA, p.zahtev.jela.vrsta, p.zahtev.jela.nivo)
+	end
 	Zvuk.pusti("Tap" .. p.tapova, (p.tapova - 1) * 1.5 + K.UKUS[p.zahtev.jela.vrsta].ton * 0.4)
 	Zvuk.pusti("Nota", 4 + p.tapova * 2 + K.UKUS[p.zahtev.jela.vrsta].ton, 0.9)
 end
@@ -171,6 +186,18 @@ local function pocniLestvicu(p: Predstava)
 		return
 	end
 	p.tok = T.tok(n.retkost, p.zahtev.brzo)
+	local s = scena
+	if s and p.zahtev.grupa then
+		if p.zahtev.red == 1 then
+			-- tapovi su gotovi: ostale jele se smire i čekaju svoj red
+			for i = 2, s:broj() do
+				s:izaberi(i)
+				s:pomeriJelu(0, 0, 0, 0)
+			end
+			s:izaberi(1)
+			s:naRedu(1)
+		end
+	end
 	p.boja = -1
 	e:popuni(n, p.zahtev.jela.vrsta)
 	predji(p, "Lestvica")
@@ -187,12 +214,14 @@ local function dodir()
 		end
 	elseif p.faza == "Lestvica" and p.t > 0.25 and mozeDaPreskoci(p) then
 		pukni(p)
+	elseif p.faza == "Karta" then
+		p.Dodir:Fire()
 	end
 end
 
 ------------------------------------------------------------------ crtanje po fazama
-local function crtajJelu(p: Predstava, s: Scena.Scena, visina: number, stepeni: number)
-	local t = p.ukupno
+local function crtajJelu(p: Predstava, s: Scena.Scena, visina: number, stepeni: number, pomeraj: number?)
+	local t = p.ukupno + (pomeraj or 0) -- u grupi se svaka trese malo drugačije
 	local a = math.rad(stepeni)
 	local trzaj = math.exp(-p.odTapa * 6) * math.sin(p.odTapa * 32) * math.rad(9)
 	local skok = if p.odTapa < 0.3 then 0.32 * math.sin(p.odTapa / 0.3 * math.pi) else 0
@@ -237,6 +266,7 @@ local function korakLestvice(p: Predstava, s: Scena.Scena)
 	end
 	s:lampiceBoja(if crna then nil else boja, crna, (t - od) / K.TALAS_LAMPICA)
 	s:bojaObrisa(boja, 0)
+	s:bojaSjaja(boja)
 	s:dize(if tisina then 0 else n)
 	if n >= 4 and n < 7 then
 		s:kruzi(6, boja, p.ukupno, T.glatko((t - tok.koraci[4].od) / 0.5))
@@ -287,12 +317,15 @@ local function korak(dt: number)
 	p.ukupno += dt
 	p.odTapa += dt
 	local z = p.zahtev
+	s:vodiKameru(p.faza == "Ulaz" or p.faza == "Tapovi", dt)
 	local ukusBoja = rgb(K.UKUS[z.jela.vrsta].lampica)
 
 	if p.faza == "Ulaz" or p.faza == "Tapovi" then
 		-- jela padne na panj i odskoči; tap važi i pre nego što se smiri
 		local u = math.clamp(p.ukupno / K.ULAZ, 0, 1)
-		local pad = if u < 0.55 then 7 * (1 - (u / 0.55) ^ 2) else 0.5 * math.sin((u - 0.55) / 0.45 * math.pi) * (1 - u)
+		local function pad(x: number): number
+			return if x < 0.55 then 7 * (1 - (x / 0.55) ^ 2) else 0.5 * math.sin((x - 0.55) / 0.45 * math.pi) * (1 - x)
+		end
 		if p.faza == "Ulaz" and u >= 0.55 then
 			s:tapni(1)
 			Zvuk.pusti("Tap1", -5, 0.7)
@@ -325,10 +358,40 @@ local function korak(dt: number)
 			end
 		end
 		s:svetlo(ukusBoja, 0.5 + 0.5 * p.tapova + 1.2 * math.exp(-p.odTapa * 5) * math.min(1, p.tapova), 0, 0, 0)
-		crtajJelu(p, s, pad, 0.4 + 0.35 * p.tapova)
+		if z.grupa then
+			for i = s:broj(), 1, -1 do
+				s:izaberi(i)
+				crtajJelu(p, s, pad(math.clamp((p.ukupno - (i - 1) * 0.09) / K.ULAZ, 0, 1)), 0.4 + 0.35 * p.tapova, (i - 1) * 2.3)
+			end
+		else
+			crtajJelu(p, s, pad(u), 0.4 + 0.35 * p.tapova)
+		end
 		s:kadar(0, (K.TRES_TAP[p.tapova] or 0) * math.exp(-p.odTapa * K.TRES_TAP_GASI) * tresenje(), p.ukupno)
 		e:tapovi(p.tapova, if z.brzo or p.tapova >= K.TAPOVA then 0 else T.glatko((p.ukupno - 0.5) / 0.3), p.ukupno)
 		p.kutija:korak(p.ukupno, K.DOBA_TAPOVI, p.tapova, 0.45)
+	elseif p.faza == "Prelaz" then
+		-- karta prethodne ode u ranac, kamera pređe na sledeću jelu
+		e:zatamni(0)
+		s:svetlo(ukusBoja, 0.5 + 0.5 * K.TAPOVA, 0, 0, 0)
+		crtajJelu(p, s, 0, 0.4 + 0.35 * K.TAPOVA)
+		if p.t < 0.45 then
+			e:odlazak(p.t / 0.45)
+		else
+			e:ocisti()
+		end
+		s:kadar(0, 0, p.ukupno)
+		if p.t >= K.GRUPA.prelaz then
+			if p.nagrada then
+				e:ocisti()
+				p.kutija:kreni(p.ukupno)
+				pocniLestvicu(p)
+				if igrac:GetAttribute("TD_PreskociAnimaciju") == true and mozeDaPreskoci(p) then
+					pukni(p)
+				end
+			elseif p.t > K.CEKAJ_SERVER then
+				zavrsi(p, "Otkazano")
+			end
+		end
 	elseif p.faza == "Lestvica" then
 		e:zatamni(0)
 		e:tapovi(0, 0, 0)
@@ -388,10 +451,19 @@ function M.pusti(zahtev: Zahtev): Predstava
 	local j = zahtev.jela
 	local vrsta = if K.UKUS[j.vrsta] then j.vrsta else "Tragac"
 	local stara = aktivna
+	local grupa: { Jela }? = nil
+	if zahtev.grupa and #zahtev.grupa > 1 then
+		local g: { Jela } = {}
+		for _, x in zahtev.grupa do
+			table.insert(g, { vrsta = if K.UKUS[x.vrsta] then x.vrsta else "Tragac", biom = x.biom, nivo = math.clamp(x.nivo, 1, 20) })
+		end
+		grupa = g
+	end
+	local red = if grupa then math.clamp(zahtev.red or 1, 1, #grupa) else 1
 	local prviPut = scena == nil
 	local polja: Polja = {
-		Karta = Signal.novi(), Kraj = Signal.novi(),
-		zahtev = { jela = { vrsta = vrsta, biom = j.biom, nivo = math.clamp(j.nivo, 1, 20) }, brzo = zahtev.brzo == true },
+		Karta = Signal.novi(), Kraj = Signal.novi(), Dodir = Signal.novi(),
+		zahtev = { jela = { vrsta = vrsta, biom = j.biom, nivo = math.clamp(j.nivo, 1, 20) }, brzo = zahtev.brzo == true, grupa = grupa, red = red },
 		nagrada = nil, smePreskok = zahtev.smePreskok == true, faza = "Ulaz", t = 0, ukupno = 0, prviPut = prviPut, tapova = 0,
 		odTapa = 10, sama = false, kutija = Zvuk.kutija(K.UKUS[vrsta].ton), tok = nil, boja = -1, kartaJavljena = false,
 		pocetak = Vector2.new(0.5, 0.5),
@@ -408,9 +480,20 @@ function M.pusti(zahtev: Zahtev): Predstava
 	local s = scena or Scena.nova()
 	local e = ekran or Karta.nova()
 	scena, ekran = s, e
-	e:ocisti()
-	s:staviJelu(j.biom, vrsta, p.zahtev.jela.nivo, math.random(1, 1000))
-	s:lampiceTap(0, vrsta, 1)
+	if grupa and red > 1 and s:broj() == #grupa then
+		-- sledeća iz grupe: već je istresena i upaljena, samo dođe na red
+		s:naRedu(red)
+		p.tapova = K.TAPOVA
+		p.faza = "Prelaz"
+		Zvuk.pusti("Zamah", 3, 0.6)
+	elseif grupa and red == 1 then
+		e:ocisti()
+		s:staviGrupu(grupa, math.random(1, 1000))
+	else
+		e:ocisti()
+		s:staviJelu(j.biom, vrsta, p.zahtev.jela.nivo, math.random(1, 1000))
+		s:lampiceTap(0, vrsta, 1)
+	end
 	if prviPut then
 		e:zatamni(1)
 		table.insert(veze, e.dugme.InputBegan:Connect(function(u)

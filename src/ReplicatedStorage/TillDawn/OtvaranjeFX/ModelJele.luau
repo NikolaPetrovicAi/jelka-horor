@@ -2,12 +2,12 @@
 --[[
 	MODEL JELE  (ModuleScript "ModelJele" u ReplicatedStorage.TillDawn.OtvaranjeFX)
 
-	Sklapa jelu iz runda_jele_v1 (telo = biom, vrh = vrsta, prstenovi = nivo) i daje pojedinačne delove predstave.
+	Sklapa jelu iz runda_jele_v2 (telo = biom, vrh = vrsta, prstenovi = nivo) i daje pojedinačne delove predstave.
 	  MJ.napravi(biom, vrsta, nivo, bezVelicine?) -> Model   PrimaryPart "Koren" (nevidljiv, na dnu grudve), sve Anchored
 	  MJ.deo(ime) -> BasePart?                               kopija dela iz foldera Modeli, u pravoj veličini
 	  MJ.postavi(deo, ime, osnova)                           stavi deo tako da mu je pivot modela na CFrame osnova
 
-	Modeli: ReplicatedStorage.TillDawn.OtvaranjeFX.Modeli (samo u Studiju; FBX-ovi iz izvoz/otvaranje_fx, bilo kako
+	Jele: ReplicatedStorage.TillDawn.ModeliJela (izvoz/jele_runda_v2). Ostalo: ReplicatedStorage.TillDawn.OtvaranjeFX.Modeli (samo u Studiju; FBX-ovi iz izvoz/otvaranje_fx, bilo kako
 	ugnježdeni, traže se po imenu dela). Dok ih nema, jela je od prostih blokova, pa sve radi i bez uvoza.
 ]]
 
@@ -28,6 +28,11 @@ end
 function MJ.sablon(ime: string): BasePart?
 	local f = koren:FindFirstChild("Modeli")
 	local d = if f then f:FindFirstChild(ime, true) else nil
+	if not d and koren.Parent then
+		-- iste jele kao u rundi (uvozi ih nit za izgled jela), da se ne dupliraju
+		local jele = koren.Parent:FindFirstChild("ModeliJela")
+		d = if jele then jele:FindFirstChild(ime, true) else nil
+	end
 	-- uvoz jednog dela ume da napravi Model istog imena sa delom unutra
 	if d and not d:IsA("BasePart") then
 		d = d:FindFirstChildWhichIsA("BasePart", true)
@@ -53,13 +58,17 @@ function MJ.deo(ime: string): BasePart?
 		d.Size = v3(m.s)
 	end
 	d.PivotOffset = CFrame.new()
+	-- Studio ume da okrene uvezeni mesh za 180°: atribut Okret (stepeni) stoji na folderu sa modelima
+	local jele = if koren.Parent then koren.Parent:FindFirstChild("ModeliJela") else nil
+	local izvor = if jele and s:IsDescendantOf(jele) then jele else koren:FindFirstChild("Modeli")
+	d:SetAttribute("Okret", if izvor then izvor:GetAttribute("Okret") else nil)
 	mirno(d)
 	return d
 end
 
 function MJ.postavi(d: BasePart, ime: string, osnova: CFrame, razmera: number?)
 	local m = Mere.KUTIJE[ime]
-	d.CFrame = osnova * CFrame.new(if m then v3(m.c) * (razmera or 1) else Vector3.zero)
+	d.CFrame = osnova * CFrame.new(if m then v3(m.c) * (razmera or 1) else Vector3.zero) * CFrame.Angles(0, math.rad((d:GetAttribute("Okret") :: any) or 0), 0)
 end
 
 local function blok(ime: string, velicina: Vector3, cf: CFrame, b: Color3, roditelj: Instance): Part
@@ -80,12 +89,12 @@ local function neon(p: BasePart, b: Color3)
 	p.CastShadow = false
 end
 
-local function prosto(m: Model, vrsta: string)
+local function prosto(m: Model, vrsta: string, biom: string)
 	blok("Deblo", Vector3.new(1.1, 0.8, 1.1), CFrame.new(0, 0.4, 0), Color3.fromRGB(94, 68, 46), m)
 	for i = 0, 5 do
 		local s = 2.3 - i * 0.36
 		local cf = CFrame.new(0, 0.95 + i * 0.36, 0) * CFrame.Angles(0, i * 0.7, 0)
-		blok("Iglice", Vector3.new(s, 0.3, s), cf, Color3.fromRGB(34 + i * 4, 92 + i * 8, 48 + i * 3), m)
+		blok("Iglice", Vector3.new(s, 0.3, s), cf, boja(K.BOJA_IGLICA[biom]):Lerp(Color3.new(1, 1, 1), i * 0.03), m)
 	end
 	local vrh = blok("Vrh", Vector3.new(0.45, 0.6, 0.45), CFrame.new(0, 3.2, 0), boja(K.BOJA_VRSTE[vrsta]), m)
 	neon(vrh, boja(K.BOJA_VRSTE[vrsta]))
@@ -109,33 +118,31 @@ function MJ.napravi(biom: string, vrsta: string, nivo: number, bezVelicine: bool
 	m.PrimaryPart = k
 
 	if MJ.sablon(`Telo_{biom}_Iglice`) then
-		for _, sufiks in { "Deblo", "Iglice", "Sjaj", "Svetlo" } do
+		for _, sufiks in { "Deblo", "Iglice", "Sjaj" } do
 			local ime = `Telo_{biom}_{sufiks}`
 			local d = MJ.deo(ime)
 			if d then
 				MJ.postavi(d, ime, CFrame.new())
 				if sufiks == "Sjaj" then
 					neon(d, bv)
-				elseif sufiks == "Svetlo" then
-					neon(d, Color3.fromRGB(255, 190, 90))
 				end
 				d.Parent = m
 			end
 		end
-		local vrhOsnova = CFrame.new(0, 2.899, 0)
-		for _, sufiks in { "", "_Svetlo" } do
+		local vrhOsnova = CFrame.new(v3(K.VRH_TACKA[biom]))
+		for _, sufiks in { "", "_Sjaj" } do
 			local ime = `Vrh_{ukus.vrh}{sufiks}`
 			local d = MJ.deo(ime)
 			if d then
 				MJ.postavi(d, ime, vrhOsnova)
 				if sufiks ~= "" then
-					neon(d, if vrsta == "Skin" then Color3.fromRGB(255, 120, 200) else Color3.fromRGB(255, 180, 80))
+					neon(d, bv)
 				end
 				d.Parent = m
 			end
 		end
 	else
-		prosto(m, vrsta)
+		prosto(m, vrsta, biom)
 	end
 
 	for i = 1, math.min(nivo, 6) - 1 do

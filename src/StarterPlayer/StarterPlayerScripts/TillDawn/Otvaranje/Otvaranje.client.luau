@@ -37,7 +37,7 @@ local otvoriRemote = Remotes.funkcija("Otvaranje_Otvori")
 local vidjenoRemote = Remotes.dogadjaj("Otvaranje_Vidjeno")
 
 local CEKA_KARTU = 45 -- s; posle ovoga se predstava prekida (nešto je puklo)
-local KARTA_U_NIZU = 1.6 -- s; koliko karta stoji kad se otvaraju 3 zaredom
+local KARTA_U_NIZU = 3 -- s; koliko karta stoji kad se otvaraju 3 zaredom (tap ide odmah dalje)
 
 local function imeBioma(b: string): string
 	return (Biomi.IMENA_EN :: any)[b] or b
@@ -587,7 +587,8 @@ local function otvori(jele: { Jela })
 		return
 	end
 
-	-- više jela: prvo rezultati (već poređani, najređa poslednja), pa jedna predstava za drugom
+	-- više jela: prvo rezultati (već poređani, najređa poslednja). Sve stoje jedna pored druge, tapovi tresu sve,
+	-- pa se otvaraju jedna po jedna
 	local ids = {}
 	for _, j in jele do
 		table.insert(ids, j.id)
@@ -600,9 +601,13 @@ local function otvori(jele: { Jela })
 		kraj()
 		return
 	end
+	local grupa = {}
+	for _, r in rezultati do
+		table.insert(grupa, r.jela)
+	end
 	for i, r in rezultati do
 		local zadnja = i == #rezultati
-		local p = pusti({ jela = r.jela, brzo = not zadnja })
+		local p = pusti({ jela = r.jela, grupa = grupa, red = i })
 		trenutna = p
 		local vidi = sacekaj(p.Karta, p.Kraj, CEKA_KARTU, moj, function()
 			p:postaviNagradu(nagrada(r))
@@ -618,7 +623,11 @@ local function otvori(jele: { Jela })
 		if zadnja then
 			prikaziDno(r)
 		else
-			task.wait(KARTA_U_NIZU)
+			if p.Dodir then
+				sacekaj(p.Dodir, p.Kraj, KARTA_U_NIZU, moj, function() end)
+			else
+				task.wait(KARTA_U_NIZU)
+			end
 			if tok ~= moj then
 				return
 			end

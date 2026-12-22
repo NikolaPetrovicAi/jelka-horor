@@ -9,20 +9,21 @@ razmera i pivot nisu bitni (kod postavlja tačnu veličinu i mesto iz `MereFX`).
 
 | Fajl | SurfaceAppearance |
 |---|---|
-| `Telo_*` (_Deblo, _Iglice), `Vrh_*` (bez _Svetlo), `Otv_Krhotine`, `Otv_Lampica_Grlo` | atlas `Mladice_Prosto`, već otpremljen: Color 116211232002607, Normal 103551453972381, Roughness 137701466776959, Metalness 94643591743023 |
+| `Otv_Krhotine`, `Otv_Lampica_Grlo` | atlas `Mladice_Prosto`, već otpremljen: Color 116211232002607, Normal 103551453972381, Roughness 137701466776959, Metalness 94643591743023 |
 | `Otv_Panj` | ista kao postojeći `Prica_Sekira_Panj_01` u Studiju (kopirati njegov SurfaceAppearance) |
 | `Drvo_Silueta_Daleka_01` | ista kao postojeća silueta (`Silueta_Jela_*`), AlphaMode Transparency, DoubleSided |
-| `*_Sjaj`, `*_Svetlo`, `Prsten_Nivo`, `Otv_Lampica_Staklo`, `Otv_Cistina` | bez teksture (kod stavlja Neon / Snow) |
+| `Prsten_Nivo`, `Otv_Lampica_Staklo`, `Otv_Cistina` | bez teksture (kod stavlja Neon / Snow) |
 
-Provera: ako su jele okrenute za 180° (lice Listener vrha gleda od kamere), okrenuti deo u FBX-u, ne u kodu.
+Jele (Telo_*, Vrh_*) su v2 i NISU ovde: `izvoz/jele_runda_v2` -> `ReplicatedStorage.TillDawn.ModeliJela`; okret od 180° se čita iz atributa `Okret` na tom folderu.
+UVEZENO 22.12. (mesto v230): Krhotine 87081213789378, Lampica 119740448331782, Panj 110816848835163, Cistina 136677283976688, Prsten_Nivo 127334096422685, Silueta 72182743846982.
 Skinovi na karti: Model sa imenom = id skina u `Modeli.Skinovi` (klijent ne vidi ServerStorage). Bez njega se vidi vrh jele.
 
 ## 2. Slike
-Otpremiti `teksture/*.png` kao Image i upisati id-jeve u `KonfigFX.TEKSTURE` (ključ = ime fajla), pa commit.
+Otpremiti `teksture/*.png` kao Image i upisati id-jeve u `KonfigFX.TEKSTURE` (ključ = ime fajla), pa commit. Upisano 22.12.; `Cest_Grancica.png` je posle toga promenjena u sivu (boju daje biom), treba je otpremiti ponovo.
 
 ## 3. Zvuk
 `zvuk/otvaranje_atlas.ogg` (31 s, sintetički, bez tuđih snimaka, pravi ga `alati/otvaranje_zvuk_atlas.py`) kao Audio,
-id u `KonfigFX.ZVUK_ID`. Delovi fajla su već u `KonfigFX.REGIJE`.
+id u `KonfigFX.ZVUK_ID` (upisano 22.12.). Delovi fajla su već u `KonfigFX.REGIJE`.
 
 ## 4. Proba
 Play, dugme "Test trees" (tema Otvaranje). Proći svih 7 retkosti, sve 3 vrste, "Open all", izlaz usred predstave i početak runde.

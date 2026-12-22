@@ -96,4 +96,17 @@ function Kutija.korak(self: Kutija, sada: number, doba: number, visina: number, 
 	self.sledeca = math.max(self.sledeca, sada - 0.1) + dobe * doba
 end
 
+-- atlas se učita unapred, da se čuje već prvi tap
+task.spawn(function()
+	local id = atlasId()
+	if id ~= "" then
+		local s = Instance.new("Sound")
+		s.SoundId = id
+		pcall(function()
+			game:GetService("ContentProvider"):PreloadAsync({ s })
+		end)
+		s:Destroy()
+	end
+end)
+
 return table.freeze(Z)

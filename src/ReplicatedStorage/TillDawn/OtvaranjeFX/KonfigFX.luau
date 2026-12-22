@@ -91,7 +91,10 @@ K.LAMPICA_NAJVISE = 34
 ------------------------------------------------------------------ kamera i scena (studovi)
 K.SCENA = { 0, 1200, 7000 } -- daleko od mape, postoji samo kod ovog igrača
 K.PANJ_VISINA = 2.11
-K.KAMERA = { fov = 46, daljina = 8.5, visina = 1.0, spusti = 0.3, blize = 1.2 } -- blize: koliko priđe tokom lestvice; spusti: jela stoji malo iznad sredine, jer su dole dugmad
+K.KAMERA = { fov = 46, daljina = 9.7, visina = 1.0, spusti = 0.3, blize = 1.2, sredina = 1.75 } -- blize: koliko priđe tokom lestvice; spusti: jela stoji malo iznad sredine, jer su dole dugmad
+K.JELA_OKRET = -38 -- stepeni: lice, kristali i testera na modelima gledaju 38° u stranu, ovim se okrenu kameri
+-- više jela odjednom: razmak na panjevima, širina panja, s do sledeće jele, brzina kamere, najdalja kamera
+K.GRUPA = { razmak = 4.6, razmakUzak = 3.2, panj = 0.66, prelaz = 0.8, kamera = 5, najdalje = 20 }
 K.VELICINA_PO_NIVOU = 0.08 -- jela na panju (u šumi je +15 %, ovde manje da stane u kadar)
 
 export type Ukus = { lampica: { number }, svetlo: { number }, ambijent: { number }, magla: { number }, ton: number, vrh: string, ime: string }
@@ -101,18 +104,22 @@ K.UKUS = table.freeze({
 	Cuvar = { lampica = { 150, 205, 235 }, svetlo = { 130, 175, 230 }, ambijent = { 44, 56, 78 }, magla = { 18, 28, 44 }, ton = -7, vrh = "Listener", ime = "Listener Fir" },
 	Skin = { lampica = { 255, 208, 70 }, svetlo = { 255, 205, 130 }, ambijent = { 62, 60, 78 }, magla = { 34, 32, 52 }, ton = 3, vrh = "Wardrobe", ime = "Wardrobe Fir" },
 } :: { [string]: Ukus })
-K.BOJA_VRSTE = table.freeze({ Tragac = { 255, 196, 70 }, Cuvar = { 235, 55, 60 }, Skin = { 70, 225, 215 } }) :: { [string]: { number } }
+K.BOJA_VRSTE = table.freeze({ Tragac = { 255, 190, 30 }, Cuvar = { 255, 28, 40 }, Skin = { 20, 225, 255 } }) :: { [string]: { number } }
+-- jele v2 po biomu: boja iglica (grančice i komadi kad pukne) i tačka na kojoj stoji vrh (jele_runda.json)
+K.BOJA_IGLICA = table.freeze({ Sever = { 44, 44, 58 }, Istok = { 104, 52, 128 }, Jug = { 158, 78, 34 }, Zapad = { 214, 204, 184 } }) :: { [string]: { number } }
+K.VRH_TACKA = table.freeze({ Sever = { 0.05, 2.94, 0.005 }, Istok = { 0.06, 2.94, 0.034 }, Jug = { 0.01, 2.94, 0.066 }, Zapad = { -0.041, 2.94, 0.039 } }) :: { [string]: { number } }
 
 ------------------------------------------------------------------ komadi kad jela pukne
+-- "Kristal" su komadi sjaja: svetle u boji retkosti
 K.KOMADI = {
-	svuda = { "Grana_1", "Grana_2", "Grana_3", "Sneg_1", "Sneg_2", "Zemlja_1", "Grana_1", "Grana_2", "Sneg_3", "Ukras_Crven", "Iver_1", "Zemlja_2", "Ukras_Zlatan", "Iver_2" },
+	svuda = { "Grana_1", "Grana_2", "Grana_3", "Sneg_1", "Sneg_2", "Zemlja_1", "Grana_1", "Grana_2", "Sneg_3", "Kristal", "Iver_1", "Zemlja_2", "Kristal", "Iver_2" },
 	Sever = { "Sisarka", "Sneg_1" },
 	Istok = { "Kristal", "Zemlja_1" },
 	Jug = { "Iver_1", "Iver_2" },
 	Zapad = { "Kost", "Sisarka" },
-	Tragac = { "Zvonce" },
+	Tragac = { "Kristal" },
 	Cuvar = { "Kost" },
-	Skin = { "Ukras_Zlatan" },
+	Skin = { "Kristal" },
 } :: { [string]: { string } }
 K.GRAVITACIJA = 17
 K.OTPOR = 0.9
@@ -126,7 +133,7 @@ K.MELODIJA = {
 K.ISKRIVLJENO = { 0, -0.18, 0.1, 0, -0.35, 0.05, 0.22, 0, -0.12, 0.3, -0.45 } -- polutonovi, redom po notama
 K.DOBA_TAPOVI = 0.42 -- s po dobi dok se tapka
 K.DOBA_LESTVICA = { 0.3, 0.27, 0.24, 0.21, 0.185, 0.16, 0.16 }
-K.ZVUK_ID = "" -- rbxassetid atlasa (izvoz/otvaranje_fx/zvuk/otvaranje_atlas.ogg); prazno = bez zvuka
+K.ZVUK_ID = "rbxassetid://88471637161918" -- rbxassetid atlasa (izvoz/otvaranje_fx/zvuk/otvaranje_atlas.ogg); prazno = bez zvuka
 K.ZVUK_GLASNOCA = 0.6
 K.REGIJE = table.freeze({
 	Nota = { 0.050, 2.450 },
@@ -146,15 +153,15 @@ K.REGIJE = table.freeze({
 ------------------------------------------------------------------ teksture (izvoz/otvaranje_fx/teksture)
 -- Prazno = privremena Roblox tekstura ili običan okvir, da sve radi i pre uvoza.
 K.TEKSTURE = {
-	Cest_Grancica = "",
-	Cest_Pahulja = "",
-	Cest_Dim = "",
-	Cest_Sjaj = "",
-	Zrak_Stub = "",
-	Zraci = "",
-	Karta_Podloga = "",
-	Karta_Ivica = "",
-	Karta_Ledja = "",
+	Cest_Grancica = "rbxassetid://123869170324877",
+	Cest_Pahulja = "rbxassetid://112283263159268",
+	Cest_Dim = "rbxassetid://113566901119410",
+	Cest_Sjaj = "rbxassetid://71843009079798",
+	Zrak_Stub = "rbxassetid://95968023436654",
+	Zraci = "rbxassetid://88565355894042",
+	Karta_Podloga = "rbxassetid://75496654272451",
+	Karta_Ivica = "rbxassetid://72434166518888",
+	Karta_Ledja = "rbxassetid://124253910780909",
 } :: { [string]: string }
 
 ------------------------------------------------------------------ stub iznad placa

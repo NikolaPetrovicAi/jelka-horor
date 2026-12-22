@@ -52,6 +52,36 @@ for krug = 1, 2 do -- 1 = bez modela i zvuka (pre uvoza), 2 = sa modelima i zvuk
 	end
 	ok(stara == "Zatvoreno" and L.workspace:FindFirstChild("TD_OtvaranjeScena") == scena, "scena ostaje između jela")
 	p:otkazi(); p:otkazi(); cisto("otkazi na karti")
+	-- tri jele jedna pored druge: tapovi tresu sve, pucaju jedna po jedna
+	for _, retkosti in { { "Common", "Rare", "Legendary" }, { "Uncommon", "Mythic", "Secret" }, { "Common", "Common" } } do
+		local g = {}
+		for i in retkosti do table.insert(g, { vrsta = ({ "Tragac", "Cuvar", "Skin" })[i], biom = ({ "Sever", "Istok", "Zapad" })[i], nivo = i }) end
+		local function brojJela() local c = 0; for _, d in L.workspace:FindFirstChild("TD_OtvaranjeScena"):GetChildren() do if string.sub(d.Name, 1, 5) == "Jela_" then c += 1 end end; return c end
+		local pre
+		for i, r in retkosti do
+			local q = FX.pusti({ jela = g[i], grupa = g, red = i }); q:postaviNagradu(nagrada(r)); k = false; q.Karta:Connect(function() k = true end)
+			if i == 1 then
+				ok(brojJela() == #g, "grupa: sve jele stoje")
+				for _ = 1, 60 do L.frejm(DT) end; ok(q.faza == "Tapovi", "grupa čeka tapove"); tap(); L.frejm(DT); tap(); L.frejm(DT); tap()
+			else
+				ok(q.faza == "Prelaz" and L.workspace:FindFirstChild("TD_OtvaranjeScena") == pre, "grupa: scena ostaje"); for _ = 1, 10 do L.frejm(DT); tap() end
+			end
+			pre = L.workspace:FindFirstChild("TD_OtvaranjeScena")
+			local t = vozi(q, function() return k end, 20)
+			ok(k and math.abs(t - (T.tok(r).karta + (if i == 1 then K.POSLE_TAPA else K.GRUPA.prelaz - 10 * DT))) < 0.1, `grupa {i} {r}: puna animacija, {t} s`)
+			ok(brojJela() == #g - i, "grupa: pukla je samo jedna")
+			local dodir = false; q.Dodir:Connect(function() dodir = true end); tap(); ok(dodir, "tap na karti")
+			p = q
+		end
+		if #g == 2 then
+			local q = FX.pusti({ jela = g[1] }); q:postaviNagradu(nagrada("Common")); L.frejm(DT); ok(brojJela() == 1, "posle grupe jedna jela"); q:otkazi()
+		else p:zatvori(); vozi(p, function() return not FX.uToku() end, 3) end
+		cisto("grupa")
+	end
+	for _, posle in { 0, 1, 4, 7 } do
+		local g = { { vrsta = "Skin", biom = "Jug", nivo = 6 }, { vrsta = "Cuvar", biom = "Zapad", nivo = 1 }, { vrsta = "Tragac", biom = "Sever", nivo = 1 } }
+		local q = FX.pusti({ jela = g[1], grupa = g, red = 1 }); q:postaviNagradu(nagrada("Secret")); for _ = 1, posle * 60 do L.frejm(DT) end; q:otkazi(); cisto("grupa otkazi " .. posle)
+	end
 	-- otkazivanje u svakom trenutku Secret predstave
 	for _, posle in { 0, 0.1, 0.5, 1.5, 3, 5, 7.5, 9, 11, 13 } do
 		local q = FX.pusti({ jela = { vrsta = "Cuvar", biom = "Zapad", nivo = 3 } }); q:postaviNagradu(nagrada("Secret"))

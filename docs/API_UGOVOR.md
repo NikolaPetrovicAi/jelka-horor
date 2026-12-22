@@ -462,6 +462,8 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   `p:postaviNagradu({ tip, id, retkost, ime, opis, ikona?, nov?, slot?, smePreskok? })` (važi samo prva nagrada),
   `p:zatvori()`, `p:otkazi()` (uvek, više puta), signali `p.Karta`, `p.Kraj("Zatvoreno" | "Otkazano")`.
   Bez nagrade 10 s posle tapova predstava se sama otkaže.
+- Više jela („Open 3“): `pusti({ jela = jele[i], grupa = jele, red = i })` redom. Red 1: sve stoje jedna pored druge i tapovi tresu sve,
+  pa puca samo prva; red > 1: kamera pređe na sledeću, bez novih tapova. `p.Dodir` = tap dok karta stoji. Svaka ima punu animaciju.
 - `OtvaranjeFX.uToku() -> boolean`, `OtvaranjeFX.stub(centarPlaca, retkost)` (Legendary, Mythic, Secret; ostale ništa).
 - `ModelJele.napravi(biom, vrsta, nivo) -> Model` pravi jelu runde (telo = biom, vrh = vrsta, prstenovi = nivo).
 - Scena je na `KonfigFX.SCENA`, daleko od mape, samo kod tog igrača; dok traje, `Lighting.Ciklus_Pauza = true`. Lik ostaje na placu.
