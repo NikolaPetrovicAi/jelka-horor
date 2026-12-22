@@ -11,7 +11,8 @@ Jakne su izbačene (22.12.) i nisu ovde. Kod za oblačenje skinova još ne posto
 | SnowshoeTracks, HobnailTracks, SawdustTracks, CrowTracks | `Otisci` | 9 FBX otisaka (Model sa 9 delova) |
 | HollowLogPack, OreCartPack, LogCarrierPack, BirchBarkPack | `Ranac` | 1 FBX |
 | StarjarLantern, CrystalLamp, TinCanLantern, ChapelLantern | `Fenjer` | 1 FBX |
-| PineListener | `ListenerTelo` | `PineListener.fbx` (kostur kao Listener v2) |
+| PineListener, CrystalListener, FrostbiteListener, BirchListener, GingerbreadListener | `ListenerTelo` | `<Id>.fbx` (kostur kao Listener v2) |
+| SnowGlobeLantern | `Fenjer` | `Fenjer_SnowGlobe_01.fbx` |
 
 Dugme "All skins" (Studio, dole levo) traži model po imenu bilo gde ispod `ServerStorage.TillDawn.Skinovi`.
 
@@ -26,3 +27,8 @@ Dugme "All skins" (Studio, dole levo) traži model po imenu bilo gde ispod `Serv
 - PineListener: 4 dela `Listener_Telo/Glava/Plast/Dodaci` sa teksturama `Listener_<deo>_*` (1024). `Listener_Plast` i `Listener_Dodaci` DoubleSided = true,
   `Listener_Dodaci` AlphaMode = Transparency, CastShadow = false. Ako gleda unazad: okret 180° (kao Listener v2).
 - Okretanje: FBX iz Blendera često stiže okrenut 180°; za pregled nije bitno.
+- Ostala tela (odobreno 22.12.): `Listener_Telo/Plast/Dodaci` sa teksturama `Listener_<deo>_*`; `Listener_Plast` DoubleSided = true; `Listener_Dodaci` bez alfe (osim Pine).
+  Crystal `Listener_Kristali`: BEZ SurfaceAppearance, Neon, Color 30,110,240, Transparency 0.15. Frostbite `Listener_Ledenice`: BEZ SurfaceAppearance, Glass, Color 140,200,255, Transparency 0.3, CastShadow = false.
+- SnowGlobeLantern: telo SurfaceAppearance (Color/Normal/Roughness/Metalness); `_Staklo` ColorMap sa alfom, AlphaMode Transparency; `_Sneg` SmoothPlastic 245,248,255;
+  `_Plamen_Jezgro` Neon 255,220,140; `_Plamen_Spolja` Neon 255,180,80 Transparency 0.6; `_SvetloTacka` Transparency 1 + topao PointLight.
+- 4 Listener čula su 2D efekti, nemaju model (panel ih prikazuje tekstom).
