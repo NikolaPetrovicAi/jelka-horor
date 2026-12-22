@@ -10,7 +10,7 @@
 local K = {}
 
 K.PUZANJE_SEKUNDI = 20 -- koliko dugo oboren puzi pre nego što ispadne
-K.PUZANJE_BRZINA = 0.3 -- množilac brzine dok puzi (hod 12 -> 3,6; trk ne pomaže mnogo: 6)
+K.PUZANJE_BRZINA = 0.45 -- množilac brzine dok puzi (WalkSpeed 5,4; proba 22.12.: sa 0.3 lik je stvarno išao ~2 studa/s)
 K.PODIZANJE_SEKUNDI = 2.5 -- koliko dugo drugar drži "Help up"
 K.DOMET_POMOCI = 9 -- studova od pomagača do oborenog (server; prompt na klijentu je 7)
 K.DOMET_PROMPTA = 7

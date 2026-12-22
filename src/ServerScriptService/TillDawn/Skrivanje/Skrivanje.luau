@@ -166,7 +166,6 @@ function Skrivanje.obori(igrac: Player, cuvar: Player?): boolean
 	kretanje(igrac, true, p)
 	igrac:SetAttribute("TD_PaoDo", p.do_)
 	igrac:SetAttribute("TD_Stanje", "Pao")
-	RemotesServer.poruka(igrac, "You're down! Crawl to a friend so they can help you up.", "Upozorenje", 5)
 	porukaTragacima(igrac.DisplayName .. " is down! Help them up.", igrac)
 	Skrivanje.Oboren:Fire(igrac, cuvar)
 	return true

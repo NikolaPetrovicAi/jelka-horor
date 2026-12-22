@@ -26,6 +26,8 @@ K.BUKA_PUZANJE = 0.06 -- oboren igrač koji puzi (čuvar ga ionako vidi)
 K.KORAK_CUCANJ = 3.6 -- dužina koraka (studova) za brojanje koraka
 K.KORAK_HOD = 5.5 -- isto kao Kretanje.Podesavanja.KorakHod
 K.KORAK_TRK = 7.7
+K.KORAK_PUZANJE = 2.5
+K.MIN_BRZINA_PUZANJE = 0.5
 
 K.DOSKOK_PAD = 7 -- pad sa visine veće od ovoliko studova pravi buku doskoka
 K.BUKA_DOSKOK = 0.6

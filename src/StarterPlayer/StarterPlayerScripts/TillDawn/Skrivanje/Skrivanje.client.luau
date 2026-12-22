@@ -159,11 +159,12 @@ ivica("Dole", UDim2.fromScale(1, 0.3), UDim2.fromScale(0, 0.7), -90)
 ivica("Levo", UDim2.fromScale(0.22, 1), UDim2.fromScale(0, 0), 0)
 ivica("Desno", UDim2.fromScale(0.22, 1), UDim2.fromScale(0.78, 0), 180)
 
+-- tekst je ispod sredine ekrana: gore su HUD runde i poruke (proba 22.12.: preklapalo se)
 local naslov = Instance.new("TextLabel")
 naslov.Name = "Naslov"
 naslov.BackgroundTransparency = 1
 naslov.AnchorPoint = Vector2.new(0.5, 0)
-naslov.Position = UDim2.fromScale(0.5, 0.1)
+naslov.Position = UDim2.fromScale(0.5, 0.56)
 naslov.Size = UDim2.fromScale(0.8, 0.09)
 naslov.FontFace = FONT_NASLOV
 naslov.TextScaled = true
@@ -175,7 +176,7 @@ naslov.Parent = gui
 local podnaslov = naslov:Clone()
 podnaslov.Name = "Podnaslov"
 podnaslov.FontFace = FONT
-podnaslov.Position = UDim2.fromScale(0.5, 0.19)
+podnaslov.Position = UDim2.fromScale(0.5, 0.65)
 podnaslov.Size = UDim2.fromScale(0.8, 0.05)
 podnaslov.TextColor3 = Color3.fromRGB(200, 200, 200)
 podnaslov.Text = "Crawl to a friend. They can help you up."
@@ -184,7 +185,7 @@ podnaslov.Parent = gui
 local traka = Instance.new("Frame")
 traka.Name = "Traka"
 traka.AnchorPoint = Vector2.new(0.5, 0)
-traka.Position = UDim2.fromScale(0.5, 0.26)
+traka.Position = UDim2.fromScale(0.5, 0.715)
 traka.Size = UDim2.fromScale(0.32, 0.018)
 traka.BackgroundColor3 = Color3.fromRGB(24, 27, 34)
 traka.BackgroundTransparency = 0.2
@@ -204,7 +205,7 @@ end
 
 local vreme = podnaslov:Clone()
 vreme.Name = "Vreme"
-vreme.Position = UDim2.fromScale(0.5, 0.285)
+vreme.Position = UDim2.fromScale(0.5, 0.74)
 vreme.Size = UDim2.fromScale(0.4, 0.045)
 vreme.TextColor3 = Color3.fromRGB(255, 180, 90)
 vreme.Parent = gui

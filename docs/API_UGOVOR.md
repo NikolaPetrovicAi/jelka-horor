@@ -377,7 +377,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   - Studio: `workspace:SetAttribute("TD_BukaProba", true)` = svaki zvuk se vidi kao kugla dometa.
 - **Skrivanje** (`ServerScriptService.TillDawn.Skrivanje.Skrivanje`): `obori(igrac, cuvar?) -> boolean` (false ako nije Tragac+Aktivan),
   `podigni(igrac, pomagac?) -> boolean`, `ispadni(igrac)`, `stanje(igrac)`; signali `Oboren(igrac, cuvar?)`, `Podignut(igrac, pomagac?)`, `Ispao(igrac)`.
-  - Oboren puzi 20 s (`KonfigSkrivanja.PUZANJE_SEKUNDI`), brzina × 0.3, bez skoka i čučnja. Player atributi `TD_Stanje`, `TD_PaoDo`
+  - Oboren puzi 20 s (`KonfigSkrivanja.PUZANJE_SEKUNDI`), brzina × 0.45, bez skoka i čučnja. Player atributi `TD_Stanje`, `TD_PaoDo`
     (GetServerTimeNow kad ispada), `TD_Dize` (UserId pomagača) i `TD_DizeOd`. Humanoid `TD_Puzanje` dok puzi.
   - Drugi tragač drži "Help up" (prompt na klijentu, `Skrivanje_Pomoc`) 2,5 s do 9 studova; server meri vreme i razdaljinu.
     Dok ga diže, odbrojavanje stoji. Podignut nastavlja bez posledica.

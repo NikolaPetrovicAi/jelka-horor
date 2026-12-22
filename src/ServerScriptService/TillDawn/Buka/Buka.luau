@@ -272,13 +272,14 @@ local function uzorak(igrac: Player, s: Pracenje, dt: number)
 		s.pad = 0
 	end
 
-	-- koraci
-	if brzina < K.MIN_BRZINA then
+	-- koraci (puzanje je sporo: niži prag i kraći korak)
+	local minBrzina = if st == "Pao" then K.MIN_BRZINA_PUZANJE else K.MIN_BRZINA
+	if brzina < minBrzina then
 		s.put = 0
 		s.poslednja = 0
 	else
 		s.put += hor
-		local duz = L.duzinaKoraka(brzina, cuci, K)
+		local duz = if st == "Pao" then K.KORAK_PUZANJE else L.duzinaKoraka(brzina, cuci, K)
 		if s.put >= duz then
 			s.put -= duz
 			if s.put > duz then
