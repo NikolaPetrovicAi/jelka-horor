@@ -416,7 +416,7 @@ function M.osvezi(plac: Model, ime: string, profil: Tipovi.Profil)
 		postavi(f, "Plac_Bina", bina)
 		sidro(f, "Bina", bina * CFrame.new(0, K.VISINA_BINA + 1, -4))
 		for i, x in K.BINA_JELE do
-			sidroModel(f, "Bina_" .. i, bina * CFrame.new(x, 0, 0), K.VISINA_BINA)
+			sidroModel(f, "Bina_" .. i, bina * CFrame.new(x, 0, K.BINA_JELE_Z), K.VISINA_BINA_JELE)
 		end
 		for i, xz in K.PANJEVI_DRUG do
 			local cf = s.naTlu(xz[1], xz[2])
