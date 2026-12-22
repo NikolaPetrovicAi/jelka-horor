@@ -10,6 +10,9 @@
 local K = {}
 
 ------------------------------------------------------------------ podizanje / spuštanje / sadnja
+-- Skrivalica (21.12.): jele se ne nose nego idu u ranac (talas 2), pa je podizanje ugašeno.
+-- Čučanj i fenjer rade i dalje. true vraća stari Till Dawn tok (prompt "Pick up", sadnja).
+K.PODIZANJE_UKLJUCENO = false
 K.DOMET_PODIZANJA = 10 -- studova od korena lika do dna jele (server; malo širi od prompta zbog kašnjenja)
 K.DOMET_PROMPTA = 8 -- ProximityPrompt na klijentu
 K.DOMET_POMOCI = 10 -- koliko blizu nosača mora biti pomagač kad se uhvati

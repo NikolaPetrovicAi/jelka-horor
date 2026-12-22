@@ -249,6 +249,9 @@ local function dodajJelu(m: Model)
 	if type(id) ~= "string" or not KonfigJela.vrsta(id) then
 		return
 	end
+	if not K.PODIZANJE_UKLJUCENO then
+		return -- skrivalica: nema prompta "Pick up" (jele idu u ranac, talas 2)
+	end
 	local glavni = glavniDeo(m)
 	if not glavni then
 		return -- StreamingEnabled: delovi stižu kasnije (DescendantAdded ponovo pokuša)
@@ -383,9 +386,18 @@ local function postaviCucanj(c: boolean)
 	if c == cucim then
 		return
 	end
+	if c and ja:GetAttribute("TD_Stanje") == "Pao" then
+		return -- oboren puzi (Skrivanje), ne čuči
+	end
 	cucim = c
 	rCucanj:FireServer(c)
 end
+-- oboren (Skrivanje): server je već skinuo TD_Cucanj, ovde samo lokalno ustani
+ja:GetAttributeChangedSignal("TD_Stanje"):Connect(function()
+	if ja:GetAttribute("TD_Stanje") == "Pao" then
+		cucim = false
+	end
+end)
 
 local function akcija(fn: () -> ())
 	return function(_: string, stanje: Enum.UserInputState): Enum.ContextActionResult

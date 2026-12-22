@@ -674,7 +674,7 @@ local function mozeDaRadi(igrac: Player): boolean
 end
 
 local function podigni(igrac: Player, v: any)
-	if poIgracu[igrac] or not mozeDaRadi(igrac) then
+	if not K.PODIZANJE_UKLJUCENO or poIgracu[igrac] or not mozeDaRadi(igrac) then
 		return
 	end
 	local jela, id = proveriJelu(v)
@@ -707,7 +707,7 @@ local function podigni(igrac: Player, v: any)
 end
 
 local function pomozi(igrac: Player, v: any)
-	if poIgracu[igrac] or not mozeDaRadi(igrac) then
+	if not K.PODIZANJE_UKLJUCENO or poIgracu[igrac] or not mozeDaRadi(igrac) then
 		return
 	end
 	local m = Provera.instanca(v, "Model") :: Model?
@@ -907,6 +907,9 @@ function Nosenje.pokreni()
 		local c = Provera.bool(v)
 		if c == nil or not ziv(igrac) then
 			return
+		end
+		if c and igrac:GetAttribute("TD_Stanje") == "Pao" then
+			return -- oboren puzi (Skrivanje), ne čuči
 		end
 		igrac:SetAttribute("TD_Cucanj", if c then true else nil)
 		osveziBrzinu(igrac)
