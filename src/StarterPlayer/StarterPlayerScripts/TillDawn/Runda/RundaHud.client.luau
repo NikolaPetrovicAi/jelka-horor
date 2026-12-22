@@ -1,0 +1,413 @@
+--!strict
+--[[
+	RUNDA HUD  (LocalScript u StarterPlayerScripts.TillDawn.Runda) – nit R
+
+	Sve što igrač vidi o rundi (sav tekst na engleskom):
+	  - gore u sredini: tajmer faze ("Night falls in 0:21", "Dawn in 2:31", "Dawn is breaking 0:21"),
+	    ispod uloga i koliko tragača je ostalo;
+	  - glasanje na placu: dva velika dugmeta sa imenima bioma i brojem glasova (šalje Runda_Glas);
+	  - na početku noći veliki natpis uloge; na kraju ekran pobede;
+	  - upozorenje kad se približiš granici bioma (server te vraća ako pređeš);
+	  - zatamnjenje pri prebacivanju u šumu i nazad na plac.
+	Stanje čita iz atributa (ReplicatedStorage.TillDawn.Runda.RundaKlijent).
+]]
+
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local TD = RS:WaitForChild("TillDawn")
+local RundaMapa = TD:WaitForChild("Runda")
+local K = require(RundaMapa:WaitForChild("KonfigRunde"))
+local L = require(RundaMapa:WaitForChild("RundaLogika"))
+local RK = require(RundaMapa:WaitForChild("RundaKlijent"))
+local Remotes = require(TD:WaitForChild("Osnova"):WaitForChild("Remotes"))
+local Biomi = require(RS:WaitForChild("Biomi"))
+local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
+
+local B = Stil.BOJE
+local LP = Players.LocalPlayer
+local glasRemote = Remotes.dogadjaj("Runda_Glas")
+
+local function imeBioma(b: string): string
+	return (Biomi.IMENA_EN :: any)[b] or b
+end
+
+------------------------------------------------------------------ ekran
+local gui = Stil.napravi("ScreenGui", {
+	Name = "TillDawn_Runda",
+	DisplayOrder = 12,
+	IgnoreGuiInset = true,
+	ResetOnSpawn = false,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+}, LP:WaitForChild("PlayerGui")) :: ScreenGui
+
+-- gore u sredini: tajmer + uloga
+local vrh = Stil.napravi("Frame", {
+	Name = "Vrh",
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 10),
+	Size = UDim2.new(),
+	AutomaticSize = Enum.AutomaticSize.XY,
+	BackgroundTransparency = 1,
+}, gui) :: Frame
+Stil.napravi("UIListLayout", {
+	Padding = UDim.new(0, 4),
+	SortOrder = Enum.SortOrder.LayoutOrder,
+	HorizontalAlignment = Enum.HorizontalAlignment.Center,
+}, vrh)
+Stil.dodajSkalu(vrh)
+
+local tajmerPloca = Stil.ploca({
+	Name = "Tajmer",
+	LayoutOrder = 1,
+	Size = UDim2.new(),
+	AutomaticSize = Enum.AutomaticSize.XY,
+}, vrh)
+Stil.napravi("UIPadding", {
+	PaddingLeft = UDim.new(0, 16),
+	PaddingRight = UDim.new(0, 16),
+	PaddingTop = UDim.new(0, 6),
+	PaddingBottom = UDim.new(0, 6),
+}, tajmerPloca)
+local tajmer = Stil.tekst({
+	Name = "Tekst",
+	Size = UDim2.new(),
+	AutomaticSize = Enum.AutomaticSize.XY,
+	TextWrapped = false,
+	FontFace = Stil.FONT_JAK,
+	TextSize = 22,
+}, tajmerPloca)
+
+local podnaslov = Stil.tekst({
+	Name = "Uloga",
+	LayoutOrder = 2,
+	Size = UDim2.new(),
+	AutomaticSize = Enum.AutomaticSize.XY,
+	TextWrapped = false,
+	TextSize = 16,
+	TextColor3 = B.tekstSlab,
+	TextStrokeTransparency = 0.5,
+}, vrh)
+
+-- glasanje
+local glasanje = Stil.ploca({
+	Name = "Glasanje",
+	AnchorPoint = Vector2.new(0.5, 1),
+	Position = UDim2.new(0.5, 0, 1, -110),
+	Size = UDim2.fromOffset(440, 170),
+	Visible = false,
+}, gui)
+Stil.dodajSkalu(glasanje, Vector2.new(440, 170))
+Stil.tekst({
+	Name = "Naslov",
+	Position = UDim2.fromOffset(0, 8),
+	Size = UDim2.new(1, 0, 0, 30),
+	FontFace = Stil.FONT_NASLOV,
+	TextSize = 26,
+	Text = "Where does the night fall?",
+}, glasanje)
+type Dugme = { dugme: TextButton, ime: TextLabel, glasovi: TextLabel, ivica: UIStroke, biom: string }
+local dugmad: { Dugme } = {}
+for i = 1, 2 do
+	local d = Stil.dugme({
+		Name = "Biom" .. i,
+		Position = UDim2.new(if i == 1 then 0 else 0.5, if i == 1 then 14 else 6, 0, 48),
+		Size = UDim2.new(0.5, -20, 0, 106),
+		Text = "",
+	}, glasanje)
+	local ime = Stil.tekst({
+		Name = "Ime",
+		Position = UDim2.fromOffset(6, 14),
+		Size = UDim2.new(1, -12, 0, 50),
+		FontFace = Stil.FONT_JAK,
+		TextSize = 22,
+	}, d)
+	local g = Stil.tekst({
+		Name = "Glasovi",
+		Position = UDim2.new(0, 6, 1, -36),
+		Size = UDim2.new(1, -12, 0, 28),
+		TextSize = 17,
+		TextColor3 = B.tekstSlab,
+	}, d)
+	local ivica = d:FindFirstChildOfClass("UIStroke") :: UIStroke
+	local unos: Dugme = { dugme = d, ime = ime, glasovi = g, ivica = ivica, biom = "" }
+	d.Activated:Connect(function()
+		if RK.faza() == "Glasanje" and unos.biom ~= "" then
+			glasRemote:FireServer(unos.biom)
+		end
+	end)
+	dugmad[i] = unos
+end
+
+-- velik natpis u sredini (uloga na početku noći, pobeda na kraju)
+local sredina = Stil.napravi("Frame", {
+	Name = "Sredina",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.36),
+	Size = UDim2.fromOffset(620, 150),
+	BackgroundTransparency = 1,
+	Visible = false,
+}, gui) :: Frame
+Stil.dodajSkalu(sredina, Vector2.new(620, 150))
+local velikNaslov = Stil.tekst({
+	Name = "Naslov",
+	Size = UDim2.new(1, 0, 0, 70),
+	FontFace = Stil.FONT_NASLOV,
+	TextSize = 50,
+	TextStrokeTransparency = 0.4,
+}, sredina)
+local velikOpis = Stil.tekst({
+	Name = "Opis",
+	Position = UDim2.fromOffset(0, 74),
+	Size = UDim2.new(1, 0, 0, 70),
+	TextSize = 21,
+	TextStrokeTransparency = 0.5,
+}, sredina)
+
+-- upozorenje na granici
+local upozorenje = Stil.tekst({
+	Name = "Granica",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromScale(0.5, 0.62),
+	Size = UDim2.fromOffset(560, 40),
+	FontFace = Stil.FONT_JAK,
+	TextSize = 22,
+	TextColor3 = B.opasnost,
+	TextStrokeTransparency = 0.3,
+	Text = "Turn back. The woods won't let you leave.",
+	Visible = false,
+}, gui)
+Stil.dodajSkalu(upozorenje, Vector2.new(560, 40))
+
+-- zatamnjenje (preko svega)
+local mrak = Stil.napravi("Frame", {
+	Name = "Zatamnjenje",
+	Size = UDim2.fromScale(1, 1),
+	BackgroundColor3 = Color3.new(0, 0, 0),
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ZIndex = 50,
+	Active = false,
+}, gui) :: Frame
+
+------------------------------------------------------------------ zatamnjenje pri prebacivanju
+local mrakBroj = 0
+local function zatamni(gotovo: () -> boolean, najduze: number)
+	mrakBroj += 1
+	local moj = mrakBroj
+	mrak.BackgroundTransparency = 0
+	task.spawn(function()
+		local pocetak = os.clock()
+		task.wait(K.PRELAZ_SEKUNDI + 0.3)
+		while os.clock() - pocetak < najduze and not gotovo() do
+			task.wait(0.1)
+		end
+		if moj ~= mrakBroj then
+			return
+		end
+		task.wait(0.25)
+		TweenService:Create(mrak, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			BackgroundTransparency = 1,
+		}):Play()
+	end)
+end
+
+local function pozicija(): Vector3?
+	local lik = LP.Character
+	local koren = lik and lik:FindFirstChild("HumanoidRootPart") :: BasePart?
+	return if koren then koren.Position else nil
+end
+
+------------------------------------------------------------------ natpisi
+local natpisBroj = 0
+local function natpis(naslov: string, opis: string, boja: Color3, trajanje: number?)
+	natpisBroj += 1
+	local moj = natpisBroj
+	velikNaslov.Text = naslov
+	velikNaslov.TextColor3 = boja
+	velikOpis.Text = opis
+	sredina.Visible = true
+	velikNaslov.TextTransparency = 1
+	velikOpis.TextTransparency = 1
+	local info = TweenInfo.new(0.6)
+	TweenService:Create(velikNaslov, info, { TextTransparency = 0 }):Play()
+	TweenService:Create(velikOpis, info, { TextTransparency = 0 }):Play()
+	if trajanje then
+		task.delay(trajanje, function()
+			if moj ~= natpisBroj then
+				return
+			end
+			TweenService:Create(velikNaslov, info, { TextTransparency = 1 }):Play()
+			TweenService:Create(velikOpis, info, { TextTransparency = 1 }):Play()
+			task.wait(0.6)
+			if moj == natpisBroj then
+				sredina.Visible = false
+			end
+		end)
+	end
+end
+
+local function skloniNatpis()
+	natpisBroj += 1
+	sredina.Visible = false
+end
+
+------------------------------------------------------------------ uloga
+local ulogaURundi = "" -- uloga u rundi koja traje ili se upravo završila (za ekran pobede)
+local poslednjaUloga = RK.uloga()
+
+local function ulogaPromenjena()
+	local u = RK.uloga()
+	local bila = poslednjaUloga
+	poslednjaUloga = u
+	if u == "Tragac" or u == "Cuvar" then
+		ulogaURundi = u
+		-- u šumu: crno dok ne stigneš u biom
+		zatamni(function()
+			local p = pozicija()
+			local b = RK.biom()
+			return p ~= nil and b ~= "" and L.granica(b, p.X, p.Z, K) ~= "Van"
+		end, 5)
+		task.delay(K.PRELAZ_SEKUNDI + 0.6, function()
+			if RK.uloga() ~= u then
+				return
+			end
+			if u == "Cuvar" then
+				natpis("You are The Listener", "You are blind. Hunt them by sound until dawn.", B.opasnost, 5)
+			else
+				natpis("Hide", "The Listener hunts by sound. Stay quiet and survive until dawn.", B.fenjer, 5)
+			end
+		end)
+	elseif bila == "Tragac" or bila == "Cuvar" then
+		-- nazad na plac: crno dok ne stigneš u bazu
+		zatamni(function()
+			local p = pozicija()
+			return p ~= nil and L.uBazi(p.X, p.Z, K)
+		end, 4)
+	end
+end
+LP:GetAttributeChangedSignal("TD_Uloga"):Connect(ulogaPromenjena)
+
+------------------------------------------------------------------ faze
+local function fazaPromenjena()
+	local f = RK.faza()
+	if f == "Plac" then
+		ulogaURundi = ""
+		skloniNatpis()
+	elseif f == "Kraj" then
+		local p = RK.pobednik()
+		local opis: string
+		if ulogaURundi == "Cuvar" then
+			opis = if p == "Cuvar" then "You caught them all." else "They escaped you."
+		elseif ulogaURundi == "Tragac" and RK.uloga() == "Tragac" then
+			opis = if p == "Tragaci" then "You made it to dawn." else "No one made it to dawn."
+		else
+			opis = if p == "Tragaci" then "The hiders survived the night." else "No one made it to dawn."
+		end
+		if p == "Tragaci" then
+			natpis("Dawn breaks", opis, B.pare, K.KRAJ_SEKUNDI + 1)
+		else
+			natpis("The Listener wins", opis, B.opasnost, K.KRAJ_SEKUNDI + 1)
+		end
+	elseif f == "Svitanje" and RK.uRundi() then
+		natpis("Dawn is coming", "Hold on for 30 more seconds.", B.dan, 3)
+	end
+end
+RK.Promena:Connect(function(ime: string)
+	if ime == "TD_Runda_Faza" then
+		fazaPromenjena()
+	end
+end)
+
+------------------------------------------------------------------ svaki frejm (10x u sekundi)
+local function osvezi()
+	local f = RK.faza()
+	local uRundi = RK.uRundi()
+	local vreme = L.formatVreme(RK.preostalo())
+	local ostalo, ukupno = RK.preostaloTragaca()
+
+	-- tajmer
+	local tekst, boja = "", B.tekst
+	if f == "Plac" then
+		local c = RK.cekanje()
+		if c ~= "" then
+			tekst = "Waiting for players (" .. c .. ")"
+			boja = B.tekstSlab
+		else
+			tekst = "Night falls in " .. vreme
+			boja = B.dan
+		end
+	elseif f == "Glasanje" then
+		tekst = "Vote for tonight's woods  " .. vreme
+		boja = B.fenjer
+	elseif f == "Noc" then
+		tekst = if uRundi then "Dawn in " .. L.formatVreme(RK.doZore()) else "Night in " .. imeBioma(RK.biom()) .. "  " .. L.formatVreme(RK.doZore())
+		boja = B.noc
+	elseif f == "Svitanje" then
+		tekst = "Dawn is breaking  " .. L.formatVreme(RK.doZore())
+		boja = B.pare
+	elseif f == "Kraj" then
+		tekst = if RK.pobednik() == "Tragaci" then "Dawn" else "Night is over"
+		boja = B.pare
+	end
+	tajmer.Text = tekst
+	tajmer.TextColor3 = boja
+	tajmerPloca.Visible = tekst ~= ""
+
+	-- podnaslov
+	local pod = ""
+	if f == "Noc" or f == "Svitanje" then
+		local u = RK.uloga()
+		local tragaci = string.format("Hiders left: %d/%d", ostalo, ukupno)
+		if u == "Cuvar" then
+			pod = "The Listener  ·  " .. tragaci
+		elseif u == "Tragac" then
+			pod = "Hider  ·  " .. imeBioma(RK.biom()) .. "  ·  " .. tragaci
+		else
+			pod = "Waiting at camp for the next night  ·  " .. tragaci
+		end
+	end
+	podnaslov.Text = pod
+	podnaslov.Visible = pod ~= ""
+
+	-- glasanje
+	local opcije = RK.opcije()
+	local glasaj = f == "Glasanje" and #opcije == 2
+	glasanje.Visible = glasaj
+	if glasaj then
+		local glasovi = RK.glasovi()
+		local moj = LP:GetAttribute("TD_Glas")
+		for i, d in dugmad do
+			d.biom = opcije[i]
+			d.ime.Text = imeBioma(opcije[i])
+			local n = glasovi[i] or 0
+			d.glasovi.Text = if n == 1 then "1 vote" else tostring(n) .. " votes"
+			local izabran = moj == opcije[i]
+			d.ivica.Color = if izabran then B.fenjer else B.ivica
+			d.ivica.Thickness = if izabran then 3 else 1.5
+		end
+	end
+
+	-- granica bioma
+	local blizu = false
+	if uRundi and (f == "Noc" or f == "Svitanje") and RK.biom() ~= "" then
+		local p = pozicija()
+		if p then
+			blizu = L.granica(RK.biom(), p.X, p.Z, K) ~= "Unutra"
+		end
+	end
+	upozorenje.Visible = blizu
+end
+
+local akumulirano = 1
+RunService.Heartbeat:Connect(function(dt)
+	akumulirano += dt
+	if akumulirano < 0.1 then
+		return
+	end
+	akumulirano = 0
+	osvezi()
+end)
+fazaPromenjena()

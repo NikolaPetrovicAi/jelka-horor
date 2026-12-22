@@ -47,6 +47,9 @@ local LISTA: { [string]: Opis } = {
 	Buka_Granje = { vrsta = "URE", smer = "SK", vlasnik = "B", argumenti = "(jacina: number)" },
 	Skrivanje_Pomoc = { vrsta = "RE", smer = "KS", vlasnik = "B", argumenti = "(oboren: Player, drzi: boolean)" },
 
+	-------------------------------------------------- Skrivalica nit R: Runda
+	Runda_Glas = { vrsta = "RE", smer = "KS", vlasnik = "R", argumenti = "(biom: string)" },
+
 	-------------------------------------------------- L Cuvar (skrivalica: The Listener kao igrač)
 	Cuvar_Zgrabi = { vrsta = "RE", smer = "KS", vlasnik = "L", argumenti = "()" },
 

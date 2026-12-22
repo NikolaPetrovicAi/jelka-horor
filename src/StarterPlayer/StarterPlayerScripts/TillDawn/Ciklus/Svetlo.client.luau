@@ -2,9 +2,10 @@
 --[[
 	SVETLO  (LocalScript u StarterPlayerScripts.TillDawn.Ciklus) – nit T4
 
-	Svetlo, nebo i magla kroz dan i noć, kod svakog igrača lokalno (glatko, bez mrežnog saobraćaja).
-	Faza i vreme dolaze od servera (atributi Faza/FazaKraj na ReplicatedStorage.TillDawn),
-	preseti i prelazi su u ReplicatedStorage.TillDawn.Ciklus.SvetloFaze.
+	Svetlo, nebo i magla kod svakog igrača lokalno (glatko, bez mrežnog saobraćaja).
+	OD 21.12. (nit R): nema ciklusa dan/noć. Svetlo prati rundu skrivalice (workspace TD_Runda_* i
+	Player TD_Uloga): na placu dan, u rundi odjednom noć, zadnjih 30 s svitanje (SvetloFaze.runda).
+	Preseti su u ReplicatedStorage.TillDawn.Ciklus.SvetloFaze.
 
 	Radi samo u Play testu i u igri; u uređivanju u Studiju mapa ostaje dan bez magle.
 	Zamenjuje stare Faza2_Svetlo_Play i Test_NocMagla_Play.
@@ -20,9 +21,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local TD = ReplicatedStorage:WaitForChild("TillDawn")
-local K = require(TD:WaitForChild("Osnova"):WaitForChild("KonfigCiklusa"))
 local Mapa = TD:WaitForChild("Ciklus")
-local CK = require(Mapa:WaitForChild("CiklusKlijent"))
 local SF = require(Mapa:WaitForChild("SvetloFaze"))
 
 local function boja(b: { number }): Color3
@@ -64,18 +63,34 @@ local atm = magla :: Atmosphere
 local samoDodir = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 
 ------------------------------------------------------------------ svaki frejm
+-- Od 21.12. (nit R) svetlo prati RUNDU skrivalice, ne ciklus dan/noć:
+-- na placu dan; kad runda počne odjednom noć; zadnjih 30 s sviće (workspace atributi TD_Runda_*).
+local KR = require(TD:WaitForChild("Runda"):WaitForChild("KonfigRunde"))
+local igrac = game:GetService("Players").LocalPlayer
+
 local function primeni()
 	if Lighting:GetAttribute("Ciklus_Pauza") == true then
 		return
 	end
-	local faza = CK.faza()
-	local preostalo = CK.preostalo()
-	if (TD:GetAttribute("FazaKraj") or 0) == 0 then
-		return -- server još nije pokrenuo Ciklus
+	local faza = workspace:GetAttribute("TD_Runda_Faza")
+	if type(faza) ~= "string" then
+		return -- server još nije pokrenuo Rundu
 	end
-	local p = SF.preset(faza, preostalo, K)
+	local uloga = igrac:GetAttribute("TD_Uloga")
+	local uRundi = uloga == "Tragac" or uloga == "Cuvar"
+	local kraj = workspace:GetAttribute("TD_Runda_Kraj")
+	local pobednik = workspace:GetAttribute("TD_Runda_Pobednik")
+	local p, sat = SF.runda(
+		faza,
+		uRundi,
+		workspace:GetServerTimeNow(),
+		if type(kraj) == "number" then kraj else 0,
+		KR.SVITANJE_SEKUNDI,
+		KR.NOC_SEKUNDI,
+		if type(pobednik) == "string" then pobednik else nil
+	)
 
-	Lighting.ClockTime = SF.sat(faza, preostalo, K)
+	Lighting.ClockTime = sat
 	Lighting.Brightness = p.Brightness
 	Lighting.Ambient = boja(p.Ambient)
 	Lighting.OutdoorAmbient = boja(p.OutdoorAmbient)

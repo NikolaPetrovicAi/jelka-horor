@@ -1221,6 +1221,11 @@ function M.pokreni()
 	local function likDosao(igrac: Player, lik: Model)
 		lik:WaitForChild("HumanoidRootPart", 10)
 		task.wait()
+		-- igrač u rundi (Runda, nit R) se ne vraća na plac kad dobije novi lik: Runda ga postavlja u biom
+		local uloga = igrac:GetAttribute("TD_Uloga")
+		if uloga == "Tragac" or uloga == "Cuvar" then
+			return
+		end
 		if lik.Parent and igrac.Character == lik then
 			M.naPlac(igrac)
 		end

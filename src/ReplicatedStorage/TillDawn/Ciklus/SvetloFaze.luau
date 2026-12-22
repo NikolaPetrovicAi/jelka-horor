@@ -213,4 +213,47 @@ function S.sat(faza: string, preostalo: number, k: Konfig): number
 	return vreme % 24
 end
 
+------------------------------------------------------------------ runda skrivalice (nit R, 21.12.)
+-- Nema više ciklusa dan/noć: runda počne odjednom noću, zadnjih SVITANJE s sviće, na placu je uvek dan.
+-- Svetlo je lično (klijent): igrač koji nije u rundi (na placu) ima dan i dok drugi igraju noć.
+S.RUNDA_SAT = {
+	PLAC = 13, -- podne na placu
+	NOC_OD = 0, -- ponoć na početku runde
+	NOC_DO = 3.8, -- pred svitanje
+	ZORA_KRAJ = 7.4,
+}
+S.RUNDA_ZORA_UDEO = 0.55 -- prvi deo svitanja Noc -> Zora, ostatak Zora -> Dan
+
+-- t = GetServerTimeNow(), kraj = kad sviće potpuno (TD_Runda_Kraj). Vraća (preset, Lighting.ClockTime).
+function S.runda(
+	faza: string,
+	uRundi: boolean,
+	t: number,
+	kraj: number,
+	svitanjeSekundi: number,
+	nocSekundi: number,
+	pobednik: string?
+): (Preset, number)
+	local sat = S.RUNDA_SAT
+	if not uRundi or faza == "Plac" or faza == "Glasanje" or kraj <= 0 then
+		return S.PRESETI.Dan, sat.PLAC
+	end
+	local svitanjeOd = kraj - svitanjeSekundi
+	local pocetak = kraj - nocSekundi
+	if t < svitanjeOd and not (faza == "Kraj" and pobednik == "Tragaci") then
+		local p = clamp01((t - pocetak) / math.max(1, svitanjeOd - pocetak))
+		return S.PRESETI.Noc, lerp(sat.NOC_OD, sat.NOC_DO, p)
+	end
+	local p = clamp01((t - svitanjeOd) / math.max(1, svitanjeSekundi))
+	if faza == "Kraj" and pobednik == "Tragaci" then
+		p = 1
+	end
+	local vreme = lerp(sat.NOC_DO, sat.ZORA_KRAJ, p)
+	local u = S.RUNDA_ZORA_UDEO
+	if p < u then
+		return S.mesaj(S.PRESETI.Noc, S.PRESETI.Zora, glatko(p / u)), vreme
+	end
+	return S.mesaj(S.PRESETI.Zora, S.PRESETI.Dan, glatko((p - u) / (1 - u))), vreme
+end
+
 return S

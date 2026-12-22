@@ -236,12 +236,16 @@ KS = klijent → server (server proverava sve), SK = server → klijent. URE = U
 | `BukaTalas` | URE | SK | `(pozicija: Vector3, jacina: 0..1)` samo klijentima čuvara u dometu | klijent: nit L (šalje nit B) |
 | `Buka_Granje` | URE | SK | `(jacina: 0..1)` tragaču koji je prošao kroz granje | klijent: nit B (znak "*rustle*") |
 | `Skrivanje_Pomoc` | RE | KS | `(oboren: Player, drzi: boolean)` drži/pusti "Help up" | nit B |
+| `Runda_Glas` | RE | KS | `(biom: string)` glas za biom (samo faza Glasanje) | R |
 
 Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom commit-u.
 
 ## 5. Ugovori tema talasa 2–4 (prave ih navedene niti)
 
 ### T4 Ciklus – `ServerScriptService.TillDawn.Ciklus.Ciklus`
+- **UGAŠENO 21.12. (nit R):** nema ciklusa dan/noć. Serverski folder `Ciklus` je obrisan (signali Sumrak/Noc/Zora/Dan više ne postoje).
+  Ostaju `SvetloFaze` (+ `SvetloFaze.runda`) i `Svetlo.client.luau`, koji sada prate rundu. Atribut `Faza` ("Dan"/"Noc") i dalje piše Runda
+  (Noc i Svitanje = "Noc"), `FazaKraj` je stalno 0. Opis ispod je istorija.
 - `Ciklus.faza() -> "Dan" | "Noc"`, `Ciklus.jeDan() -> boolean`, `Ciklus.preostalo() -> sekundi`, `Ciklus.brojNoci() -> number`
 - Signali: `Ciklus.Sumrak()` (SUMRAK_SEKUNDI pre noći), `Ciklus.Noc(brojNoci)`, `Ciklus.PredZoru()` (ZORA_SEKUNDI pre kraja),
   `Ciklus.Zora(brojNoci)` (noć je gotova: **prvo** se okida Zora, T11 tu dodeljuje Bound, pa tek onda počinje dan), `Ciklus.Dan()`.
@@ -382,6 +386,26 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   - `TD_Stanje` se vraća na "Aktivan" kad se promeni `TD_Uloga` (Runda postavlja uloge na početku i kraju).
   - Studio: `igrac:SetAttribute("TD_ProbaObori", true)` sa servera obori tog igrača.
 - Iz Nosenje (T5) je ugašeno podizanje jela i sadnja (`KonfigNosenja.PODIZANJE_UKLJUCENO = false`); čučanj i fenjer rade, čučanj ne radi dok puziš.
+
+### Skrivalica nit R – Runda **(nit R, gotovo 22.12., čeka probu u Studiju)**
+- Fajlovi: server `ServerScriptService/TillDawn/Runda/{Runda.luau, Pokreni.server.luau}`, deljeno
+  `ReplicatedStorage/TillDawn/Runda/{KonfigRunde, RundaLogika, RundaKlijent}`, klijent `StarterPlayerScripts/TillDawn/Runda/RundaHud.client.luau`.
+  Testovi: `python3 testovi/runda.py <luau>`.
+- Tok: `Plac` (25 s, čeka `MIN_UCESNIKA`) -> `Glasanje` (15 s, 2 random bioma) -> `Noc` (svi u biom; čuvar na sredini, tragači
+  raštrkani ≥320 studova od njega) -> `Svitanje` (zadnjih 30 s od 180) -> `Kraj` (5 s ekran pobede) -> svi `Plac.naPlac`.
+- API: `Runda.faza()`, `Runda.biom()`, `Runda.uloga(igrac)`, `Runda.ucesnici()` (još u rundi), `Runda.cuvar()`, `Runda.ispadni(igrac, razlog?)`,
+  `Runda.preskoci()` (Studio). Signali `Pocela(biom, cuvar: Player?, tragaci)`, `Svice()`, `Zavrsena("Tragaci"|"Cuvar")`, `FazaPromenjena(faza)`.
+- workspace atributi: `TD_Runda_Faza`, `TD_Runda_FazaKraj` (kraj trenutne faze, 0 = čeka igrače), `TD_Runda_Biom`, `TD_Runda_Kraj`,
+  `TD_Runda_SvitanjeOd`, `TD_Runda_Opcije` ("Sever,Jug"), `TD_Runda_Glasovi` ("3,2"), `TD_Runda_Pobednik`, `TD_Runda_Preostalo`,
+  `TD_Runda_Ukupno`, `TD_Runda_Cekanje` ("1/2"), `TD_Runda_Broj`. Player: `TD_Uloga`, `TD_Glas`. Čitanje: `Runda.RundaKlijent`.
+- Remote `Runda_Glas(biom)` KS: samo u fazi Glasanje, samo ponuđen biom.
+- Čuvar: težina `1 + brojacCuvar` (profil v2), može 2x zaredom. Sa 1 igračem (Studio) nema čuvara.
+- Kraj: Čuvar pobeđuje kad nijedan tragač nije `Aktivan`; kad svane pobeđuju tragači ako bar jedan nije `Ispao` (i onaj koji puzi).
+  Čuvar izađe iz igre = tragači pobeđuju. Tragač umre (reset) = ispada.
+- Granice: u rundi sektor ±46° oko ose bioma i r 380–1490 (server vraća na poslednju dobru tačku); van runde igrač ostaje u bazi
+  (kvadrat ±175), inače `Plac.naPlac`. Plac ne vraća na plac lik igrača čija je uloga Tragac/Cuvar (novi lik u rundi).
+- Veze: zove `Cuvar.postavi` na početku i `Cuvar.skini` na kraju; sluša `Skrivanje.Ispao`; svetlo je lično (na placu dan i dok traje runda).
+- Studio: `workspace.TD_Runda_Preskoci = true` (sledeća faza; sa 1 igračem pokreće rundu), `workspace.TD_Runda_Min = n`.
 
 ### L Cuvar (skrivalica) – `ServerScriptService.TillDawn.Cuvar.Cuvar`
 - Fajlovi: server `ServerScriptService/TillDawn/Cuvar/{Cuvar.luau, Pokreni.server.luau}`, deljeno
