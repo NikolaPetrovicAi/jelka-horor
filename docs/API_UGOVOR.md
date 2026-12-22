@@ -171,6 +171,7 @@ mozeNaMesto / gotovo / preostalo / isprazniMesto / slobodnoMesto / otkljucajMest
 potrosiKomad / izaberiPowerup / brojPowerupa`, `pity / povecajPity / resetujPity`, `dodajSkin / imaSkin / obuci`. Spisak sa razlozima u zaglavlju modula.
 Pravila spajanja/otvaranja i šanse NISU ovde (talas 2); Inventar proverava samo ispravnost podataka (ista vrsta + isti nivo za mesto).
 Migracija nikad ne briše ispravnu jelu: jele sa zaključanog ili pokvarenog mesta vraća u ranac (i preko 30).
+Spisak svih 22 skina (id = ključ u `skinovi.posedovani` i ime modela): `ReplicatedStorage.TillDawn.Skinovi.KonfigSkinova`. Studio dugme "All skins" (dole levo) prikazuje sve; modele traži po imenu = id u `ReplicatedStorage.TillDawn.Skinovi` ili `ServerStorage.TillDawn.Skinovi`.
 Klijent dobija nova polja u `ProfilPregled` (bez `brojacCuvar`). Studio test kuka: `TillDawn_TestProfil` op `"v2"` i `"v2Primer"`.
 
 Novo polje u profilu: dodaj ga u `Tipovi.Profil`, `ProfilSema.novi` i `ProfilSema.migriraj` (+ test).
