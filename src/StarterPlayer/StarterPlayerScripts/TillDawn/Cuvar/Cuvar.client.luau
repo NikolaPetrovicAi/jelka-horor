@@ -6,6 +6,8 @@
 	  - CuvarSvet: pravi 3D svet, ali crn, sa bledim obrisima po pravom obliku drveća, kamenja i zgrada,
 	  - CuvarTlo: tanka mreža linija po snegu, da se podloga uvek lagano vidi,
 	  - CuvarSkriva: ljudi, fenjeri, otisci i jele se ne vide; tragač koji puzi (TD_Stanje == "Pao") se vidi stalno,
+	  - CuvarOkret: u prvom licu se slika na kratko iskrivi kad naglo okrene glavu,
+	  - CuvarBoja: u trećem licu je samo njegov model (skin) u boji, sve ostalo ostaje sivo,
 	  - preko toga 2D linije: talasi zvuka (remote BukaTalas, šalje tema Buka) koji brzo nestanu,
 	  - dugme Grab (E, klik, R2, dugme na telefonu) -> remote Cuvar_Zgrabi. Server odlučuje o svemu.
 
@@ -27,6 +29,8 @@ local Remotes = require(TD:WaitForChild("Osnova"):WaitForChild("Remotes"))
 local Svet = require(script.Parent:WaitForChild("CuvarSvet"))
 local Skriva = require(script.Parent:WaitForChild("CuvarSkriva"))
 local Tlo = require(script.Parent:WaitForChild("CuvarTlo"))
+local Okret = require(script.Parent:WaitForChild("CuvarOkret"))
+local Boja = require(script.Parent:WaitForChild("CuvarBoja"))
 
 local MAX_LINIJA = 320
 local BLIZU = 0.1 -- ravan blizu kamere
@@ -82,6 +86,7 @@ local function pokaziPoruku(tekst: string, sekundi: number)
 	porukaDo = os.clock() + sekundi
 end
 
+Boja.napravi(gui)
 gui.Parent = igrac:WaitForChild("PlayerGui")
 
 ------------------------------------------------------------------ crtanje linija
@@ -184,7 +189,8 @@ local mojiDelovi: { BasePart } = {}
 local mojModel: Instance? = nil
 local modelSakriven = false
 
-local function sakrijSebe(lik: Model)
+-- vraća da li je kamera u prvom licu
+local function sakrijSebe(lik: Model): boolean
 	local m = lik:FindFirstChild(K.MODEL)
 	if m ~= mojModel then
 		mojModel = m
@@ -205,6 +211,7 @@ local function sakrijSebe(lik: Model)
 		end
 	end
 	modelSakriven = prvo
+	return prvo
 end
 
 ------------------------------------------------------------------ talasi
@@ -303,6 +310,8 @@ local function iskljuci()
 	Svet.iskljuci()
 	Skriva.iskljuci()
 	Tlo.iskljuci()
+	Okret.ugasi()
+	Boja.ugasi()
 	mojModel = nil
 	table.clear(mojiDelovi)
 	modelSakriven = false
@@ -310,7 +319,7 @@ local function iskljuci()
 end
 
 ------------------------------------------------------------------ kadar
-local function kadar()
+local function kadar(dt: number)
 	if not aktivan then
 		return
 	end
@@ -320,9 +329,12 @@ local function kadar()
 		return
 	end
 	local sada = os.clock()
-	sakrijSebe(lik)
+	dt = math.min(dt, 0.1)
+	local prvo = sakrijSebe(lik)
 	podigniKameru(lik)
+	Okret.kadar(prvo, dt)
 	pocniKadar()
+	Boja.kadar(mojModel, lik, not prvo, dt)
 
 	local kp = kor.Position
 	local pogled = kamCF.LookVector
@@ -383,6 +395,7 @@ local function kadar()
 	end
 
 	zavrsiKadar()
+	Okret.razvuci() -- posle svega što čita kameru
 
 	-- poruka + dugme dok stoji
 	local ost = porukaDo - sada
@@ -394,6 +407,8 @@ local function kadar()
 	end
 end
 
+-- pre KameraLjuljanje (Camera - 1)
+RunService:BindToRenderStep("TD_CuvarOkretPre", Enum.RenderPriority.Camera.Value - 2, Okret.pre)
 RunService:BindToRenderStep("TD_CuvarPogled", Enum.RenderPriority.Camera.Value + 2, kadar)
 
 ------------------------------------------------------------------ praćenje lika

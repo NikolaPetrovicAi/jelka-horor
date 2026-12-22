@@ -11,6 +11,7 @@
 	  CuvarLogika.providnostObrisa(daljina, granica, k) -> number
 	  CuvarLogika.uVidnomPolju(dx, dz, pogledX, pogledZ, polaUgla, r) -> boolean
 	  CuvarLogika.cvorTla(ix, iz, korak) -> x, z;  CuvarLogika.providnostTla(daljina, radijus, k) -> number
+	  CuvarLogika.okretCilj(stepeniPoSekundi, k.OKRET) -> -1..1;  CuvarLogika.opruga(x, v, cilj, w, z, dt) -> x, v
 	  CuvarLogika.preseciKodKamere(az, bz, blizu) -> t?   za sečenje linije iza kamere
 ]]
 
@@ -140,6 +141,24 @@ end
 function L.providnostTla(daljina: number, radijus: number, k: any): number
 	local t = ogranici(daljina / radijus, 0, 1)
 	return k.TLO_PROVIDNOST + (1 - k.TLO_PROVIDNOST) * t * t
+end
+
+-- Koliko nagli okret glave krivi sliku: 0 ispod praga, meko do ±1 na punoj brzini.
+function L.okretCilj(brzina: number, o: any): number
+	local t = ogranici((math.abs(brzina) - o.PRAG) / (o.PUN - o.PRAG), 0, 1)
+	t = t * (2 - t)
+	return if brzina < 0 then -t else t
+end
+
+-- Prigušena opruga (w = rad/s, z = prigušenje), u malim koracima da bude stabilna i pri niskom FPS.
+function L.opruga(x: number, v: number, cilj: number, w: number, z: number, dt: number): (number, number)
+	local n = math.max(1, math.ceil(dt / 0.008))
+	local h = dt / n
+	for _ = 1, n do
+		v += (w * w * (cilj - x) - 2 * z * w * v) * h
+		x += v * h
+	end
+	return x, v
 end
 
 -- Linija od A do B u prostoru kamere (kamera gleda ka -Z). Vraća:

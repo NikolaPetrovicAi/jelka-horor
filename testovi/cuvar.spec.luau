@@ -116,6 +116,24 @@ test("tlo: čvor stalan, u svom polju; ivica nestaje", function()
 	jednako(L.providnostTla(0, 75, K), K.TLO_PROVIDNOST)
 end)
 
+test("okret glave: mirno ne krivi, nagli krivi pa se ispravi", function()
+	local O = K.OKRET
+	jednako(L.okretCilj(O.PRAG, O), 0)
+	jednako(L.okretCilj(O.PUN * 2, O), 1)
+	jednako(L.okretCilj(-O.PUN, O), -1)
+	for _, dt in { 1 / 240, 1 / 60, 1 / 15, 0.1 } do
+		local x, v, naj, najmanje, t = 0, 0, 0, 0, 0
+		while t < 1.5 do
+			x, v = L.opruga(x, v, if t < 0.25 then 1 else 0, O.OPRUGA, O.PRIGUSENJE, dt) -- okret traje 0,25 s
+			naj, najmanje = math.max(naj, x), math.min(najmanje, x)
+			t += dt
+		end
+		assert(naj > 0.8 and naj < 1.3, "iskrivi se: " .. naj)
+		assert(najmanje < -0.02 and najmanje > -0.4, "malo prebaci: " .. najmanje)
+		assert(math.abs(x) < 0.01, "ispravi se: " .. x)
+	end
+end)
+
 test("sečenje kod kamere", function()
 	local a, b = L.preseciKodKamere(-5, -10, 0.1)
 	jednako(a, 0)

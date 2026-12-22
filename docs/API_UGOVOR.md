@@ -451,6 +451,9 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   `TillDawn_Jele`. **Ko doda nešto novo u svet što odaje tragače van njihovog lika, dodaje folder u `CuvarSkriva.FOLDERI`.**
   Tragač sa `TD_Stanje == "Pao"` se vidi stalno, kroz sve. 2D linije: talasi iz `BukaTalas` (`(pozicija, jacina 0..1)`).
   Dugme Grab: E / levi klik / R2 / dugme na telefonu (ContextActionService).
+  `CuvarOkret` = prvo lice: nagli okret glave na kratko iskrivi sliku (`KonfigCuvara.OKRET`; poštuje `CameraEffects` i `TD_ManjeTresenja`).
+  Drži FOV samo od `Camera + 2` do `Camera - 2` sledećeg kadra. `CuvarBoja` = treće lice: kopija modela u ViewportFrame-u, da skin bude
+  u boji dok je sve ostalo sivo (`SKIN_BOJA`).
 - Samo Studio: `Cuvar.proba(igrac?)`, `Cuvar.probaTalas(pozicija, jacina)`, atribut `Cuvar_Proba = true/false`
   na `ReplicatedStorage.TillDawn` (prvi igrač postaje / prestaje da bude čuvar).
 

@@ -22,4 +22,8 @@ Izvor: projektni folder `till_dawn/T3_listener/v2/` (UPUTSTVO.md, blend, snimci)
 | Osluskivanje, Hod, Sunjanje, Trk, Nosenje, TrkSaJelom | da | Movement (Osluskivanje: Idle) |
 | Hvatanje, OkretKaZvuku_Desno, OkretKaZvuku_Levo, PokrivaUsi, BekstvoOdSvetla | ne | Action |
 
+**v3 (22.12.): `Listener_Hod`, `Listener_Trk`, `Listener_Sunjanje` su nove**, pravljene za brzine iz igre. Posle Publish upisati
+novi `id` i `prirodna` = Hod **12.96**, Trk **21.6**, Sunjanje **6.6**, i `K.ANIM_TRK_OD = 17` (hod igrača 13 je sada Hod, ne ubrzan Trk).
+Dok se ne objave, u konfigu ostaju stari id-jevi i brojke. Izvor: `till_dawn/T3_listener/v3_hod/` (`listener_hod_v3.py`).
+
 5. Ako Listener u igri hoda unazad (FBX okrenut 180°): `K.OKRET_MODELA_STEPENI = 180` u KonfigCuvara.

@@ -73,6 +73,27 @@ K.TALAS_SEGMENATA = 18
 K.TALAS_NAJVISE = 10 -- istovremeno
 K.TALAS_BOJA = { 225, 235, 255 }
 
+-- Prvo lice: nagli okret glave na kratko iskrivi sliku, pa se ispravi (CuvarOkret). + = okret ulevo.
+K.OKRET = {
+	PRAG = 110, -- stepeni/s: mirnije od ovoga ne krivi ništa
+	PUN = 480, -- stepeni/s: od ovoga najjače
+	UGLADI = 0.04, -- s, da pojedinačni trzaji miša ne tresu sliku
+	OPRUGA = 15, -- brzina opruge (veće = brže se iskrivi i ispravi)
+	PRIGUSENJE = 0.5, -- manje od 1 = pri ispravljanju malo prebaci na drugu stranu
+	NAGIB = 13, -- stepeni nagiba slike
+	UKOSI = 0.09, -- ukošenje slike (0 = isključeno)
+	FOV = 14, -- stepeni šireg ugla
+	MANJE_TRESENJA = 0.2, -- množilac kad igrač uključi manje tresenja
+}
+-- Treće lice: model čuvara (skin) u boji preko sive slike (CuvarBoja).
+K.SKIN_BOJA = {
+	AMBIJENT = { 125, 128, 140 },
+	SVETLO = { 215, 215, 225 },
+	SMER = { -0.5, -0.8, -0.4 }, -- pravac svetla u svetu
+	PRELAZ = 0.2, -- s, bledenje kad ga nešto zakloni
+	TACKE = { -3, 0, 3 }, -- visine (od sredine modela) na kojima se proverava da li je zaklonjen
+}
+
 K.PAO_BOJA = { 255, 190, 150 } -- tragač koji puzi (čuvar ga stalno vidi)
 
 ------------------------------------------------------------------ animacije
