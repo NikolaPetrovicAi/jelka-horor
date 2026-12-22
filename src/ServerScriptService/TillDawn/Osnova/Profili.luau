@@ -27,6 +27,7 @@
 	leaderstats.Money = pare (zaokruženo).
 
 	U Studiju: bez "Enable Studio Access to API Services" radi sa privremenim profilom (ne čuva se).
+	Isto kad je workspace atribut TD_BezCuvanja = true (samo Studio).
 	Kad DataStore ne radi na pravom serveru, igrač dobija poruku i biva izbačen (bolje nego da
 	prepišemo njegov napredak praznim profilom).
 ]]
@@ -377,6 +378,12 @@ function M.pokreni()
 
 	local ok, ds = pcall(DSS.GetDataStore, DSS, IME_STORA)
 	store = if ok then ds else nil
+	-- Samo Studio: workspace atribut TD_BezCuvanja = true (postavi pre Play-a) -> privremeni profil,
+	-- ništa se ne čuva i pravi profil se ne zaključava (probe koje bi ostavile test podatke).
+	if RunService:IsStudio() and workspace:GetAttribute("TD_BezCuvanja") == true then
+		warn("[TillDawn] TD_BezCuvanja: privremeni profili, ništa se ne čuva.")
+		store = nil
+	end
 
 	RemotesServer.odgovaraj("Profil_Zahtev", function(igrac: Player)
 		local s = stanja[igrac]
