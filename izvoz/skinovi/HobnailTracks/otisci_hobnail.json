@@ -1,0 +1,119 @@
+[
+ {
+  "ime": "Otisak_Hobnail_L_01",
+  "vrsta": "hod",
+  "noga": "leva",
+  "trouglova": 359,
+  "velicina_studova_XY": [
+   1.33,
+   1.99
+  ],
+  "visina_oboda": 0.152,
+  "dno_iznad_tla": 0.012,
+  "skin": "Hobnail Tracks"
+ },
+ {
+  "ime": "Otisak_Hobnail_L_02",
+  "vrsta": "hod",
+  "noga": "leva",
+  "trouglova": 359,
+  "velicina_studova_XY": [
+   1.33,
+   1.99
+  ],
+  "visina_oboda": 0.151,
+  "dno_iznad_tla": 0.012,
+  "skin": "Hobnail Tracks"
+ },
+ {
+  "ime": "Otisak_Hobnail_L_03",
+  "vrsta": "hod",
+  "noga": "leva",
+  "trouglova": 360,
+  "velicina_studova_XY": [
+   1.33,
+   1.99
+  ],
+  "visina_oboda": 0.166,
+  "dno_iznad_tla": 0.012,
+  "skin": "Hobnail Tracks"
+ },
+ {
+  "ime": "Otisak_Hobnail_D_01",
+  "vrsta": "hod",
+  "noga": "desna",
+  "trouglova": 360,
+  "velicina_studova_XY": [
+   1.33,
+   1.99
+  ],
+  "visina_oboda": 0.158,
+  "dno_iznad_tla": 0.012,
+  "skin": "Hobnail Tracks"
+ },
+ {
+  "ime": "Otisak_Hobnail_D_02",
+  "vrsta": "hod",
+  "noga": "desna",
+  "trouglova": 359,
+  "velicina_studova_XY": [
+   1.33,
+   1.99
+  ],
+  "visina_oboda": 0.154,
+  "dno_iznad_tla": 0.012,
+  "skin": "Hobnail Tracks"
+ },
+ {
+  "ime": "Otisak_Hobnail_D_03",
+  "vrsta": "hod",
+  "noga": "desna",
+  "trouglova": 359,
+  "velicina_studova_XY": [
+   1.33,
+   1.99
+  ],
+  "visina_oboda": 0.17,
+  "dno_iznad_tla": 0.012,
+  "skin": "Hobnail Tracks"
+ },
+ {
+  "ime": "Otisak_Hobnail_Trk_L_01",
+  "vrsta": "trk",
+  "noga": "leva",
+  "trouglova": 359,
+  "velicina_studova_XY": [
+   1.33,
+   1.99
+  ],
+  "visina_oboda": 0.203,
+  "dno_iznad_tla": 0.012,
+  "skin": "Hobnail Tracks"
+ },
+ {
+  "ime": "Otisak_Hobnail_Trk_D_01",
+  "vrsta": "trk",
+  "noga": "desna",
+  "trouglova": 360,
+  "velicina_studova_XY": [
+   1.33,
+   1.99
+  ],
+  "visina_oboda": 0.226,
+  "dno_iznad_tla": 0.012,
+  "skin": "Hobnail Tracks"
+ },
+ {
+  "ime": "Otisak_Hobnail_Doskok_01",
+  "vrsta": "doskok",
+  "noga": "leva",
+  "trouglova": 360,
+  "velicina_studova_XY": [
+   2.08,
+   1.99
+  ],
+  "visina_oboda": 0.187,
+  "dno_iznad_tla": 0.012,
+  "skin": "Hobnail Tracks"
+ }
+]

@@ -1,0 +1,25 @@
+{
+ "model": "OtisakVrana_Doskok_01",
+ "fajl": "OtisakVrana_Doskok_01.fbx",
+ "trouglova": 418,
+ "velicina_studova_XYZ_blender": [
+  2.08,
+  2.0,
+  0.17
+ ],
+ "ispod_tla": 0.07,
+ "delovi": [
+  {
+   "ime": "OtisakVrana_Doskok_01",
+   "trouglova": 418,
+   "napomena": "zajednički atlas OtisciVrana_* za sve otiske; CastShadow=false, CanCollide/CanQuery/CanTouch=false; prsti ka Blender +Y; pivot = sredina, nivo tla",
+   "SurfaceAppearance": {
+    "ColorMap": "OtisciVrana_ColorMap.png",
+    "NormalMap": "OtisciVrana_NormalMap.png",
+    "RoughnessMap": "OtisciVrana_RoughnessMap.png"
+   }
+  }
+ ],
+ "grupa": "otisci",
+ "kolizija": false
+}

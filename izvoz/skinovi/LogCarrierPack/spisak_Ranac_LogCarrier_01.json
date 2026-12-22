@@ -1,0 +1,36 @@
+{
+ "model": "Ranac_LogCarrier_01",
+ "fajl": "Ranac_LogCarrier_01.fbx",
+ "trouglova": 2503,
+ "velicina_studova_XYZ_blender": [
+  1.83,
+  2.08,
+  3.62
+ ],
+ "ispod_tla": 1.58,
+ "delovi": [
+  {
+   "ime": "Ranac_LogCarrier_01",
+   "trouglova": 1150,
+   "napomena": "ram + naramenice; pivot = BodyBackAttachment, -Y = napred (lice)",
+   "SurfaceAppearance": {
+    "ColorMap": "Ranac_LogCarrier_01_ColorMap.png",
+    "NormalMap": "Ranac_LogCarrier_01_NormalMap.png",
+    "RoughnessMap": "Ranac_LogCarrier_01_RoughnessMap.png"
+   }
+  },
+  {
+   "ime": "Ranac_LogCarrier_01_Mladica_1",
+   "trouglova": 1353,
+   "napomena": "mladica: Transparency=1 kad nema toliko jela (0-3); zajednički atlas _Mladice",
+   "SurfaceAppearance": {
+    "ColorMap": "Ranac_LogCarrier_01_Mladice_ColorMap.png",
+    "NormalMap": "Ranac_LogCarrier_01_Mladice_NormalMap.png",
+    "RoughnessMap": "Ranac_LogCarrier_01_Mladice_RoughnessMap.png"
+   }
+  }
+ ],
+ "skin": "Log Carrier Pack",
+ "slot": "Ranac",
+ "retkost": "Uncommon"
+}

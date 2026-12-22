@@ -1,0 +1,110 @@
+[
+ {
+  "ime": "OtisakVrana_L_01",
+  "vrsta": "hod",
+  "noga": "leva",
+  "trouglova": 419,
+  "velicina_studova_XY": [
+   1.33,
+   2.0
+  ],
+  "visina_oboda": 0.099,
+  "dno_iznad_tla": 0.012
+ },
+ {
+  "ime": "OtisakVrana_L_02",
+  "vrsta": "hod",
+  "noga": "leva",
+  "trouglova": 420,
+  "velicina_studova_XY": [
+   1.33,
+   2.0
+  ],
+  "visina_oboda": 0.11,
+  "dno_iznad_tla": 0.012
+ },
+ {
+  "ime": "OtisakVrana_L_03",
+  "vrsta": "hod",
+  "noga": "leva",
+  "trouglova": 419,
+  "velicina_studova_XY": [
+   1.33,
+   2.0
+  ],
+  "visina_oboda": 0.092,
+  "dno_iznad_tla": 0.012
+ },
+ {
+  "ime": "OtisakVrana_D_01",
+  "vrsta": "hod",
+  "noga": "desna",
+  "trouglova": 420,
+  "velicina_studova_XY": [
+   1.33,
+   2.0
+  ],
+  "visina_oboda": 0.1,
+  "dno_iznad_tla": 0.012
+ },
+ {
+  "ime": "OtisakVrana_D_02",
+  "vrsta": "hod",
+  "noga": "desna",
+  "trouglova": 419,
+  "velicina_studova_XY": [
+   1.33,
+   2.0
+  ],
+  "visina_oboda": 0.094,
+  "dno_iznad_tla": 0.012
+ },
+ {
+  "ime": "OtisakVrana_D_03",
+  "vrsta": "hod",
+  "noga": "desna",
+  "trouglova": 420,
+  "velicina_studova_XY": [
+   1.33,
+   2.0
+  ],
+  "visina_oboda": 0.094,
+  "dno_iznad_tla": 0.012
+ },
+ {
+  "ime": "OtisakVrana_Trk_L_01",
+  "vrsta": "trk",
+  "noga": "leva",
+  "trouglova": 419,
+  "velicina_studova_XY": [
+   1.33,
+   2.0
+  ],
+  "visina_oboda": 0.096,
+  "dno_iznad_tla": 0.012
+ },
+ {
+  "ime": "OtisakVrana_Trk_D_01",
+  "vrsta": "trk",
+  "noga": "desna",
+  "trouglova": 420,
+  "velicina_studova_XY": [
+   1.33,
+   2.0
+  ],
+  "visina_oboda": 0.103,
+  "dno_iznad_tla": 0.012
+ },
+ {
+  "ime": "OtisakVrana_Doskok_01",
+  "vrsta": "doskok",
+  "noga": "leva",
+  "trouglova": 418,
+  "velicina_studova_XY": [
+   2.08,
+   2.0
+  ],
+  "visina_oboda": 0.105,
+  "dno_iznad_tla": 0.012
+ }
+]

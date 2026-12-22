@@ -1,0 +1,19 @@
+{
+ "model": "Ranac_BirchBarkPack_01",
+ "ime_u_igri": "Birch Bark Pack",
+ "slot": "Ranac",
+ "retkost": "Uncommon",
+ "trouglova": {
+  "Ranac_BirchBarkPack_01": 1588,
+  "Ranac_BirchBarkPack_01_Mladica_1": 12,
+  "Ranac_BirchBarkPack_01_Mladica_2": 12,
+  "Ranac_BirchBarkPack_01_Mladica_3": 12,
+  "Ranac_BirchBarkPack_01_Kacenje": 12
+ },
+ "ranac_trouglova": 1588,
+ "velicina_XYZ_blender": [
+  1.42,
+  0.91,
+  1.53
+ ]
+}

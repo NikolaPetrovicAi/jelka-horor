@@ -1,0 +1,25 @@
+{
+ "model": "Otisak_Hobnail_Doskok_01",
+ "fajl": "Otisak_Hobnail_Doskok_01.fbx",
+ "trouglova": 360,
+ "velicina_studova_XYZ_blender": [
+  2.08,
+  1.99,
+  0.25
+ ],
+ "ispod_tla": 0.07,
+ "delovi": [
+  {
+   "ime": "Otisak_Hobnail_Doskok_01",
+   "trouglova": 360,
+   "napomena": "zajednički atlas Otisci_Hobnail_* za sve Hobnail otiske; CastShadow=false, CanCollide/CanQuery/CanTouch=false; prsti ka Blender +Y; pivot = sredina, nivo tla",
+   "SurfaceAppearance": {
+    "ColorMap": "Otisci_Hobnail_ColorMap.png",
+    "NormalMap": "Otisci_Hobnail_NormalMap.png",
+    "RoughnessMap": "Otisci_Hobnail_RoughnessMap.png"
+   }
+  }
+ ],
+ "grupa": "otisci",
+ "kolizija": false
+}

@@ -1,0 +1,26 @@
+{
+ "model": "Otisak_D_01",
+ "fajl": "Otisak_D_01.fbx",
+ "trouglova": 419,
+ "velicina_studova_XYZ_blender": [
+  1.33,
+  2.0,
+  0.2
+ ],
+ "ispod_tla": 0.07,
+ "delovi": [
+  {
+   "ime": "Otisak_D_01",
+   "trouglova": 419,
+   "napomena": "zajednički atlas Otisci_Sawdust_* za svih 9 otisaka skina; CastShadow=false, CanCollide/CanQuery/CanTouch=false; prsti ka Blender +Y; pivot = sredina, nivo tla",
+   "SurfaceAppearance": {
+    "ColorMap": "Otisci_Sawdust_ColorMap.png",
+    "NormalMap": "Otisci_Sawdust_NormalMap.png",
+    "RoughnessMap": "Otisci_Sawdust_RoughnessMap.png"
+   }
+  }
+ ],
+ "grupa": "otisci_skin_sawdust",
+ "skin": "Sawdust Tracks",
+ "kolizija": false
+}

@@ -1,0 +1,15 @@
+{
+ "model": "Fenjer_TinCan_01",
+ "skin": "Tin Can Lantern",
+ "trouglova": {
+  "Fenjer_TinCan_01": 2762,
+  "Fenjer_TinCan_01_Plamen_Spolja": 112,
+  "Fenjer_TinCan_01_Plamen_Jezgro": 48,
+  "Fenjer_TinCan_01_Plamen_Plavo": 36,
+  "Fenjer_TinCan_01_Zar": 16,
+  "Fenjer_TinCan_01_Fitilj": 16,
+  "Fenjer_TinCan_01_SvetloTacka": 12
+ },
+ "ukupno": 3002,
+ "tekstura": 512
+}

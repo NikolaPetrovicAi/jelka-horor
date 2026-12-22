@@ -1,0 +1,12 @@
+{
+ "model": "Skin_CrystalLamp",
+ "skin": "Crystal Lamp",
+ "trouglova": {
+  "Skin_CrystalLamp": 2552,
+  "Skin_CrystalLamp_Staklo": 108,
+  "Skin_CrystalLamp_Plamen_Kristal": 170,
+  "Skin_CrystalLamp_Plamen_Jezgro": 170,
+  "Skin_CrystalLamp_SvetloTacka": 12
+ },
+ "ukupno": 3012
+}
