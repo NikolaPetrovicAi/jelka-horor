@@ -467,18 +467,23 @@ local function prekini()
 	kraj()
 end
 
--- čeka signal, ali ne duže od max sekundi; false = isteklo ili je tok prekinut
-local function sacekaj(signal: any, max: number, moj: number, uradi: () -> ()): boolean
-	local stiglo = false
+-- čeka signal, ali ne duže od max sekundi; false = isteklo, tok je prekinut ili se predstava
+-- sama otkazala (OtvaranjeFX to radi kad server ne odgovori 10 s)
+local function sacekaj(signal: any, krajSignal: any, max: number, moj: number, uradi: () -> ()): boolean
+	local stiglo, ugasena = false, false
 	local veza = signal:Connect(function()
 		stiglo = true
 	end)
+	local vezaKraj = krajSignal:Connect(function()
+		ugasena = true
+	end)
 	uradi()
 	local rok = os.clock() + max
-	while not stiglo and os.clock() < rok and tok == moj do
+	while not stiglo and not ugasena and os.clock() < rok and tok == moj do
 		task.wait()
 	end
 	veza:Disconnect()
+	vezaKraj:Disconnect()
 	return stiglo and tok == moj
 end
 
@@ -558,7 +563,7 @@ local function otvori(jele: { Jela })
 		trenutna = p
 		local r: L.Rezultat? = nil
 		local odbijeno = false
-		local vidi = sacekaj(p.Karta, CEKA_KARTU, moj, function()
+		local vidi = sacekaj(p.Karta, p.Kraj, CEKA_KARTU, moj, function()
 			task.spawn(function()
 				local rez = trazi({ j.id }, moj)
 				if rez and tok == moj then
@@ -599,7 +604,7 @@ local function otvori(jele: { Jela })
 		local zadnja = i == #rezultati
 		local p = pusti({ jela = r.jela, brzo = not zadnja })
 		trenutna = p
-		local vidi = sacekaj(p.Karta, CEKA_KARTU, moj, function()
+		local vidi = sacekaj(p.Karta, p.Kraj, CEKA_KARTU, moj, function()
 			p:postaviNagradu(nagrada(r))
 		end)
 		if tok ~= moj then
@@ -629,7 +634,7 @@ local function zavrsi()
 	dno.Visible = false
 	trenutna = nil
 	local moj = tok
-	sacekaj(p.Kraj, 5, moj, function()
+	sacekaj(p.Kraj, p.Kraj, 5, moj, function()
 		p:zatvori()
 	end)
 	if tok == moj then
