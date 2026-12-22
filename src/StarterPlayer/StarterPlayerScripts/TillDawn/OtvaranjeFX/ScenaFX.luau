@@ -1,0 +1,698 @@
+--!strict
+--[[
+	SCENA FX  (ModuleScript u StarterPlayerScripts.TillDawn.OtvaranjeFX) — noćna čistina sa panjem
+
+	Postoji samo kod igrača koji otvara, daleko od mape (KonfigFX.SCENA). Drži svetlo, kameru, jelu, lampice,
+	komade i čestice. Vreme i redosled vodi OtvaranjeFX; ovde se samo crta zadato stanje.
+	Svetlo.client.luau miruje preko Lighting atributa Ciklus_Pauza (isto kao CuvarSvet).
+]]
+
+local Lighting = game:GetService("Lighting")
+local RS = game:GetService("ReplicatedStorage")
+local UIS = game:GetService("UserInputService")
+local FX = RS:WaitForChild("TillDawn"):WaitForChild("OtvaranjeFX")
+local K = require(FX:WaitForChild("KonfigFX"))
+local T = require(FX:WaitForChild("TokFX"))
+local Mere = require(FX:WaitForChild("MereFX"))
+local MJ = require(FX:WaitForChild("ModelJele"))
+local Stub = require(script.Parent:WaitForChild("StubFX"))
+
+local S = {}
+S.__index = S
+
+local telefon = UIS.TouchEnabled and not UIS.KeyboardEnabled
+local CESTICA = if telefon then 0.55 else 1 -- manje čestica na telefonu
+local OSNOVA = CFrame.new(K.SCENA[1], K.SCENA[2], K.SCENA[3])
+local PANJ = OSNOVA * CFrame.new(0, K.PANJ_VISINA, 0)
+
+local function rgb(t: { number }): Color3
+	return Color3.fromRGB(t[1], t[2], t[3])
+end
+local BELA = Color3.new(1, 1, 1)
+local UGASENA = Color3.fromRGB(74, 70, 66)
+local SJAJ = rgb(K.BOJA_SECRET_SJAJ)
+
+type Sacuvano = { inst: Instance, svojstvo: string, vrednost: any }
+type Lampica = { deo: BasePart, mesto: number, boja: Color3?, crna: boolean }
+type Svetleci = { deo: BasePart, boja: Color3 }
+type Komad = { deo: BasePart, k: T.Komad, od: Vector3 }
+type Polja = {
+	folder: Folder,
+	sacuvano: { Sacuvano },
+	pauzaBila: any,
+	kamera: { tip: Enum.CameraType, cf: CFrame, fov: number }?,
+	filter: ColorCorrectionEffect,
+	atm: Atmosphere?,
+	ukus: K.Ukus,
+	jela: Model?,
+	delovi: { BasePart },
+	pomaci: { CFrame },
+	obris: Highlight?,
+	lampice: { Lampica },
+	svetleci: { Svetleci }, -- neon delovi jele bez lampica (prstenovi, fenjer, žile)
+	uMraku: boolean,
+	velicina: number,
+	seme: number,
+	svetloJele: PointLight,
+	svetloPrednje: PointLight,
+	cest: { [string]: ParticleEmitter },
+	komadi: { Komad },
+	kugle: { BasePart },
+	stub: Stub.Stub?,
+}
+export type Scena = typeof(setmetatable({} :: Polja, S))
+
+------------------------------------------------------------------ gradnja
+local function mirno(p: BasePart)
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+end
+
+local function nevidljiv(ime: string, velicina: Vector3, cf: CFrame, roditelj: Instance): Part
+	local p = Instance.new("Part")
+	p.Name = ime
+	p.Size = velicina
+	p.CFrame = cf
+	p.Transparency = 1
+	p.CastShadow = false
+	mirno(p)
+	p.Parent = roditelj
+	return p
+end
+
+local function niz(t: { { number } }): NumberSequence
+	local l: { NumberSequenceKeypoint } = {}
+	for _, x in t do
+		table.insert(l, NumberSequenceKeypoint.new(x[1], x[2]))
+	end
+	return NumberSequence.new(l)
+end
+
+local function cestica(ime: string, tekstura: string, rezerva: string, roditelj: Instance): ParticleEmitter
+	local e = Instance.new("ParticleEmitter")
+	e.Name = ime
+	local tx = K.TEKSTURE[tekstura]
+	e.Texture = if tx ~= "" then tx else "rbxasset://textures/particles/" .. rezerva
+	e.Enabled = false
+	e.Rotation = NumberRange.new(0, 360)
+	e.Parent = roditelj
+	return e
+end
+
+local function napraviSvet(f: Folder)
+	local tlo = MJ.deo("Otv_Cistina")
+	if tlo then
+		MJ.postavi(tlo, "Otv_Cistina", OSNOVA)
+		tlo.Material = Enum.Material.Snow
+		tlo.Color = Color3.fromRGB(222, 228, 238)
+		tlo.Parent = f
+	else
+		local p = nevidljiv("Tlo", Vector3.new(110, 2, 110), OSNOVA * CFrame.new(0, -1, 0), f)
+		p.Transparency = 0
+		p.Material = Enum.Material.Snow
+		p.Color = Color3.fromRGB(222, 228, 238)
+	end
+	local panj = MJ.deo("Otv_Panj")
+	if panj then
+		-- okrenut da se između dva korena vidi kora, koren ne štrči u kameru
+		MJ.postavi(panj, "Otv_Panj", OSNOVA * CFrame.Angles(0, math.rad(35), 0))
+		panj.Parent = f
+	else
+		local p = nevidljiv("Panj", Vector3.new(K.PANJ_VISINA, 3.6, 3.6), OSNOVA * CFrame.new(0, K.PANJ_VISINA / 2, 0) * CFrame.Angles(0, 0, math.pi / 2), f)
+		p.Shape = Enum.PartType.Cylinder
+		p.Transparency = 0
+		p.Material = Enum.Material.Wood
+		p.Color = Color3.fromRGB(88, 62, 44)
+	end
+	-- crne siluete jela u krug, svaka malo drugačija
+	local n = 22
+	for i = 1, n do
+		local d = MJ.deo("Drvo_Silueta_Daleka_01")
+		if not d then
+			break
+		end
+		local v = 0.09 + 0.09 * T.kocka(i, 3)
+		d.Size *= v
+		local a = (i + T.kocka(i, 1) * 0.8) / n * math.pi * 2
+		local r = 21 + 22 * T.kocka(i, 2)
+		MJ.postavi(d, "Drvo_Silueta_Daleka_01", OSNOVA * CFrame.Angles(0, a, 0) * CFrame.new(0, -0.5, r) * CFrame.Angles(0, T.kocka(i, 4) * 6, 0), v)
+		d.CastShadow = false
+		d.Parent = f
+	end
+end
+
+local function napraviCestice(f: Folder): { [string]: ParticleEmitter }
+	local c: { [string]: ParticleEmitter } = {}
+	local naJeli = nevidljiv("Cest_Jela", Vector3.new(2, 2.4, 2), PANJ * CFrame.new(0, 1.7, 0), f)
+	local oko = nevidljiv("Cest_Oko", Vector3.new(9, 0.4, 9), OSNOVA * CFrame.new(0, 0.3, 0), f)
+	local gore = nevidljiv("Cest_Gore", Vector3.new(26, 1, 26), OSNOVA * CFrame.new(0, 13, 0), f)
+
+	local g = cestica("Grancice", "Cest_Grancica", "sparkles_main.dds", naJeli)
+	g.Size = niz({ { 0, 0.42 }, { 1, 0.3 } })
+	g.Color = ColorSequence.new(if K.TEKSTURE.Cest_Grancica ~= "" then BELA else Color3.fromRGB(70, 130, 70))
+	g.Lifetime = NumberRange.new(1.1, 2)
+	g.Speed = NumberRange.new(5, 13)
+	g.SpreadAngle = Vector2.new(180, 180)
+	g.Acceleration = Vector3.new(0, -13, 0)
+	g.Drag = 1.6
+	g.RotSpeed = NumberRange.new(-260, 260)
+	g.Transparency = niz({ { 0, 0 }, { 0.8, 0 }, { 1, 1 } })
+	c.grancice = g
+
+	local s = cestica("Sneg", "Cest_Pahulja", "smoke_main.dds", naJeli)
+	s.Size = niz({ { 0, 0.34 }, { 1, 0.16 } })
+	s.Color = ColorSequence.new(Color3.fromRGB(236, 241, 252))
+	s.Lifetime = NumberRange.new(0.9, 1.7)
+	s.Speed = NumberRange.new(2, 7)
+	s.SpreadAngle = Vector2.new(180, 180)
+	s.Acceleration = Vector3.new(0, -12, 0)
+	s.Drag = 1.4
+	s.RotSpeed = NumberRange.new(-120, 120)
+	s.Transparency = niz({ { 0, 0.05 }, { 0.75, 0.15 }, { 1, 1 } })
+	c.sneg = s
+
+	local o = cestica("Oblak", "Cest_Dim", "smoke_main.dds", naJeli)
+	o.Size = niz({ { 0, 1.2 }, { 1, 5.2 } })
+	o.Color = ColorSequence.new(Color3.fromRGB(214, 222, 238))
+	o.Lifetime = NumberRange.new(0.8, 1.5)
+	o.Speed = NumberRange.new(2, 6)
+	o.SpreadAngle = Vector2.new(180, 180)
+	o.Drag = 2.5
+	o.RotSpeed = NumberRange.new(-40, 40)
+	o.Transparency = niz({ { 0, 0.45 }, { 0.4, 0.68 }, { 1, 1 } })
+	c.oblak = o
+
+	local i = cestica("Iskre", "Cest_Sjaj", "sparkles_main.dds", naJeli)
+	i.Size = niz({ { 0, 0.75 }, { 0.5, 0.5 }, { 1, 0 } })
+	i.LightEmission = 1
+	i.LightInfluence = 0
+	i.Lifetime = NumberRange.new(1, 2.4)
+	i.Speed = NumberRange.new(4, 11)
+	i.SpreadAngle = Vector2.new(180, 180)
+	i.Acceleration = Vector3.new(0, -3.5, 0)
+	i.Drag = 1.8
+	i.RotSpeed = NumberRange.new(-60, 60)
+	c.iskre = i
+
+	-- sneg oko panja koji se diže tokom lestvice
+	local d = cestica("Dize", "Cest_Pahulja", "smoke_main.dds", oko)
+	d.Size = niz({ { 0, 0 }, { 0.2, 0.17 }, { 1, 0.06 } })
+	d.Color = ColorSequence.new(Color3.fromRGB(230, 236, 250))
+	d.Lifetime = NumberRange.new(1.4, 2.6)
+	d.Speed = NumberRange.new(1, 3.2)
+	d.EmissionDirection = Enum.NormalId.Top
+	d.SpreadAngle = Vector2.new(14, 14)
+	d.Acceleration = Vector3.new(0, 1.4, 0)
+	d.Transparency = niz({ { 0, 0.4 }, { 0.6, 0.35 }, { 1, 1 } })
+	d.Rate = 0
+	d.Enabled = true
+	c.dize = d
+
+	-- mirne pahulje oko čistine
+	local p = cestica("Pada", "Cest_Pahulja", "sparkles_main.dds", gore)
+	p.Size = niz({ { 0, 0.13 }, { 1, 0.11 } })
+	p.Color = ColorSequence.new(Color3.fromRGB(230, 236, 250))
+	p.Lifetime = NumberRange.new(6, 8)
+	p.Speed = NumberRange.new(1.6, 2.4)
+	p.EmissionDirection = Enum.NormalId.Bottom
+	p.SpreadAngle = Vector2.new(18, 18)
+	p.Transparency = niz({ { 0, 1 }, { 0.1, 0.25 }, { 0.9, 0.25 }, { 1, 1 } })
+	p.Rate = 26 * CESTICA
+	p.Enabled = true
+	c.pada = p
+	return c
+end
+
+------------------------------------------------------------------ paljenje / gašenje
+local function cuvaj(self: Scena, inst: Instance, svojstvo: string)
+	table.insert(self.sacuvano, { inst = inst, svojstvo = svojstvo, vrednost = (inst :: any)[svojstvo] })
+end
+
+function S.nova(): Scena
+	local f = Instance.new("Folder")
+	f.Name = "TD_OtvaranjeScena"
+	napraviSvet(f)
+	local cest = napraviCestice(f)
+	local tacka = nevidljiv("SvetloJele", Vector3.new(0.2, 0.2, 0.2), PANJ * CFrame.new(0, 1.7, 1.9), f)
+	local svetloJele = Instance.new("PointLight")
+	svetloJele.Range = 15
+	svetloJele.Shadows = false
+	svetloJele.Parent = tacka
+	-- topao fenjer iza kamere, da se jela i u mraku čita
+	local prednja = nevidljiv("SvetloPrednje", Vector3.new(0.2, 0.2, 0.2), PANJ * CFrame.new(-4.2, 3.6, 5.5), f)
+	local svetloPrednje = Instance.new("PointLight")
+	svetloPrednje.Range = 19
+	svetloPrednje.Shadows = not telefon
+	svetloPrednje.Parent = prednja
+
+	local filter = Instance.new("ColorCorrectionEffect")
+	filter.Name = "TD_OtvaranjeFX"
+
+	local polja: Polja = {
+		folder = f, sacuvano = {}, pauzaBila = nil, kamera = nil, filter = filter, atm = nil, ukus = K.UKUS.Tragac, jela = nil,
+		delovi = {}, pomaci = {}, obris = nil, lampice = {}, svetleci = {}, uMraku = false, velicina = 1, seme = 1, svetloJele = svetloJele,
+		svetloPrednje = svetloPrednje, cest = cest, komadi = {}, kugle = {}, stub = nil,
+	}
+	local self = setmetatable(polja, S)
+
+	self.pauzaBila = Lighting:GetAttribute("Ciklus_Pauza")
+	Lighting:SetAttribute("Ciklus_Pauza", true)
+	for _, s in { "ClockTime", "Brightness", "Ambient", "OutdoorAmbient", "ColorShift_Top", "ColorShift_Bottom",
+		"EnvironmentDiffuseScale", "EnvironmentSpecularScale", "ExposureCompensation" } do
+		cuvaj(self, Lighting, s)
+	end
+	Lighting.ClockTime = 0
+	Lighting.ColorShift_Top = Color3.new()
+	Lighting.ColorShift_Bottom = Color3.new()
+	Lighting.EnvironmentDiffuseScale = 0.2
+	Lighting.EnvironmentSpecularScale = 0.2
+	Lighting.ExposureCompensation = if telefon then 0.25 else 0
+	local atm = Lighting:FindFirstChildOfClass("Atmosphere")
+	if atm then
+		for _, s in { "Density", "Offset", "Color", "Decay", "Haze", "Glare" } do
+			cuvaj(self, atm, s)
+		end
+		atm.Density = 0.42
+		atm.Offset = 0
+		atm.Haze = 1.6
+		atm.Glare = 0
+		self.atm = atm
+	end
+	filter.Parent = Lighting
+
+	local kam = workspace.CurrentCamera
+	if kam then
+		self.kamera = { tip = kam.CameraType, cf = kam.CFrame, fov = kam.FieldOfView }
+		kam.CameraType = Enum.CameraType.Scriptable
+	end
+	f.Parent = workspace
+	return self
+end
+
+function S.ugasi(self: Scena)
+	self:skloniJelu()
+	self.folder:Destroy()
+	self.filter:Destroy()
+	for i = #self.sacuvano, 1, -1 do
+		local z = self.sacuvano[i]
+		pcall(function()
+			(z.inst :: any)[z.svojstvo] = z.vrednost
+		end)
+	end
+	table.clear(self.sacuvano)
+	Lighting:SetAttribute("Ciklus_Pauza", self.pauzaBila) -- Svetlo.client odmah vraća svoje svetlo
+	local kam = workspace.CurrentCamera
+	if kam and self.kamera then
+		kam.FieldOfView = self.kamera.fov
+		kam.CFrame = self.kamera.cf
+		kam.CameraType = self.kamera.tip
+	end
+end
+
+------------------------------------------------------------------ jela i lampice
+function S.staviJelu(self: Scena, biom: string, vrsta: string, nivo: number, seme: number)
+	self:skloniJelu()
+	self.ukus = K.UKUS[vrsta] or K.UKUS.Tragac
+	self.seme = seme
+	local m = MJ.napravi(biom, vrsta, nivo, true)
+	local mesta = Mere.LAMPICE[biom] or Mere.LAMPICE.Sever
+	local izabrane = T.izaberiLampice(#mesta, T.brojLampica(nivo))
+	local prosla: Attachment? = nil
+	for red, i in izabrane do
+		local mesto = mesta[i]
+		local p = Vector3.new(mesto[1], mesto[2], mesto[3])
+		local napolje = Vector3.new(p.X, 0, p.Z)
+		local cf = CFrame.new(p) * CFrame.Angles(0, T.kocka(i, 5) * 6, (T.kocka(i, 6) - 0.5) * 0.7)
+		if napolje.Magnitude > 0.05 then
+			cf = CFrame.new(p + napolje.Unit * 0.05) * cf.Rotation
+		end
+		local staklo = MJ.deo("Otv_Lampica_Staklo")
+		if staklo then
+			MJ.postavi(staklo, "Otv_Lampica_Staklo", cf)
+			local grlo = MJ.deo("Otv_Lampica_Grlo")
+			if grlo then
+				MJ.postavi(grlo, "Otv_Lampica_Grlo", cf)
+				grlo.CastShadow = false
+				grlo.Parent = m
+			end
+		else
+			local l = Instance.new("Part")
+			l.Shape = Enum.PartType.Ball
+			l.Size = Vector3.one * (0.15 + 0.04 * T.kocka(i, 7))
+			l.CFrame = cf * CFrame.new(0, -0.1, 0)
+			mirno(l)
+			staklo = l
+		end
+		local st = staklo :: BasePart
+		st.Name = "Lampica"
+		st.CastShadow = false
+		st.Parent = m
+		table.insert(self.lampice, { deo = st, mesto = (red - 1) / math.max(1, #izabrane - 1), boja = nil, crna = false })
+		-- žica između lampica, svaka malo drugačije opuštena
+		local a = Instance.new("Attachment")
+		a.Position = Vector3.new(0, st.Size.Y / 2, 0)
+		a.Parent = st
+		if prosla then
+			local z = Instance.new("Beam")
+			z.Attachment0 = prosla
+			z.Attachment1 = a
+			z.Width0 = 0.028
+			z.Width1 = 0.028
+			z.FaceCamera = true
+			z.Segments = 4
+			z.Color = ColorSequence.new(Color3.fromRGB(18, 36, 24))
+			z.LightInfluence = 1
+			z.Transparency = NumberSequence.new(0)
+			z.Parent = st
+		end
+		prosla = a
+	end
+	self.velicina = 1 + K.VELICINA_PO_NIVOU * (math.min(nivo, 6) - 1)
+	m:ScaleTo(self.velicina)
+	m:PivotTo(CFrame.new())
+	table.clear(self.delovi)
+	table.clear(self.pomaci)
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			table.insert(self.delovi, d)
+			table.insert(self.pomaci, d.CFrame)
+		end
+	end
+	table.clear(self.svetleci)
+	self.uMraku = false
+	for _, d in self.delovi do
+		if d.Material == Enum.Material.Neon and d.Name ~= "Lampica" then
+			table.insert(self.svetleci, { deo = d, boja = d.Color })
+		end
+	end
+	local h = Instance.new("Highlight")
+	h.Name = "Obris"
+	h.FillTransparency = 1
+	h.OutlineColor = rgb(K.BOJA_VRSTE[vrsta] or K.BOJA_VRSTE.Tragac)
+	h.OutlineTransparency = 0.15
+	h.DepthMode = Enum.HighlightDepthMode.Occluded
+	h.Adornee = m
+	h.Parent = m
+	self.obris = h
+	self.jela = m
+	self:pomeriJelu(12, 0, 0, 0)
+	m.Parent = self.folder
+end
+
+function S.skloniJelu(self: Scena)
+	if self.jela then
+		self.jela:Destroy()
+		self.jela = nil
+	end
+	self.obris = nil
+	table.clear(self.lampice)
+	table.clear(self.svetleci)
+	table.clear(self.delovi)
+	table.clear(self.pomaci)
+	for _, k in self.komadi do
+		k.deo:Destroy()
+	end
+	table.clear(self.komadi)
+	for _, k in self.kugle do
+		k:Destroy()
+	end
+	table.clear(self.kugle)
+	if self.stub then
+		self.stub:unisti()
+		self.stub = nil
+	end
+	self.cest.dize.Rate = 0
+	self.cest.pada.TimeScale = 1
+end
+
+-- visina iznad panja, nagibi u radijanima
+function S.pomeriJelu(self: Scena, visina: number, nagibX: number, okret: number, nagibZ: number)
+	if #self.delovi == 0 then
+		return
+	end
+	local osnova = PANJ * CFrame.new(0, visina, 0) * CFrame.Angles(nagibX, okret, nagibZ)
+	local cf: { CFrame } = table.create(#self.delovi, CFrame.new())
+	for i, p in self.pomaci do
+		cf[i] = osnova * p
+	end
+	workspace:BulkMoveTo(self.delovi, cf, Enum.BulkMoveMode.FireCFrameChanged)
+end
+
+local function obojiLampicu(l: Lampica, boja: Color3?, crna: boolean)
+	if l.boja == boja and l.crna == crna then
+		return
+	end
+	l.boja = boja
+	l.crna = crna
+	local d = l.deo
+	if crna then
+		d.Material = Enum.Material.SmoothPlastic
+		d.Color = rgb(K.BOJA_LAMPICE.Secret)
+		d.Transparency = 0
+	elseif boja then
+		d.Material = Enum.Material.Neon
+		d.Color = boja
+		d.Transparency = 0
+	else
+		d.Material = Enum.Material.SmoothPlastic
+		d.Color = UGASENA
+		d.Transparency = 0.15
+	end
+end
+
+-- upaljeno 0..1: koliko lampica od dna gori (tapovi), u boji ukusa jele
+function S.lampiceTap(self: Scena, upaljeno: number, vrsta: string, nivo: number)
+	local b = rgb(self.ukus.lampica)
+	local druga = rgb(K.BOJA_VRSTE[vrsta] or K.BOJA_VRSTE.Tragac)
+	for i, l in self.lampice do
+		local gori = l.mesto <= upaljeno and upaljeno > 0
+		obojiLampicu(l, if not gori then nil elseif nivo > 1 and i % 2 == 0 then druga else b, false)
+	end
+end
+
+-- nova boja se penje od dna ka vrhu; u 0..1
+function S.lampiceBoja(self: Scena, boja: Color3?, crna: boolean, u: number)
+	for _, l in self.lampice do
+		if l.mesto <= u then
+			obojiLampicu(l, boja, crna)
+		end
+	end
+end
+
+-- Secret: u mraku ne sija ništa, ni prstenovi, ni fenjer na vrhu, ni svetla koja kruže
+function S.mrak(self: Scena, da: boolean)
+	if self.uMraku == da then
+		return
+	end
+	self.uMraku = da
+	for _, x in self.svetleci do
+		x.deo.Material = if da then Enum.Material.SmoothPlastic else Enum.Material.Neon
+		x.deo.Color = if da then Color3.new() else x.boja
+	end
+	for _, k in self.kugle do
+		k.Transparency = if da then 1 else 0
+		local tr = k:FindFirstChildOfClass("Trail")
+		if tr then
+			tr.Enabled = not da
+		end
+	end
+end
+
+function S.bojaObrisa(self: Scena, boja: Color3, providnost: number)
+	if self.obris then
+		self.obris.OutlineColor = boja
+		self.obris.OutlineTransparency = providnost
+	end
+end
+
+------------------------------------------------------------------ svetlo i kamera
+-- mrak 0..1 (1 = sve ugašeno), crveno 0..1 (Mythic nebo), belo 0..1 (Secret crno-belo)
+function S.svetlo(self: Scena, boja: Color3, jacina: number, mrak: number, crveno: number, belo: number)
+	local u = self.ukus
+	local s = 1 - mrak
+	local amb = rgb(u.ambijent):Lerp(Color3.fromRGB(110, 26, 24), crveno * 0.7)
+	local a = Color3.new(amb.R * s, amb.G * s, amb.B * s)
+	Lighting.Ambient = a
+	Lighting.OutdoorAmbient = a
+	Lighting.Brightness = 1.1 * s
+	if self.atm then
+		local m = rgb(u.magla):Lerp(Color3.fromRGB(150, 18, 16), crveno)
+		local c = Color3.new(m.R * s, m.G * s, m.B * s)
+		self.atm.Color = c
+		self.atm.Decay = c
+	end
+	self.svetloJele.Color = boja
+	self.svetloJele.Brightness = jacina * (if mrak > 0.5 then 0 else 1)
+	self.svetloPrednje.Color = rgb(u.svetlo)
+	self.svetloPrednje.Brightness = 1.5 * s
+	self.filter.Saturation = -belo
+	self.filter.Contrast = 0.12 * belo
+	self.filter.Brightness = -0.35 * mrak
+end
+
+-- blizu 0..1, tres u studovima
+function S.kadar(self: Scena, blizu: number, tres: number, t: number)
+	local kam = workspace.CurrentCamera
+	if not kam then
+		return
+	end
+	local V = K.KAMERA
+	local vp = kam.ViewportSize
+	-- uzak ekran (uspravan telefon): odmakni se da jela stane po širini
+	local uzak = math.max(1, 1.05 / math.max(0.4, vp.X / math.max(1, vp.Y)))
+	local d = (V.daljina - V.blize * blizu) * uzak * (1 + (self.velicina - 1) * 0.7)
+	local meta = PANJ * Vector3.new(0, 1.35 * self.velicina - 0.1 - V.spusti, 0)
+	local lebdi = Vector3.new(0.16 * math.sin(t * 0.35), 0.07 * math.sin(t * 0.5), 0)
+	local poz = meta + Vector3.new(0, V.visina + V.spusti, d) + lebdi
+	local sx, sy = T.sum(t, 1) * tres, T.sum(t, 2) * tres
+	kam.CameraType = Enum.CameraType.Scriptable
+	kam.FieldOfView = V.fov
+	kam.CFrame = CFrame.lookAt(poz, meta) * CFrame.new(sx, sy, 0) * CFrame.Angles(0, 0, T.sum(t, 3) * tres * 0.12)
+	kam.Focus = CFrame.new(meta)
+end
+
+function S.jelaNaEkranu(self: Scena): Vector2
+	local kam = workspace.CurrentCamera
+	if not kam then
+		return Vector2.new(0.5, 0.5)
+	end
+	local p = kam:WorldToViewportPoint(PANJ * Vector3.new(0, 1.6 * self.velicina, 0))
+	return Vector2.new(p.X / math.max(1, kam.ViewportSize.X), p.Y / math.max(1, kam.ViewportSize.Y))
+end
+
+------------------------------------------------------------------ udarci
+function S.tapni(self: Scena, i: number)
+	self.cest.sneg:Emit(math.ceil((10 + 6 * i) * CESTICA))
+	self.cest.grancice:Emit(math.ceil((2 + 2 * i) * CESTICA))
+end
+
+function S.dize(self: Scena, boja: number)
+	self.cest.dize.Rate = if boja <= 0 then 0 else (4 + 9 * boja) * CESTICA
+end
+
+function S.pukni(self: Scena, biom: string, vrsta: string, retkost: string, boja: Color3)
+	local r = K.RETKOST[retkost] or K.RETKOST.Common
+	if self.jela then
+		self.jela:Destroy()
+		self.jela = nil
+		self.obris = nil
+		table.clear(self.lampice)
+		table.clear(self.delovi)
+		table.clear(self.pomaci)
+	end
+	local v = 0.7 + 0.3 * r.nivo / 7
+	self.cest.grancice:Emit(math.ceil(46 * v * CESTICA))
+	self.cest.sneg:Emit(math.ceil(60 * v * CESTICA))
+	self.cest.oblak:Emit(math.ceil(12 * v * CESTICA))
+	if r.iskri > 0 then
+		self.cest.iskre.Color = ColorSequence.new(boja)
+		self.cest.iskre:Emit(math.ceil(r.iskri * CESTICA))
+	end
+	self.cest.dize.Rate = 0
+	if r.nivo >= 3 then
+		self.cest.pada.TimeScale = 0.35 -- sneg pada sporije
+	end
+
+	-- komadi: opšti + iz bioma + iz vrste
+	local vrsteKomada = table.clone(K.KOMADI.svuda)
+	for _, izvor in { biom, vrsta, biom } do
+		for _, k in K.KOMADI[izvor] or {} do
+			table.insert(vrsteKomada, k)
+		end
+	end
+	local n = math.ceil(r.komada * (if telefon then 0.75 else 1))
+	for i = 1, n do
+		local ime = "Otv_" .. vrsteKomada[(i * 7 + self.seme) % #vrsteKomada + 1]
+		local d = MJ.deo(ime)
+		if not d then
+			local p = Instance.new("Part")
+			p.Size = Vector3.new(0.3 + 0.3 * T.kocka(i, 8), 0.12, 0.2)
+			p.Color = if i % 3 == 0 then Color3.fromRGB(236, 241, 252) elseif i % 4 == 0 then Color3.fromRGB(120, 86, 58) else Color3.fromRGB(44, 110, 58)
+			mirno(p)
+			d = p
+		end
+		local deo = d :: BasePart
+		deo.Size *= 0.85 + 0.5 * T.kocka(i, 9)
+		deo.CastShadow = false
+		local k = T.komad(i, n, self.seme)
+		local a = math.atan2(k.vz, k.vx)
+		local od = Vector3.new(math.cos(a) * k.r * 0.7, K.PANJ_VISINA + 0.4 + 2.3 * k.visina * self.velicina, math.sin(a) * k.r * 0.7)
+		deo.CFrame = OSNOVA * CFrame.new(od)
+		deo.Parent = self.folder
+		table.insert(self.komadi, { deo = deo, k = k, od = od })
+	end
+end
+
+-- t = vreme od pucanja (već usporeno ako treba)
+function S.pomeriKomade(self: Scena, t: number)
+	local n = #self.komadi
+	if n == 0 then
+		return
+	end
+	local delovi: { BasePart } = {}
+	local cf: { CFrame } = {}
+	for i, x in self.komadi do
+		local dx, y, dz, ugao = T.putanja(x.k, t, x.od.Y, 0.08)
+		local osa = Vector3.new(x.k.ox, x.k.oy, x.k.oz)
+		delovi[i] = x.deo
+		cf[i] = OSNOVA * CFrame.new(x.od.X + dx, y, x.od.Z + dz)
+			* CFrame.fromAxisAngle(if osa.Magnitude > 0.05 then osa.Unit else Vector3.yAxis, ugao)
+	end
+	workspace:BulkMoveTo(delovi, cf, Enum.BulkMoveMode.FireCFrameChanged)
+end
+
+------------------------------------------------------------------ svetla koja kruže (Epic i više) i stub
+function S.kruzi(self: Scena, broj: number, boja: Color3, t: number, jacina: number)
+	while #self.kugle < broj do
+		local p = Instance.new("Part")
+		p.Name = "Kugla"
+		p.Shape = Enum.PartType.Ball
+		p.Material = Enum.Material.Neon
+		p.CastShadow = false
+		mirno(p)
+		local a0 = Instance.new("Attachment")
+		a0.Position = Vector3.new(0, 0.07, 0)
+		a0.Parent = p
+		local a1 = Instance.new("Attachment")
+		a1.Position = Vector3.new(0, -0.07, 0)
+		a1.Parent = p
+		local tr = Instance.new("Trail")
+		tr.Attachment0 = a0
+		tr.Attachment1 = a1
+		tr.Lifetime = 0.45
+		tr.LightEmission = 1
+		tr.LightInfluence = 0
+		tr.FaceCamera = true
+		tr.Transparency = niz({ { 0, 0.25 }, { 1, 1 } })
+		tr.Parent = p
+		p.CFrame = PANJ
+		p.Parent = self.folder
+		table.insert(self.kugle, p)
+	end
+	for i, p in self.kugle do
+		local a = t * (1.5 + 0.12 * (i % 3)) + i / #self.kugle * math.pi * 2
+		local r = (2.5 + 0.5 * math.sin(t * 1.3 + i * 2)) * (0.4 + 0.6 * jacina)
+		p.Size = Vector3.one * math.max(0.02, (0.13 + 0.07 * T.kocka(i, 11)) * jacina)
+		p.Color = boja
+		p.CFrame = PANJ * CFrame.new(math.cos(a) * r, 1.6 + 1.2 * math.sin(t * 0.9 + i * 1.7), math.sin(a) * r)
+		local tr = p:FindFirstChildOfClass("Trail")
+		if tr then
+			tr.Color = ColorSequence.new(boja)
+		end
+	end
+end
+
+function S.stubSvetla(self: Scena, retkost: string, jacina: number)
+	local s = self.stub
+	if not s then
+		s = Stub.napravi(self.folder, (PANJ * CFrame.new(0, -0.1, -0.8)).Position, retkost, 46, if retkost == "Secret" then 3.8 else 2.6)
+		self.stub = s
+	end
+	if s then
+		s:jacina(jacina)
+	end
+end
+
+return table.freeze({ nova = S.nova, SJAJ = SJAJ })

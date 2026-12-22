@@ -453,6 +453,19 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Samo Studio: `Cuvar.proba(igrac?)`, `Cuvar.probaTalas(pozicija, jacina)`, atribut `Cuvar_Proba = true/false`
   na `ReplicatedStorage.TillDawn` (prvi igrač postaje / prestaje da bude čuvar).
 
+### OtvaranjeFX – predstava otvaranja jele, samo klijent **(22.12., čeka uvoz modela i probu u Studiju)**
+- Fajlovi: `StarterPlayerScripts/TillDawn/OtvaranjeFX/{OtvaranjeFX, ScenaFX, KartaFX, ZvukFX, StubFX}`, deljeno
+  `ReplicatedStorage/TillDawn/OtvaranjeFX/{KonfigFX, TokFX, MereFX, ModelJele}`. Testovi: `python3 testovi/pokreni_otvaranje_fx.py <luau>`.
+  Uvoz modela, slika i zvuka: `izvoz/otvaranje_fx/PROCITAJ.md`. Bez uvoza radi sa prostim delovima i bez zvuka.
+- `OtvaranjeFX.pusti({ jela = {vrsta, biom, nivo}, brzo?, smePreskok? }) -> p` (bez yield-a; sme preko stare predstave, scena ostaje).
+  `p:postaviNagradu({ tip, id, retkost, ime, opis, ikona?, nov?, slot?, smePreskok? })` (važi samo prva nagrada),
+  `p:zatvori()`, `p:otkazi()` (uvek, više puta), signali `p.Karta`, `p.Kraj("Zatvoreno" | "Otkazano")`.
+  Bez nagrade 10 s posle tapova predstava se sama otkaže.
+- `OtvaranjeFX.uToku() -> boolean`, `OtvaranjeFX.stub(centarPlaca, retkost)` (Legendary, Mythic, Secret; ostale ništa).
+- `ModelJele.napravi(biom, vrsta, nivo) -> Model` pravi jelu runde (telo = biom, vrh = vrsta, prstenovi = nivo).
+- Scena je na `KonfigFX.SCENA`, daleko od mape, samo kod tog igrača; dok traje, `Lighting.Ciklus_Pauza = true`. Lik ostaje na placu.
+- Atributi igrača: `TD_ManjeTresenja`, `TD_PreskociAnimaciju`. ScreenGui `TillDawn_OtvaranjeFX` (90), donjih 18 % ekrana je prazno.
+
 ### T10 Cuvari – `ServerScriptService.TillDawn.Cuvari.Cuvari`
 - `Cuvari.probudi(cuvarIme, meta: { igrac: Player, jela: Model?, uid: string?, cilj: "Nosac" | "Gaj" })`
 - `Cuvari.smiri(cuvarIme, meta)` (zora, jela prodata), `Cuvari.aktivni() -> { CuvarStanje }`
