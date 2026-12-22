@@ -160,7 +160,7 @@ Nova polja (`Tipovi.Profil`), brojke u `Osnova.KonfigProfila`:
 - `ranac: { Jela }` – do `RANAC_MAX` 30. `Jela = { id, vrsta "Tragac"|"Cuvar"|"Skin", biom "Sever"|"Istok"|"Jug"|"Zapad", nivo 1.. }`.
 - `brojMesta` (3..10) i `mesta["1".."10"] = { jele = {Jela, Jela}, pocetak, kraj }` – mesta za spajanje; gotovo kad `os.time() >= kraj` (radi i offline, bez tajmera).
 - `powerupi[id] = { broj, upotrebe }` (komada + preostale upotrebe načetog), `izabraniPowerup: string?` (1 za rundu).
-- `pity[kljuc] = broj` (npr. `"Skin_Mythic"`), `skinovi = { posedovani[id] = broj, obuceni[slot] = id }`; slotovi `Otisci, Ranac, Fenjer, Jakna, ListenerCulo, ListenerTelo`.
+- `pity[kljuc] = broj` (npr. `"Skin_Mythic"`), `skinovi = { posedovani[id] = broj, obuceni[slot] = id }`; slotovi `Otisci, Ranac, Fenjer, ListenerCulo, ListenerTelo` (jakna izbačena 22.12.).
 - `brojacCuvar` – runde zaredom bez uloge čuvara (čita/piše Runda preko `Profili.izmeni`).
 - `statistika` + `runde`, `pobede`, `uhvatio` (`uhvacen` već postoji).
 - Za skrivalicu koristi `brojMesta`, ne nasleđeni `brojSlotova` (Plac još crta mesta po `brojSlotova`; prebacuje nit za spajanje, talas 2).

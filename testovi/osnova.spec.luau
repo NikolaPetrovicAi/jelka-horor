@@ -470,7 +470,7 @@ test("v2: popravka loših podataka, nijedna ispravna jela se ne gubi", function(
 		pity = { A = 3, B = -2, C = 0 / 0 },
 		skinovi = {
 			posedovani = { S1 = true, S2 = 2, S3 = 0 },
-			obuceni = { Fenjer = "S1", Jakna = "S3", Kapa = "S2" },
+			obuceni = { Fenjer = "S1", Otisci = "S3", Kapa = "S2", Jakna = "S1" },
 		},
 		brojacCuvar = -5,
 		statistika = { runde = "x", pobede = 2 },
@@ -503,7 +503,8 @@ test("v2: popravka loših podataka, nijedna ispravna jela se ne gubi", function(
 	jednako(m.skinovi.posedovani.S2, 2)
 	jednako(m.skinovi.posedovani.S3, nil)
 	jednako(m.skinovi.obuceni.Fenjer, "S1")
-	jednako(m.skinovi.obuceni.Jakna, nil)
+	jednako(m.skinovi.obuceni.Otisci, nil)
+	jednako(m.skinovi.obuceni.Jakna, nil, "nema slota Jakna (izbačen 22.12.)")
 	jednako(m.skinovi.obuceni.Kapa, nil)
 	jednako(m.brojacCuvar, 0)
 	jednako(m.statistika.runde, 0)

@@ -27,7 +27,7 @@ K.POWERUP_MAX_UPOTREBA = 99 -- zaštita; prave brojke (1..5 po retkosti) daje ko
 
 ------------------------------------------------------------------ skinovi (predlog 26, odobren 21.12.)
 -- Mesta na koja se skin oblači. Čuvar: ListenerCulo (talasi/obris), ListenerTelo.
-K.SKIN_SLOTOVI = table.freeze({ "Otisci", "Ranac", "Fenjer", "Jakna", "ListenerCulo", "ListenerTelo" })
+K.SKIN_SLOTOVI = table.freeze({ "Otisci", "Ranac", "Fenjer", "ListenerCulo", "ListenerTelo" })
 
 ------------------------------------------------------------------ id-jevi
 K.ID_MAX_DUZINA = 64 -- id jele (GUID), powerupa, skina, pity ključa
