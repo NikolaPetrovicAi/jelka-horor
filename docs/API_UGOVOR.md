@@ -232,6 +232,7 @@ KS = klijent → server (server proverava sve), SK = server → klijent. URE = U
 | `Cuvar_Smer` | URE | SK | `(cuvar: string, ugaoStepeni: number?)` nil = nema; **svetski** ugao igrač→čuvar, 0 = sever (−Z), 90 = istok (+X): `UI.Kompas.svetskiUgao(igracPoz, cuvarPoz)` | klijent: T8 (šalju T10/T11) |
 | `Hvatanje` | RE | SK | `(cuvar: string)` | klijent: T8 (šalje T10) |
 | `Cuvar_Zgrabi` | RE | KS | `()` čuvar hvata; server bira metu | L |
+| `Cuvar_ProbaStudio` | RE | KS | `("Listener" \| "Biom")` samo Studio: taster L = postani čuvar / nazad, N = sledeći biom (atribut igrača `TD_Proba`) | L |
 | `Napetost_Nivo` | URE | SK | `(nivo: 0..1)` | klijent: T12 |
 | `BukaTalas` | URE | SK | `(pozicija: Vector3, jacina: 0..1)` samo klijentima čuvara u dometu | klijent: nit L (šalje nit B) |
 | `Buka_Granje` | URE | SK | `(jacina: 0..1)` tragaču koji je prošao kroz granje | klijent: nit B (znak "*rustle*") |

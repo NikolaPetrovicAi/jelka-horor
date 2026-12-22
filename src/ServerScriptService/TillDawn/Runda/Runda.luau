@@ -305,6 +305,24 @@ local function naPlac(igrac: Player)
 	end)
 end
 
+-- Samo Studio (Cuvar/ProbaStudio): prebaci igrača na slobodno tlo oko sredine bioma, van runde.
+function Runda.probaUBiom(igrac: Player, b: string)
+	if not RunService:IsStudio() then
+		return
+	end
+	local tlo, prepreke = zrakTla(), zrakPrepreka()
+	local x, z = L.tacka(b, 0, K.CUVAR_R, K)
+	local y = slobodnoTlo(x, z, tlo, prepreke)
+	for i = 1, 60 do
+		if y then
+			break
+		end
+		x, z = L.tacka(b, rng:NextNumber(-1, 1) * i / 4, K.CUVAR_R + rng:NextNumber(-3, 3) * i, K)
+		y = slobodnoTlo(x, z, tlo, prepreke)
+	end
+	prebaci(igrac, Vector3.new(x, (y or 60) + 3.5, z), nil)
+end
+
 ------------------------------------------------------------------ ispadanje
 
 function Runda.ispadni(igrac: Player, razlog: string?)
@@ -341,6 +359,9 @@ local function spremni(): { Player }
 	for _, p in Players:GetPlayers() do
 		local lik = p.Character
 		local hum = lik and lik:FindFirstChildOfClass("Humanoid")
+		if p:GetAttribute("TD_Proba") == true then
+			continue -- Studio proba čuvara (Cuvar/ProbaStudio)
+		end
 		if p:GetAttribute("TD_Plac") ~= nil and hum and hum.Health > 0 and lik:FindFirstChild("HumanoidRootPart") then
 			table.insert(t, p)
 		end
@@ -629,7 +650,7 @@ local function proveriGranice()
 			else
 				poslednjaPoz[p] = poz
 			end
-		elseif not u and p:GetAttribute("TD_Plac") ~= nil then
+		elseif not u and p:GetAttribute("TD_Plac") ~= nil and p:GetAttribute("TD_Proba") ~= true then
 			if not L.uBazi(poz.X, poz.Z, K) or poz.Y < -300 then
 				naPlac(p)
 				RemotesServer.poruka(p, "Stay at camp until the next night.", "Info", 3)

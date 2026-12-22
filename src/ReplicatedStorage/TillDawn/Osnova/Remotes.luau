@@ -52,6 +52,7 @@ local LISTA: { [string]: Opis } = {
 
 	-------------------------------------------------- L Cuvar (skrivalica: The Listener kao igrač)
 	Cuvar_Zgrabi = { vrsta = "RE", smer = "KS", vlasnik = "L", argumenti = "()" },
+	Cuvar_ProbaStudio = { vrsta = "RE", smer = "KS", vlasnik = "L", argumenti = "(sta: \"Listener\" | \"Biom\") samo Studio" },
 
 	-------------------------------------------------- T10 Cuvari / T11 Noc / T12 Napetost (server -> klijent)
 	Cuvar_Smer = { vrsta = "URE", smer = "SK", vlasnik = "T8", argumenti = "(cuvar: string, ugaoStepeni: number?)" },
