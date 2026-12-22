@@ -7,7 +7,9 @@
 	  CuvarLogika.izaberiMetu(cuvar, kandidati, k) -> indeks?   koga zgrabi (najbliži ispred, u dometu)
 	  CuvarLogika.animacija(brzina, cuci, k) -> (ime, brzinaPustanja)
 	  CuvarLogika.talasPoluprecnik(jacina, starost, k) -> poluprecnik?, providnost?   (nil = talas je gotov)
-	  CuvarLogika.providnostObrisa(daljina, k) -> number
+	  CuvarLogika.izaberiObrise(kandidati, najvise, radijus) -> granica   (sortira i skrati listu)
+	  CuvarLogika.providnostObrisa(daljina, granica, k) -> number
+	  CuvarLogika.ispredKamere(dx, dz, pogledX, pogledZ, iza) -> boolean
 	  CuvarLogika.preseciKodKamere(az, bz, blizu) -> t?   za sečenje linije iza kamere
 ]]
 
@@ -78,10 +80,42 @@ function L.talasPoluprecnik(jacina: number, starost: number, k: any): (number?, 
 	return math.max(r, 0.2), ogranici(p, 0, 1)
 end
 
--- Obrisi: bliže = jasnije.
-function L.providnostObrisa(daljina: number, k: any): number
-	local t = ogranici(daljina / k.OBRIS_RADIJUS, 0, 1)
-	return k.OBRIS_PROVIDNOST_BLIZU + (k.OBRIS_PROVIDNOST_DALEKO - k.OBRIS_PROVIDNOST_BLIZU) * t
+-- Najbližih `najvise` u radijusu, ostali se izbace. Vraća granicu: daljina na kojoj obris potpuno nestane.
+-- Kad ima više kandidata nego mesta, granica je prvi izostavljeni, pa obrisi blede umesto da iskaču.
+function L.izaberiObrise(kandidati: { any }, najvise: number, radijus: number): number
+	table.sort(kandidati, function(a: any, b: any): boolean
+		return a.d < b.d
+	end)
+	local n = 0
+	for i, x in kandidati do
+		if i > najvise or x.d >= radijus then
+			break
+		end
+		n = i
+	end
+	local granica = radijus
+	if #kandidati > n then
+		granica = math.min(radijus, kandidati[n + 1].d)
+	end
+	for i = #kandidati, n + 1, -1 do
+		kandidati[i] = nil
+	end
+	return granica
+end
+
+-- Obrisi: bliže = jasnije, na granici potpuno providno.
+function L.providnostObrisa(daljina: number, granica: number, k: any): number
+	local t = ogranici(daljina / math.max(granica, 1), 0, 1)
+	return k.OBRIS_PROVIDNOST_BLIZU + (1 - k.OBRIS_PROVIDNOST_BLIZU) * t * t
+end
+
+-- Da li je tačka (dx, dz od kamere) ispred kamere, ili najviše `iza` studova iza nje.
+function L.ispredKamere(dx: number, dz: number, pogledX: number, pogledZ: number, iza: number): boolean
+	local d = math.sqrt(pogledX * pogledX + pogledZ * pogledZ)
+	if d < 0.2 then
+		return true -- gleda pravo gore ili dole
+	end
+	return (dx * pogledX + dz * pogledZ) / d >= -iza
 end
 
 -- Linija od A do B u prostoru kamere (kamera gleda ka -Z). Vraća:

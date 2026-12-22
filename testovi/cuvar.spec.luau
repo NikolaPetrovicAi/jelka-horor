@@ -78,7 +78,27 @@ test("talas: raste, bledi, nestane", function()
 end)
 
 test("obris: bliže jasnije", function()
-	assert(L.providnostObrisa(0, K) < L.providnostObrisa(K.OBRIS_RADIJUS, K))
+	assert(L.providnostObrisa(0, 100, K) < L.providnostObrisa(50, 100, K))
+	assert(math.abs(L.providnostObrisa(100, 100, K) - 1) < 1e-9, "na granici nestane")
+end)
+
+test("obrisi: najbliži, granica je prvi izostavljeni", function()
+	local lista = { { d = 30 }, { d = 10 }, { d = 200 }, { d = 20 } }
+	jednako(L.izaberiObrise(lista, 2, 100), 30)
+	jednako(#lista, 2)
+	jednako(lista[1].d, 10)
+	jednako(lista[2].d, 20)
+	local malo = { { d = 5 }, { d = 150 } }
+	jednako(L.izaberiObrise(malo, 10, 100), 100)
+	jednako(#malo, 1)
+	jednako(L.izaberiObrise({}, 10, 100), 100)
+end)
+
+test("obrisi: iza kamere se preskaču", function()
+	assert(L.ispredKamere(0, -50, 0, -1, 10))
+	assert(not L.ispredKamere(0, 50, 0, -1, 10))
+	assert(L.ispredKamere(0, 5, 0, -1, 10), "tik iza ostaje")
+	assert(L.ispredKamere(0, 50, 0, -0.05, 10), "gleda dole")
 end)
 
 test("sečenje kod kamere", function()

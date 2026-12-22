@@ -3,10 +3,9 @@
 	POGLED ČUVARA  (LocalScript u StarterPlayerScripts.TillDawn.Cuvar, nit L)
 
 	Kad je moj lik The Listener (atribut lika TD_Listener = true, postavlja server Cuvar):
-	  - ceo ekran je crn (ScreenGui ispod ostalog UI-a; ništa iz 3D sveta se ne vidi, ni Neon ni svetla),
-	  - preko njega tanke linije: obrisi čvrstih delova mape oko mene (stabla, kamenje, zgrade),
-	    slab krug oko nogu, talasi zvuka (remote BukaTalas, šalje tema Buka) koji brzo nestanu,
-	    i tragači koji puze (Player atribut TD_Stanje == "Pao") – njih vidim stalno,
+	  - CuvarSvet: pravi 3D svet, ali crn, sa bledim obrisima po pravom obliku drveća, kamenja i zgrada,
+	  - CuvarSkriva: ljudi, fenjeri, otisci i jele se ne vide; tragač koji puzi (TD_Stanje == "Pao") se vidi stalno,
+	  - preko toga 2D linije: talasi zvuka (remote BukaTalas, šalje tema Buka) koji brzo nestanu,
 	  - dugme Grab (E, klik, R2, dugme na telefonu) -> remote Cuvar_Zgrabi. Server odlučuje o svemu.
 
 	Linije su 2D Frame-ovi (pul do MAX_LINIJA), projekcija se računa ručno iz prostora kamere
@@ -24,6 +23,8 @@ local Deljeno = TD:WaitForChild("Cuvar")
 local K = require(Deljeno:WaitForChild("KonfigCuvara"))
 local L = require(Deljeno:WaitForChild("CuvarLogika"))
 local Remotes = require(TD:WaitForChild("Osnova"):WaitForChild("Remotes"))
+local Svet = require(script.Parent:WaitForChild("CuvarSvet"))
+local Skriva = require(script.Parent:WaitForChild("CuvarSkriva"))
 
 local MAX_LINIJA = 320
 local BLIZU = 0.1 -- ravan blizu kamere
@@ -31,9 +32,7 @@ local BLIZU = 0.1 -- ravan blizu kamere
 local function boja(t: { number }): Color3
 	return Color3.fromRGB(t[1], t[2], t[3])
 end
-local BOJA_OBRIS = boja(K.OBRIS_BOJA)
 local BOJA_TALAS = boja(K.TALAS_BOJA)
-local BOJA_PAO = boja(K.PAO_BOJA)
 
 ------------------------------------------------------------------ GUI
 local gui = Instance.new("ScreenGui")
@@ -43,12 +42,11 @@ gui.IgnoreGuiInset = true
 gui.ResetOnSpawn = false
 gui.Enabled = false
 
-local crno = Instance.new("Frame")
-crno.Name = "Crno"
-crno.BackgroundColor3 = Color3.new(0, 0, 0)
-crno.BorderSizePixel = 0
-crno.Size = UDim2.fromScale(1, 1)
-crno.Parent = gui
+local platno = Instance.new("Frame")
+platno.Name = "Linije"
+platno.BackgroundTransparency = 1
+platno.Size = UDim2.fromScale(1, 1)
+platno.Parent = gui
 
 local linije: { Frame } = {}
 for i = 1, MAX_LINIJA do
@@ -56,9 +54,9 @@ for i = 1, MAX_LINIJA do
 	f.Name = "L"
 	f.AnchorPoint = Vector2.new(0.5, 0.5)
 	f.BorderSizePixel = 0
-	f.BackgroundColor3 = BOJA_OBRIS
+	f.BackgroundColor3 = BOJA_TALAS
 	f.Visible = false
-	f.Parent = crno
+	f.Parent = platno
 	linije[i] = f
 end
 
@@ -95,7 +93,7 @@ local function pocniKadar()
 	local vp = kam.ViewportSize
 	sirina, visina = vp.X, vp.Y
 	fokus = (visina / 2) / math.tan(math.rad(kam.FieldOfView) / 2)
-	kamCF = kam.CFrame + Vector3.new(0, K.KAMERA_VISE, 0)
+	kamCF = kam.CFrame
 	brojLinija = 0
 end
 
@@ -141,43 +139,6 @@ local function linijaS(a: Vector3, b: Vector3, c: Color3, providnost: number, de
 	linijaK(kamCF:PointToObjectSpace(a), kamCF:PointToObjectSpace(b), c, providnost, debljina)
 end
 
-local IVICE = { { 1, 2 }, { 2, 4 }, { 4, 3 }, { 3, 1 }, { 5, 6 }, { 6, 8 }, { 8, 7 }, { 7, 5 }, { 1, 5 }, { 2, 6 }, { 3, 7 }, { 4, 8 } }
-local uglovi: { Vector3 } = table.create(8, Vector3.zero)
-local ZNACI = { -1, 1 }
-
-local function kutija(cf: CFrame, vel: Vector3, c: Color3, providnost: number, debljina: number)
-	local h = vel / 2
-	local i = 0
-	for _, sx in ZNACI do
-		for _, sy in ZNACI do
-			for _, sz in ZNACI do
-				i += 1
-				uglovi[i] = kamCF:PointToObjectSpace(cf * Vector3.new(h.X * sx, h.Y * sy, h.Z * sz))
-			end
-		end
-	end
-	-- redosled uglova: (x,y,z) = (-,-,-) 1, (-,-,+) 2, (-,+,-) 3, (-,+,+) 4, (+,-,-) 5 ...
-	for _, e in IVICE do
-		linijaK(uglovi[e[1]], uglovi[e[2]], c, providnost, debljina)
-	end
-end
-
--- Visok i tanak deo (stablo): dve uspravne linije koje izgledaju kao ivice stabla gledano iz kamere.
-local function stub(cf: CFrame, vel: Vector3, c: Color3, providnost: number, debljina: number)
-	local gore = cf.UpVector
-	local pola = vel.Y / 2
-	local centar = cf.Position
-	local ka = kamCF.Position - centar
-	local bok = gore:Cross(ka)
-	if bok.Magnitude < 1e-4 then
-		bok = cf.RightVector
-	end
-	bok = bok.Unit * (math.max(vel.X, vel.Z) / 2)
-	local dole, vrh = centar - gore * pola, centar + gore * pola
-	linijaS(dole + bok, vrh + bok, c, providnost, debljina)
-	linijaS(dole - bok, vrh - bok, c, providnost, debljina)
-end
-
 local function krug(centar: Vector3, r: number, segmenata: number, c: Color3, providnost: number, debljina: number)
 	local preth = kamCF:PointToObjectSpace(centar + Vector3.new(r, 0, 0))
 	for i = 1, segmenata do
@@ -198,49 +159,50 @@ local function zavrsiKadar()
 	end
 end
 
------------------------------------------------------------------- obrisi mape
-type Obris = { deo: BasePart, stub: boolean }
-local obrisi: { Obris } = {}
-local poslednjiIzbor = 0
-local parametri = OverlapParams.new()
-parametri.FilterType = Enum.RaycastFilterType.Exclude
-parametri.RespectCanCollide = true
+------------------------------------------------------------------ kamera i sopstveni model
+local plafon = RaycastParams.new()
+plafon.FilterType = Enum.RaycastFilterType.Exclude
+plafon.RespectCanCollide = true
 
-local function izaberiObrise(centar: Vector3)
-	local iskljuci: { Instance } = {}
-	for _, p in Players:GetPlayers() do
-		if p.Character then
-			table.insert(iskljuci, p.Character)
+-- Čuvar je visok: kamera ide KAMERA_VISE gore, osim ako je tu plafon ili grana.
+local function podigniKameru(lik: Model)
+	local k = workspace.CurrentCamera
+	plafon.FilterDescendantsInstances = { lik }
+	local gore = K.KAMERA_VISE
+	local pogodak = workspace:Raycast(k.CFrame.Position, Vector3.new(0, gore + 0.5, 0), plafon)
+	if pogodak then
+		gore = math.max(0, pogodak.Distance - 0.5)
+	end
+	k.CFrame += Vector3.new(0, gore, 0)
+end
+
+-- U prvom licu kamera je u telu modela: sakrij ga sebi (TeloPrvoLice ga svaki kadar vraća na 0).
+local PRVO_LICE_PRAG = 3
+local mojiDelovi: { BasePart } = {}
+local mojModel: Instance? = nil
+local modelSakriven = false
+
+local function sakrijSebe(lik: Model)
+	local m = lik:FindFirstChild(K.MODEL)
+	if m ~= mojModel then
+		mojModel = m
+		table.clear(mojiDelovi)
+		if m then
+			for _, d in m:GetDescendants() do
+				if d:IsA("BasePart") then
+					table.insert(mojiDelovi, d)
+				end
+			end
 		end
 	end
-	local jele = workspace:FindFirstChild("TillDawn_Jele")
-	if jele then
-		table.insert(iskljuci, jele)
-	end
-	parametri.FilterDescendantsInstances = iskljuci
-	local delovi = workspace:GetPartBoundsInRadius(centar, K.OBRIS_RADIJUS, parametri)
-	local izbor: { { deo: BasePart, d: number } } = {}
-	for _, d in delovi do
-		local v = d.Size
-		local najveca = math.max(v.X, v.Y, v.Z)
-		if
-			najveca >= K.OBRIS_NAJMANJA_VELICINA
-			and not (v.X > K.OBRIS_NAJVECA_VELICINA and v.Z > K.OBRIS_NAJVECA_VELICINA)
-			and najveca < K.OBRIS_NAJVECA_VELICINA * 2
-		then
-			local p = d.Position
-			table.insert(izbor, { deo = d, d = Vector3.new(p.X - centar.X, 0, p.Z - centar.Z).Magnitude })
+	local glava = lik:FindFirstChild("Head") :: BasePart?
+	local prvo = glava ~= nil and (workspace.CurrentCamera.CFrame.Position - glava.Position).Magnitude < PRVO_LICE_PRAG
+	if prvo or modelSakriven then
+		for _, d in mojiDelovi do
+			d.LocalTransparencyModifier = if prvo then 1 else 0
 		end
 	end
-	table.sort(izbor, function(a, b)
-		return a.d < b.d
-	end)
-	table.clear(obrisi)
-	for i = 1, math.min(#izbor, K.OBRIS_NAJVISE_DELOVA) do
-		local d = izbor[i].deo
-		local v = d.Size
-		table.insert(obrisi, { deo = d, stub = v.Y > 2.5 * math.max(v.X, v.Z) })
-	end
+	modelSakriven = prvo
 end
 
 ------------------------------------------------------------------ talasi
@@ -308,6 +270,7 @@ local AKCIJA = "TD_CuvarZgrabi"
 
 ------------------------------------------------------------------ uključi / isključi
 local stojiPrikazan = false
+local poslednjeOsvezenje = 0
 
 local function ukljuci()
 	if aktivan then
@@ -315,12 +278,14 @@ local function ukljuci()
 	end
 	aktivan = true
 	table.clear(talasi)
-	poslednjiIzbor = 0
+	poslednjeOsvezenje = 0
 	gui.Enabled = true
+	Svet.ukljuci()
+	Skriva.ukljuci()
 	CAS:BindAction(AKCIJA, zgrabi, true, Enum.KeyCode.E, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
 	CAS:SetTitle(AKCIJA, "Grab")
 	CAS:SetPosition(AKCIJA, UDim2.new(1, -150, 1, -150))
-	pokaziPoruku("You are " .. K.IME .. ". You cannot see. Follow the sounds.\nGrab: E / Click", 6)
+	pokaziPoruku("You are " .. K.IME .. ". You see the forest, but not the people. Follow the sounds.\nGrab: E / Click", 6)
 end
 
 local function iskljuci()
@@ -330,8 +295,12 @@ local function iskljuci()
 	aktivan = false
 	gui.Enabled = false
 	CAS:UnbindAction(AKCIJA)
+	Svet.iskljuci()
+	Skriva.iskljuci()
+	mojModel = nil
+	table.clear(mojiDelovi)
+	modelSakriven = false
 	table.clear(talasi)
-	table.clear(obrisi)
 end
 
 ------------------------------------------------------------------ kadar
@@ -341,39 +310,27 @@ local function kadar()
 	end
 	local lik = igrac.Character
 	local kor = lik and lik:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not kor then
+	if not lik or not kor then
 		return
 	end
 	local sada = os.clock()
+	sakrijSebe(lik)
+	podigniKameru(lik)
 	pocniKadar()
 
-	if sada - poslednjiIzbor >= K.OBRIS_OSVEZI_SEKUNDI then
-		poslednjiIzbor = sada
-		izaberiObrise(kor.Position)
-	end
-
-	-- 1) obrisi mape
 	local kp = kor.Position
-	for _, o in obrisi do
-		local d = o.deo
-		if d.Parent then
-			local p = d.Position
-			local dist = Vector3.new(p.X - kp.X, 0, p.Z - kp.Z).Magnitude
-			local prov = L.providnostObrisa(dist, K)
-			if o.stub then
-				stub(d.CFrame, d.Size, BOJA_OBRIS, prov, K.OBRIS_DEBLJINA)
-			else
-				kutija(d.CFrame, d.Size, BOJA_OBRIS, prov, K.OBRIS_DEBLJINA)
-			end
-		end
+	if sada - poslednjeOsvezenje >= K.OBRIS_OSVEZI_SEKUNDI then
+		poslednjeOsvezenje = sada
+		debug.profilebegin("CuvarPogled")
+		Skriva.osvezi()
+		Svet.osvezi(kp)
+		debug.profileend()
 	end
 
-	-- 2) krug oko nogu
-	local hum = lik and lik:FindFirstChildOfClass("Humanoid")
+	local hum = lik:FindFirstChildOfClass("Humanoid")
 	local nogeY = kp.Y - kor.Size.Y / 2 - (if hum then hum.HipHeight else 2)
-	krug(Vector3.new(kp.X, nogeY, kp.Z), K.KRUG_OKO_SEBE, 16, BOJA_OBRIS, 0.8, 1)
 
-	-- 3) zamah (domet zgrabi), kratko posle pritiska
+	-- 1) zamah (domet zgrabi), kratko posle pritiska
 	local zs = sada - zamahOd
 	if zs < 0.35 then
 		local look = kor.CFrame.LookVector
@@ -395,7 +352,7 @@ local function kadar()
 		end
 	end
 
-	-- 4) talasi zvuka
+	-- 2) talasi zvuka
 	local i = 1
 	while i <= #talasi do
 		local t = talasi[i]
@@ -408,14 +365,6 @@ local function kadar()
 				krug(t.poz, r * 0.55, 12, BOJA_TALAS, math.min(1, prov + 0.25), 1)
 			end
 			i += 1
-		end
-	end
-
-	-- 5) tragači koji puze (vidim ih stalno)
-	for _, p in Players:GetPlayers() do
-		if p ~= igrac and p:GetAttribute("TD_Stanje") == "Pao" and p.Character then
-			local okvirCF, okvirVel = p.Character:GetBoundingBox()
-			kutija(okvirCF, okvirVel, BOJA_PAO, 0.15 + 0.2 * math.sin(sada * 5) ^ 2, 2)
 		end
 	end
 

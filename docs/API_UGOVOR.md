@@ -423,9 +423,12 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   (`ZGRABI_DOMET` + tolerancija, visina, ugao ispred). Pogodak -> `Skrivanje.obori(tragac, cuvar)`
   (bez teme Skrivanje: samo `TD_Stanje = "Pao"`), čuvar stoji `ZGRABI_TRAJANJE`. Promašaj -> stoji `PROMASAJ_STOJI` (2 s).
   Stajanje = `HumanoidRootPart.Anchored` na serveru; Player atribut `TD_CuvarStojiDo` (GetServerTimeNow).
-- Pogled (klijent, samo dok je `TD_Listener`): crn ScreenGui `TillDawn_CuvarPogled` (DisplayOrder 1, ispod UI-a);
-  linije: obrisi čvrstih delova mape (CanCollide, bez likova i `TillDawn_Jele`) u `OBRIS_RADIJUS`, krug oko nogu,
-  talasi iz `BukaTalas` (pravi i šalje tema Buka: `(pozicija, jacina 0..1)`), tragači sa `TD_Stanje == "Pao"` (stalno).
+- Pogled (klijent, samo dok je `TD_Listener`), od 22.12. pravi 3D svet umesto crnog ekrana:
+  `CuvarSvet` = crno-siv svet (crna magla iste gustine kao noć tragača, `KonfigCuvara.POGLED`) + Highlight obrisi po pravom
+  obliku najbližeg drveća, kamenja i zgrada; pauzira `Svetlo.client` preko `Ciklus_Pauza`.
+  `CuvarSkriva` = lokalno sakrije sve što odaje tragače (likovi, senke, fenjeri, čestice, imena, oblačići četa, otisci) i
+  `TillDawn_Jele`. **Ko doda nešto novo u svet što odaje tragače van njihovog lika, dodaje folder u `CuvarSkriva.FOLDERI`.**
+  Tragač sa `TD_Stanje == "Pao"` se vidi stalno, kroz sve. 2D linije: talasi iz `BukaTalas` (`(pozicija, jacina 0..1)`).
   Dugme Grab: E / levi klik / R2 / dugme na telefonu (ContextActionService).
 - Samo Studio: `Cuvar.proba(igrac?)`, `Cuvar.probaTalas(pozicija, jacina)`, atribut `Cuvar_Proba = true/false`
   na `ReplicatedStorage.TillDawn` (prvi igrač postaje / prestaje da bude čuvar).

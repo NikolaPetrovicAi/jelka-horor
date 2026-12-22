@@ -15,8 +15,7 @@ K.MODEL = "TheListener" -- ServerStorage.TillDawn.Cuvar.<MODEL>
 -- Množilac brzine (Humanoid atribut BrzinaMnozilac, čita ga KretanjeIgraca: hod 12, trk 20).
 -- Čuvar je slep, pa je malo brži od tragača da bi mogao da stigne onog koga čuje.
 K.BRZINA_MNOZILAC = 1.08
--- Model je ~11,8 studova, lik igrača ~5. Kamera čuvara ide malo više (nije na visini očiju modela,
--- da linije oko njega ne budu daleko ispod).
+-- Model je ~11,8 studova, lik igrača ~5. Kamera čuvara ide malo više (visok je), ali ne kroz plafon.
 K.KAMERA_VISE = 2.5
 -- FBX iz Blendera ranije je dolazio okrenut 180° oko Y. Ako Listener u igri hoda unazad, promeni na 180.
 K.OKRET_MODELA_STEPENI = 0
@@ -31,16 +30,27 @@ K.PROMASAJ_STOJI = 2 -- s, promašaj = stoji 2 s (Nikola 19.12.)
 K.ZGRABI_PAUZA = 0.4 -- s, najmanji razmak između dva zahteva (posle stajanja)
 
 ------------------------------------------------------------------ pogled čuvara (klijent)
-K.OBRIS_RADIJUS = 70 -- studova: koliko daleko vidi obrise mape
-K.OBRIS_NAJVISE_DELOVA = 26 -- najviše delova sa obrisom (telefon)
-K.OBRIS_NAJMANJA_VELICINA = 2.5 -- manji delovi se ne crtaju
-K.OBRIS_NAJVECA_VELICINA = 60 -- veći (ploče terena) se ne crtaju
-K.OBRIS_OSVEZI_SEKUNDI = 0.5 -- koliko često se bira koji delovi se crtaju
-K.OBRIS_PROVIDNOST_BLIZU = 0.35
-K.OBRIS_PROVIDNOST_DALEKO = 0.92
-K.OBRIS_DEBLJINA = 1 -- piksela
-K.OBRIS_BOJA = { 120, 140, 160 } -- hladna siva
-K.KRUG_OKO_SEBE = 10 -- studova: slab krug oko nogu (da zna gde je tlo)
+-- Čuvar vidi pravi 3D svet, ali crn; ljude, fenjere, otiske i jele ne vidi (CuvarSkriva).
+-- Daljina vida je ista kao kod tragača noću (magla iz SvetloFaze.PRESETI.Noc, samo crna).
+K.POGLED = {
+	SAT = 20.5, -- mesec nisko, bočno svetlo: vide se brda i udubljenja
+	SVETLO = 3, -- Lighting.Brightness
+	SVETLO_BOJA = { 120, 130, 150 },
+	AMBIJENT = { 34, 38, 46 },
+	EKSPOZICIJA = 0,
+	KONTRAST = 0.2,
+	OSVETLJENOST = -0.06,
+	NIJANSA = { 200, 214, 235 }, -- hladna siva preko crno-bele slike
+}
+-- Obrisi po pravom obliku modela (Highlight; Roblox crta najviše 255 odjednom).
+K.OBRIS_NAJVISE = 90 -- računar
+K.OBRIS_NAJVISE_TELEFON = 28
+K.OBRIS_RADIJUS = 170 -- studova
+K.OBRIS_RADIJUS_TELEFON = 90
+K.OBRIS_IZA = 12 -- studova iza kamere i dalje ima obris (da ne iskače pri okretu)
+K.OBRIS_OSVEZI_SEKUNDI = 0.25 -- koliko često se biraju obrisi i sakrivaju novi likovi
+K.OBRIS_PROVIDNOST_BLIZU = 0.15
+K.OBRIS_BOJA = { 170, 190, 215 } -- hladna bledoplava
 
 K.TALAS_TRAJANJE = 0.9 -- s, talas brzo nestane
 K.TALAS_RAST = 0.35 -- s do punog poluprečnika
