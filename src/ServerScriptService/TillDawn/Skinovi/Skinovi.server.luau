@@ -47,6 +47,13 @@ end
 
 ------------------------------------------------------------------ ranac na leđima
 
+-- Podešavanje po rancu (Nikola 22.12.): skala = uvećanje modela; odmak = pomeranje ka leđima (studovi, minus = bliže)
+-- (Log Carrier ima naramenice koje idu preko ramena, pa mu je okvir dublji od samog ranca).
+local RANAC: { [string]: { skala: number?, odmak: number? } } = {
+	HollowLogPack = { skala = 1.5 },
+	LogCarrierPack = { odmak = -1.0 },
+}
+
 local function skiniRanac(lik: Model)
 	local stari = lik:FindFirstChild("TD_Ranac")
 	if stari then
@@ -71,12 +78,17 @@ local function obuciRanac(igrac: Player)
 	end
 	local m = sablon:Clone()
 	m.Name = "TD_Ranac"
+	local pod = RANAC[id] or {}
+	if pod.skala and pod.skala ~= 1 then
+		m:ScaleTo(m:GetScale() * pod.skala)
+	end
 	local cf, vel = m:GetBoundingBox()
 	-- okret modela posle uvoza (Blender +Y = strana uz leđa); podesiv atributom TD_RanacOkret (stepeni) na folderu skinova
 	local okret = folder:GetAttribute("TD_RanacOkret")
 	local yaw = math.rad(if type(okret) == "number" then okret else 0)
 	local dubina = math.min(vel.X, vel.Z)
-	local cilj = ledja.CFrame * CFrame.new(0, 0.1, ledja.Size.Z / 2 + dubina / 2) * CFrame.Angles(0, yaw, 0)
+	local odmak = pod.odmak or 0
+	local cilj = ledja.CFrame * CFrame.new(0, 0.1, ledja.Size.Z / 2 + dubina / 2 + odmak) * CFrame.Angles(0, yaw, 0)
 	m:PivotTo(cilj * cf:ToObjectSpace(m:GetPivot()))
 	for _, d in m:GetDescendants() do
 		if d:IsA("BasePart") then
