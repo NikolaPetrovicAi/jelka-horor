@@ -11,7 +11,8 @@
 	  ListenerCulo  -> još ništa (pogled čuvara ga ne crta)
 
 	Izvor atributa:
-	  - profil.skinovi.obuceni pri učitavanju profila (prava igra; oblačenje iz menija dolazi kasnije);
+	  - profil.skinovi.obuceni pri učitavanju profila i posle remote-a Skin_Obuci(slot, id | "") iz kolibe na placu
+	    (server proverava da igrač ima skin; ne u rundi);
 	  - SAMO U STUDIJU: remote Skin_Probaj(slot, id | "") iz panela "All skins" (bez provere posedovanja,
 	    ne upisuje se u profil).
 ]]
@@ -168,6 +169,28 @@ task.spawn(function()
 			end
 		end
 	end
+	local Inventar = require(RS.TillDawn:WaitForChild("Osnova"):WaitForChild("Inventar")) :: any
+	local RemotesServer = require(osnova:WaitForChild("RemotesServer")) :: any
+	RemotesServer.slusaj("Skin_Obuci", function(igrac: Player, slot: any, id: any)
+		local uloga = igrac:GetAttribute("TD_Uloga")
+		if uloga == "Tragac" or uloga == "Cuvar" then
+			return
+		end
+		if type(slot) ~= "string" or not table.find(SLOTOVI, slot) then
+			return
+		end
+		local skin = K.skin(id)
+		if id ~= "" and (not skin or skin.slot ~= slot) then
+			return
+		end
+		local ok = false
+		Profili.izmeni(igrac, function(p)
+			ok = Inventar.obuci(p, slot, if id == "" then nil else id)
+		end)
+		if ok then
+			igrac:SetAttribute(atribut(slot), if id == "" then nil else id)
+		end
+	end, { poSekundi = 4, rafal = 8 })
 	Profili.Ucitan:Connect(primeni)
 	for _, p in Players:GetPlayers() do
 		local profil = Profili.dohvati(p)

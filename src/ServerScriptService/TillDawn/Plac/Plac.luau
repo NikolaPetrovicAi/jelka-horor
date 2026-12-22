@@ -3,12 +3,13 @@
 	PLAC  (ModuleScript "Plac" u ServerScriptService.TillDawn.Plac) — nit T7, samo server
 
 	Placevi: 10 placeva (60 × 60) u bazi 4 × 4 oko trga (20.12.), svaki igrač dobija jedan.
-	Nova igra (skrivalica): koriste se dodela, spawn i 10 mesta za spajanje; dugmići, zarada i Keep/Sell su isključeni (KonfigPlaca).
+	Nova igra (skrivalica): ovaj modul radi dodelu placa i spawn. Izgled placa (panjevi, bina, koliba, stepeni) pravi PlacPrikaz,
+	spajanje, ciljeve i izbor powerupa radi Spajanje. Stari gaj, dugmići, zarada i Keep/Sell su isključeni (KonfigPlaca).
 	Na placu: gaj sa slotovima (jele zarađuju $/s), dugmići za kupovinu (KonfigPlaca), modeli kupljenog.
 	U bazi: Peddler (Sell). Offline rast do 8 h se plaća pri ulasku.
 
 	Gde je šta u igri (pravi ga ovaj modul):
-	  workspace.TillDawn_Placevi.Plac_1..8   Model, pivot = centar placa na tlu, napred (-Z) = kapija, ka šumi
+	  workspace.TillDawn_Placevi.Plac_1..8   Model, pivot = centar placa na tlu, napred (-Z) = ulaz, ka trgu
 	      atributi: TD_Broj (1..8), TD_Vlasnik (UserId ili 0)
 	      Gaj/        Slot_N (oznaka praznog mesta) i Jela_<vrsta> (atributi TD_Uid, TD_Vrsta, TD_Slot, TD_Bound, TD_Vlasnik)
 	      Kupljeno/   <dugmeId> modeli (iz ServerStorage.TillDawn.Plac.Modeli ili privremeni)
@@ -48,6 +49,7 @@ local Signal = require(Osnova:WaitForChild("Signal"))
 local Provera = require(Osnova:WaitForChild("Provera"))
 local K = require(PlacDeljeno:WaitForChild("KonfigPlaca"))
 local L = require(PlacDeljeno:WaitForChild("PlacLogika"))
+local PlacPrikaz = require(script.Parent:WaitForChild("PlacPrikaz"))
 
 local OsnovaServer = SSS:WaitForChild("TillDawn"):WaitForChild("Osnova")
 local Profili = require(OsnovaServer:WaitForChild("Profili"))
@@ -60,7 +62,7 @@ type Efekat = K.Efekat
 type PlacStanje = {
 	broj: number,
 	model: Model,
-	cf: CFrame, -- centar na tlu, LookVector = ka kapiji (od centra mape)
+	cf: CFrame, -- centar na tlu, LookVector = ka ulazu (ka trgu)
 	vlasnik: Player?,
 	gaj: Folder,
 	kupljeno: Folder,
@@ -574,7 +576,9 @@ local function osveziSve(igrac: Player)
 		return
 	end
 	prikaziKupljeno(st.plac, if K.DUGMAD_UKLJUCENA then profil else nil)
-	prikaziGaj(igrac, st.plac, profil)
+	if K.STARI_GAJ then
+		prikaziGaj(igrac, st.plac, profil)
+	end
 	prikaziDugmad(st.plac, if K.DUGMAD_UKLJUCENA then profil else nil)
 	osveziZaradu(igrac)
 	osveziOpremu(igrac, profil)
@@ -709,7 +713,7 @@ local function napraviPlaceve()
 		local dx, dz = L.smerPlaca(broj)
 		local y = visinaTla(x, z, 0)
 		local centar = Vector3.new(x, y, z)
-		local cf = CFrame.lookAt(centar, centar + Vector3.new(dx, 0, dz)) -- LookVector = ka kapiji i šumi
+		local cf = CFrame.lookAt(centar, centar + Vector3.new(dx, 0, dz)) -- LookVector = ka ulazu i trgu
 
 		local stari = (f :: Folder):FindFirstChild("Plac_" .. broj)
 		if stari then
@@ -740,6 +744,9 @@ local function napraviPlaceve()
 		m.PrimaryPart = sidro
 		m.Parent = f
 		placevi[broj] = plac
+		PlacPrikaz.novi(m, function(x: number, z: number): CFrame
+			return naPlacu(plac, x, z)
+		end)
 	end
 end
 
@@ -811,6 +818,7 @@ local function oslobodi(igrac: Player)
 	plac.gaj:ClearAllChildren()
 	plac.kupljeno:ClearAllChildren()
 	plac.dugmad:ClearAllChildren()
+	PlacPrikaz.oslobodi(plac.model)
 end
 
 function M.naPlac(igrac: Player)
@@ -819,7 +827,7 @@ function M.naPlac(igrac: Player)
 	if not st or not lik then
 		return
 	end
-	local cf = naPlacu(st.plac, K.SPAWN.x, K.SPAWN.z) * CFrame.new(0, K.SPAWN.y, 0)
+	local cf = naPlacu(st.plac, K.SPAWN.x, K.SPAWN.z, 180) * CFrame.new(0, K.SPAWN.y, 0)
 	lik:PivotTo(cf)
 end
 
@@ -854,7 +862,7 @@ local function dodeli(igrac: Player, profil: Profil)
 
 	-- slotovi prate kupljeno (ako se konfig promenio, npr. 40 -> 16 mesta 15.12.):
 	-- jele sa mesta koja više ne postoje se presele na slobodna; ako mesta nema, Peddler ih otkupi.
-	local slotovi = L.brojSlotova(profil.kupljeno, profil.brojSlotova)
+	local slotovi = if K.STARI_GAJ then L.brojSlotova(profil.kupljeno, profil.brojSlotova) else profil.brojSlotova
 	if slotovi ~= profil.brojSlotova then
 		local otkup = 0
 		Profili.izmeni(igrac, function(p)
@@ -916,7 +924,7 @@ end
 function M.posadi(igrac: Player, vrstaId: string, slot: number?): JelaUGaju?
 	local st = igraci[igrac]
 	local profil = Profili.dohvati(igrac)
-	if not st or not profil or not KonfigJela.vrsta(vrstaId) then
+	if not K.STARI_GAJ or not st or not profil or not KonfigJela.vrsta(vrstaId) then
 		return nil
 	end
 	local n = L.slobodanSlot(profil.gaj, math.min(profil.brojSlotova, #K.SLOTOVI), slot)

@@ -40,6 +40,13 @@ local LISTA: { [string]: Opis } = {
 		argumenti = "(uid: string, vrstaId: string, cuvar: string, rokSekundi: number)",
 	},
 	Plac_Prodaj = { vrsta = "RE", smer = "KS", vlasnik = "T7", argumenti = "(uid: string)" },
+	Plac_Spoji = { vrsta = "RF", smer = "KS", vlasnik = "Spajanje", argumenti = "(mesto: number, idA: string, idB: string) -> (ok: boolean, razlog: string?)" },
+	Plac_SpojiSve = { vrsta = "RF", smer = "KS", vlasnik = "Spajanje", argumenti = "() -> (koliko: number, razlog: string?)" },
+	Plac_Uzmi = { vrsta = "RF", smer = "KS", vlasnik = "Spajanje", argumenti = "(mesto: number, otvori: boolean) -> (jela: Tipovi.Jela?, razlog: string?)" },
+	Plac_DrugStavi = { vrsta = "RE", smer = "KS", vlasnik = "Spajanje", argumenti = "(vlasnikUserId: number, jelaId: string) \"\" = skini" },
+	Plac_DrugPotvrdi = { vrsta = "RE", smer = "KS", vlasnik = "Spajanje", argumenti = "(vlasnikUserId: number, potvrda: boolean)" },
+	Plac_Powerup = { vrsta = "RE", smer = "KS", vlasnik = "Spajanje", argumenti = "(strana: \"Tragac\" | \"Cuvar\", id: string) \"\" = nijedan" },
+	Skin_Obuci = { vrsta = "RE", smer = "KS", vlasnik = "Skinovi", argumenti = "(slot: string, id: string) \"\" = skini" },
 	Oprema_Opremi = { vrsta = "RE", smer = "KS", vlasnik = "T7", argumenti = "(opremaId: string)" },
 
 	-------------------------------------------------- Skrivalica nit B: Buka i Skrivanje

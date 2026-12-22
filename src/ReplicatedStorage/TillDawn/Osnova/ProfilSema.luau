@@ -39,6 +39,7 @@ function S.novi(sada: number): Profil
 		mesta = {},
 		powerupi = {},
 		izabraniPowerup = nil,
+		izabraniCuvar = nil,
 		pity = {},
 		skinovi = { posedovani = {}, obuceni = {} },
 		brojacCuvar = 0,
@@ -51,7 +52,7 @@ function S.novi(sada: number): Profil
 		oprema = {},
 		opremljeno = {},
 		dubina = {},
-		statistika = { runde = 0, pobede = 0, uhvacen = 0, uhvatio = 0, noci = 0, odbranjeno = 0, prodato = 0 },
+		statistika = { runde = 0, pobede = 0, uhvacen = 0, uhvatio = 0, noci = 0, odbranjeno = 0, prodato = 0, prezivljeno = 0, spojeno = 0, spojenoDrug = 0, najveciNivo = 0 },
 		poslednjiIzlazak = 0,
 		prviUlazak = sada,
 		tutorijal = {},
@@ -141,8 +142,11 @@ local function popraviSkrivalicu(p: Profil, d: any)
 				end
 				local kraj = broj(m.kraj, -1)
 				if otkljucano and #jele == K.JELA_PO_MESTU and kraj >= 0 then
-					p.mesta[tostring(n)] = { jele = jele, pocetak = broj(m.pocetak, kraj, 0, kraj), kraj = kraj }
+					p.mesta[tostring(n)] = { jele = jele, pocetak = broj(m.pocetak, kraj, 0, kraj), kraj = kraj, drug = if m.drug == true then true else nil }
 				else
+					if m.drug == true then
+						table.remove(jele, 2) -- drugova kopija se ne vraća u ranac
+					end
 					for _, j in jele do
 						table.insert(naVracanje, j)
 					end
@@ -180,6 +184,9 @@ local function popraviSkrivalicu(p: Profil, d: any)
 	end
 	if type(d.izabraniPowerup) == "string" and p.powerupi[d.izabraniPowerup] then
 		p.izabraniPowerup = d.izabraniPowerup
+	end
+	if type(d.izabraniCuvar) == "string" and p.powerupi[d.izabraniCuvar] then
+		p.izabraniCuvar = d.izabraniCuvar
 	end
 
 	if type(d.pity) == "table" then
@@ -293,6 +300,10 @@ function S.migriraj(podaci: any, sada: number): Profil
 			noci = math.floor(broj(st.noci, 0, 0)),
 			odbranjeno = math.floor(broj(st.odbranjeno, 0, 0)),
 			prodato = math.floor(broj(st.prodato, 0, 0)),
+			prezivljeno = math.floor(broj(st.prezivljeno, 0, 0)),
+			spojeno = math.floor(broj(st.spojeno, 0, 0)),
+			spojenoDrug = math.floor(broj(st.spojenoDrug, 0, 0)),
+			najveciNivo = math.floor(broj(st.najveciNivo, 0, 0, K.NIVO_MAX)),
 		}
 	end
 
@@ -318,6 +329,7 @@ function S.pregled(p: Profil): Tipovi.ProfilPregled
 		mesta = p.mesta,
 		powerupi = p.powerupi,
 		izabraniPowerup = p.izabraniPowerup,
+		izabraniCuvar = p.izabraniCuvar,
 		pity = p.pity,
 		skinovi = p.skinovi,
 		pare = p.pare,

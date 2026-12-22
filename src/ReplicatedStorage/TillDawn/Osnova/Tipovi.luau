@@ -31,6 +31,11 @@ export type Statistika = {
 	noci: number, -- NASLEĐENO (Till Dawn): preživljene noći
 	odbranjeno: number, -- NASLEĐENO (Till Dawn): pomogao u odbrani tuđe jele
 	prodato: number, -- NASLEĐENO (Till Dawn): jele prodate Peddleru
+	-- ciljevi za mesta 4–10 (22.12.)
+	prezivljeno: number, -- runde koje je preživeo kao tragač
+	spojeno: number, -- pokupljena spajanja (i ona sa drugom)
+	spojenoDrug: number, -- pokupljena spajanja sa drugom
+	najveciNivo: number, -- najviši nivo jele koju je spajanjem napravio
 }
 
 ------------------------------------------------------------------ skrivalica (šema v2)
@@ -41,6 +46,7 @@ export type Jela = {
 	vrsta: string, -- KonfigProfila.VRSTE_JELA: "Tragac" | "Cuvar" | "Skin"
 	biom: string, -- KonfigProfila.BIOMI: "Sever" | "Istok" | "Jug" | "Zapad"
 	nivo: number, -- 1.. (koliko puta je spajana + 1)
+	sreca: number?, -- bonus sreće (u nivoima, samo za šanse) od spajanja sa drugom; nil = nema
 }
 
 -- Mesto za spajanje na placu: 2 jele iste vrste i nivoa, spajanje gotovo u os.time() >= kraj (radi i offline).
@@ -48,6 +54,7 @@ export type Mesto = {
 	jele: { Jela },
 	pocetak: number, -- os.time()
 	kraj: number, -- os.time()
+	drug: boolean?, -- spajanje sa drugom: jele[2] je drugova (kopija, svako dobija svoju novu jelu)
 }
 
 -- Stak jednog powerupa: broj komada + koliko upotreba je ostalo na komadu koji je načet.
@@ -71,7 +78,8 @@ export type Profil = {
 	brojMesta: number, -- otključana mesta za spajanje (3..10)
 	mesta: { [string]: Mesto }, -- ključ = broj mesta kao string ("1".."10"); nema ključa = prazno
 	powerupi: { [string]: PowerupStak }, -- id powerupa -> stak
-	izabraniPowerup: string?, -- 1 powerup koji nosi u rundu (mora postojati u powerupi)
+	izabraniPowerup: string?, -- 1 powerup koji nosi u rundu kad je tragač (mora postojati u powerupi)
+	izabraniCuvar: string?, -- 1 powerup koji nosi kad je čuvar (uloga se zna tek kad runda krene)
 	pity: { [string]: number }, -- ključ (npr. "Powerup_Legendary", "Skin_Mythic") -> otvaranja bez pogotka
 	skinovi: Skinovi,
 	brojacCuvar: number, -- runde zaredom bez uloge čuvara (Runda računa šansu)
@@ -99,6 +107,7 @@ export type ProfilPregled = {
 	mesta: { [string]: Mesto },
 	powerupi: { [string]: PowerupStak },
 	izabraniPowerup: string?,
+	izabraniCuvar: string?,
 	pity: { [string]: number },
 	skinovi: Skinovi,
 	pare: number,

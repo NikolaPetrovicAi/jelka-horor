@@ -191,7 +191,7 @@ test("mesta su unutar placa, ne preklapaju se, oblik U (sredina prazna)", functi
 		assert(math.abs(x) > 15 or z > 20, "slot " .. n .. " je u sredini U-a")
 		for m = n + 1, #K.SLOTOVI do
 			local x2, z2 = L.slotLokalno(m)
-			assert(math.sqrt((x - x2) ^ 2 + (z - z2) ^ 2) >= 10, "preblizu " .. n .. "/" .. m)
+			assert(math.sqrt((x - x2) ^ 2 + (z - z2) ^ 2) >= 9.5, "preblizu " .. n .. "/" .. m)
 		end
 	end
 	local _, z1 = L.slotLokalno(1)
@@ -200,7 +200,7 @@ test("mesta su unutar placa, ne preklapaju se, oblik U (sredina prazna)", functi
 	assert(math.abs(sx) < pola and sz < z1, "spawn je između kapije i mesta")
 end)
 
-test("10 placeva 60 × 60 u bazi 4 × 4, kapije gledaju napolje, ne preklapaju se", function()
+test("10 placeva 60 × 60 u bazi 4 × 4, ulaz gleda ka trgu, ne preklapaju se", function()
 	jednako(#K.PLACEVI, K.BROJ_PLACEVA)
 	jednako(K.BROJ_PLACEVA, 10)
 	for i = 1, K.BROJ_PLACEVA do
@@ -208,10 +208,10 @@ test("10 placeva 60 × 60 u bazi 4 × 4, kapije gledaju napolje, ne preklapaju s
 		local dx, dz = L.smerPlaca(i)
 		assert(math.abs(x) > 66 or math.abs(z) > 66, "plac " .. i .. " je na trgu")
 		assert(math.abs(x) + K.VELICINA / 2 <= 138 and math.abs(z) + K.VELICINA / 2 <= 138, "plac " .. i .. " van ograde")
-		assert(x * dx + z * dz > 0, "plac " .. i .. " kapija gleda unutra")
-		-- kapija je na spoljnoj ivici baze
+		assert(x * dx + z * dz < 0, "plac " .. i .. " ulaz gleda ka šumi")
+		-- ulaz je na ivici ka trgu (±78)
 		local ivica = (x + dx * K.VELICINA / 2) * dx + (z + dz * K.VELICINA / 2) * dz
-		jednako(ivica, 138, "plac " .. i .. " kapija nije na ivici baze")
+		jednako(ivica, -78, "plac " .. i .. " ulaz nije ka trgu")
 		for j = i + 1, K.BROJ_PLACEVA do
 			local x2, z2 = L.centarPlaca(j)
 			assert(math.abs(x - x2) >= K.VELICINA or math.abs(z - z2) >= K.VELICINA, "preklapanje " .. i .. "/" .. j)

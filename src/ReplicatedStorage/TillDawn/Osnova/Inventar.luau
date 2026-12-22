@@ -31,6 +31,8 @@
 	  Inventar.mozeNaMesto(p, idA, idB) -> (boolean, string?)    obe u rancu, ista vrsta i isti nivo
 	  Inventar.staviNaMesto(p, n, idA, idB, sada, trajanje) -> (boolean, string?)
 	                                                             premešta 2 jele iz ranca na mesto n
+	  Inventar.staviSaDrugom(p, n, mojaId, drugova, sada, trajanje) -> (boolean, string?)
+	                                                             moja jela iz ranca + kopija drugove (sa NOVIM id-jem)
 	  Inventar.gotovo(p, n, sada) -> boolean                     spajanje završeno (i dok je bio offline)
 	  Inventar.preostalo(p, n, sada) -> number                   sekundi do kraja (0 = gotovo ili prazno)
 	  Inventar.isprazniMesto(p, n) -> { Jela }?                  skine jele sa mesta (talas 2 od njih pravi novu)
@@ -40,7 +42,7 @@
 	  Inventar.dodajPowerup(p, id, upotrebePoKomadu, kolicina?) -> boolean
 	  Inventar.upotrebiPowerup(p, id, upotrebePoKomadu) -> boolean   1 pritisak; kad se komad potroši, kreće sledeći
 	  Inventar.potrosiKomad(p, id, upotrebePoKomadu) -> boolean      ceo komad (pasivni na kraju runde)
-	  Inventar.izaberiPowerup(p, id?) -> boolean                      nil = bez powerupa
+	  Inventar.izaberiPowerup(p, id?, strana?) -> boolean             nil = bez powerupa; strana "Cuvar" = izbor za čuvara
 
 	  Pity
 	  Inventar.pity(p, kljuc) -> number
@@ -83,7 +85,17 @@ function I.ispravnaJela(j: any): Jela?
 	if not I.ispravanId(j.id) or not K.JE_VRSTA[j.vrsta] or not K.JE_BIOM[j.biom] or not nivo then
 		return nil
 	end
-	return { id = j.id, vrsta = j.vrsta, biom = j.biom, nivo = nivo }
+	local sreca = j.sreca
+	if type(sreca) ~= "number" or sreca ~= sreca or sreca <= 0 then
+		sreca = nil
+	end
+	return {
+		id = j.id,
+		vrsta = j.vrsta,
+		biom = j.biom,
+		nivo = nivo,
+		sreca = if sreca then math.min(sreca, K.SRECA_MAX) else nil,
+	}
 end
 
 function I.novaJela(id: string, vrsta: string, biom: string, nivo: number): Jela?
@@ -216,6 +228,32 @@ function I.staviNaMesto(p: Profil, n: number, idA: string, idB: string, sada: nu
 	return true, nil
 end
 
+function I.staviSaDrugom(p: Profil, n: number, mojaId: string, drugova: Jela, sada: number, trajanje: number): (boolean, string?)
+	if not I.mestoSlobodno(p, n) then
+		return false, "MestoZauzeto"
+	end
+	if type(trajanje) ~= "number" or trajanje ~= trajanje or trajanje < 0 or trajanje == math.huge then
+		return false, "LoseTrajanje"
+	end
+	local a = I.nadjiJelu(p, mojaId)
+	local b = I.ispravnaJela(drugova)
+	if not a or not b then
+		return false, "NemaJele"
+	end
+	if idPostoji(p, b.id) then
+		return false, "DupliId"
+	end
+	if a.vrsta ~= b.vrsta then
+		return false, "RazneVrste"
+	end
+	if a.nivo ~= b.nivo then
+		return false, "RazniNivoi"
+	end
+	I.ukloniJelu(p, mojaId)
+	p.mesta[tostring(n)] = { jele = { a, b }, pocetak = sada, kraj = sada + trajanje, drug = true }
+	return true, nil
+end
+
 function I.gotovo(p: Profil, n: number, sada: number): boolean
 	local k = kljucMesta(n)
 	local m = if k then p.mesta[k] else nil
@@ -278,6 +316,9 @@ function I.potrosiKomad(p: Profil, id: string, upotrebePoKomadu: number): boolea
 		if p.izabraniPowerup == id then
 			p.izabraniPowerup = nil
 		end
+		if p.izabraniCuvar == id then
+			p.izabraniCuvar = nil
+		end
 	else
 		s.upotrebe = ispravneUpotrebe(upotrebePoKomadu) or 1
 	end
@@ -296,15 +337,15 @@ function I.upotrebiPowerup(p: Profil, id: string, upotrebePoKomadu: number): boo
 	return true
 end
 
-function I.izaberiPowerup(p: Profil, id: string?): boolean
-	if id == nil then
-		p.izabraniPowerup = nil
-		return true
-	end
-	if not p.powerupi[id] then
+function I.izaberiPowerup(p: Profil, id: string?, strana: string?): boolean
+	if id ~= nil and not p.powerupi[id] then
 		return false
 	end
-	p.izabraniPowerup = id
+	if strana == "Cuvar" then
+		p.izabraniCuvar = id
+	else
+		p.izabraniPowerup = id
+	end
 	return true
 end
 

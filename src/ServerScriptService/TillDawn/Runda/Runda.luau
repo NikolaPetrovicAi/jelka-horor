@@ -3,7 +3,7 @@
 	RUNDA  (ModuleScript "Runda" u ServerScriptService.TillDawn.Runda) – nit R, srce skrivalice
 
 	Tok (Nikola 19.–20.12.; nema ciklusa dan/noć):
-	  Plac (dan, 25 s; čeka bar MIN_UCESNIKA)  ->  Glasanje (15 s, 2 random bioma, ekran na placu)
+	  Plac (dan, 40 s; čeka bar MIN_UCESNIKA)  ->  Glasanje (15 s, 2 random bioma, ekran na placu)
 	  ->  Noc (odjednom noć, svi u izglasan biom: čuvar na sredini, tragači raštrkani)
 	  ->  Svitanje (zadnjih 30 s od 3 min)  ->  Kraj (5 s ekran pobede)  ->  svi nazad na plac (dan)
 	Pobeda: bar 1 tragač nije ispao kad svane = "Tragaci"; nijedan tragač nije Aktivan = "Cuvar".

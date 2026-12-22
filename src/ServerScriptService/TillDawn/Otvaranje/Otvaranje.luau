@@ -8,6 +8,7 @@
 	  Otvaranje.otvori(igrac, { jelaId, ... }) -> Odgovor   1 do 3 jele iz ranca, najređa poslednja
 	      razlog: "Zahtev" | "Runda" | "NemaJele" | "Pun" (999 istih powerupa)
 	  Otvaranje.Otvoreno(igrac, rezultat)                    signal po jeli (statistika, Analytics)
+	  Otvaranje.Vidjeno(igrac, jelaId)                       karta je na ekranu (Plac skida jelu sa bine)
 	  Otvaranje.pokreni()
 
 	Objava (Legendary i ređe) ide tek kad klijent javi da je karta na ekranu (Otvaranje_Vidjeno), da četa
@@ -46,6 +47,7 @@ type Odgovor = L.Odgovor
 
 local M = {}
 M.Otvoreno = Signal.novi()
+M.Vidjeno = Signal.novi()
 
 local rng = Random.new()
 local pokrenut = false
@@ -297,6 +299,7 @@ local function vidjeno(igrac: Player, jelaId: any)
 			q.tutorijal[kljuc] = true
 		end)
 	end
+	M.Vidjeno:Fire(igrac, id)
 	objavi(igrac, id)
 end
 

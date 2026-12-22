@@ -13,7 +13,7 @@
 local K = {}
 
 ------------------------------------------------------------------ trajanja (sekunde)
-K.PLAC_SEKUNDI = 25 -- dan na placu između rundi (kasnije: spajanje, otvaranje jela)
+K.PLAC_SEKUNDI = 40 -- dan na placu između rundi: spajanje, otvaranje, izbor powerupa (Nikola 22.12.)
 K.GLASANJE_SEKUNDI = 15 -- glasanje za biom (ekran na placu)
 K.NOC_SEKUNDI = 180 -- cela runda u šumi, UKLJUČUJUĆI svitanje
 K.SVITANJE_SEKUNDI = 30 -- zadnjih N s runde sviće

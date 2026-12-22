@@ -7,8 +7,8 @@
 	Balans (T13) menja SAMO ovaj fajl. Tekst za igrača (ime, opis) je na engleskom.
 
 	Koordinate na placu su LOKALNE (studovi), u odnosu na centar placa na tlu:
-	  -Z = napred, ka KAPIJI (kapija gleda OD centra mape, ka šumi), +Z = nazad (gaj), +X = desno.
-	  Plac je 110 × 110 (ivice na ±55).
+	  -Z = napred, ka ULAZU (od 22.12. ulaz je sa strane trga), +Z = nazad (koliba, šuma).
+	  Plac je 60 × 60 (ivice na ±30).
 	Svi modeli koje pravi T9 imaju PIVOT u centru placa na tlu, okrenut kao plac (napred = -Z),
 	pa se samo postave na CFrame placa (vidi /mnt/project-files/till_dawn/T7_plac/MODELI_ZA_T9.md).
 
@@ -117,25 +117,27 @@ end
 -- Dugmići za kupovinu, zarada $/s, offline zarada i Keep/Sell su ISKLJUČENI dok se ne odluči šta ostaje.
 K.DUGMAD_UKLJUCENA = false -- dugmići za kupovinu i modeli kupljenog (Fence, Lanterns ...)
 K.ZARADA_UKLJUCENA = false -- isplata gaja $/s i offline zarada
+K.STARI_GAJ = false -- jele iz profil.gaj na placu i sadnja (Till Dawn); podaci ostaju u profilu netaknuti
 K.ODLUKE_UKLJUCENE = false -- Keep/Sell posle sadnje retke jele
 
 ------------------------------------------------------------------ placevi (baza 4 × 4, 10 igrača; plan trga v3, 20.12.)
 -- Polja 60 × 60, ulice 12, trg u sredini (x i z od -66 do 66), ograda baze na ±138.
--- smer = gde gleda kapija placa (izlaz u šumu): Sever = -Z, Istok = +X, Jug = +Z, Zapad = -X.
+-- smer = gde gleda ulaz placa (ka trgu, Nikola 22.12.): Sever = -Z, Istok = +X, Jug = +Z, Zapad = -X.
+-- Ugaoni placevi (108, 108) i (-108, -108) gledaju na ulicu koja vodi do trga.
 -- Uglovi (108, -108) i (-108, 108) nisu placevi.
 K.BROJ_PLACEVA = 10
 K.VELICINA = 60 -- plac je VELICINA × VELICINA
 K.PLACEVI = table.freeze({
-	{ x = 36, z = -108, smer = "Sever" },
-	{ x = 108, z = -36, smer = "Istok" },
-	{ x = 108, z = 36, smer = "Istok" },
-	{ x = 108, z = 108, smer = "Jug" },
-	{ x = 36, z = 108, smer = "Jug" },
-	{ x = -36, z = 108, smer = "Jug" },
-	{ x = -108, z = 36, smer = "Zapad" },
-	{ x = -108, z = -36, smer = "Zapad" },
-	{ x = -108, z = -108, smer = "Sever" },
-	{ x = -36, z = -108, smer = "Sever" },
+	{ x = 36, z = -108, smer = "Jug" },
+	{ x = 108, z = -36, smer = "Zapad" },
+	{ x = 108, z = 36, smer = "Zapad" },
+	{ x = 108, z = 108, smer = "Sever" },
+	{ x = 36, z = 108, smer = "Sever" },
+	{ x = -36, z = 108, smer = "Sever" },
+	{ x = -108, z = 36, smer = "Istok" },
+	{ x = -108, z = -36, smer = "Istok" },
+	{ x = -108, z = -108, smer = "Jug" },
+	{ x = -36, z = -108, smer = "Jug" },
 }) :: { { x: number, z: number, smer: string } }
 K.SMEROVI = table.freeze({
 	Sever = { 0, -1 },
@@ -145,20 +147,33 @@ K.SMEROVI = table.freeze({
 }) :: { [string]: { number } }
 
 ------------------------------------------------------------------ raspored na placu (lokalno, vidi gore)
--- 10 mesta za spajanje u obliku slova U (Nikola 15.12. i 19.12.: 3 na početku, nadogradnja do 10).
--- Leva kolona od kapije ka nazad, zadnji red sleva nadesno, desna kolona od nazad ka kapiji. Otvor U-a gleda ka kapiji.
+-- 10 mesta za spajanje u obliku slova U (plan 22.12.: https://claude.ai/artifact/KAZoccin9evJ6Qfgssu9ng).
+-- Otvor U-a gleda ka ulazu (trgu). Plan je gledan sa ulaza ka kolibi, pa je +X ovde levo od igrača koji ulazi:
+-- mesto 1 levo, 2 desno, 3 levo ... 9 i 10 pored kolibe.
 K.SLOTOVI = table.freeze({
-	{ -21, -6 },
-	{ -21, 4 },
-	{ -21, 14 },
-	{ -21, 24 },
-	{ -7, 24 },
-	{ 7, 24 },
-	{ 21, 24 },
-	{ 21, 14 },
-	{ 21, 4 },
-	{ 21, -6 },
+	{ 21, -12 },
+	{ -21, -12 },
+	{ 21, -2 },
+	{ -21, -2 },
+	{ 21, 8 },
+	{ -21, 8 },
+	{ 21, 18 },
+	{ -21, 18 },
+	{ 13.5, 24 },
+	{ -13.5, 24 },
 }) :: { { number } } -- [n] = { x, z } lokalno
+K.BINA = table.freeze({ x = 0, z = 1, r = 7 }) -- otvaranje 1 ili 3 jele
+K.BINA_JELE = table.freeze({ 4.6, 0, -4.6 }) :: { number } -- x tri jele na bini (razmak kao KonfigFX.GRUPA)
+K.KOLIBA = table.freeze({ x = 0, z = 25 }) -- Plac_Koliba od stepena KOLIBA_OD, do tada Plac_Sto_Ogledalo
+K.KOLIBA_OD = 3
+K.OGLEDALO = table.freeze({ x = 3.2, z = 24 }) -- dugme "Skins"
+K.POLICA = table.freeze({ x = -3.2, z = 24 }) -- dugme "Powerups"
+K.PANJEVI_DRUG = table.freeze({ { 17, -23 }, { 13, -23 } }) :: { { number } } -- 1 = vlasnik, 2 = gost
+-- na kojoj visini od tla stoji jela
+K.VISINA_PANJ = 1.3
+K.VISINA_PANJ_DRUG = 1.1
+K.VISINA_BINA = 0.9
+K.JELA_SKALA = 1.6 -- jele na placu su veće nego u šumi
 
 -- Mesta za dugmiće koji se trenutno mogu kupiti (popunjavaju se redom, najjeftiniji prvi).
 K.DUGMAD_MESTA = table.freeze({
@@ -173,8 +188,8 @@ K.DUGMAD_MESTA = table.freeze({
 }) :: { { number } }
 K.DUGME_DOMET = 12 -- Plac_Kupi preko remote-a: igrač mora biti bliže od ovoga dugmetu
 
--- Gde se igrač pojavi (unutra, kod kapije, gleda ka kapiji i šumi).
-K.SPAWN = table.freeze({ x = 0, y = 3, z = -22 })
+-- Gde se igrač pojavi: na ulazu, licem ka svojim jelama (+Z).
+K.SPAWN = table.freeze({ x = 0, y = 3, z = -25 })
 
 ------------------------------------------------------------------ zarada i odluke
 K.ISPLATA_SEKUNDI = 2 -- koliko često gaj isplaćuje (igrač ima atribut TD_Zarada = $/s za glatko brojanje)

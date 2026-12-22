@@ -157,13 +157,15 @@ sva v1 polja ostaju (označena NASLEĐENO u `Tipovi`, nova igra ih ne koristi), 
 DataStore isti (`TillDawn_Profili_v1`), session lock i BindToClose isti.
 
 Nova polja (`Tipovi.Profil`), brojke u `Osnova.KonfigProfila`:
-- `ranac: { Jela }` – do `RANAC_MAX` 30. `Jela = { id, vrsta "Tragac"|"Cuvar"|"Skin", biom "Sever"|"Istok"|"Jug"|"Zapad", nivo 1.. }`.
-- `brojMesta` (3..10) i `mesta["1".."10"] = { jele = {Jela, Jela}, pocetak, kraj }` – mesta za spajanje; gotovo kad `os.time() >= kraj` (radi i offline, bez tajmera).
-- `powerupi[id] = { broj, upotrebe }` (komada + preostale upotrebe načetog), `izabraniPowerup: string?` (1 za rundu).
+- `ranac: { Jela }` – do `RANAC_MAX` 30. `Jela = { id, vrsta "Tragac"|"Cuvar"|"Skin", biom "Sever"|"Istok"|"Jug"|"Zapad", nivo 1.., sreca? }`
+  (`sreca` = bonus u nivoima samo za šanse, od spajanja sa drugom).
+- `brojMesta` (3..10) i `mesta["1".."10"] = { jele = {Jela, Jela}, pocetak, kraj, drug? }` – mesta za spajanje; gotovo kad `os.time() >= kraj` (radi i offline, bez tajmera).
+- `powerupi[id] = { broj, upotrebe }` (komada + preostale upotrebe načetog), `izabraniPowerup: string?` (1 za rundu kad si tragač) i
+  `izabraniCuvar: string?` (1 za rundu kad si čuvar; uloga se ne zna unapred).
 - `pity[kljuc] = broj` (npr. `"Skin_Mythic"`), `skinovi = { posedovani[id] = broj, obuceni[slot] = id }`; slotovi `Otisci, Ranac, Fenjer, ListenerCulo, ListenerTelo` (jakna izbačena 22.12.).
 - `brojacCuvar` – runde zaredom bez uloge čuvara (čita/piše Runda preko `Profili.izmeni`).
-- `statistika` + `runde`, `pobede`, `uhvatio` (`uhvacen` već postoji).
-- Za skrivalicu koristi `brojMesta`, ne nasleđeni `brojSlotova` (Plac još crta mesta po `brojSlotova`; prebacuje nit za spajanje, talas 2).
+- `statistika` + `runde`, `pobede`, `uhvatio` (`uhvacen` već postoji), `prezivljeno`, `spojeno`, `spojenoDrug`, `najveciNivo` (ciljevi za mesta 4–10).
+- Za skrivalicu koristi `brojMesta`, ne nasleđeni `brojSlotova`.
 
 `Osnova.Inventar` – čiste funkcije koje menjaju profil, zovi ih **samo unutar `Profili.izmeni`**:
 ranac `dodajJelu / ukloniJelu / nadjiJelu / imaMestaURancu / novaJela`, mesta `staviNaMesto(p, n, idA, idB, sada, trajanje) /
@@ -229,6 +231,13 @@ KS = klijent → server (server proverava sve), SK = server → klijent. URE = U
 | `Plac_Odluka` | RE | KS | `(uid: string, izbor: "Keep" / "Sell")` | T7 |
 | `Plac_PitajOdluku` | RE | SK | `(uid, vrstaId, cuvar, rokSekundi)` | klijent: T8 |
 | `Plac_Prodaj` | RE | KS | `(uid: string)` Peddler | T7 |
+| `Plac_Spoji` | RF | KS | `(mesto, idA, idB) -> (ok, razlog?)` 2 jele iz ranca na slobodan panj | Spajanje |
+| `Plac_SpojiSve` | RF | KS | `() -> (koliko, razlog?)` | Spajanje |
+| `Plac_Uzmi` | RF | KS | `(mesto, otvori: boolean) -> (jela?, razlog?)` gotova jela u ranac | Spajanje |
+| `Plac_DrugStavi` | RE | KS | `(vlasnikUserId, jelaId \| "")` jela na panj kod ulaza / skini | Spajanje |
+| `Plac_DrugPotvrdi` | RE | KS | `(vlasnikUserId, potvrda: boolean)` | Spajanje |
+| `Plac_Powerup` | RE | KS | `(strana "Tragac"/"Cuvar", id \| "")` | Spajanje |
+| `Skin_Obuci` | RE | KS | `(slot, id \| "")` samo posedovan skin, van runde | Skinovi |
 | `Oprema_Opremi` | RE | KS | `(opremaId: string)` | T7 |
 | `Cuvar_Smer` | URE | SK | `(cuvar: string, ugaoStepeni: number?)` nil = nema; **svetski** ugao igrač→čuvar, 0 = sever (−Z), 90 = istok (+X): `UI.Kompas.svetskiUgao(igracPoz, cuvarPoz)` | klijent: T8 (šalju T10/T11) |
 | `Hvatanje` | RE | SK | `(cuvar: string)` | klijent: T8 (šalje T10) |
@@ -314,15 +323,27 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   jela. **Nikad ne ostavljaj ugašen Highlight u svetu: Roblox broji i ugašene, najviše 255 po igraču.** PointLight-ove modela samo blizu, čestice iz `_Iglice`; atribut `Lebdi` = jela lebdi 1,2 studa.
 - Šapat: klijent pušta zvuke iz `SoundService.TillDawn_Sapat` (Sound-ovi, atribut `Regije` = `"od-do;od-do"`).
 
+### Plac skrivalice (22.12.) – spajanje, ciljevi, bina **(kod gotov; čeka probu u Studiju)**
+- Predlog koji je Nikola odobrio: https://claude.ai/artifact/KAZoccin9evJ6Qfgssu9ng. Test: `python3 testovi/spajanje.py <luau>`.
+- Server `Plac/Spajanje` (svi zahtevi, ciljevi) i `Plac/PlacPrikaz` (čvrsti delovi i atributi). Deljeno `Plac/{KonfigSpajanja (brojke), SpajanjeLogika}`.
+  Klijent `Plac/{PlacSvet (jele, tajmeri, dugmad na placu), PlacProzori, Skrivalica.client}`; dugmad levo "Grove" i "Cabin".
+- Signali: `Spajanje.Spojeno(igrac, jela, saDrugom)`, `Spajanje.MestoOtvoreno(igrac, mesto)`.
+- `Plac_N.Skriv`: `Mesto_1..10` (`TD_Mesto`, `TD_Stanje` `Prazno|Raste|Zakljucano`, `TD_Jela` = `"vrsta|biom|nivo|sreca"`, `TD_Kraj` unix s),
+  `Drug_1` (vlasnik), `Drug_2` (gost) (`TD_Jela`, `TD_Ime`, `TD_Potvrdio`), `Bina_1..3` (`TD_Jela` dok se otvara). Plac: `TD_Stepen` 0 (slobodan) do 4.
+  Server ne pravi modele jela; klijent crta prave samo u blizini.
+- Modeli idu u `ServerStorage.TillDawn.Plac.Modeli`: `Plac_Stepen_1..4`, `Plac_Panj`, `Plac_Panj_Kamen`, `Plac_Zakljucano`, `Plac_Bina`,
+  `Plac_Koliba`, `Plac_Sto_Ogledalo`, `Plac_Panj_Drug`, `Plac_Slobodan`. Dok modela nema, prave se prosti delovi (atribut `TD_Privremeno`).
+- Lokalno na placu: `-Z` = ulaz ka trgu, `+X` = LEVO od igrača koji ulazi. Mere su u `KonfigPlaca`.
+- `UIDogadjaji.OtvoriJele:Fire(jele)` pušta otvaranje (1 do 3 jele), `UIDogadjaji.TraziProzor:Fire("Otvaranje")` otvara prozor.
+
 ### T7 Plac – `ServerScriptService.TillDawn.Plac.Plac` **(T7, gotovo)**
 - Fajlovi: server `ServerScriptService/TillDawn/Plac/{Plac.luau, Pokreni.server.luau}`, deljeno
   `ReplicatedStorage/TillDawn/Plac/{KonfigPlaca, PlacLogika, PlacKlijent}`, klijent `StarterPlayerScripts/TillDawn/Plac/Plac.client.luau`.
   Testovi: `python3 testovi/plac_pokreni.py <luau>`.
 - **Nova igra (20.12.):** 10 placeva 60 × 60 u bazi 4 × 4 (plan trga v3), centri i smer kapije u `KonfigPlaca.PLACEVI`.
-  Koriste se dodela, spawn kod kapije i **10 mesta za spajanje** (`KonfigPlaca.SLOTOVI`, oblik U; 3 na početku,
-  `Plac.postaviBrojSlotova(igrac, n)` za nadogradnju do 10). Dugmići, zarada $/s, offline i Keep/Sell su isključeni
+  Koriste se samo dodela i spawn kod ulaza (mesta za spajanje: odeljak iznad). Stari gaj (`STARI_GAJ`), dugmići, zarada $/s, offline i Keep/Sell su isključeni
   (`KonfigPlaca.DUGMAD_UKLJUCENA / ZARADA_UKLJUCENA / ODLUKE_UKLJUCENE = false`); opis ispod važi kad se uključe.
-- U igri: `workspace.TillDawn_Placevi.Plac_1..10` (Model; pivot = centar placa na tlu, napred `-Z` = kapija, gleda napolje ka šumi;
+- U igri: `workspace.TillDawn_Placevi.Plac_1..10` (Model; pivot = centar placa na tlu, napred `-Z` = ulaz, gleda ka trgu;
   PrimaryPart `Centar` = nevidljiva ploča 60 × 60, pa `GetBoundingBox()` = ceo plac). Atributi `TD_Broj`, `TD_Vlasnik` (UserId, 0 = slobodan).
   Podfolderi `Gaj` (oznake `Slot_N` + jele `Jela_<vrsta>` sa `TD_Uid`, `TD_Vrsta`, `TD_Slot`, `TD_Bound`, `TD_Keep`, `TD_Vlasnik`),
   `Kupljeno` (`<dugmeId>` modeli), `Dugmad` (`Dugme_<id>`, atribut `TD_Dugme`). Centar placa: `KonfigPlaca.PLACEVI` (više ne blokaut).
@@ -398,7 +419,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Fajlovi: server `ServerScriptService/TillDawn/Runda/{Runda.luau, Pokreni.server.luau}`, deljeno
   `ReplicatedStorage/TillDawn/Runda/{KonfigRunde, RundaLogika, RundaKlijent}`, klijent `StarterPlayerScripts/TillDawn/Runda/RundaHud.client.luau`.
   Testovi: `python3 testovi/runda.py <luau>`.
-- Tok: `Plac` (25 s, čeka `MIN_UCESNIKA`) -> `Glasanje` (15 s, 2 random bioma) -> `Noc` (svi u biom; čuvar na sredini, tragači
+- Tok: `Plac` (40 s, čeka `MIN_UCESNIKA`) -> `Glasanje` (15 s, 2 random bioma) -> `Noc` (svi u biom; čuvar na sredini, tragači
   raštrkani ≥320 studova od njega) -> `Svitanje` (zadnjih 30 s od 180) -> `Kraj` (5 s ekran pobede) -> svi `Plac.naPlac`.
 - API: `Runda.faza()`, `Runda.biom()`, `Runda.uloga(igrac)`, `Runda.ucesnici()` (još u rundi), `Runda.cuvar()`, `Runda.ispadni(igrac, razlog?)`,
   `Runda.preskoci()` (Studio). Signali `Pocela(biom, cuvar: Player?, tragaci)`, `Svice()`, `Zavrsena("Tragaci"|"Cuvar")`, `FazaPromenjena(faza)`.
@@ -418,7 +439,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Fajlovi: server `ServerScriptService/TillDawn/Otvaranje/{Otvaranje.luau, Pokreni.server.luau}`, deljeno
   `ReplicatedStorage/TillDawn/Otvaranje/{KonfigOtvaranja, OtvaranjeLogika}` i `ReplicatedStorage/TillDawn/Powerupi/KonfigPowerupa`,
   klijent `StarterPlayerScripts/TillDawn/Otvaranje/{Otvaranje.client, RezervnaPredstava}`. Testovi: `python3 testovi/otvaranje.py <luau>`.
-- `Otvaranje.otvori(igrac, { jelaId, ... })`, signal `Otvaranje.Otvoreno(igrac, rezultat)`. Server izvuče nagradu i upiše je u profil
+- `Otvaranje.otvori(igrac, { jelaId, ... })`, signali `Otvaranje.Otvoreno(igrac, rezultat)` i `Otvaranje.Vidjeno(igrac, jelaId)`. Server izvuče nagradu i upiše je u profil
   **pre** animacije. Ko dodaje jele igraču: samo `Inventar.dodajJelu` u `Profili.izmeni`, UI ih sam prikaže.
 - **Šanse, sreća po nivou i pity su samo u `KonfigOtvaranja`.** Prozor pokazuje iste brojke koje server koristi.
   Pity ključevi u profilu: `Powerup_<vrsta>_Rare`, `Powerup_<vrsta>_<biom>_Legendary|Mythic`, `Skin_Legendary`, `Skin_Mythic`.

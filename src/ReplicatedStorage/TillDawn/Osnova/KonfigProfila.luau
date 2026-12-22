@@ -14,6 +14,7 @@ K.RANAC_MAX = 30 -- najviše jela u rancu
 K.MESTA_POCETNO = 3 -- otključana mesta za spajanje na novom placu
 K.MESTA_MAX = 10 -- nadogradnjom do ovoliko (KonfigPlaca.SLOTOVI ima 10 tačaka)
 K.JELA_PO_MESTU = 2 -- na mesto se stavljaju 2 jele iste vrste i istog nivoa
+K.SRECA_MAX = 2 -- najveći bonus sreće jele (zaštita od loših podataka)
 K.NIVO_MAX = 20 -- zaštita od loših podataka (nivo = koliko puta je jela spajana, počinje od 1)
 
 -- 3 vrste jela (odluka 4, 20.12.): za powerupe tragača, za powerupe čuvara, za skinove.

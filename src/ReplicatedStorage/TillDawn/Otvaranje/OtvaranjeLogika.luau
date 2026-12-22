@@ -5,6 +5,7 @@
 	Šanse, izvlačenje i pity. Server izvlači, klijent istim funkcijama prikazuje šanse i pity traku.
 
 	  L.ishodi(vrsta, biom, nivo) -> { Ishod }            svi mogući ishodi, sansa u % (zbir 100), od najčešćeg
+	  L.nivoSrece(jela) -> number                        nivo + jela.sreca (bonus od spajanja sa drugom), za L.ishodi
 	  L.izvuci(jela, pity, r) -> (Ishod?, boolean)        r = nasumičan broj [0,1); true = pity je odlučio
 	  L.pravila(vrsta, biom) -> { Pravilo }               pity pravila koja važe za tu jelu
 	  L.upisiPity(pity, jela, retkost, duplikat)          posle otvaranja (menja tabelu pity)
@@ -45,7 +46,7 @@ export type Rezultat = {
 	pity: { StanjePity }, -- stanje posle ovog otvaranja (za istu vrstu jele)
 }
 export type Odgovor = { ok: boolean, razlog: string?, rezultati: { Rezultat } }
-type Jela = { vrsta: string, biom: string, nivo: number }
+type Jela = { vrsta: string, biom: string, nivo: number, sreca: number? }
 type PityMapa = { [string]: number }
 
 local L = {}
@@ -67,6 +68,11 @@ local function svediNaSto(lista: { Ishod })
 	for _, i in lista do
 		i.sansa = i.sansa / zbir * 100
 	end
+end
+
+-- Nivo koji se koristi SAMO za šanse: spajanje sa drugom daje jeli bonus sreće (jela.sreca).
+function L.nivoSrece(jela: Jela): number
+	return jela.nivo + (jela.sreca or 0)
 end
 
 function L.ishodi(vrsta: string, biom: string, nivo: number): { Ishod }
@@ -155,7 +161,7 @@ function L.pravila(vrsta: string, biom: string): { Pravilo }
 end
 
 function L.izvuci(jela: Jela, pity: PityMapa, r: number): (Ishod?, boolean)
-	local lista = L.ishodi(jela.vrsta, jela.biom, jela.nivo)
+	local lista = L.ishodi(jela.vrsta, jela.biom, L.nivoSrece(jela))
 	if #lista == 0 then
 		return nil, false
 	end

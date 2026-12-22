@@ -18,6 +18,8 @@
 	Ostalo što UI nudi drugim klijentskim temama:
 	  UIDogadjaji.OtvorenProzor(ime: string?)   -- "Kolekcija" / "KeepSell" / nil kad se zatvori (npr. T5 ne pomera kameru dok je prozor otvoren)
 	  UIDogadjaji.Poruka:Fire(tekst, vrsta?, trajanje?)   -- lokalna poruka na ekranu (isti izgled kao serverska "Poruka")
+	  UIDogadjaji.OtvoriJele:Fire({ jela })               -- Plac "Open now" -> Otvaranje odmah pušta predstavu za te jele
+	  UIDogadjaji.TraziProzor:Fire(ime)                    -- otvori prozor druge teme, npr. "Otvaranje" sa bine na placu
 ]]
 
 local RS = game:GetService("ReplicatedStorage")
@@ -29,6 +31,8 @@ local M = {
 	Lantern = Signal.novi(),
 	OtvorenProzor = Signal.novi(),
 	Poruka = Signal.novi(),
+	OtvoriJele = Signal.novi(),
+	TraziProzor = Signal.novi(),
 }
 
 return M

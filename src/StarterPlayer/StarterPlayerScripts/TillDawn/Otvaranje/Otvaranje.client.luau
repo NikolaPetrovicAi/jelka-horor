@@ -224,8 +224,8 @@ local gotovoDugme = Stil.dugme({
 
 ------------------------------------------------------------------ jele iz ranca, grupisane
 
-type Jela = { id: string, vrsta: string, biom: string, nivo: number }
-type Grupa = { kljuc: string, vrsta: string, biom: string, nivo: number, ids: { string } }
+type Jela = { id: string, vrsta: string, biom: string, nivo: number, sreca: number? }
+type Grupa = { kljuc: string, vrsta: string, biom: string, nivo: number, sreca: number?, ids: { string } }
 
 local potrosene: { [string]: boolean } = {} -- otvorene, a novi pregled profila još nije stigao
 
@@ -243,7 +243,7 @@ local function ranac(): { Jela }
 end
 
 local function kljucGrupe(j: Jela): string
-	return j.vrsta .. "|" .. j.biom .. "|" .. j.nivo
+	return j.vrsta .. "|" .. j.biom .. "|" .. j.nivo .. "|" .. (j.sreca or 0)
 end
 
 local function grupe(): { Grupa }
@@ -253,7 +253,7 @@ local function grupe(): { Grupa }
 		local k = kljucGrupe(j)
 		local g = poKljucu[k]
 		if not g then
-			g = { kljuc = k, vrsta = j.vrsta, biom = j.biom, nivo = j.nivo, ids = {} }
+			g = { kljuc = k, vrsta = j.vrsta, biom = j.biom, nivo = j.nivo, sreca = j.sreca, ids = {} }
 			poKljucu[k] = g
 			table.insert(izlaz, g)
 		end
@@ -333,7 +333,7 @@ local function osvezi()
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextWrapped = false,
 			TextTruncate = Enum.TextTruncate.AtEnd,
-			Text = imeBioma(x.biom),
+			Text = imeBioma(x.biom) .. (if x.sreca then "  Lucky" else ""),
 		}, d)
 		Stil.tekst({
 			AnchorPoint = Vector2.new(1, 0.5),
@@ -360,7 +360,7 @@ local function osvezi()
 		return
 	end
 	local linije = {}
-	for _, i in L.ishodi(g.vrsta, g.biom, g.nivo) do
+	for _, i in L.ishodi(g.vrsta, g.biom, L.nivoSrece(g)) do
 		table.insert(linije, boja(bojaRetkosti(i.retkost), i.ime) .. "  " .. L.procenat(i.sansa))
 	end
 	sanse.Text = table.concat(linije, "\n")
@@ -736,6 +736,18 @@ ProfilKlijent.Promenjen:Connect(function(p: any)
 		end
 	end
 	osvezi()
+end)
+
+-- Plac: "Open now" na panju i prozor sa bine
+UIDogadjaji.OtvoriJele:Connect(function(jele: any)
+	if not u_toku then
+		otvori(jele)
+	end
+end)
+UIDogadjaji.TraziProzor:Connect(function(ime: any)
+	if ime == "Otvaranje" then
+		prikaziProzor(true)
+	end
 end)
 
 LP:GetAttributeChangedSignal("TD_Uloga"):Connect(function()
