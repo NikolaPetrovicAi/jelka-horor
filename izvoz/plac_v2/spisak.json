@@ -1,0 +1,1953 @@
+{
+ "modeli": {
+  "Plac_Stepen_1": {
+   "trouglova": 4247,
+   "delovi": [
+    {
+     "deo": "Plac_Stepen_1__Kamen",
+     "trouglova": 360,
+     "centar_lokalno": [
+      0.072,
+      0.031,
+      -18.573
+     ],
+     "velicina": [
+      3.696,
+      0.38,
+      22.329
+     ],
+     "tekstura": "Kamen",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_1__Led",
+     "trouglova": 260,
+     "centar_lokalno": [
+      -1.75,
+      8.989,
+      -30.102
+     ],
+     "velicina": [
+      6.892,
+      0.807,
+      0.3
+     ],
+     "tekstura": "Led",
+     "CastShadow": false,
+     "AlphaMode": "Transparency",
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_1__Lodge_Brvno_A",
+     "trouglova": 646,
+     "centar_lokalno": [
+      -0.045,
+      5.044,
+      -0.059
+     ],
+     "velicina": [
+      60.763,
+      10.918,
+      60.868
+     ],
+     "tekstura": "Lodge_Brvno_A",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_1__Lodge_Brvno_B",
+     "trouglova": 746,
+     "centar_lokalno": [
+      0.011,
+      5.044,
+      -0.07
+     ],
+     "velicina": [
+      60.84,
+      10.919,
+      60.866
+     ],
+     "tekstura": "Lodge_Brvno_B",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_1__Lodge_Daska_B",
+     "trouglova": 30,
+     "centar_lokalno": [
+      7.297,
+      6.259,
+      -25.675
+     ],
+     "velicina": [
+      24.026,
+      5.568,
+      8.97
+     ],
+     "tekstura": "Lodge_Daska_B",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_1__Metal",
+     "trouglova": 32,
+     "centar_lokalno": [
+      7.048,
+      7.147,
+      -25.653
+     ],
+     "velicina": [
+      21.195,
+      4.506,
+      8.895
+     ],
+     "tekstura": "Metal",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_1__Plac_Natpisi",
+     "trouglova": 4,
+     "centar_lokalno": [
+      15.0,
+      4.25,
+      -21.31
+     ],
+     "velicina": [
+      8.619,
+      1.55,
+      0.224
+     ],
+     "tekstura": "Plac_Natpisi",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_1__Presek",
+     "trouglova": 679,
+     "centar_lokalno": [
+      0.003,
+      5.196,
+      -0.039
+     ],
+     "velicina": [
+      60.857,
+      10.615,
+      60.829
+     ],
+     "tekstura": "Presek",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_1__Sneg",
+     "trouglova": 1488,
+     "centar_lokalno": [
+      0.012,
+      5.35,
+      -0.166
+     ],
+     "velicina": [
+      60.954,
+      10.9,
+      61.513
+     ],
+     "tekstura": "Sneg",
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_1__Tabla_Ime",
+     "trouglova": 2,
+     "centar_lokalno": [
+      -0.0,
+      8.12,
+      -30.172
+     ],
+     "velicina": [
+      9.432,
+      1.846,
+      0.0
+     ],
+     "tekstura": "Plac_Natpisi",
+     "CastShadow": true,
+     "CanCollide": false
+    }
+   ],
+   "svetla": [],
+   "table": [
+    {
+     "ime": "Tabla_Ime",
+     "centar": [
+      0,
+      8.12,
+      -30.19
+     ],
+     "velicina": [
+      8.9,
+      1.25,
+      0.05
+     ],
+     "nagib": 1.2
+    }
+   ]
+  },
+  "Plac_Sto_Ogledalo": {
+   "trouglova": 635,
+   "delovi": [
+    {
+     "deo": "Plac_Sto_Ogledalo__Fenjer_Sjaj",
+     "trouglova": 8,
+     "centar_lokalno": [
+      -0.0,
+      1.318,
+      0.4
+     ],
+     "velicina": [
+      0.374,
+      0.616,
+      0.374
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      176,
+      90
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Sto_Ogledalo__Lodge_Brvno_A",
+     "trouglova": 137,
+     "centar_lokalno": [
+      -0.104,
+      3.0,
+      0.264
+     ],
+     "velicina": [
+      10.508,
+      6.606,
+      1.845
+     ],
+     "tekstura": "Lodge_Brvno_A",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Sto_Ogledalo__Lodge_Brvno_B",
+     "trouglova": 38,
+     "centar_lokalno": [
+      -1.86,
+      3.0,
+      0.269
+     ],
+     "velicina": [
+      6.986,
+      6.606,
+      1.853
+     ],
+     "tekstura": "Lodge_Brvno_B",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Sto_Ogledalo__Lodge_Daska_A",
+     "trouglova": 84,
+     "centar_lokalno": [
+      -0.389,
+      3.004,
+      0.016
+     ],
+     "velicina": [
+      10.63,
+      5.308,
+      1.898
+     ],
+     "tekstura": "Lodge_Daska_A",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Sto_Ogledalo__Lodge_Daska_B",
+     "trouglova": 30,
+     "centar_lokalno": [
+      -0.301,
+      3.647,
+      0.78
+     ],
+     "velicina": [
+      10.632,
+      5.899,
+      0.421
+     ],
+     "tekstura": "Lodge_Daska_B",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Sto_Ogledalo__Metal",
+     "trouglova": 50,
+     "centar_lokalno": [
+      -0.0,
+      1.45,
+      0.4
+     ],
+     "velicina": [
+      0.81,
+      1.1,
+      0.81
+     ],
+     "tekstura": "Metal",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Sto_Ogledalo__Ogledalo",
+     "trouglova": 2,
+     "centar_lokalno": [
+      3.2,
+      3.004,
+      0.66
+     ],
+     "velicina": [
+      2.7,
+      4.589,
+      0.321
+     ],
+     "Material": "Glass",
+     "Color": [
+      170,
+      190,
+      205
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Sto_Ogledalo__Plac_Natpisi",
+     "trouglova": 4,
+     "centar_lokalno": [
+      -0.301,
+      5.157,
+      0.613
+     ],
+     "velicina": [
+      10.632,
+      2.879,
+      0.03
+     ],
+     "tekstura": "Plac_Natpisi",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Sto_Ogledalo__Presek",
+     "trouglova": 41,
+     "centar_lokalno": [
+      -0.104,
+      3.601,
+      0.27
+     ],
+     "velicina": [
+      10.508,
+      5.403,
+      1.851
+     ],
+     "tekstura": "Presek",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Sto_Ogledalo__Sneg",
+     "trouglova": 184,
+     "centar_lokalno": [
+      -0.578,
+      3.18,
+      1.06
+     ],
+     "velicina": [
+      12.631,
+      6.48,
+      2.287
+     ],
+     "tekstura": "Sneg",
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Sto_Ogledalo__Tegla_Plava",
+     "trouglova": 19,
+     "centar_lokalno": [
+      -4.313,
+      2.469,
+      -0.133
+     ],
+     "velicina": [
+      0.495,
+      0.537,
+      0.508
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      60,
+      130,
+      255
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Sto_Ogledalo__Tegla_Siva",
+     "trouglova": 19,
+     "centar_lokalno": [
+      -2.411,
+      2.478,
+      -0.116
+     ],
+     "velicina": [
+      0.436,
+      0.556,
+      0.448
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      150,
+      155,
+      165
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Sto_Ogledalo__Tegla_Zelena",
+     "trouglova": 19,
+     "centar_lokalno": [
+      -3.362,
+      2.518,
+      0.183
+     ],
+     "velicina": [
+      0.455,
+      0.637,
+      0.466
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      70,
+      200,
+      90
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    }
+   ],
+   "svetla": [
+    {
+     "ime": "Fenjer",
+     "lokalno": [
+      0,
+      1.9,
+      0.1
+     ],
+     "Color": [
+      255,
+      170,
+      90
+     ],
+     "Range": 18,
+     "Brightness": 1.4,
+     "Shadows": false
+    }
+   ]
+  },
+  "Plac_Stepen_2": {
+   "trouglova": 1115,
+   "delovi": [
+    {
+     "deo": "Plac_Stepen_2__Fenjer_Sjaj",
+     "trouglova": 16,
+     "centar_lokalno": [
+      -0.0,
+      5.662,
+      -30.65
+     ],
+     "velicina": [
+      11.291,
+      0.644,
+      0.391
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      176,
+      90
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_2__Lodge_Brvno_A",
+     "trouglova": 324,
+     "centar_lokalno": [
+      -0.103,
+      3.847,
+      -0.35
+     ],
+     "velicina": [
+      60.58,
+      6.033,
+      61.019
+     ],
+     "tekstura": "Lodge_Brvno_A",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_2__Lodge_Brvno_B",
+     "trouglova": 32,
+     "centar_lokalno": [
+      2.386,
+      3.39,
+      -19.227
+     ],
+     "velicina": [
+      8.908,
+      6.956,
+      23.253
+     ],
+     "tekstura": "Lodge_Brvno_B",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_2__Lodge_Daska_A",
+     "trouglova": 130,
+     "centar_lokalno": [
+      -0.007,
+      0.307,
+      -18.148
+     ],
+     "velicina": [
+      5.96,
+      0.293,
+      23.181
+     ],
+     "tekstura": "Lodge_Daska_A",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_2__Lodge_Daska_B",
+     "trouglova": 90,
+     "centar_lokalno": [
+      -0.025,
+      0.316,
+      -19.684
+     ],
+     "velicina": [
+      5.575,
+      0.279,
+      21.936
+     ],
+     "tekstura": "Lodge_Daska_B",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_2__Metal",
+     "trouglova": 116,
+     "centar_lokalno": [
+      -0.0,
+      5.963,
+      -30.65
+     ],
+     "velicina": [
+      11.746,
+      1.475,
+      0.846
+     ],
+     "tekstura": "Metal",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_2__Presek",
+     "trouglova": 236,
+     "centar_lokalno": [
+      -0.103,
+      3.39,
+      -0.35
+     ],
+     "velicina": [
+      60.58,
+      6.956,
+      61.019
+     ],
+     "tekstura": "Presek",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_2__Sneg",
+     "trouglova": 171,
+     "centar_lokalno": [
+      0.008,
+      3.169,
+      -19.368
+     ],
+     "velicina": [
+      11.412,
+      6.458,
+      23.034
+     ],
+     "tekstura": "Sneg",
+     "CastShadow": false,
+     "CanCollide": false
+    }
+   ],
+   "svetla": [
+    {
+     "ime": "Ulaz",
+     "lokalno": [
+      0,
+      6.2,
+      -30.4
+     ],
+     "Color": [
+      255,
+      170,
+      90
+     ],
+     "Range": 18,
+     "Brightness": 1.4,
+     "Shadows": false
+    }
+   ]
+  },
+  "Plac_Panj_Kamen": {
+   "trouglova": 429,
+   "delovi": [
+    {
+     "deo": "Plac_Panj_Kamen__Kamen",
+     "trouglova": 384,
+     "centar_lokalno": [
+      0.034,
+      0.272,
+      -0.019
+     ],
+     "velicina": [
+      6.173,
+      0.967,
+      6.306
+     ],
+     "tekstura": "Kamen",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Panj_Kamen__Sneg",
+     "trouglova": 45,
+     "centar_lokalno": [
+      0.336,
+      0.46,
+      1.563
+     ],
+     "velicina": [
+      5.124,
+      0.24,
+      2.256
+     ],
+     "tekstura": "Sneg",
+     "CastShadow": false,
+     "CanCollide": false
+    }
+   ],
+   "svetla": []
+  },
+  "Plac_Stepen_3": {
+   "trouglova": 2271,
+   "delovi": [
+    {
+     "deo": "Plac_Stepen_3__Kamen",
+     "trouglova": 960,
+     "centar_lokalno": [
+      -0.005,
+      0.387,
+      1.246
+     ],
+     "velicina": [
+      15.582,
+      1.215,
+      15.13
+     ],
+     "tekstura": "Kamen",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_3__Lodge_Brvno_A",
+     "trouglova": 48,
+     "centar_lokalno": [
+      15.02,
+      4.8,
+      4.0
+     ],
+     "velicina": [
+      0.747,
+      10.205,
+      0.717
+     ],
+     "tekstura": "Lodge_Brvno_A",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_3__Lodge_Brvno_B",
+     "trouglova": 48,
+     "centar_lokalno": [
+      -15.018,
+      4.8,
+      4.002
+     ],
+     "velicina": [
+      0.759,
+      10.205,
+      0.712
+     ],
+     "tekstura": "Lodge_Brvno_B",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_3__Metal",
+     "trouglova": 32,
+     "centar_lokalno": [
+      0.004,
+      8.95,
+      3.975
+     ],
+     "velicina": [
+      30.825,
+      0.2,
+      0.727
+     ],
+     "tekstura": "Metal",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_3__Presek",
+     "trouglova": 36,
+     "centar_lokalno": [
+      0.004,
+      9.376,
+      3.975
+     ],
+     "velicina": [
+      30.825,
+      1.052,
+      0.727
+     ],
+     "tekstura": "Presek",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_3__Sijalice",
+     "trouglova": 520,
+     "centar_lokalno": [
+      -0.02,
+      7.441,
+      11.471
+     ],
+     "velicina": [
+      29.346,
+      2.29,
+      15.267
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      190,
+      110
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_3__Sijalice_B",
+     "trouglova": 200,
+     "centar_lokalno": [
+      -0.09,
+      7.634,
+      11.28
+     ],
+     "velicina": [
+      28.826,
+      2.38,
+      14.883
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      130,
+      50
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_3__Sneg",
+     "trouglova": 237,
+     "centar_lokalno": [
+      -0.315,
+      5.01,
+      2.495
+     ],
+     "velicina": [
+      32.496,
+      10.14,
+      12.708
+     ],
+     "tekstura": "Sneg",
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_3__Zica",
+     "trouglova": 190,
+     "centar_lokalno": [
+      -0.006,
+      7.675,
+      12.29
+     ],
+     "velicina": [
+      30.052,
+      2.71,
+      16.65
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      22,
+      20,
+      18
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    }
+   ],
+   "svetla": []
+  },
+  "Plac_Koliba": {
+   "trouglova": 4064,
+   "delovi": [
+    {
+     "deo": "Plac_Koliba__Fenjer_Sjaj",
+     "trouglova": 16,
+     "centar_lokalno": [
+      -0.0,
+      6.638,
+      -3.5
+     ],
+     "velicina": [
+      10.574,
+      0.616,
+      0.374
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      176,
+      90
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Koliba__Led",
+     "trouglova": 540,
+     "centar_lokalno": [
+      0.226,
+      6.968,
+      -4.677
+     ],
+     "velicina": [
+      13.227,
+      1.192,
+      0.383
+     ],
+     "tekstura": "Led",
+     "CastShadow": false,
+     "AlphaMode": "Transparency",
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Koliba__Lodge_Brvno_A",
+     "trouglova": 567,
+     "centar_lokalno": [
+      -0.0,
+      5.587,
+      0.186
+     ],
+     "velicina": [
+      16.8,
+      10.099,
+      8.147
+     ],
+     "tekstura": "Lodge_Brvno_A",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Koliba__Lodge_Brvno_B",
+     "trouglova": 352,
+     "centar_lokalno": [
+      0.027,
+      4.888,
+      0.184
+     ],
+     "velicina": [
+      14.811,
+      9.935,
+      8.159
+     ],
+     "tekstura": "Lodge_Brvno_B",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Koliba__Lodge_Daska_A",
+     "trouglova": 176,
+     "centar_lokalno": [
+      -0.0,
+      5.584,
+      0.0
+     ],
+     "velicina": [
+      16.44,
+      11.029,
+      9.815
+     ],
+     "tekstura": "Lodge_Daska_A",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Koliba__Lodge_Daska_B",
+     "trouglova": 170,
+     "centar_lokalno": [
+      -0.0,
+      5.618,
+      -0.189
+     ],
+     "velicina": [
+      16.2,
+      10.397,
+      9.768
+     ],
+     "tekstura": "Lodge_Daska_B",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Koliba__Metal",
+     "trouglova": 132,
+     "centar_lokalno": [
+      -0.0,
+      7.428,
+      -4.025
+     ],
+     "velicina": [
+      11.01,
+      2.415,
+      1.86
+     ],
+     "tekstura": "Metal",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Koliba__Ogledalo",
+     "trouglova": 2,
+     "centar_lokalno": [
+      3.3,
+      3.352,
+      2.72
+     ],
+     "velicina": [
+      2.9,
+      4.397,
+      0.154
+     ],
+     "Material": "Glass",
+     "Color": [
+      170,
+      190,
+      205
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Koliba__Plac_Natpisi",
+     "trouglova": 6,
+     "centar_lokalno": [
+      -0.1,
+      7.114,
+      -1.234
+     ],
+     "velicina": [
+      10.419,
+      2.501,
+      7.703
+     ],
+     "tekstura": "Plac_Natpisi",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Koliba__Presek",
+     "trouglova": 448,
+     "centar_lokalno": [
+      -0.0,
+      5.278,
+      0.184
+     ],
+     "velicina": [
+      16.8,
+      10.717,
+      8.159
+     ],
+     "tekstura": "Presek",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Koliba__Sindra_A",
+     "trouglova": 424,
+     "centar_lokalno": [
+      0.112,
+      9.335,
+      -0.028
+     ],
+     "velicina": [
+      16.425,
+      3.341,
+      9.819
+     ],
+     "tekstura": "Sindra_A",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Koliba__Sindra_B",
+     "trouglova": 328,
+     "centar_lokalno": [
+      -0.442,
+      9.339,
+      -2.424
+     ],
+     "velicina": [
+      15.293,
+      3.315,
+      4.985
+     ],
+     "tekstura": "Sindra_B",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Koliba__Sneg",
+     "trouglova": 608,
+     "centar_lokalno": [
+      0.013,
+      5.715,
+      0.0
+     ],
+     "velicina": [
+      17.02,
+      11.551,
+      9.909
+     ],
+     "tekstura": "Sneg",
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Koliba__Tegla_Ljubicasta",
+     "trouglova": 38,
+     "centar_lokalno": [
+      -3.243,
+      5.193,
+      2.445
+     ],
+     "velicina": [
+      1.394,
+      0.605,
+      0.567
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      165,
+      70,
+      255
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Koliba__Tegla_Plava",
+     "trouglova": 57,
+     "centar_lokalno": [
+      -3.238,
+      4.448,
+      2.396
+     ],
+     "velicina": [
+      3.153,
+      2.017,
+      0.515
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      60,
+      130,
+      255
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Koliba__Tegla_Siva",
+     "trouglova": 76,
+     "centar_lokalno": [
+      -2.83,
+      2.306,
+      2.402
+     ],
+     "velicina": [
+      2.67,
+      0.631,
+      0.69
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      150,
+      155,
+      165
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Koliba__Tegla_Zelena",
+     "trouglova": 57,
+     "centar_lokalno": [
+      -3.335,
+      3.018,
+      2.409
+     ],
+     "velicina": [
+      3.378,
+      2.055,
+      0.567
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      70,
+      200,
+      90
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Koliba__Tegla_Zlatna",
+     "trouglova": 19,
+     "centar_lokalno": [
+      -4.63,
+      5.156,
+      2.315
+     ],
+     "velicina": [
+      0.43,
+      0.532,
+      0.441
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      255,
+      175,
+      40
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Koliba__Zavesa",
+     "trouglova": 48,
+     "centar_lokalno": [
+      3.293,
+      0.675,
+      -0.601
+     ],
+     "velicina": [
+      4.705,
+      0.029,
+      3.097
+     ],
+     "tekstura": "Zavesa",
+     "CastShadow": true,
+     "CanCollide": false
+    }
+   ],
+   "svetla": [
+    {
+     "ime": "Koliba",
+     "lokalno": [
+      0,
+      6.2,
+      -1.2
+     ],
+     "Color": [
+      255,
+      170,
+      90
+     ],
+     "Range": 18,
+     "Brightness": 1.4,
+     "Shadows": false
+    }
+   ]
+  },
+  "Plac_Stepen_4": {
+   "trouglova": 6302,
+   "delovi": [
+    {
+     "deo": "Plac_Stepen_4__Lodge_Brvno_A",
+     "trouglova": 96,
+     "centar_lokalno": [
+      -0.0,
+      4.8,
+      -19.0
+     ],
+     "velicina": [
+      30.789,
+      10.205,
+      0.725
+     ],
+     "tekstura": "Lodge_Brvno_A",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_4__Metal",
+     "trouglova": 32,
+     "centar_lokalno": [
+      -0.001,
+      8.95,
+      -19.022
+     ],
+     "velicina": [
+      30.828,
+      0.2,
+      0.738
+     ],
+     "tekstura": "Metal",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_4__Presek",
+     "trouglova": 36,
+     "centar_lokalno": [
+      -0.001,
+      9.376,
+      -19.022
+     ],
+     "velicina": [
+      30.828,
+      1.052,
+      0.738
+     ],
+     "tekstura": "Presek",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_4__Sijalice",
+     "trouglova": 960,
+     "centar_lokalno": [
+      0.006,
+      7.958,
+      -13.202
+     ],
+     "velicina": [
+      30.335,
+      3.224,
+      32.54
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      190,
+      110
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_4__Sijalice_B",
+     "trouglova": 200,
+     "centar_lokalno": [
+      -0.002,
+      7.717,
+      -13.2
+     ],
+     "velicina": [
+      30.304,
+      2.548,
+      29.456
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      130,
+      50
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_4__Sneg",
+     "trouglova": 817,
+     "centar_lokalno": [
+      -5.726,
+      5.006,
+      -21.491
+     ],
+     "velicina": [
+      43.548,
+      10.147,
+      7.229
+     ],
+     "tekstura": "Sneg",
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_4__Trg_Klupa_01",
+     "trouglova": 810,
+     "centar_lokalno": [
+      -15.6,
+      0.984,
+      -24.3
+     ],
+     "velicina": [
+      4.819,
+      1.974,
+      1.855
+     ],
+     "tekstura": "Trg_Klupa_01",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_4__Trg_Macka_Spava_01",
+     "trouglova": 1833,
+     "centar_lokalno": [
+      -14.698,
+      2.253,
+      -24.249
+     ],
+     "velicina": [
+      2.52,
+      0.63,
+      2.269
+     ],
+     "tekstura": "Trg_Macka_Spava_01",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Stepen_4__Trg_Snesko_01",
+     "trouglova": 1296,
+     "centar_lokalno": [
+      -24.649,
+      3.808,
+      -23.578
+     ],
+     "velicina": [
+      3.994,
+      2.721,
+      2.122
+     ],
+     "tekstura": "Trg_Snesko_01",
+     "CastShadow": true,
+     "CanCollide": false,
+     "Metalness": true
+    },
+    {
+     "deo": "Plac_Stepen_4__Zica",
+     "trouglova": 222,
+     "centar_lokalno": [
+      -0.009,
+      8.408,
+      -13.006
+     ],
+     "velicina": [
+      30.053,
+      3.042,
+      34.028
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      22,
+      20,
+      18
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    }
+   ],
+   "svetla": []
+  },
+  "Plac_Panj": {
+   "trouglova": 193,
+   "delovi": [
+    {
+     "deo": "Plac_Panj__Lodge_Brvno_B",
+     "trouglova": 96,
+     "centar_lokalno": [
+      0.113,
+      0.577,
+      0.08
+     ],
+     "velicina": [
+      4.688,
+      1.544,
+      4.354
+     ],
+     "tekstura": "Lodge_Brvno_B",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Panj__Presek",
+     "trouglova": 46,
+     "centar_lokalno": [
+      0.004,
+      1.3,
+      -0.004
+     ],
+     "velicina": [
+      3.819,
+      0.099,
+      3.807
+     ],
+     "tekstura": "Presek",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Panj__Sneg",
+     "trouglova": 51,
+     "centar_lokalno": [
+      -0.415,
+      0.645,
+      1.47
+     ],
+     "velicina": [
+      4.254,
+      1.41,
+      1.86
+     ],
+     "tekstura": "Sneg",
+     "CastShadow": false,
+     "CanCollide": false
+    }
+   ],
+   "svetla": []
+  },
+  "Plac_Panj_Drug": {
+   "trouglova": 239,
+   "delovi": [
+    {
+     "deo": "Plac_Panj_Drug__Lodge_Brvno_B",
+     "trouglova": 72,
+     "centar_lokalno": [
+      -0.137,
+      0.489,
+      -0.124
+     ],
+     "velicina": [
+      3.434,
+      1.308,
+      3.732
+     ],
+     "tekstura": "Lodge_Brvno_B",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Panj_Drug__Presek",
+     "trouglova": 34,
+     "centar_lokalno": [
+      -0.013,
+      1.1,
+      0.001
+     ],
+     "velicina": [
+      2.897,
+      0.086,
+      2.877
+     ],
+     "tekstura": "Presek",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Panj_Drug__Sneg",
+     "trouglova": 21,
+     "centar_lokalno": [
+      -0.969,
+      1.055,
+      0.811
+     ],
+     "velicina": [
+      0.765,
+      0.17,
+      0.682
+     ],
+     "tekstura": "Sneg",
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Panj_Drug__Traka",
+     "trouglova": 112,
+     "centar_lokalno": [
+      0.001,
+      0.781,
+      0.0
+     ],
+     "velicina": [
+      3.268,
+      0.207,
+      3.188
+     ],
+     "Material": "Fabric",
+     "Color": [
+      150,
+      24,
+      22
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    }
+   ],
+   "svetla": []
+  },
+  "Plac_Zakljucano": {
+   "trouglova": 632,
+   "delovi": [
+    {
+     "deo": "Plac_Zakljucano__Led",
+     "trouglova": 120,
+     "centar_lokalno": [
+      0.724,
+      0.839,
+      -2.721
+     ],
+     "velicina": [
+      2.078,
+      0.406,
+      0.213
+     ],
+     "tekstura": "Led",
+     "CastShadow": false,
+     "AlphaMode": "Transparency",
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Zakljucano__Lodge_Brvno_B",
+     "trouglova": 100,
+     "centar_lokalno": [
+      0.0,
+      1.323,
+      -0.289
+     ],
+     "velicina": [
+      3.876,
+      3.661,
+      4.792
+     ],
+     "tekstura": "Lodge_Brvno_B",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Zakljucano__Lodge_Daska_B",
+     "trouglova": 20,
+     "centar_lokalno": [
+      -0.0,
+      2.109,
+      -2.73
+     ],
+     "velicina": [
+      4.84,
+      2.351,
+      0.24
+     ],
+     "tekstura": "Lodge_Daska_B",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Zakljucano__Metal",
+     "trouglova": 76,
+     "centar_lokalno": [
+      -0.0,
+      0.764,
+      -2.94
+     ],
+     "velicina": [
+      3.637,
+      0.986,
+      0.28
+     ],
+     "tekstura": "Metal",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Zakljucano__Plac_Natpisi",
+     "trouglova": 2,
+     "centar_lokalno": [
+      -0.05,
+      2.88,
+      -2.862
+     ],
+     "velicina": [
+      2.326,
+      0.808,
+      0.0
+     ],
+     "tekstura": "Plac_Natpisi",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Zakljucano__Presek",
+     "trouglova": 44,
+     "centar_lokalno": [
+      0.0,
+      2.063,
+      -0.295
+     ],
+     "velicina": [
+      3.876,
+      2.18,
+      4.678
+     ],
+     "tekstura": "Presek",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Zakljucano__Sneg",
+     "trouglova": 268,
+     "centar_lokalno": [
+      0.015,
+      1.55,
+      0.089
+     ],
+     "velicina": [
+      6.71,
+      3.3,
+      6.127
+     ],
+     "tekstura": "Sneg",
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Zakljucano__Tabla_Cilj",
+     "trouglova": 2,
+     "centar_lokalno": [
+      -0.0,
+      1.75,
+      -2.842
+     ],
+     "velicina": [
+      4.84,
+      1.633,
+      0.0
+     ],
+     "tekstura": "Plac_Natpisi",
+     "CastShadow": true,
+     "CanCollide": false
+    }
+   ],
+   "svetla": [],
+   "table": [
+    {
+     "ime": "Tabla_Cilj",
+     "centar": [
+      0,
+      1.85,
+      -2.86
+     ],
+     "velicina": [
+      4.4,
+      1.0,
+      0.05
+     ],
+     "nagib": -1.6
+    }
+   ]
+  },
+  "Plac_Bina": {
+   "trouglova": 529,
+   "delovi": [
+    {
+     "deo": "Plac_Bina__Lodge_Brvno_A",
+     "trouglova": 84,
+     "centar_lokalno": [
+      0.032,
+      0.75,
+      0.294
+     ],
+     "velicina": [
+      11.707,
+      0.3,
+      2.492
+     ],
+     "tekstura": "Lodge_Brvno_A",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Bina__Lodge_Brvno_B",
+     "trouglova": 60,
+     "centar_lokalno": [
+      -0.0,
+      0.28,
+      0.0
+     ],
+     "velicina": [
+      13.5,
+      0.56,
+      13.426
+     ],
+     "tekstura": "Lodge_Brvno_B",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Bina__Lodge_Daska_A",
+     "trouglova": 130,
+     "centar_lokalno": [
+      0.0,
+      0.451,
+      -0.67
+     ],
+     "velicina": [
+      14.172,
+      0.621,
+      14.861
+     ],
+     "tekstura": "Lodge_Daska_A",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Bina__Lodge_Daska_B",
+     "trouglova": 138,
+     "centar_lokalno": [
+      -0.0,
+      0.531,
+      -0.226
+     ],
+     "velicina": [
+      14.163,
+      0.463,
+      14.307
+     ],
+     "tekstura": "Lodge_Daska_B",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Bina__Presek",
+     "trouglova": 36,
+     "centar_lokalno": [
+      0.035,
+      0.9,
+      0.294
+     ],
+     "velicina": [
+      11.695,
+      0.0,
+      2.492
+     ],
+     "tekstura": "Presek",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Bina__Sneg",
+     "trouglova": 81,
+     "centar_lokalno": [
+      -0.164,
+      0.825,
+      0.362
+     ],
+     "velicina": [
+      10.985,
+      0.23,
+      11.059
+     ],
+     "tekstura": "Sneg",
+     "CastShadow": false,
+     "CanCollide": false
+    }
+   ],
+   "svetla": []
+  },
+  "Plac_Slobodan": {
+   "trouglova": 2355,
+   "delovi": [
+    {
+     "deo": "Plac_Slobodan__Led",
+     "trouglova": 200,
+     "centar_lokalno": [
+      -0.193,
+      2.636,
+      -26.295
+     ],
+     "velicina": [
+      6.055,
+      0.521,
+      0.235
+     ],
+     "tekstura": "Led",
+     "CastShadow": false,
+     "AlphaMode": "Transparency",
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Slobodan__Lodge_Brvno_A",
+     "trouglova": 326,
+     "centar_lokalno": [
+      0.04,
+      1.645,
+      -0.006
+     ],
+     "velicina": [
+      60.725,
+      4.117,
+      60.788
+     ],
+     "tekstura": "Lodge_Brvno_A",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Slobodan__Lodge_Brvno_B",
+     "trouglova": 422,
+     "centar_lokalno": [
+      0.018,
+      2.096,
+      0.015
+     ],
+     "velicina": [
+      60.707,
+      5.015,
+      60.677
+     ],
+     "tekstura": "Lodge_Brvno_B",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Slobodan__Lodge_Daska_B",
+     "trouglova": 10,
+     "centar_lokalno": [
+      -0.0,
+      3.5,
+      -26.3
+     ],
+     "velicina": [
+      7.428,
+      1.43,
+      0.22
+     ],
+     "tekstura": "Lodge_Daska_B",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Slobodan__Plac_Natpisi",
+     "trouglova": 2,
+     "centar_lokalno": [
+      -0.0,
+      3.5,
+      -26.422
+     ],
+     "velicina": [
+      7.428,
+      1.43,
+      0.0
+     ],
+     "tekstura": "Plac_Natpisi",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Slobodan__Presek",
+     "trouglova": 282,
+     "centar_lokalno": [
+      0.034,
+      2.98,
+      -0.006
+     ],
+     "velicina": [
+      60.738,
+      3.247,
+      60.788
+     ],
+     "tekstura": "Presek",
+     "CastShadow": true,
+     "CanCollide": false
+    },
+    {
+     "deo": "Plac_Slobodan__Sneg",
+     "trouglova": 1113,
+     "centar_lokalno": [
+      -0.004,
+      2.32,
+      -0.042
+     ],
+     "velicina": [
+      60.87,
+      4.84,
+      60.771
+     ],
+     "tekstura": "Sneg",
+     "CastShadow": false,
+     "CanCollide": false
+    }
+   ],
+   "svetla": []
+  }
+ },
+ "ukupno_plac": {
+  "stepen_1_(3_mesta)": 10892,
+  "stepen_2_(6_mesta)": 13264,
+  "stepen_3_(9_mesta)": 18934,
+  "stepen_4_(10_mesta)": 25226
+ }
+}
