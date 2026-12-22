@@ -645,10 +645,21 @@ local function proveriGranice()
 					local x, z = L.tacka(biom, 0, K.CUVAR_R, K)
 					nazad = Vector3.new(x, 80, z)
 				end
-				lik:PivotTo(CFrame.new(nazad :: Vector3) * koren.CFrame.Rotation)
+				local n = nazad :: Vector3
+				-- uvek na tlo (zapamćena tačka može biti u vazduhu, a nikad ispod mape)
+				local tlo = workspace:Raycast(Vector3.new(n.X, 1500, n.Z), Vector3.new(0, -3000, 0), zrakTla())
+				if tlo then
+					n = Vector3.new(n.X, tlo.Position.Y + 3.5, n.Z)
+				end
+				poslednjaPoz[p] = n
+				lik:PivotTo(CFrame.new(n) * koren.CFrame.Rotation)
 				koren.AssemblyLinearVelocity = Vector3.zero
 			else
-				poslednjaPoz[p] = poz
+				-- pamti samo dok stoji na nečemu (ne dok pada kroz teren ili skače)
+				local hum = lik:FindFirstChildOfClass("Humanoid")
+				if hum and hum.FloorMaterial ~= Enum.Material.Air and poz.Y > -250 then
+					poslednjaPoz[p] = poz
+				end
 			end
 		elseif not u and p:GetAttribute("TD_Plac") ~= nil and p:GetAttribute("TD_Proba") ~= true then
 			if not L.uBazi(poz.X, poz.Z, K) or poz.Y < -300 then
