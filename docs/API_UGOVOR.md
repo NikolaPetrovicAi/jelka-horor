@@ -232,6 +232,9 @@ KS = klijent → server (server proverava sve), SK = server → klijent. URE = U
 | `Cuvar_Smer` | URE | SK | `(cuvar: string, ugaoStepeni: number?)` nil = nema; **svetski** ugao igrač→čuvar, 0 = sever (−Z), 90 = istok (+X): `UI.Kompas.svetskiUgao(igracPoz, cuvarPoz)` | klijent: T8 (šalju T10/T11) |
 | `Hvatanje` | RE | SK | `(cuvar: string)` | klijent: T8 (šalje T10) |
 | `Napetost_Nivo` | URE | SK | `(nivo: 0..1)` | klijent: T12 |
+| `BukaTalas` | URE | SK | `(pozicija: Vector3, jacina: 0..1)` samo klijentima čuvara u dometu | klijent: nit L (šalje nit B) |
+| `Buka_Granje` | URE | SK | `(jacina: 0..1)` tragaču koji je prošao kroz granje | klijent: nit B (znak "*rustle*") |
+| `Skrivanje_Pomoc` | RE | KS | `(oboren: Player, drzi: boolean)` drži/pusti "Help up" | nit B |
 
 Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom commit-u.
 
@@ -353,6 +356,31 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Hvatanje: mirno zatamnjenje ~0,8 s, tekst "<Cuvar> found you." / "You wake up back at camp.", drži se dok je `TD_Uhvacen` (najviše +4 s).
   Zvuk hvatanja pušta T10/T12, UI ga ne pušta.
 - Demo (samo u Studiju, dugme "UI demo" levo): lažni dan/noć, profil, Keep/Sell, kompas, hvatanje, poruke; samo lokalno.
+
+### Skrivalica nit B – Buka i Skrivanje **(nit B, gotovo 22.12., čeka probu u Studiju)**
+- Fajlovi: server `ServerScriptService/TillDawn/Buka/{Buka.luau, Pokreni.server.luau}` i `.../Skrivanje/{Skrivanje.luau, Pokreni.server.luau}`,
+  deljeno `ReplicatedStorage/TillDawn/Buka/{KonfigBuke, BukaLogika}` i `ReplicatedStorage/TillDawn/Skrivanje/KonfigSkrivanja`,
+  klijent `StarterPlayerScripts/TillDawn/Buka/BukaZnak.client.luau` i `.../Skrivanje/Skrivanje.client.luau`. Testovi: `python3 testovi/pokreni_buka.py <luau>`.
+- **Buka** (`ServerScriptService.TillDawn.Buka.Buka`): server meri pređeni put lika svakih 0,1 s (ne veruje klijentu), broji korake
+  i prijavljuje buku po koraku: trk 0.85 > hod 0.35 > čučanj 0.04 (čučanj važi samo uz `TD_Cucanj` I stvarno sporo kretanje).
+  Doskok sa visine 0.6. Granje: server indeksira `workspace.Mapa.Objekti` (atribut `Vrsta`: Mlada, Obicna, Suva, ZbunS/K/Suvi,
+  poluprečnici u `KonfigBuke.GRANJE_VRSTE`); prolaz kroz granje = buka (čučanj 0.3, hod 0.55, trk 0.8) + `Buka_Granje` tom igraču.
+  - `Buka.prijavi(pozicija, jacina, izvor?)` (bilo koji zvuk: powerupi, botovi), `Buka.poslednja(igrac)`, `Buka.brzina(igrac)`, signal `Buka.Zvuk(pozicija, jacina, izvor)`.
+  - Čuvar čuje do `KonfigBuke.DOMET_SLUHA * jacina` studova (140: trk ~119, hod ~49, čučanj ~6). `BukaTalas` ide samo igračima
+    sa `TD_Uloga == "Cuvar"` u tom dometu; zvuk samog čuvara se ne šalje.
+  - Buku prave `TD_Uloga == "Tragac"` sa `TD_Stanje` Aktivan (Pao puzi sa 0.06). Bez runde (`TD_Runda_Faza` nil) svi osim čuvara.
+  - Studio: `workspace:SetAttribute("TD_BukaProba", true)` = svaki zvuk se vidi kao kugla dometa.
+- **Skrivanje** (`ServerScriptService.TillDawn.Skrivanje.Skrivanje`): `obori(igrac, cuvar?) -> boolean` (false ako nije Tragac+Aktivan),
+  `podigni(igrac, pomagac?) -> boolean`, `ispadni(igrac)`, `stanje(igrac)`; signali `Oboren(igrac, cuvar?)`, `Podignut(igrac, pomagac?)`, `Ispao(igrac)`.
+  - Oboren puzi 20 s (`KonfigSkrivanja.PUZANJE_SEKUNDI`), brzina × 0.3, bez skoka i čučnja. Player atributi `TD_Stanje`, `TD_PaoDo`
+    (GetServerTimeNow kad ispada), `TD_Dize` (UserId pomagača) i `TD_DizeOd`. Humanoid `TD_Puzanje` dok puzi.
+  - Drugi tragač drži "Help up" (prompt na klijentu, `Skrivanje_Pomoc`) 2,5 s do 9 studova; server meri vreme i razdaljinu.
+    Dok ga diže, odbrojavanje stoji. Podignut nastavlja bez posledica.
+  - Ispadanje: `TD_Stanje = "Ispao"`, signal `Ispao`, remote `Hvatanje("The Listener")` + `TD_Uhvacen` (UI.Hvatanje zatamni),
+    pa `Plac.naPlac(igrac)` (ili `LoadCharacter`). Bez runde se posle vraća na Aktivan (proba).
+  - `TD_Stanje` se vraća na "Aktivan" kad se promeni `TD_Uloga` (Runda postavlja uloge na početku i kraju).
+  - Studio: `igrac:SetAttribute("TD_ProbaObori", true)` sa servera obori tog igrača.
+- Iz Nosenje (T5) je ugašeno podizanje jela i sadnja (`KonfigNosenja.PODIZANJE_UKLJUCENO = false`); čučanj i fenjer rade, čučanj ne radi dok puziš.
 
 ### T10 Cuvari – `ServerScriptService.TillDawn.Cuvari.Cuvari`
 - `Cuvari.probudi(cuvarIme, meta: { igrac: Player, jela: Model?, uid: string?, cilj: "Nosac" | "Gaj" })`

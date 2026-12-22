@@ -42,6 +42,11 @@ local LISTA: { [string]: Opis } = {
 	Plac_Prodaj = { vrsta = "RE", smer = "KS", vlasnik = "T7", argumenti = "(uid: string)" },
 	Oprema_Opremi = { vrsta = "RE", smer = "KS", vlasnik = "T7", argumenti = "(opremaId: string)" },
 
+	-------------------------------------------------- Skrivalica nit B: Buka i Skrivanje
+	BukaTalas = { vrsta = "URE", smer = "SK", vlasnik = "L", argumenti = "(pozicija: Vector3, jacina: number)" },
+	Buka_Granje = { vrsta = "URE", smer = "SK", vlasnik = "B", argumenti = "(jacina: number)" },
+	Skrivanje_Pomoc = { vrsta = "RE", smer = "KS", vlasnik = "B", argumenti = "(oboren: Player, drzi: boolean)" },
+
 	-------------------------------------------------- T10 Cuvari / T11 Noc / T12 Napetost (server -> klijent)
 	Cuvar_Smer = { vrsta = "URE", smer = "SK", vlasnik = "T8", argumenti = "(cuvar: string, ugaoStepeni: number?)" },
 	Hvatanje = { vrsta = "RE", smer = "SK", vlasnik = "T8", argumenti = "(cuvar: string)" },
