@@ -184,6 +184,8 @@ K.KUPOVINA_SAMO_DANJU = false -- T13 može da uključi ("dan gradi")
 
 ------------------------------------------------------------------ Peddler (trgovac u bazi)
 -- Ako na mapi postoji deo/model "TD_Peddler" koristi se on; inače privremeni štand na ovom mestu (svet).
+-- Nikola 22.12.: Peddler se sklanja sa trga (stara igra). Bez njega ni Sell (Plac_Prodaj) ne radi.
+K.PEDDLER_UKLJUCEN = false
 K.PEDDLER_POZICIJA = table.freeze({ x = 30, z = 30 })
 K.PEDDLER_DOMET = 16 -- Plac_Prodaj: igrač mora biti ovoliko blizu Peddlera
 K.BOUND_SE_PRODAJE = true -- Bound jela može da se proda (UI treba da pita "Are you sure?")

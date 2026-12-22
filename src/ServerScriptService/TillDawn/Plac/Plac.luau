@@ -1153,7 +1153,9 @@ function M.pokreni()
 	pokrenut = true
 
 	napraviPlaceve()
-	napraviPeddlera()
+	if K.PEDDLER_UKLJUCEN then
+		napraviPeddlera()
+	end
 
 	RemotesServer.slusaj("Plac_Kupi", function(igrac: Player, dugmeId: any)
 		local id = Provera.string(dugmeId, 32)
