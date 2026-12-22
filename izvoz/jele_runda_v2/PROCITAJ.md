@@ -1,6 +1,6 @@
 # Jele iz runde v2 – uvoz u Studio
 
-Nikola odobrio izgled 22. 12. 2026. Zamenjuje `Telo_*` i `Vrh_*` (v1) iz `izvoz/otvaranje_fx`. U Studiju još nije provereno.
+Nikola odobrio izgled 22. 12. 2026. Zamenjuje `Telo_*` i `Vrh_*` (v1) iz `izvoz/otvaranje_fx`. Uvezeno u Studio 22. 12. (verzija mesta 232), `Okret = 180`, id-jevi u `asset_ids.json`. Izgled u Studiju još nije viđen okom (snimanje ekrana ističe).
 
 ## Delovi
 | FBX | MeshPart-ovi |
