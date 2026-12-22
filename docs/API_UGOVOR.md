@@ -67,7 +67,9 @@ lažnu verziju samo u svom folderu (npr. `T8` radi na lažnim podacima).
 | `KonfigJela` | 22 vrste, 7 retkosti, pojasi dubine, čuvari po biomu |
 | `KonfigCiklusa` | trajanje dana i noći, Keep/Bound/Sell/offline brojke, autosave |
 | `Ekonomija` | čiste funkcije za pare ($/s jele i gaja, offline, cena prodaje, format) |
-| `Tipovi` | tipovi `Profil`, `ProfilPregled`, `JelaUGaju`, `KolekcijaUnos`, `Statistika`, `Faza` |
+| `Tipovi` | tipovi `Profil`, `ProfilPregled`, `Jela`, `Mesto`, `PowerupStak`, `Skinovi`, `JelaUGaju`, `KolekcijaUnos`, `Statistika`, `Faza` |
+| `KonfigProfila` | brojke šeme v2: ranac 30, mesta 3..10, vrste jela, biomi, slotovi skinova |
+| `Inventar` | čiste funkcije za ranac, mesta za spajanje, powerupe, pity, skinove (v2) |
 | `ProfilSema` | novi profil, migracija, popravka loših podataka (koristi `Profili`) |
 | `Signal` | signal između modula iste strane |
 | `Provera` | provera argumenata sa klijenta |
@@ -147,6 +149,29 @@ Engleska imena su predlog i menjaju se samo u `KonfigJela`. Id-jevi se ne menjaj
 `poslednjiIzlazak`, `prviUlazak`, `tutorijal[korak] = true`.
 `JelaUGaju = { uid, vrsta, bound, posadjena, mutacija? }`. `uid` = `HttpService:GenerateGUID(false)`.
 Nošena jela i Keep izbor **nisu** u profilu (žive samo dok traje noć/igra).
+
+#### Šema profila v2 – skrivalica (nit P, 21.12.)
+
+`ProfilSema.VERZIJA = 2`. Stari v1 profili (Till Dawn tycoon) se sami presele pri učitavanju, **bez gubitka**:
+sva v1 polja ostaju (označena NASLEĐENO u `Tipovi`, nova igra ih ne koristi), nova kreću prazna.
+DataStore isti (`TillDawn_Profili_v1`), session lock i BindToClose isti.
+
+Nova polja (`Tipovi.Profil`), brojke u `Osnova.KonfigProfila`:
+- `ranac: { Jela }` – do `RANAC_MAX` 30. `Jela = { id, vrsta "Tragac"|"Cuvar"|"Skin", biom "Sever"|"Istok"|"Jug"|"Zapad", nivo 1.. }`.
+- `brojMesta` (3..10) i `mesta["1".."10"] = { jele = {Jela, Jela}, pocetak, kraj }` – mesta za spajanje; gotovo kad `os.time() >= kraj` (radi i offline, bez tajmera).
+- `powerupi[id] = { broj, upotrebe }` (komada + preostale upotrebe načetog), `izabraniPowerup: string?` (1 za rundu).
+- `pity[kljuc] = broj` (npr. `"Skin_Mythic"`), `skinovi = { posedovani[id] = broj, obuceni[slot] = id }`; slotovi `Otisci, Ranac, Fenjer, Jakna, ListenerCulo, ListenerTelo`.
+- `brojacCuvar` – runde zaredom bez uloge čuvara (čita/piše Runda preko `Profili.izmeni`).
+- `statistika` + `runde`, `pobede`, `uhvatio` (`uhvacen` već postoji).
+- Za skrivalicu koristi `brojMesta`, ne nasleđeni `brojSlotova` (Plac još crta mesta po `brojSlotova`; prebacuje nit za spajanje, talas 2).
+
+`Osnova.Inventar` – čiste funkcije koje menjaju profil, zovi ih **samo unutar `Profili.izmeni`**:
+ranac `dodajJelu / ukloniJelu / nadjiJelu / imaMestaURancu / novaJela`, mesta `staviNaMesto(p, n, idA, idB, sada, trajanje) /
+mozeNaMesto / gotovo / preostalo / isprazniMesto / slobodnoMesto / otkljucajMesto`, powerupi `dodajPowerup / upotrebiPowerup /
+potrosiKomad / izaberiPowerup / brojPowerupa`, `pity / povecajPity / resetujPity`, `dodajSkin / imaSkin / obuci`. Spisak sa razlozima u zaglavlju modula.
+Pravila spajanja/otvaranja i šanse NISU ovde (talas 2); Inventar proverava samo ispravnost podataka (ista vrsta + isti nivo za mesto).
+Migracija nikad ne briše ispravnu jelu: jele sa zaključanog ili pokvarenog mesta vraća u ranac (i preko 30).
+Klijent dobija nova polja u `ProfilPregled` (bez `brojacCuvar`). Studio test kuka: `TillDawn_TestProfil` op `"v2"` i `"v2Primer"`.
 
 Novo polje u profilu: dodaj ga u `Tipovi.Profil`, `ProfilSema.novi` i `ProfilSema.migriraj` (+ test).
 Ako menjaš značenje postojećeg polja: `ProfilSema.VERZIJA += 1` i korak migracije.

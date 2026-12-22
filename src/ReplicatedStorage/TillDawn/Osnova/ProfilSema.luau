@@ -12,21 +12,36 @@
 	  ProfilSema.pregled(profil) -> ProfilPregled         (kopija za klijenta)
 
 	Kad menjaš šemu: povećaj VERZIJA, dodaj korak u KORACI_MIGRACIJE, dodaj test u testovi/osnova.spec.luau.
+
+	Verzije:
+	  1  Till Dawn tycoon (14.12.): pare, gaj, kolekcija, kupljeno, oprema...
+	  2  skrivalica (21.12.): ranac, mesta za spajanje, powerupi, izabrani powerup, pity, skinovi,
+	     brojacCuvar, statistika runde/pobede/uhvatio. Polja iz v1 ostaju (NASLEĐENO), ništa se ne briše.
 ]]
 
 local Tipovi = require(script.Parent.Tipovi)
 local KonfigJela = require(script.Parent.KonfigJela)
 local C = require(script.Parent.KonfigCiklusa)
+local K = require(script.Parent.KonfigProfila)
+local Inventar = require(script.Parent.Inventar)
 
 type Profil = Tipovi.Profil
 
 local S = {}
 
-S.VERZIJA = 1
+S.VERZIJA = 2
 
 function S.novi(sada: number): Profil
 	return {
 		verzija = S.VERZIJA,
+		ranac = {},
+		brojMesta = K.MESTA_POCETNO,
+		mesta = {},
+		powerupi = {},
+		izabraniPowerup = nil,
+		pity = {},
+		skinovi = { posedovani = {}, obuceni = {} },
+		brojacCuvar = 0,
 		pare = C.POCETNE_PARE,
 		ukupnoZaradjeno = 0,
 		brojSlotova = C.POCETNI_SLOTOVI,
@@ -36,7 +51,7 @@ function S.novi(sada: number): Profil
 		oprema = {},
 		opremljeno = {},
 		dubina = {},
-		statistika = { noci = 0, uhvacen = 0, odbranjeno = 0, prodato = 0 },
+		statistika = { runde = 0, pobede = 0, uhvacen = 0, uhvatio = 0, noci = 0, odbranjeno = 0, prodato = 0 },
 		poslednjiIzlazak = 0,
 		prviUlazak = sada,
 		tutorijal = {},
@@ -44,7 +59,18 @@ function S.novi(sada: number): Profil
 end
 
 -- Koraci migracije: KORACI_MIGRACIJE[n] prevodi podatke iz verzije n u n+1.
-local KORACI_MIGRACIJE: { [number]: (any) -> any } = {}
+-- Posle koraka, migriraj() ionako popravlja i dopunjuje sva polja, pa korak radi samo ono
+-- što popravka ne može da pogodi sama (promena značenja polja).
+local KORACI_MIGRACIJE: { [number]: (any) -> any } = {
+	-- 1 -> 2: skrivalica. Nova polja kreću prazna (novi() ih dopuni); stara ostaju netaknuta.
+	-- Polja v2 koja su možda tu od ranije (ne bi trebalo) se brišu da ne bi bila pogrešno pročitana.
+	[1] = function(d: any): any
+		for _, ime in { "ranac", "brojMesta", "mesta", "powerupi", "izabraniPowerup", "pity", "skinovi", "brojacCuvar" } do
+			d[ime] = nil
+		end
+		return d
+	end,
+}
 
 local function broj(v: any, podrazumevano: number, min: number?, max: number?): number
 	if type(v) ~= "number" or v ~= v or v == math.huge or v == -math.huge then
@@ -81,6 +107,108 @@ local function mapaString(v: any): { [string]: string }
 		end
 	end
 	return izlaz
+end
+
+-- Polja šeme v2. Pravilo: nijedna ispravna jela se ne gubi. Jela sa mesta koje više nije
+-- otključano ili je pokvareno vraća se u ranac; ranac sme privremeno preći RANAC_MAX samo tada
+-- (igrač ne može da doda novu dok ne napravi mesta), pa ništa ne nestaje.
+local function popraviSkrivalicu(p: Profil, d: any)
+	p.brojMesta = math.floor(broj(d.brojMesta, K.MESTA_POCETNO, K.MESTA_POCETNO, K.MESTA_MAX))
+	p.brojacCuvar = math.floor(broj(d.brojacCuvar, 0, 0, 1e6))
+
+	local videniId: { [string]: boolean } = {}
+	local function uzmi(j: any): Tipovi.Jela?
+		local ok = Inventar.ispravnaJela(j)
+		if ok and not videniId[ok.id] then
+			videniId[ok.id] = true
+			return ok
+		end
+		return nil
+	end
+
+	local naVracanje: { Tipovi.Jela } = {}
+	if type(d.mesta) == "table" then
+		for kljuc, m in d.mesta do
+			local n = tonumber(kljuc)
+			local otkljucano = n ~= nil and n == math.floor(n) and n >= 1 and n <= p.brojMesta
+			if type(m) == "table" and type(m.jele) == "table" then
+				local jele: { Tipovi.Jela } = {}
+				for _, j in m.jele do
+					local ok = uzmi(j)
+					if ok then
+						table.insert(jele, ok)
+					end
+				end
+				local kraj = broj(m.kraj, -1)
+				if otkljucano and #jele == K.JELA_PO_MESTU and kraj >= 0 then
+					p.mesta[tostring(n)] = { jele = jele, pocetak = broj(m.pocetak, kraj, 0, kraj), kraj = kraj }
+				else
+					for _, j in jele do
+						table.insert(naVracanje, j)
+					end
+				end
+			end
+		end
+	end
+
+	if type(d.ranac) == "table" then
+		for _, j in d.ranac do
+			local ok = uzmi(j)
+			if ok and #p.ranac < K.RANAC_MAX then
+				table.insert(p.ranac, ok)
+			elseif ok then
+				table.insert(naVracanje, ok)
+			end
+		end
+	end
+	for _, j in naVracanje do
+		table.insert(p.ranac, j)
+	end
+
+	if type(d.powerupi) == "table" then
+		for id, s in d.powerupi do
+			if Inventar.ispravanId(id) and type(s) == "table" then
+				local komada = math.floor(broj(s.broj, 0, 0, K.POWERUP_MAX_STAK))
+				if komada >= 1 then
+					p.powerupi[id] = {
+						broj = komada,
+						upotrebe = math.floor(broj(s.upotrebe, 1, 1, K.POWERUP_MAX_UPOTREBA)),
+					}
+				end
+			end
+		end
+	end
+	if type(d.izabraniPowerup) == "string" and p.powerupi[d.izabraniPowerup] then
+		p.izabraniPowerup = d.izabraniPowerup
+	end
+
+	if type(d.pity) == "table" then
+		for k, n in d.pity do
+			local v = math.floor(broj(n, 0, 0, 1e6))
+			if Inventar.ispravanId(k) and v > 0 then
+				p.pity[k] = v
+			end
+		end
+	end
+
+	if type(d.skinovi) == "table" then
+		if type(d.skinovi.posedovani) == "table" then
+			for id, n in d.skinovi.posedovani do
+				-- stari oblik { id = true } se prima kao 1
+				local v = if n == true then 1 else math.floor(broj(n, 0, 0, 1e6))
+				if Inventar.ispravanId(id) and v >= 1 then
+					p.skinovi.posedovani[id] = v
+				end
+			end
+		end
+		if type(d.skinovi.obuceni) == "table" then
+			for slot, id in d.skinovi.obuceni do
+				if K.JE_SKIN_SLOT[slot] and type(id) == "string" and p.skinovi.posedovani[id] then
+					p.skinovi.obuceni[slot] = id
+				end
+			end
+		end
+	end
 end
 
 function S.migriraj(podaci: any, sada: number): Profil
@@ -158,12 +286,17 @@ function S.migriraj(podaci: any, sada: number): Profil
 	if type(d.statistika) == "table" then
 		local st = d.statistika
 		p.statistika = {
-			noci = math.floor(broj(st.noci, 0, 0)),
+			runde = math.floor(broj(st.runde, 0, 0)),
+			pobede = math.floor(broj(st.pobede, 0, 0)),
 			uhvacen = math.floor(broj(st.uhvacen, 0, 0)),
+			uhvatio = math.floor(broj(st.uhvatio, 0, 0)),
+			noci = math.floor(broj(st.noci, 0, 0)),
 			odbranjeno = math.floor(broj(st.odbranjeno, 0, 0)),
 			prodato = math.floor(broj(st.prodato, 0, 0)),
 		}
 	end
+
+	popraviSkrivalicu(p, d)
 	return p
 end
 
@@ -180,6 +313,13 @@ end
 
 function S.pregled(p: Profil): Tipovi.ProfilPregled
 	return dubokaKopija({
+		ranac = p.ranac,
+		brojMesta = p.brojMesta,
+		mesta = p.mesta,
+		powerupi = p.powerupi,
+		izabraniPowerup = p.izabraniPowerup,
+		pity = p.pity,
+		skinovi = p.skinovi,
 		pare = p.pare,
 		brojSlotova = p.brojSlotova,
 		gaj = p.gaj,

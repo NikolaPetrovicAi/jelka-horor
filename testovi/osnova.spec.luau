@@ -1,5 +1,7 @@
--- Unit testovi: KonfigJela, KonfigCiklusa, Ekonomija, ProfilSema. Pokreni: python3 testovi/pokreni.py
+-- Unit testovi: KonfigJela, KonfigCiklusa, KonfigProfila, Inventar, Ekonomija, ProfilSema. Pokreni: python3 testovi/pokreni.py
 local KonfigJela = require("./KonfigJela")
+local K = require("./KonfigProfila")
+local Inventar = require("./Inventar")
 local C = require("./KonfigCiklusa")
 local Ekonomija = require("./Ekonomija")
 local ProfilSema = require("./ProfilSema")
@@ -271,6 +273,390 @@ test("pregled za klijenta je kopija bez internih polja", function()
 	jednako(pr.verzija, nil)
 	pr.gaj["1"].vrsta = "Hak"
 	jednako(p.gaj["1"].vrsta, "Suva")
+end)
+
+------------------------------------------------------------ šema v2 (skrivalica)
+local function brojKljuceva(t: any): number
+	local n = 0
+	for _ in t do
+		n += 1
+	end
+	return n
+end
+
+-- DataStore (JSON) prima samo čiste nizove 1..n ili tabele sa string ključevima.
+local function zaDataStore(t: any, put: string)
+	if type(t) ~= "table" then
+		assert(type(t) ~= "function" and type(t) ~= "userdata", put .. ": nedozvoljen tip")
+		if type(t) == "number" then
+			assert(t == t and t ~= math.huge and t ~= -math.huge, put .. ": NaN/inf")
+		end
+		return
+	end
+	local n = #t
+	local brojevi, stringovi = 0, 0
+	for k, v in t do
+		if type(k) == "number" then
+			brojevi += 1
+			assert(k >= 1 and k <= n and k == math.floor(k), put .. ": rupa u nizu")
+		else
+			assert(type(k) == "string", put .. ": ključ nije string")
+			stringovi += 1
+		end
+		zaDataStore(v, put .. "." .. tostring(k))
+	end
+	assert(brojevi == 0 or stringovi == 0, put .. ": mešani ključevi")
+end
+
+local function jela(id: string, vrsta: string?, nivo: number?, biom: string?): any
+	return { id = id, vrsta = vrsta or "Tragac", biom = biom or "Sever", nivo = nivo or 1 }
+end
+
+-- Pravi profil v1 kakav je Till Dawn tycoon sačuvao (test profil 14.–20.12.).
+local function stariProfilV1(): any
+	return {
+		verzija = 1,
+		pare = 4321.5,
+		ukupnoZaradjeno = 9000,
+		brojSlotova = 6,
+		gaj = {
+			["1"] = { uid = "g1", vrsta = "Meseceva", bound = true, posadjena = 100 },
+			["4"] = { uid = "g4", vrsta = "Suva", bound = false, posadjena = 200 },
+		},
+		kolekcija = { Meseceva = { prvi = 100, broj = 3, bound = 1 }, Suva = { prvi = 200, broj = 1, bound = 0 } },
+		kupljeno = { Fence = true, Lamp = true },
+		oprema = { QuietBoots = true },
+		opremljeno = { Noge = "QuietBoots" },
+		dubina = { Sever = 2, Istok = 1 },
+		statistika = { noci = 7, uhvacen = 2, odbranjeno = 4, prodato = 5 },
+		poslednjiIzlazak = 1700,
+		prviUlazak = 50,
+		tutorijal = { PrvaJela = true },
+		ranac = { jela("varalica") }, -- ne sme da postoji u v1; korak migracije ga briše
+	}
+end
+
+test("v2: konfig", function()
+	jednako(K.RANAC_MAX, 30)
+	jednako(K.MESTA_POCETNO, 3)
+	jednako(K.MESTA_MAX, 10)
+	jednako(#K.VRSTE_JELA, 3)
+	jednako(#K.BIOMI, 4)
+	assert(table.isfrozen(K) and table.isfrozen(K.VRSTE_JELA) and table.isfrozen(K.JE_SKIN_SLOT), "konfig zaključan")
+end)
+
+test("v2: novi profil ima polja skrivalice", function()
+	local p = ProfilSema.novi(1)
+	jednako(ProfilSema.VERZIJA, 2)
+	jednako(#p.ranac, 0)
+	jednako(p.brojMesta, K.MESTA_POCETNO)
+	jednako(next(p.mesta), nil)
+	jednako(next(p.powerupi), nil)
+	jednako(p.izabraniPowerup, nil)
+	jednako(next(p.pity), nil)
+	jednako(next(p.skinovi.posedovani), nil)
+	jednako(next(p.skinovi.obuceni), nil)
+	jednako(p.brojacCuvar, 0)
+	jednako(p.statistika.runde, 0)
+	jednako(p.statistika.pobede, 0)
+	jednako(p.statistika.uhvatio, 0)
+	zaDataStore(p, "novi")
+end)
+
+test("v2: stari v1 profil se preseli bez gubitka", function()
+	local m = ProfilSema.migriraj(stariProfilV1(), 5000)
+	jednako(m.verzija, 2)
+	jednako(m.pare, 4321.5)
+	jednako(m.ukupnoZaradjeno, 9000)
+	jednako(m.brojSlotova, 6)
+	jednako(m.gaj["1"].uid, "g1")
+	jednako(m.gaj["1"].bound, true)
+	jednako(m.gaj["4"].vrsta, "Suva")
+	jednako(m.kolekcija.Meseceva.broj, 3)
+	jednako(m.kolekcija.Suva.prvi, 200)
+	jednako(m.kupljeno.Lamp, true)
+	jednako(m.oprema.QuietBoots, true)
+	jednako(m.opremljeno.Noge, "QuietBoots")
+	jednako(m.dubina.Istok, 1)
+	jednako(m.statistika.noci, 7)
+	jednako(m.statistika.uhvacen, 2)
+	jednako(m.statistika.odbranjeno, 4)
+	jednako(m.statistika.prodato, 5)
+	jednako(m.poslednjiIzlazak, 1700)
+	jednako(m.prviUlazak, 50)
+	jednako(m.tutorijal.PrvaJela, true)
+	-- nova polja prazna
+	jednako(#m.ranac, 0, "ranac iz v1 se ne prima")
+	jednako(m.brojMesta, K.MESTA_POCETNO)
+	jednako(m.brojacCuvar, 0)
+	jednako(m.statistika.runde, 0)
+	zaDataStore(m, "v1->v2")
+	-- druga migracija (posle čuvanja) ne menja ništa
+	local m2 = ProfilSema.migriraj(m, 9999)
+	jednako(m2.pare, m.pare)
+	jednako(m2.gaj["4"].uid, "g4")
+	jednako(m2.prviUlazak, 50)
+end)
+
+test("v2: kružni test svih novih polja", function()
+	local p = ProfilSema.novi(10)
+	p.brojMesta = 5
+	table.insert(p.ranac, jela("a", "Cuvar", 2, "Jug"))
+	table.insert(p.ranac, jela("b", "Skin", 1, "Zapad"))
+	p.mesta["2"] = { jele = { jela("c"), jela("d") }, pocetak = 100, kraj = 400 }
+	p.mesta["5"] = { jele = { jela("e", "Skin", 3), jela("f", "Skin", 3) }, pocetak = 0, kraj = 50 }
+	p.powerupi.SilentStep = { broj = 3, upotrebe = 1 }
+	p.powerupi.CrowCall = { broj = 1, upotrebe = 4 }
+	p.izabraniPowerup = "CrowCall"
+	p.pity.Powerup_Legendary = 12
+	p.skinovi.posedovani.NorthLantern = 2
+	p.skinovi.obuceni.Fenjer = "NorthLantern"
+	p.brojacCuvar = 4
+	p.statistika.runde = 9
+	p.statistika.pobede = 3
+	p.statistika.uhvatio = 6
+	zaDataStore(p, "kružni")
+	local m = ProfilSema.migriraj(p, 1000)
+	jednako(m.brojMesta, 5)
+	jednako(#m.ranac, 2)
+	jednako(m.ranac[1].vrsta, "Cuvar")
+	jednako(m.ranac[1].nivo, 2)
+	jednako(m.ranac[2].biom, "Zapad")
+	jednako(m.mesta["2"].kraj, 400)
+	jednako(m.mesta["2"].pocetak, 100)
+	jednako(m.mesta["2"].jele[2].id, "d")
+	jednako(m.mesta["5"].jele[1].nivo, 3)
+	jednako(m.powerupi.SilentStep.broj, 3)
+	jednako(m.powerupi.CrowCall.upotrebe, 4)
+	jednako(m.izabraniPowerup, "CrowCall")
+	jednako(m.pity.Powerup_Legendary, 12)
+	jednako(m.skinovi.posedovani.NorthLantern, 2)
+	jednako(m.skinovi.obuceni.Fenjer, "NorthLantern")
+	jednako(m.brojacCuvar, 4)
+	jednako(m.statistika.runde, 9)
+	jednako(m.statistika.pobede, 3)
+	jednako(m.statistika.uhvatio, 6)
+	assert(m.ranac ~= p.ranac and m.ranac[1] ~= p.ranac[1] and m.mesta["2"] ~= p.mesta["2"], "mora biti kopija")
+end)
+
+test("v2: popravka loših podataka, nijedna ispravna jela se ne gubi", function()
+	local ranac = {}
+	for i = 1, 29 do
+		table.insert(ranac, jela("r" .. i))
+	end
+	table.insert(ranac, jela("r1")) -- dupli id
+	table.insert(ranac, { id = "x", vrsta = "Zmaj", biom = "Sever", nivo = 1 }) -- nepoznata vrsta
+	table.insert(ranac, { id = "y", vrsta = "Tragac", biom = "Mesec", nivo = 1 }) -- nepoznat biom
+	table.insert(ranac, jela("z", "Tragac", 1.5)) -- nivo nije ceo broj
+	table.insert(ranac, jela("", "Tragac")) -- prazan id
+	local m = ProfilSema.migriraj({
+		verzija = 2,
+		brojMesta = 4,
+		ranac = ranac,
+		mesta = {
+			["1"] = { jele = { jela("m1a"), jela("m1b") }, pocetak = 5, kraj = 10 }, -- ispravno
+			["2"] = { jele = { jela("m2a") }, kraj = 10 }, -- samo 1 jela -> nazad u ranac
+			["9"] = { jele = { jela("m9a"), jela("m9b") }, kraj = 10 }, -- nije otključano -> u ranac
+			["3"] = { jele = { jela("m3a"), jela("m3b") }, kraj = "sutra" }, -- loš kraj -> u ranac
+			["1.5"] = "smeće",
+		},
+		powerupi = {
+			Dobar = { broj = 2, upotrebe = 3 },
+			Nula = { broj = 0, upotrebe = 1 },
+			LosaUpotreba = { broj = 1, upotrebe = -4 },
+			[7] = { broj = 1, upotrebe = 1 },
+		},
+		izabraniPowerup = "Nula",
+		pity = { A = 3, B = -2, C = 0 / 0 },
+		skinovi = {
+			posedovani = { S1 = true, S2 = 2, S3 = 0 },
+			obuceni = { Fenjer = "S1", Jakna = "S3", Kapa = "S2" },
+		},
+		brojacCuvar = -5,
+		statistika = { runde = "x", pobede = 2 },
+	}, 1)
+	jednako(m.brojMesta, 4)
+	jednako(m.mesta["1"].kraj, 10)
+	jednako(m.mesta["2"], nil)
+	jednako(m.mesta["3"], nil)
+	jednako(m.mesta["9"], nil)
+	jednako(brojKljuceva(m.mesta), 1)
+	-- 29 iz ranca + m2a + m9a, m9b + m3a, m3b = 34 (sme preko 30 samo kad se vraća sa mesta)
+	jednako(#m.ranac, 34)
+	local ids = {}
+	for _, j in m.ranac do
+		assert(not ids[j.id], "dupli id " .. j.id)
+		ids[j.id] = true
+	end
+	assert(ids.m2a and ids.m9a and ids.m9b and ids.m3a and ids.m3b, "jele sa mesta vraćene")
+	assert(not ids.x and not ids.y and not ids.z, "loše jele izbačene")
+	jednako(Inventar.imaMestaURancu(m), false)
+	jednako(m.powerupi.Dobar.broj, 2)
+	jednako(m.powerupi.Nula, nil)
+	jednako(m.powerupi.LosaUpotreba.upotrebe, 1)
+	jednako(brojKljuceva(m.powerupi), 2)
+	jednako(m.izabraniPowerup, nil)
+	jednako(m.pity.A, 3)
+	jednako(m.pity.B, nil)
+	jednako(m.pity.C, nil)
+	jednako(m.skinovi.posedovani.S1, 1)
+	jednako(m.skinovi.posedovani.S2, 2)
+	jednako(m.skinovi.posedovani.S3, nil)
+	jednako(m.skinovi.obuceni.Fenjer, "S1")
+	jednako(m.skinovi.obuceni.Jakna, nil)
+	jednako(m.skinovi.obuceni.Kapa, nil)
+	jednako(m.brojacCuvar, 0)
+	jednako(m.statistika.runde, 0)
+	jednako(m.statistika.pobede, 2)
+	jednako(ProfilSema.migriraj({ verzija = 2, brojMesta = 99 }, 1).brojMesta, K.MESTA_MAX)
+	jednako(ProfilSema.migriraj({ verzija = 2, brojMesta = 0 }, 1).brojMesta, K.MESTA_POCETNO)
+	zaDataStore(m, "popravka")
+end)
+
+test("v2: ranac", function()
+	local p = ProfilSema.novi(1)
+	jednako(Inventar.novaJela("a", "Zmaj", "Sever", 1), nil)
+	jednako(Inventar.novaJela("a", "Tragac", "Sever", 0), nil)
+	jednako(Inventar.novaJela("a", "Tragac", "Sever", K.NIVO_MAX + 1), nil)
+	jednako(Inventar.novaJela(string.rep("a", K.ID_MAX_DUZINA + 1), "Tragac", "Sever", 1), nil)
+	local ok, razlog = Inventar.dodajJelu(p, jela("los", "Zmaj"))
+	jednako(ok, false)
+	jednako(razlog, "LosaJela")
+	for i = 1, K.RANAC_MAX do
+		jednako(Inventar.dodajJelu(p, Inventar.novaJela("j" .. i, "Cuvar", "Istok", 1) :: any), true)
+	end
+	jednako(Inventar.slobodnoURancu(p), 0)
+	ok, razlog = Inventar.dodajJelu(p, jela("visak"))
+	jednako(ok, false)
+	jednako(razlog, "RanacPun")
+	local j = Inventar.ukloniJelu(p, "j5")
+	jednako((j :: any).id, "j5")
+	jednako(Inventar.ukloniJelu(p, "j5"), nil)
+	jednako(#p.ranac, K.RANAC_MAX - 1)
+	ok, razlog = Inventar.dodajJelu(p, jela("j6"))
+	jednako(razlog, "DupliId")
+	jednako(Inventar.dodajJelu(p, jela("j5")), true)
+	local nadjena, i = Inventar.nadjiJelu(p, "j5")
+	jednako((nadjena :: any).id, "j5")
+	jednako(i, K.RANAC_MAX)
+	-- dodata jela je kopija (spoljna tabela ne menja ranac)
+	local spolja = jela("kopija")
+	Inventar.ukloniJelu(p, "j1")
+	Inventar.dodajJelu(p, spolja)
+	spolja.nivo = 99
+	jednako((Inventar.nadjiJelu(p, "kopija") :: any).nivo, 1)
+end)
+
+test("v2: mesta za spajanje (offline gotovo)", function()
+	local p = ProfilSema.novi(1)
+	Inventar.dodajJelu(p, jela("a", "Tragac", 2))
+	Inventar.dodajJelu(p, jela("b", "Tragac", 2))
+	Inventar.dodajJelu(p, jela("c", "Tragac", 1))
+	Inventar.dodajJelu(p, jela("d", "Cuvar", 2))
+	jednako(Inventar.slobodnoMesto(p), 1)
+	jednako(Inventar.mestoSlobodno(p, 4), false, "mesto 4 nije otključano")
+	jednako(Inventar.mestoSlobodno(p, 0), false)
+	local ok, razlog = Inventar.mozeNaMesto(p, "a", "c")
+	jednako(razlog, "RazniNivoi")
+	ok, razlog = Inventar.mozeNaMesto(p, "a", "d")
+	jednako(razlog, "RazneVrste")
+	ok, razlog = Inventar.mozeNaMesto(p, "a", "a")
+	jednako(razlog, "IstaJela")
+	ok, razlog = Inventar.mozeNaMesto(p, "a", "nema")
+	jednako(razlog, "NemaJele")
+	ok, razlog = Inventar.staviNaMesto(p, 2, "a", "b", 1000, 600)
+	jednako(ok, true)
+	jednako(#p.ranac, 2)
+	jednako(Inventar.nadjiJelu(p, "a"), nil)
+	jednako(Inventar.mestoSlobodno(p, 2), false)
+	jednako(Inventar.slobodnoMesto(p), 1)
+	ok, razlog = Inventar.staviNaMesto(p, 2, "c", "d", 1000, 1)
+	jednako(razlog, "MestoZauzeto")
+	jednako(Inventar.gotovo(p, 2, 1599), false)
+	jednako(Inventar.preostalo(p, 2, 1599), 1)
+	-- igrač izašao i vratio se posle sat vremena: gotovo bez ikakvog tajmera na serveru
+	local sacuvan = ProfilSema.migriraj(p, 1700)
+	jednako(Inventar.gotovo(sacuvan, 2, 1000 + 3600), true)
+	jednako(Inventar.preostalo(sacuvan, 2, 5000), 0)
+	jednako(Inventar.gotovo(sacuvan, 1, 99999), false, "prazno mesto nije gotovo")
+	local skinute = Inventar.isprazniMesto(sacuvan, 2) :: any
+	jednako(#skinute, 2)
+	jednako(skinute[1].id, "a")
+	jednako(Inventar.isprazniMesto(sacuvan, 2), nil)
+	jednako(Inventar.mestoSlobodno(sacuvan, 2), true)
+	-- nadogradnja 3 -> 10
+	for _ = K.MESTA_POCETNO + 1, K.MESTA_MAX do
+		jednako(Inventar.otkljucajMesto(p), true)
+	end
+	jednako(p.brojMesta, K.MESTA_MAX)
+	jednako(Inventar.otkljucajMesto(p), false)
+	jednako(Inventar.mestoSlobodno(p, 10), true)
+	ok, razlog = Inventar.staviNaMesto(p, 3, "c", "c", 0, 0 / 0)
+	jednako(razlog, "LoseTrajanje")
+end)
+
+test("v2: powerupi (stak, upotrebe, izbor za rundu)", function()
+	local p = ProfilSema.novi(1)
+	jednako(Inventar.dodajPowerup(p, "Pet", 3, 2), true) -- 2 komada po 3 upotrebe
+	jednako(Inventar.dodajPowerup(p, "Pet", 3), true)
+	jednako(Inventar.brojPowerupa(p, "Pet"), 3)
+	jednako(Inventar.dodajPowerup(p, "Los", 0), false)
+	jednako(Inventar.dodajPowerup(p, "Los", 1, 0), false)
+	jednako(Inventar.dodajPowerup(p, "", 1), false)
+	jednako(Inventar.dodajPowerup(p, "Pet", 3, K.POWERUP_MAX_STAK), false, "preko max staka")
+	jednako(Inventar.izaberiPowerup(p, "Nema"), false)
+	jednako(Inventar.izaberiPowerup(p, "Pet"), true)
+	jednako(p.izabraniPowerup, "Pet")
+	-- 3 pritiska troše 1 komad
+	Inventar.upotrebiPowerup(p, "Pet", 3)
+	Inventar.upotrebiPowerup(p, "Pet", 3)
+	jednako(Inventar.brojPowerupa(p, "Pet"), 3)
+	jednako(p.powerupi.Pet.upotrebe, 1)
+	Inventar.upotrebiPowerup(p, "Pet", 3)
+	jednako(Inventar.brojPowerupa(p, "Pet"), 2)
+	jednako(p.powerupi.Pet.upotrebe, 3)
+	-- pasivni: ceo komad na kraju runde
+	jednako(Inventar.potrosiKomad(p, "Pet", 3), true)
+	jednako(Inventar.brojPowerupa(p, "Pet"), 1)
+	jednako(Inventar.potrosiKomad(p, "Pet", 3), true)
+	jednako(Inventar.brojPowerupa(p, "Pet"), 0)
+	jednako(p.powerupi.Pet, nil)
+	jednako(p.izabraniPowerup, nil, "izbor se skida kad nestane")
+	jednako(Inventar.upotrebiPowerup(p, "Pet", 3), false)
+	jednako(Inventar.izaberiPowerup(p, nil), true)
+end)
+
+test("v2: pity i skinovi", function()
+	local p = ProfilSema.novi(1)
+	jednako(Inventar.pity(p, "Skin_Mythic"), 0)
+	jednako(Inventar.povecajPity(p, "Skin_Mythic"), 1)
+	jednako(Inventar.povecajPity(p, "Skin_Mythic", 2), 3, "duplikat puni duplo")
+	Inventar.resetujPity(p, "Skin_Mythic")
+	jednako(Inventar.pity(p, "Skin_Mythic"), 0)
+	jednako(Inventar.obuci(p, "Fenjer", "NorthLantern"), false, "ne poseduje")
+	jednako(Inventar.dodajSkin(p, "NorthLantern"), true)
+	jednako(Inventar.dodajSkin(p, "NorthLantern"), false, "duplikat")
+	jednako(p.skinovi.posedovani.NorthLantern, 2)
+	jednako(Inventar.imaSkin(p, "NorthLantern"), true)
+	jednako(Inventar.obuci(p, "Kapa", "NorthLantern"), false, "nema slota Kapa (izbačen 21.12.)")
+	jednako(Inventar.obuci(p, "Fenjer", "NorthLantern"), true)
+	jednako(p.skinovi.obuceni.Fenjer, "NorthLantern")
+	jednako(Inventar.obuci(p, "Fenjer", nil), true)
+	jednako(p.skinovi.obuceni.Fenjer, nil)
+end)
+
+test("v2: pregled za klijenta ima nova polja, bez brojacCuvar, kopija", function()
+	local p = ProfilSema.novi(1)
+	Inventar.dodajJelu(p, jela("a"))
+	p.brojacCuvar = 3
+	Inventar.dodajPowerup(p, "Pet", 1)
+	local pr = ProfilSema.pregled(p) :: any
+	jednako(pr.ranac[1].id, "a")
+	jednako(pr.brojMesta, K.MESTA_POCETNO)
+	jednako(pr.powerupi.Pet.broj, 1)
+	jednako(pr.brojacCuvar, nil)
+	pr.ranac[1].nivo = 9
+	jednako(p.ranac[1].nivo, 1)
 end)
 
 print(("Testovi: %d prošlo, %d palo"):format(prosli, pali))
