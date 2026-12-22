@@ -255,6 +255,19 @@ local function slobodnoTlo(x: number, z: number, tlo: RaycastParams, prepreke: R
 	if gore and gore.Position.Y > y + 2 then
 		return nil
 	end
+	-- ništa čvrsto u kutiji oko igrača (zid kapele, ograda, stena pored tačke)
+	local preklop = OverlapParams.new()
+	preklop.FilterType = Enum.RaycastFilterType.Exclude
+	preklop.FilterDescendantsInstances = prepreke.FilterDescendantsInstances
+	preklop.RespectCanCollide = true
+	local mapa = workspace:FindFirstChild("Mapa")
+	local teren = mapa and mapa:FindFirstChild("Teren")
+	for _, deo in workspace:GetPartBoundsInBox(CFrame.new(x, y + 4.5, z), Vector3.new(14, 7, 14), preklop) do
+		if deo:IsA("Terrain") or (teren and deo:IsDescendantOf(teren)) then
+			continue
+		end
+		return nil
+	end
 	return y
 end
 
