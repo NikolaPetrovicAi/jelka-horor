@@ -392,7 +392,10 @@ local function osveziMesto(s: Stanje, profil: Tipovi.Profil, n: number, stepen: 
 		local ima, treba = L.napredak(profil.statistika, n)
 		mm:SetAttribute("TD_Stanje", "Zakljucano")
 		-- ciljevi se otvaraju redom: ispunjen cilj čeka prethodno mesto
-		pisi(mm, "Tabla_Cilj", ("LOCKED\n%s\n%s"):format(KS.CILJEVI[n].tekst, if ima >= treba then `Done! Unlock spot {n - 1} first` else `{ima} / {treba}`))
+		-- pravi model već ima natpis LOCKED na svojoj tablici
+		local model = mm:FindFirstChild("Plac_Zakljucano")
+		local zaglavlje = if model and model:GetAttribute("TD_Privremeno") then "LOCKED\n" else ""
+		pisi(mm, "Tabla_Cilj", zaglavlje .. ("%s\n%s"):format(KS.CILJEVI[n].tekst, if ima >= treba then `Done! Unlock spot {n - 1} first` else `{ima} / {treba}`))
 		return
 	end
 	local mesto = profil.mesta[tostring(n)]
