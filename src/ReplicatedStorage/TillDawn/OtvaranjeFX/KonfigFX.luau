@@ -74,9 +74,14 @@ K.NAJKRACI_KORAK = 1 / 3
 K.TALAS_LAMPICA = 0.28 -- s da nova boja pređe od dna do vrha
 -- tresenje jele (stepeni) i kamere (studovi) po boji na kojoj je lestvica, ne po ishodu
 K.TRES_JELE = { 1.2, 1.9, 2.8, 3.8, 5.0, 6.4, 8.0 }
-K.TRES_KAMERE = { 0.006, 0.012, 0.02, 0.032, 0.048, 0.066, 0.085 }
+K.TRES_KAMERE = { 0.02, 0.04, 0.065, 0.1, 0.145, 0.195, 0.25 }
+K.TRES_SKOK = 1.4 -- koliko se tresenje pojača kad se upali nova boja (pa se smiri)
+K.TRES_TAP = { 0.16, 0.27, 0.4 } -- udar kamere na 1., 2. i 3. tap (studovi)
+K.TRES_TAP_GASI = 6.5 -- veće = kraće
+K.TRES_PUCANJE = 0.85 -- studovi × udar retkosti
+K.TRES_PUCANJE_GASI = 2.6
 K.TRES_PO_NIVOU_JELE = 0.12 -- spojena jela se trese jače od početka
-K.MANJE_TRESENJA = 0.12 -- množilac kad je TD_ManjeTresenja
+K.MANJE_TRESENJA = 0.04 -- množilac kad je TD_ManjeTresenja
 
 ------------------------------------------------------------------ lampice
 K.LAMPICA_OSNOVNO = 16

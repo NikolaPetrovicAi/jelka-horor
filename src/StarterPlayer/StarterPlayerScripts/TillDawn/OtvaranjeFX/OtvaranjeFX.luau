@@ -247,7 +247,7 @@ local function korakLestvice(p: Predstava, s: Scena.Scena)
 	local puls = 1 + 0.9 * math.exp(-(t - od) * 5)
 	s:svetlo(boja, (1.3 + 0.35 * n) * puls * (if tisina then 0.55 else 1), 0, if n == 6 then 0.35 else 0, if n == 7 then 1 else 0)
 	crtajJelu(p, s, 0, if tisina then 0.3 else K.TRES_JELE[n] * jac)
-	s:kadar(t / tok.pukne, if tisina then 0 else K.TRES_KAMERE[n] * jac * tresenje(), p.ukupno)
+	s:kadar(t / tok.pukne, if tisina then 0 else K.TRES_KAMERE[n] * jac * (1 + K.TRES_SKOK * math.exp(-(t - od) * 6)) * tresenje(), p.ukupno)
 	p.kutija:korak(p.ukupno, K.DOBA_LESTVICA[n], n - 1, if tisina then 0 else 0.55 + 0.06 * n)
 	if tisina then
 		p.kutija:stani()
@@ -271,7 +271,7 @@ local function korakKarte(p: Predstava, s: Scena.Scena, e: Karta.Karta, t: numbe
 	end
 	local crveno = if n.retkost == "Mythic" then 0.35 + 0.65 * T.glatko(t / 0.5) * T.glatko((7 - t) / 2) else 0
 	s:svetlo(boja, 1.4 + 3 * r.udar * math.exp(-t * 1.6) + 0.25 * r.nivo, 0, crveno, if crna then T.glatko((3.2 - t) / 1.6) else 0)
-	s:kadar(1 - 0.5 * T.glatko(t / 1.2), r.udar * 0.32 * math.exp(-t * 3.6) * tresenje(), p.ukupno)
+	s:kadar(1 - 0.5 * T.glatko(t / 1.2), r.udar * K.TRES_PUCANJE * math.exp(-t * K.TRES_PUCANJE_GASI) * tresenje(), p.ukupno)
 	-- jedan blesak koji samo opada, bez treperenja
 	e:blesak(if crna then Scena.SJAJ else boja:Lerp(Color3.new(1, 1, 1), 0.35), r.blesak * math.exp(-t * 4.2) * (if t < 1.5 then 1 else 0))
 	e:nacrtaj(t, tok.karta - tok.pukne, r.spinova, r.zraci, p.pocetak)
@@ -326,7 +326,7 @@ local function korak(dt: number)
 		end
 		s:svetlo(ukusBoja, 0.5 + 0.5 * p.tapova + 1.2 * math.exp(-p.odTapa * 5) * math.min(1, p.tapova), 0, 0, 0)
 		crtajJelu(p, s, pad, 0.4 + 0.35 * p.tapova)
-		s:kadar(0, 0.07 * p.tapova * math.exp(-p.odTapa * 9) * tresenje(), p.ukupno)
+		s:kadar(0, (K.TRES_TAP[p.tapova] or 0) * math.exp(-p.odTapa * K.TRES_TAP_GASI) * tresenje(), p.ukupno)
 		e:tapovi(p.tapova, if z.brzo or p.tapova >= K.TAPOVA then 0 else T.glatko((p.ukupno - 0.5) / 0.3), p.ukupno)
 		p.kutija:korak(p.ukupno, K.DOBA_TAPOVI, p.tapova, 0.45)
 	elseif p.faza == "Lestvica" then
