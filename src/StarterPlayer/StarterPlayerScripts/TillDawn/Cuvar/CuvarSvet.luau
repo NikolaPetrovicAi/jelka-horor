@@ -4,7 +4,7 @@
 
 	Kako čuvar vidi šumu: pravi 3D svet, ali crn (crna magla i nebo, bez boja, slabo bočno svetlo da se
 	vidi reljef tla) + bledi obrisi po PRAVOM obliku modela (Highlight) na najbližem drveću, kamenju i zgradama.
-	Daljina vida = ista gustina magle kao noću kod tragača (SvetloFaze.PRESETI.Noc).
+	Magla je crna (KonfigCuvara.POGLED.MAGLA_GUSTINA). Podlogu dodatno crta CuvarTlo.
 
 	Svet.ukljuci() / Svet.iskljuci() / Svet.osvezi(centar)  (osvezi zovi ~4 puta u sekundi)
 	Dok je uključen, Svetlo.client.luau miruje preko Lighting atributa Ciklus_Pauza.
@@ -59,7 +59,7 @@ local function upaliSvetlo()
 	local noc = SF.PRESETI.Noc
 	local atm = Lighting:FindFirstChildOfClass("Atmosphere")
 	if atm then
-		postavi(atm, "Density", noc.MaglaGustina)
+		postavi(atm, "Density", V.MAGLA_GUSTINA)
 		postavi(atm, "Offset", noc.MaglaOffset)
 		postavi(atm, "Haze", noc.MaglaHaze)
 		postavi(atm, "Glare", 0)
@@ -154,12 +154,22 @@ local function osveziObrise(centar: Vector3)
 	local oko, pogled = kam.CFrame.Position, kam.CFrame.LookVector
 	table.clear(kandidati)
 	table.clear(vidjeni)
+	local vp = kam.ViewportSize
+	local polaUgla = math.atan(math.tan(math.rad(kam.FieldOfView) / 2) * vp.X / math.max(vp.Y, 1))
+		+ math.rad(K.OBRIS_VIDNO_VISAK)
 
 	for _, o in Indeks.uKrugu(centar.X, centar.Z, RADIJUS) do
 		local m = o.model
 		if m and m.Parent then
 			local d = math.sqrt((o.x - centar.X) ^ 2 + (o.z - centar.Z) ^ 2)
-			if L.ispredKamere(o.x - oko.X, o.z - oko.Z, pogled.X, pogled.Z, o.R + K.OBRIS_IZA) then
+			local drvo = o.opis.jela or o.opis.breza
+			if
+				(drvo or o.R >= 3 or d <= K.OBRIS_SITNO)
+				and (
+					d <= K.OBRIS_BLIZU_UVEK
+					or L.uVidnomPolju(o.x - oko.X, o.z - oko.Z, pogled.X, pogled.Z, polaUgla, o.R)
+				)
+			then
 				dodaj(m, math.max(0, d - o.R))
 			end
 		end

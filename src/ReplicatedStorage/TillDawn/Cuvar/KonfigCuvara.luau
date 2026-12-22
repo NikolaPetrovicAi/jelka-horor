@@ -31,26 +31,39 @@ K.ZGRABI_PAUZA = 0.4 -- s, najmanji razmak između dva zahteva (posle stajanja)
 
 ------------------------------------------------------------------ pogled čuvara (klijent)
 -- Čuvar vidi pravi 3D svet, ali crn; ljude, fenjere, otiske i jele ne vidi (CuvarSkriva).
--- Daljina vida je ista kao kod tragača noću (magla iz SvetloFaze.PRESETI.Noc, samo crna).
 K.POGLED = {
 	SAT = 20.5, -- mesec nisko, bočno svetlo: vide se brda i udubljenja
 	SVETLO = 3, -- Lighting.Brightness
 	SVETLO_BOJA = { 120, 130, 150 },
-	AMBIJENT = { 34, 38, 46 },
+	AMBIJENT = { 84, 92, 108 }, -- tlo se vidi i gde nema direktnog svetla
 	EKSPOZICIJA = 0,
-	KONTRAST = 0.2,
-	OSVETLJENOST = -0.06,
+	KONTRAST = 0.05, -- veće od ovoga pretvara tamno tlo u čisto crno
+	OSVETLJENOST = 0,
+	MAGLA_GUSTINA = 0.45, -- crna magla guta tlo brže nego noćna siva, pa je ređa od noćne (0.7)
 	NIJANSA = { 200, 214, 235 }, -- hladna siva preko crno-bele slike
 }
 -- Obrisi po pravom obliku modela (Highlight; Roblox crta najviše 255 odjednom).
-K.OBRIS_NAJVISE = 90 -- računar
-K.OBRIS_NAJVISE_TELEFON = 28
-K.OBRIS_RADIJUS = 170 -- studova
-K.OBRIS_RADIJUS_TELEFON = 90
-K.OBRIS_IZA = 12 -- studova iza kamere i dalje ima obris (da ne iskače pri okretu)
+-- Troše se samo na ono što je u vidnom polju; mesta ostaju i za ugašene obrise jela (JeleSuma).
+K.OBRIS_NAJVISE = 215 -- računar
+K.OBRIS_NAJVISE_TELEFON = 70
+K.OBRIS_RADIJUS = 300 -- studova
+K.OBRIS_RADIJUS_TELEFON = 130
+K.OBRIS_SITNO = 60 -- žbunje, panjevi i sitno kamenje samo do ove daljine (mesta su za drveće)
+K.OBRIS_BLIZU_UVEK = 20 -- bliže od ovoga ima obris i van vidnog polja
+K.OBRIS_VIDNO_VISAK = 14 -- stepeni šire od ekrana (da obris ne iskače pri okretu)
+K.OBRIS_OKRET = 6 -- stepeni okreta kamere posle kojih se obrisi odmah biraju ponovo
 K.OBRIS_OSVEZI_SEKUNDI = 0.25 -- koliko često se biraju obrisi i sakrivaju novi likovi
 K.OBRIS_PROVIDNOST_BLIZU = 0.15
+K.OBRIS_PROVIDNOST_DALEKO = 0.55
 K.OBRIS_BOJA = { 170, 190, 215 } -- hladna bledoplava
+-- Tlo: tanka nepravilna mreža linija koja leži na snegu (CuvarTlo).
+K.TLO_RADIJUS = 75 -- studova
+K.TLO_RADIJUS_TELEFON = 42
+K.TLO_KORAK = 7 -- studova između linija
+K.TLO_DEBLJINA = 0.07
+K.TLO_IZNAD = 0.15 -- iznad snega
+K.TLO_PROVIDNOST = 0.6 -- tik oko čuvara; ka ivici kruga ide u 1
+K.TLO_BOJA = { 130, 150, 175 }
 
 K.TALAS_TRAJANJE = 0.9 -- s, talas brzo nestane
 K.TALAS_RAST = 0.35 -- s do punog poluprečnika

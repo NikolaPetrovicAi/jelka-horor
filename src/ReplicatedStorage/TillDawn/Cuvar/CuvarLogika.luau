@@ -9,7 +9,8 @@
 	  CuvarLogika.talasPoluprecnik(jacina, starost, k) -> poluprecnik?, providnost?   (nil = talas je gotov)
 	  CuvarLogika.izaberiObrise(kandidati, najvise, radijus) -> granica   (sortira i skrati listu)
 	  CuvarLogika.providnostObrisa(daljina, granica, k) -> number
-	  CuvarLogika.ispredKamere(dx, dz, pogledX, pogledZ, iza) -> boolean
+	  CuvarLogika.uVidnomPolju(dx, dz, pogledX, pogledZ, polaUgla, r) -> boolean
+	  CuvarLogika.cvorTla(ix, iz, korak) -> x, z;  CuvarLogika.providnostTla(daljina, radijus, k) -> number
 	  CuvarLogika.preseciKodKamere(az, bz, blizu) -> t?   za sečenje linije iza kamere
 ]]
 
@@ -103,19 +104,42 @@ function L.izaberiObrise(kandidati: { any }, najvise: number, radijus: number): 
 	return granica
 end
 
--- Obrisi: bliže = jasnije, na granici potpuno providno.
+-- Obrisi: bliže = jasnije; do 80% granice ostaju čitljivi, pa meko nestanu.
 function L.providnostObrisa(daljina: number, granica: number, k: any): number
 	local t = ogranici(daljina / math.max(granica, 1), 0, 1)
-	return k.OBRIS_PROVIDNOST_BLIZU + (1 - k.OBRIS_PROVIDNOST_BLIZU) * t * t
+	local p = k.OBRIS_PROVIDNOST_BLIZU + (k.OBRIS_PROVIDNOST_DALEKO - k.OBRIS_PROVIDNOST_BLIZU) * math.min(t / 0.8, 1)
+	if t > 0.8 then
+		p += (1 - p) * (t - 0.8) / 0.2
+	end
+	return p
 end
 
--- Da li je tačka (dx, dz od kamere) ispred kamere, ili najviše `iza` studova iza nje.
-function L.ispredKamere(dx: number, dz: number, pogledX: number, pogledZ: number, iza: number): boolean
-	local d = math.sqrt(pogledX * pogledX + pogledZ * pogledZ)
-	if d < 0.2 then
-		return true -- gleda pravo gore ili dole
+-- Da li je predmet poluprečnika r (dx, dz od kamere) u vidnom polju. polaUgla = pola širine ekrana u radijanima.
+function L.uVidnomPolju(dx: number, dz: number, pogledX: number, pogledZ: number, polaUgla: number, r: number): boolean
+	local dp = math.sqrt(pogledX * pogledX + pogledZ * pogledZ)
+	if dp < 0.5 then
+		return true -- gleda strmo gore ili dole
 	end
-	return (dx * pogledX + dz * pogledZ) / d >= -iza
+	local d = math.sqrt(dx * dx + dz * dz)
+	if d <= r then
+		return true
+	end
+	local cosU = ogranici((dx * pogledX + dz * pogledZ) / (d * dp), -1, 1)
+	return math.acos(cosU) <= polaUgla + math.asin(r / d)
+end
+
+-- Čvor mreže tla: tačka polja (ix, iz) pomerena nasumično, ali uvek isto za isto polje.
+function L.cvorTla(ix: number, iz: number, korak: number): (number, number)
+	local a = math.sin(ix * 127.1 + iz * 311.7) * 43758.5453
+	local b = math.sin(ix * 269.5 + iz * 183.3) * 43758.5453
+	a -= math.floor(a)
+	b -= math.floor(b)
+	return (ix + 0.2 + 0.6 * a) * korak, (iz + 0.2 + 0.6 * b) * korak
+end
+
+function L.providnostTla(daljina: number, radijus: number, k: any): number
+	local t = ogranici(daljina / radijus, 0, 1)
+	return k.TLO_PROVIDNOST + (1 - k.TLO_PROVIDNOST) * t * t
 end
 
 -- Linija od A do B u prostoru kamere (kamera gleda ka -Z). Vraća:

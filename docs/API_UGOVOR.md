@@ -425,7 +425,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   (bez teme Skrivanje: samo `TD_Stanje = "Pao"`), čuvar stoji `ZGRABI_TRAJANJE`. Promašaj -> stoji `PROMASAJ_STOJI` (2 s).
   Stajanje = `HumanoidRootPart.Anchored` na serveru; Player atribut `TD_CuvarStojiDo` (GetServerTimeNow).
 - Pogled (klijent, samo dok je `TD_Listener`), od 22.12. pravi 3D svet umesto crnog ekrana:
-  `CuvarSvet` = crno-siv svet (crna magla iste gustine kao noć tragača, `KonfigCuvara.POGLED`) + Highlight obrisi po pravom
+  `CuvarSvet` = crno-siv svet (crna magla, `KonfigCuvara.POGLED`), `CuvarTlo` = mreža linija po snegu (`TLO_*`) + Highlight obrisi po pravom
   obliku najbližeg drveća, kamenja i zgrada; pauzira `Svetlo.client` preko `Ciklus_Pauza`.
   `CuvarSkriva` = lokalno sakrije sve što odaje tragače (likovi, senke, fenjeri, čestice, imena, oblačići četa, otisci) i
   `TillDawn_Jele`. **Ko doda nešto novo u svet što odaje tragače van njihovog lika, dodaje folder u `CuvarSkriva.FOLDERI`.**

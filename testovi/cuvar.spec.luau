@@ -94,11 +94,26 @@ test("obrisi: najbliži, granica je prvi izostavljeni", function()
 	jednako(L.izaberiObrise({}, 10, 100), 100)
 end)
 
-test("obrisi: iza kamere se preskaču", function()
-	assert(L.ispredKamere(0, -50, 0, -1, 10))
-	assert(not L.ispredKamere(0, 50, 0, -1, 10))
-	assert(L.ispredKamere(0, 5, 0, -1, 10), "tik iza ostaje")
-	assert(L.ispredKamere(0, 50, 0, -0.05, 10), "gleda dole")
+test("obrisi: samo u vidnom polju", function()
+	local pola = math.rad(50)
+	assert(L.uVidnomPolju(0, -50, 0, -1, pola, 3), "ispred")
+	assert(not L.uVidnomPolju(0, 50, 0, -1, pola, 3), "iza")
+	assert(not L.uVidnomPolju(50, -10, 0, -1, pola, 3), "sa strane")
+	assert(L.uVidnomPolju(50, -40, 0, -1, pola, 8), "krošnja viri u ekran")
+	assert(L.uVidnomPolju(0, 50, 0, -0.1, pola, 3), "gleda dole")
+end)
+
+test("tlo: čvor stalan, u svom polju; ivica nestaje", function()
+	for ix = -30, 30, 7 do
+		for iz = -30, 30, 5 do
+			local x, z = L.cvorTla(ix, iz, 7)
+			local x2, z2 = L.cvorTla(ix, iz, 7)
+			assert(x == x2 and z == z2)
+			assert(x >= ix * 7 and x <= (ix + 1) * 7 and z >= iz * 7 and z <= (iz + 1) * 7)
+		end
+	end
+	assert(math.abs(L.providnostTla(75, 75, K) - 1) < 1e-9)
+	jednako(L.providnostTla(0, 75, K), K.TLO_PROVIDNOST)
 end)
 
 test("sečenje kod kamere", function()

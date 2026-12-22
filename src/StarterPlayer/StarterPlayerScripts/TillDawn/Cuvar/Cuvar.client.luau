@@ -4,6 +4,7 @@
 
 	Kad je moj lik The Listener (atribut lika TD_Listener = true, postavlja server Cuvar):
 	  - CuvarSvet: pravi 3D svet, ali crn, sa bledim obrisima po pravom obliku drveća, kamenja i zgrada,
+	  - CuvarTlo: tanka mreža linija po snegu, da se podloga uvek lagano vidi,
 	  - CuvarSkriva: ljudi, fenjeri, otisci i jele se ne vide; tragač koji puzi (TD_Stanje == "Pao") se vidi stalno,
 	  - preko toga 2D linije: talasi zvuka (remote BukaTalas, šalje tema Buka) koji brzo nestanu,
 	  - dugme Grab (E, klik, R2, dugme na telefonu) -> remote Cuvar_Zgrabi. Server odlučuje o svemu.
@@ -25,6 +26,7 @@ local L = require(Deljeno:WaitForChild("CuvarLogika"))
 local Remotes = require(TD:WaitForChild("Osnova"):WaitForChild("Remotes"))
 local Svet = require(script.Parent:WaitForChild("CuvarSvet"))
 local Skriva = require(script.Parent:WaitForChild("CuvarSkriva"))
+local Tlo = require(script.Parent:WaitForChild("CuvarTlo"))
 
 local MAX_LINIJA = 320
 local BLIZU = 0.1 -- ravan blizu kamere
@@ -271,6 +273,9 @@ local AKCIJA = "TD_CuvarZgrabi"
 ------------------------------------------------------------------ uključi / isključi
 local stojiPrikazan = false
 local poslednjeOsvezenje = 0
+local poslednjiPogled = Vector3.zAxis
+local poslednjiObrisi = 0
+local OKRET_COS = math.cos(math.rad(K.OBRIS_OKRET))
 
 local function ukljuci()
 	if aktivan then
@@ -297,6 +302,7 @@ local function iskljuci()
 	CAS:UnbindAction(AKCIJA)
 	Svet.iskljuci()
 	Skriva.iskljuci()
+	Tlo.iskljuci()
 	mojModel = nil
 	table.clear(mojiDelovi)
 	modelSakriven = false
@@ -319,10 +325,18 @@ local function kadar()
 	pocniKadar()
 
 	local kp = kor.Position
-	if sada - poslednjeOsvezenje >= K.OBRIS_OSVEZI_SEKUNDI then
-		poslednjeOsvezenje = sada
+	local pogled = kamCF.LookVector
+	local okrenuo = pogled:Dot(poslednjiPogled) < OKRET_COS and sada - poslednjiObrisi > 0.05
+	local vreme = sada - poslednjeOsvezenje >= K.OBRIS_OSVEZI_SEKUNDI
+	if vreme or okrenuo then
 		debug.profilebegin("CuvarPogled")
-		Skriva.osvezi()
+		if vreme then
+			poslednjeOsvezenje = sada
+			Skriva.osvezi()
+			Tlo.osvezi(kp)
+		end
+		poslednjiPogled = pogled
+		poslednjiObrisi = sada
 		Svet.osvezi(kp)
 		debug.profileend()
 	end
