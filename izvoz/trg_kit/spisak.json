@@ -1,0 +1,977 @@
+{
+ "modeli": [
+  {
+   "model": "Trg_Zvonik_Zora_01",
+   "fbx": "Trg_Zvonik_Zora_01.fbx",
+   "trouglova": 23603,
+   "delovi": [
+    {
+     "deo": "Trg_Zvonik_Zora_01__Sneg",
+     "trouglova": 4091,
+     "poz": [
+      0.0955,
+      9.5733,
+      -0.3846
+     ],
+     "vel": [
+      14.466,
+      19.267,
+      13.388
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Zvonik_Zora_01__Sneg_Tanak",
+     "trouglova": 1296,
+     "poz": [
+      -0.0006,
+      9.775,
+      0.475
+     ],
+     "vel": [
+      10.101,
+      18.449,
+      11.05
+     ],
+     "tekstura": "Sneg_Tanak",
+     "Metalness": false,
+     "AlphaMode": "Transparency",
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Zvonik_Zora_01__Led",
+     "trouglova": 4004,
+     "poz": [
+      0.0082,
+      13.9174,
+      0.0513
+     ],
+     "vel": [
+      10.223,
+      2.688,
+      9.061
+     ],
+     "tekstura": "Led",
+     "Metalness": false,
+     "AlphaMode": "Transparency",
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Zvonik_Zora_01__Kamen_Zid",
+     "trouglova": 308,
+     "poz": [
+      0.0,
+      0.615,
+      0.875
+     ],
+     "vel": [
+      10.0,
+      1.23,
+      11.75
+     ],
+     "tekstura": "Kamen_Zid",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Zvonik_Zora_01__Kamen",
+     "trouglova": 694,
+     "poz": [
+      0.009,
+      0.172,
+      -0.0596
+     ],
+     "vel": [
+      11.936,
+      1.048,
+      11.619
+     ],
+     "tekstura": "Kamen",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Zvonik_Zora_01__Daska",
+     "trouglova": 5328,
+     "poz": [
+      0.0053,
+      10.0303,
+      -0.0
+     ],
+     "vel": [
+      10.09,
+      18.401,
+      9.6
+     ],
+     "tekstura": "Daska",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Zvonik_Zora_01__Metal",
+     "trouglova": 664,
+     "poz": [
+      0.0,
+      12.6538,
+      2.215
+     ],
+     "vel": [
+      5.5,
+      15.708,
+      5.25
+     ],
+     "tekstura": "Metal",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Zvonik_Zora_01__Farba_Bela",
+     "trouglova": 376,
+     "poz": [
+      0.0172,
+      4.3008,
+      3.6665
+     ],
+     "vel": [
+      2.847,
+      0.36,
+      0.06
+     ],
+     "tekstura": "Farba_Bela",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Zvonik_Zora_01__Tkanina",
+     "trouglova": 232,
+     "poz": [
+      1.5473,
+      8.2542,
+      0.12
+     ],
+     "vel": [
+      0.222,
+      13.021,
+      1.663
+     ],
+     "tekstura": "Tkanina",
+     "Metalness": false,
+     "Color_lin": [
+      0.353,
+      0.314,
+      0.196
+     ],
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Zvonik_Zora_01_Ukrasi",
+     "trouglova": 2044,
+     "poz": [
+      -0.0661,
+      8.2606,
+      3.6045
+     ],
+     "vel": [
+      7.138,
+      7.674,
+      0.944
+     ],
+     "tekstura": "Trg_Zvonik_Zora_01_Ukrasi",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Zvonik_Zora_01_Zvono",
+     "trouglova": 3492,
+     "poz": [
+      0.0,
+      12.461,
+      -0.0
+     ],
+     "vel": [
+      2.92,
+      3.222,
+      2.92
+     ],
+     "tekstura": "Trg_Zvonik_Zora_01_Zvono",
+     "Metalness": true,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Zvonik_Zora_01_Fenjer__Sneg",
+     "trouglova": 20,
+     "poz": [
+      3.3058,
+      6.6455,
+      4.9241
+     ],
+     "vel": [
+      0.419,
+      0.137,
+      0.289
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Zvonik_Zora_01_Fenjer",
+     "trouglova": 778,
+     "poz": [
+      3.1796,
+      6.17,
+      4.3796
+     ],
+     "vel": [
+      0.64,
+      1.58,
+      1.6
+     ],
+     "tekstura": "Trg_Zvonik_Zora_01_Fenjer",
+     "Metalness": true,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Zvonik_Zora_01_Fenjer_Sjaj",
+     "trouglova": 48,
+     "poz": [
+      3.1796,
+      6.075,
+      4.8596
+     ],
+     "vel": [
+      0.544,
+      0.71,
+      0.544
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      190,
+      110
+     ],
+     "Transparency": 0.5,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Zvonik_Zora_01_Fenjer_Plamen",
+     "trouglova": 112,
+     "poz": [
+      3.1801,
+      6.2262,
+      4.857
+     ],
+     "vel": [
+      0.124,
+      0.345,
+      0.113
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      140,
+      40
+     ],
+     "Transparency": 0.35,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Zvonik_Zora_01_Fenjer_Plamen_Jezgro",
+     "trouglova": 48,
+     "poz": [
+      3.1794,
+      6.1669,
+      4.8591
+     ],
+     "vel": [
+      0.079,
+      0.19,
+      0.064
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      236,
+      170
+     ],
+     "Transparency": 0.05,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Zvonik_Zora_01_Fenjer_Plamen_Plavo",
+     "trouglova": 36,
+     "poz": [
+      3.1789,
+      6.1079,
+      4.8602
+     ],
+     "vel": [
+      0.063,
+      0.104,
+      0.052
+     ],
+     "Material": "Neon",
+     "Color": [
+      70,
+      110,
+      255
+     ],
+     "Transparency": 0.55,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Zvonik_Zora_01_Fenjer_Plamen_Zar",
+     "trouglova": 16,
+     "poz": [
+      3.154,
+      6.1082,
+      4.8591
+     ],
+     "vel": [
+      0.02,
+      0.03,
+      0.02
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      70,
+      20
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Zvonik_Zora_01_Fenjer_Fitilj",
+     "trouglova": 16,
+     "poz": [
+      3.1698,
+      6.0525,
+      4.8596
+     ],
+     "vel": [
+      0.042,
+      0.105,
+      0.022
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      20,
+      16,
+      12
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    }
+   ]
+  },
+  {
+   "model": "Trg_Lampion_LastLight_01",
+   "fbx": "Trg_Lampion_LastLight_01.fbx",
+   "trouglova": 7325,
+   "delovi": [
+    {
+     "deo": "Trg_Lampion_LastLight_01__Sneg",
+     "trouglova": 908,
+     "poz": [
+      0.2776,
+      0.478,
+      -0.2714
+     ],
+     "vel": [
+      4.198,
+      1.076,
+      3.947
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_01__Sneg_Tanak",
+     "trouglova": 108,
+     "poz": [
+      0.0,
+      0.61,
+      -0.0
+     ],
+     "vel": [
+      1.6,
+      0.116,
+      1.6
+     ],
+     "tekstura": "Sneg_Tanak",
+     "Metalness": false,
+     "AlphaMode": "Transparency",
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_01__Led",
+     "trouglova": 134,
+     "poz": [
+      0.1354,
+      6.4225,
+      0.6736
+     ],
+     "vel": [
+      0.316,
+      0.685,
+      0.77
+     ],
+     "tekstura": "Led",
+     "Metalness": false,
+     "AlphaMode": "Transparency",
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_01",
+     "trouglova": 4143,
+     "poz": [
+      0.1806,
+      3.9832,
+      0.675
+     ],
+     "vel": [
+      1.966,
+      8.128,
+      2.85
+     ],
+     "tekstura": "Trg_Lampion_LastLight_01",
+     "Metalness": true,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_01_Fenjer__Sneg",
+     "trouglova": 20,
+     "poz": [
+      -0.1024,
+      6.3282,
+      1.8107
+     ],
+     "vel": [
+      0.548,
+      0.171,
+      0.394
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_01_Fenjer",
+     "trouglova": 1736,
+     "poz": [
+      0.02,
+      5.6221,
+      1.85
+     ],
+     "vel": [
+      0.98,
+      1.956,
+      0.98
+     ],
+     "tekstura": "Trg_Lampion_LastLight_01_Fenjer",
+     "Metalness": true,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_01_Fenjer_Sjaj",
+     "trouglova": 48,
+     "poz": [
+      0.02,
+      5.545,
+      1.85
+     ],
+     "vel": [
+      0.84,
+      0.95,
+      0.84
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      190,
+      110
+     ],
+     "Transparency": 0.5,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_01_Fenjer_Plamen",
+     "trouglova": 112,
+     "poz": [
+      0.0207,
+      5.7891,
+      1.8462
+     ],
+     "vel": [
+      0.182,
+      0.508,
+      0.167
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      140,
+      40
+     ],
+     "Transparency": 0.35,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_01_Fenjer_Plamen_Jezgro",
+     "trouglova": 48,
+     "poz": [
+      0.0198,
+      5.6925,
+      1.8493
+     ],
+     "vel": [
+      0.116,
+      0.279,
+      0.093
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      236,
+      170
+     ],
+     "Transparency": 0.05,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_01_Fenjer_Plamen_Plavo",
+     "trouglova": 36,
+     "poz": [
+      0.019,
+      5.6127,
+      1.851
+     ],
+     "vel": [
+      0.093,
+      0.152,
+      0.077
+     ],
+     "Material": "Neon",
+     "Color": [
+      70,
+      110,
+      255
+     ],
+     "Transparency": 0.55,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_01_Fenjer_Plamen_Zar",
+     "trouglova": 16,
+     "poz": [
+      -0.0055,
+      5.5881,
+      1.8495
+     ],
+     "vel": [
+      0.02,
+      0.03,
+      0.02
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      70,
+      20
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_01_Fenjer_Fitilj",
+     "trouglova": 16,
+     "poz": [
+      0.0103,
+      5.5325,
+      1.85
+     ],
+     "vel": [
+      0.042,
+      0.105,
+      0.022
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      20,
+      16,
+      12
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    }
+   ]
+  },
+  {
+   "model": "Trg_Klupa_01",
+   "fbx": "Trg_Klupa_01.fbx",
+   "trouglova": 2032,
+   "delovi": [
+    {
+     "deo": "Trg_Klupa_01__Sneg",
+     "trouglova": 396,
+     "poz": [
+      1.7755,
+      0.2083,
+      -0.9111
+     ],
+     "vel": [
+      2.593,
+      0.537,
+      1.82
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Klupa_01__Sneg_Tanak",
+     "trouglova": 16,
+     "poz": [
+      0.5421,
+      1.602,
+      -0.3957
+     ],
+     "vel": [
+      0.621,
+      0.08,
+      0.215
+     ],
+     "tekstura": "Sneg_Tanak",
+     "Metalness": false,
+     "AlphaMode": "Transparency",
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Klupa_01",
+     "trouglova": 1620,
+     "poz": [
+      0.0,
+      0.8789,
+      0.0338
+     ],
+     "vel": [
+      4.294,
+      1.762,
+      1.46
+     ],
+     "tekstura": "Trg_Klupa_01",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ]
+  },
+  {
+   "model": "Trg_Snesko_01",
+   "fbx": "Trg_Snesko_01.fbx",
+   "trouglova": 5316,
+   "delovi": [
+    {
+     "deo": "Trg_Snesko_01__Sneg",
+     "trouglova": 1500,
+     "poz": [
+      0.3841,
+      2.1443,
+      -0.4193
+     ],
+     "vel": [
+      3.884,
+      4.409,
+      3.33
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Snesko_01",
+     "trouglova": 3816,
+     "poz": [
+      0.0035,
+      3.4625,
+      0.1837
+     ],
+     "vel": [
+      4.017,
+      2.475,
+      1.685
+     ],
+     "tekstura": "Trg_Snesko_01",
+     "Metalness": true,
+     "CastShadow": true
+    }
+   ]
+  },
+  {
+   "model": "Trg_Snesko_02_Nakrivljen",
+   "fbx": "Trg_Snesko_02_Nakrivljen.fbx",
+   "trouglova": 4479,
+   "delovi": [
+    {
+     "deo": "Trg_Snesko_02_Nakrivljen__Sneg",
+     "trouglova": 1499,
+     "poz": [
+      0.1577,
+      2.1018,
+      -0.3094
+     ],
+     "vel": [
+      4.068,
+      4.324,
+      3.441
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Snesko_02_Nakrivljen",
+     "trouglova": 2980,
+     "poz": [
+      -0.0087,
+      1.9604,
+      -0.0306
+     ],
+     "vel": [
+      4.801,
+      3.898,
+      1.588
+     ],
+     "tekstura": "Trg_Snesko_02_Nakrivljen",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ]
+  },
+  {
+   "model": "Trg_Lopate_Gomila_01",
+   "fbx": "Trg_Lopate_Gomila_01.fbx",
+   "trouglova": 3244,
+   "delovi": [
+    {
+     "deo": "Trg_Lopate_Gomila_01__Sneg",
+     "trouglova": 1500,
+     "poz": [
+      0.2227,
+      1.1708,
+      0.1054
+     ],
+     "vel": [
+      7.914,
+      2.659,
+      5.99
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Lopate_Gomila_01",
+     "trouglova": 1744,
+     "poz": [
+      -0.6394,
+      3.6881,
+      0.018
+     ],
+     "vel": [
+      3.754,
+      4.955,
+      2.41
+     ],
+     "tekstura": "Trg_Lopate_Gomila_01",
+     "Metalness": true,
+     "CastShadow": true
+    }
+   ]
+  },
+  {
+   "model": "Trg_Lopate_Gomila_02",
+   "fbx": "Trg_Lopate_Gomila_02.fbx",
+   "trouglova": 3808,
+   "delovi": [
+    {
+     "deo": "Trg_Lopate_Gomila_02__Sneg",
+     "trouglova": 792,
+     "poz": [
+      0.1465,
+      0.803,
+      -0.0087
+     ],
+     "vel": [
+      7.615,
+      1.726,
+      3.956
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Lopate_Gomila_02",
+     "trouglova": 3016,
+     "poz": [
+      0.1401,
+      2.5914,
+      0.4937
+     ],
+     "vel": [
+      5.1,
+      5.205,
+      1.823
+     ],
+     "tekstura": "Trg_Lopate_Gomila_02",
+     "Metalness": true,
+     "CastShadow": true
+    }
+   ]
+  },
+  {
+   "model": "Trg_Macka_Spava_01",
+   "fbx": "Trg_Macka_Spava_01.fbx",
+   "trouglova": 9616,
+   "delovi": [
+    {
+     "deo": "Trg_Macka_Spava_01",
+     "trouglova": 9172,
+     "poz": [
+      -0.0001,
+      0.2944,
+      -0.0
+     ],
+     "vel": [
+      1.914,
+      0.569,
+      1.5
+     ],
+     "tekstura": "Trg_Macka_Spava_01",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Macka_Spava_01_Brkovi",
+     "trouglova": 444,
+     "poz": [
+      0.222,
+      0.2862,
+      0.5379
+     ],
+     "vel": [
+      0.486,
+      0.295,
+      0.173
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      220,
+      215,
+      200
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    }
+   ]
+  }
+ ],
+ "raspored": [
+  [
+   "Trg_Zvonik_Zora_01",
+   -40,
+   40,
+   0.707,
+   -0.707
+  ],
+  [
+   "Trg_Lampion_LastLight_01",
+   8,
+   -136,
+   0,
+   -1
+  ],
+  [
+   "Trg_Lampion_LastLight_01",
+   136,
+   8,
+   1,
+   0
+  ],
+  [
+   "Trg_Lampion_LastLight_01",
+   -8,
+   136,
+   0,
+   1
+  ],
+  [
+   "Trg_Lampion_LastLight_01",
+   -136,
+   -8,
+   -1,
+   0
+  ],
+  [
+   "Trg_Snesko_01",
+   40,
+   44,
+   -0.65,
+   -0.76
+  ],
+  [
+   "Trg_Snesko_02_Nakrivljen",
+   47,
+   38.5,
+   -0.8,
+   -0.6
+  ],
+  [
+   "Trg_Klupa_01",
+   33,
+   50,
+   -0.35,
+   -0.94
+  ],
+  [
+   "Trg_Klupa_01",
+   52,
+   29,
+   -0.95,
+   -0.3
+  ],
+  [
+   "Trg_Lopate_Gomila_01",
+   54,
+   55,
+   -0.7,
+   -0.7
+  ],
+  [
+   "Trg_Lopate_Gomila_02",
+   -55,
+   20,
+   1,
+   0.2
+  ],
+  [
+   "Trg_Lopate_Gomila_02",
+   20,
+   -55,
+   0.3,
+   1
+  ],
+  [
+   "Trg_Macka_Spava_01",
+   6.6,
+   6.6,
+   0.707,
+   0.707
+  ]
+ ],
+ "raspored_opis": "[model, X, Z, pravac prednje strane X, Z]"
+}

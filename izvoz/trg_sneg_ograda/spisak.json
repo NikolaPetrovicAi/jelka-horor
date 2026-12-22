@@ -1,0 +1,1148 @@
+{
+ "modeli": [
+  {
+   "model": "Trg_Sneg_01",
+   "fbx": "Trg_Sneg_01.fbx",
+   "trouglova": 23621,
+   "delovi": [
+    {
+     "deo": "Trg_Sneg_11__Sneg",
+     "trouglova": 1103,
+     "tekstura": "Sneg",
+     "poz": [
+      -51.25,
+      0.4814,
+      -51.002
+     ],
+     "vel": [
+      33.5,
+      1.363,
+      33.004
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Sneg_11__Sneg_Tanak",
+     "trouglova": 872,
+     "tekstura": "Sneg_Tanak",
+     "poz": [
+      -51.2499,
+      -0.0251,
+      -51.0004
+     ],
+     "vel": [
+      33.5,
+      0.13,
+      33.001
+     ],
+     "CastShadow": false,
+     "CanCollide": false,
+     "AlphaMode": "Transparency"
+    },
+    {
+     "deo": "Trg_Sneg_12__Sneg",
+     "trouglova": 485,
+     "tekstura": "Sneg",
+     "poz": [
+      -53.502,
+      0.5158,
+      -20.7498
+     ],
+     "vel": [
+      28.004,
+      1.432,
+      27.5
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Sneg_12__Sneg_Tanak",
+     "trouglova": 862,
+     "tekstura": "Sneg_Tanak",
+     "poz": [
+      -52.7501,
+      -0.0197,
+      -19.4999
+     ],
+     "vel": [
+      29.501,
+      0.115,
+      30.0
+     ],
+     "CastShadow": false,
+     "CanCollide": false,
+     "AlphaMode": "Transparency"
+    },
+    {
+     "deo": "Trg_Sneg_13__Sneg",
+     "trouglova": 658,
+     "tekstura": "Sneg",
+     "poz": [
+      -51.0007,
+      0.3376,
+      17.4998
+     ],
+     "vel": [
+      33.001,
+      1.042,
+      24.002
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Sneg_13__Sneg_Tanak",
+     "trouglova": 1207,
+     "tekstura": "Sneg_Tanak",
+     "poz": [
+      -51.0003,
+      -0.0125,
+      19.5
+     ],
+     "vel": [
+      33.001,
+      0.12,
+      30.0
+     ],
+     "CastShadow": false,
+     "CanCollide": false,
+     "AlphaMode": "Transparency"
+    },
+    {
+     "deo": "Trg_Sneg_14__Sneg",
+     "trouglova": 1183,
+     "tekstura": "Sneg",
+     "poz": [
+      -51.2506,
+      0.5208,
+      51.7497
+     ],
+     "vel": [
+      33.501,
+      1.45,
+      31.502
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Sneg_14__Sneg_Tanak",
+     "trouglova": 794,
+     "tekstura": "Sneg_Tanak",
+     "poz": [
+      -51.2499,
+      -0.0186,
+      51.0001
+     ],
+     "vel": [
+      33.5,
+      0.122,
+      33.0
+     ],
+     "CastShadow": false,
+     "CanCollide": false,
+     "AlphaMode": "Transparency"
+    },
+    {
+     "deo": "Trg_Sneg_21__Sneg",
+     "trouglova": 573,
+     "tekstura": "Sneg",
+     "poz": [
+      -19.0,
+      0.2969,
+      -53.0015
+     ],
+     "vel": [
+      31.0,
+      1.089,
+      28.003
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Sneg_21__Sneg_Tanak",
+     "trouglova": 1024,
+     "tekstura": "Sneg_Tanak",
+     "poz": [
+      -19.25,
+      -0.0255,
+      -51.4999
+     ],
+     "vel": [
+      30.5,
+      0.13,
+      32.0
+     ],
+     "CastShadow": false,
+     "CanCollide": false,
+     "AlphaMode": "Transparency"
+    },
+    {
+     "deo": "Trg_Sneg_22__Sneg",
+     "trouglova": 152,
+     "tekstura": "Sneg",
+     "poz": [
+      -27.2499,
+      0.0273,
+      -19.5001
+     ],
+     "vel": [
+      9.5,
+      0.347,
+      22.0
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Sneg_22__Sneg_Tanak",
+     "trouglova": 422,
+     "tekstura": "Sneg_Tanak",
+     "poz": [
+      -26.7501,
+      -0.0193,
+      -21.2499
+     ],
+     "vel": [
+      14.5,
+      0.115,
+      26.5
+     ],
+     "CastShadow": false,
+     "CanCollide": false,
+     "AlphaMode": "Transparency"
+    },
+    {
+     "deo": "Trg_Sneg_23__Sneg",
+     "trouglova": 329,
+     "tekstura": "Sneg",
+     "poz": [
+      -25.0,
+      0.0648,
+      20.25
+     ],
+     "vel": [
+      19.0,
+      0.393,
+      28.5
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Sneg_23__Sneg_Tanak",
+     "trouglova": 583,
+     "tekstura": "Sneg_Tanak",
+     "poz": [
+      -22.7499,
+      -0.0202,
+      20.0
+     ],
+     "vel": [
+      23.5,
+      0.117,
+      29.0
+     ],
+     "CastShadow": false,
+     "CanCollide": false,
+     "AlphaMode": "Transparency"
+    },
+    {
+     "deo": "Trg_Sneg_24__Sneg",
+     "trouglova": 805,
+     "tekstura": "Sneg",
+     "poz": [
+      -20.25,
+      0.4349,
+      50.7506
+     ],
+     "vel": [
+      28.5,
+      1.302,
+      32.501
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Sneg_24__Sneg_Tanak",
+     "trouglova": 1115,
+     "tekstura": "Sneg_Tanak",
+     "poz": [
+      -20.2499,
+      -0.0187,
+      51.0
+     ],
+     "vel": [
+      28.5,
+      0.112,
+      33.0
+     ],
+     "CastShadow": false,
+     "CanCollide": false,
+     "AlphaMode": "Transparency"
+    },
+    {
+     "deo": "Trg_Sneg_31__Sneg",
+     "trouglova": 561,
+     "tekstura": "Sneg",
+     "poz": [
+      20.4986,
+      0.5033,
+      -51.0017
+     ],
+     "vel": [
+      28.003,
+      1.415,
+      33.003
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Sneg_31__Sneg_Tanak",
+     "trouglova": 894,
+     "tekstura": "Sneg_Tanak",
+     "poz": [
+      20.2498,
+      -0.0251,
+      -51.0003
+     ],
+     "vel": [
+      28.5,
+      0.13,
+      33.001
+     ],
+     "CastShadow": false,
+     "CanCollide": false,
+     "AlphaMode": "Transparency"
+    },
+    {
+     "deo": "Trg_Sneg_32__Sneg",
+     "trouglova": 44,
+     "tekstura": "Sneg",
+     "poz": [
+      26.4999,
+      0.2574,
+      -27.4999
+     ],
+     "vel": [
+      11.0,
+      1.007,
+      14.0
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Sneg_32__Sneg_Tanak",
+     "trouglova": 309,
+     "tekstura": "Sneg_Tanak",
+     "poz": [
+      21.0,
+      -0.0191,
+      -21.0
+     ],
+     "vel": [
+      27.0,
+      0.124,
+      27.0
+     ],
+     "CastShadow": false,
+     "CanCollide": false,
+     "AlphaMode": "Transparency"
+    },
+    {
+     "deo": "Trg_Sneg_33__Sneg",
+     "trouglova": 481,
+     "tekstura": "Sneg",
+     "poz": [
+      20.7497,
+      0.0659,
+      23.25
+     ],
+     "vel": [
+      27.501,
+      0.516,
+      22.5
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Sneg_33__Sneg_Tanak",
+     "trouglova": 528,
+     "tekstura": "Sneg_Tanak",
+     "poz": [
+      20.5,
+      -0.0264,
+      20.2497
+     ],
+     "vel": [
+      28.0,
+      0.134,
+      28.501
+     ],
+     "CastShadow": false,
+     "CanCollide": false,
+     "AlphaMode": "Transparency"
+    },
+    {
+     "deo": "Trg_Sneg_34__Sneg",
+     "trouglova": 646,
+     "tekstura": "Sneg",
+     "poz": [
+      19.0,
+      0.3496,
+      50.7523
+     ],
+     "vel": [
+      31.0,
+      1.168,
+      32.505
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Sneg_34__Sneg_Tanak",
+     "trouglova": 648,
+     "tekstura": "Sneg_Tanak",
+     "poz": [
+      17.5,
+      -0.0173,
+      51.0
+     ],
+     "vel": [
+      34.0,
+      0.128,
+      33.0
+     ],
+     "CastShadow": false,
+     "CanCollide": false,
+     "AlphaMode": "Transparency"
+    },
+    {
+     "deo": "Trg_Sneg_41__Sneg",
+     "trouglova": 1266,
+     "tekstura": "Sneg",
+     "poz": [
+      50.7512,
+      0.3698,
+      -50.7515
+     ],
+     "vel": [
+      32.502,
+      1.141,
+      32.503
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Sneg_41__Sneg_Tanak",
+     "trouglova": 755,
+     "tekstura": "Sneg_Tanak",
+     "poz": [
+      50.7504,
+      -0.0209,
+      -51.0005
+     ],
+     "vel": [
+      32.501,
+      0.125,
+      33.001
+     ],
+     "CastShadow": false,
+     "CanCollide": false,
+     "AlphaMode": "Transparency"
+    },
+    {
+     "deo": "Trg_Sneg_42__Sneg",
+     "trouglova": 605,
+     "tekstura": "Sneg",
+     "poz": [
+      54.7516,
+      0.2583,
+      -19.9985
+     ],
+     "vel": [
+      24.503,
+      0.927,
+      29.003
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Sneg_42__Sneg_Tanak",
+     "trouglova": 725,
+     "tekstura": "Sneg_Tanak",
+     "poz": [
+      51.0003,
+      -0.0165,
+      -19.7498
+     ],
+     "vel": [
+      33.001,
+      0.134,
+      29.5
+     ],
+     "CastShadow": false,
+     "CanCollide": false,
+     "AlphaMode": "Transparency"
+    },
+    {
+     "deo": "Trg_Sneg_43__Sneg",
+     "trouglova": 1229,
+     "tekstura": "Sneg",
+     "poz": [
+      51.0009,
+      0.5094,
+      16.75
+     ],
+     "vel": [
+      33.002,
+      1.478,
+      31.5
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Sneg_43__Sneg_Tanak",
+     "trouglova": 990,
+     "tekstura": "Sneg_Tanak",
+     "poz": [
+      51.0,
+      -0.0263,
+      17.25
+     ],
+     "vel": [
+      33.0,
+      0.133,
+      34.5
+     ],
+     "CastShadow": false,
+     "CanCollide": false,
+     "AlphaMode": "Transparency"
+    },
+    {
+     "deo": "Trg_Sneg_44__Sneg",
+     "trouglova": 1006,
+     "tekstura": "Sneg",
+     "poz": [
+      51.0,
+      0.4839,
+      53.75
+     ],
+     "vel": [
+      33.0,
+      1.351,
+      27.501
+     ],
+     "CastShadow": false,
+     "CanCollide": false
+    },
+    {
+     "deo": "Trg_Sneg_44__Sneg_Tanak",
+     "trouglova": 767,
+     "tekstura": "Sneg_Tanak",
+     "poz": [
+      51.0002,
+      -0.0254,
+      51.0002
+     ],
+     "vel": [
+      33.0,
+      0.132,
+      33.0
+     ],
+     "CastShadow": false,
+     "CanCollide": false,
+     "AlphaMode": "Transparency"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Ograda_01",
+   "fbx": "Trg_Ograda_01.fbx",
+   "trouglova": 882,
+   "delovi": [
+    {
+     "deo": "Trg_Ograda_01__Lodge_Brvno_A",
+     "trouglova": 61,
+     "tekstura": "Lodge_Brvno_A",
+     "CastShadow": true,
+     "CanCollide": false,
+     "poz": [
+      0.0118,
+      1.1653,
+      -0.014
+     ],
+     "vel": [
+      0.608,
+      2.844,
+      0.603
+     ]
+    },
+    {
+     "deo": "Trg_Ograda_01__Sneg",
+     "trouglova": 317,
+     "tekstura": "Sneg",
+     "CastShadow": false,
+     "CanCollide": false,
+     "poz": [
+      3.2638,
+      1.7561,
+      0.0355
+     ],
+     "vel": [
+      6.994,
+      2.121,
+      0.587
+     ]
+    },
+    {
+     "deo": "Trg_Ograda_01__Lodge_Daska_A",
+     "trouglova": 504,
+     "tekstura": "Lodge_Daska_A",
+     "CastShadow": true,
+     "CanCollide": false,
+     "poz": [
+      3.6709,
+      1.2045,
+      -0.0209
+     ],
+     "vel": [
+      7.383,
+      2.336,
+      0.288
+     ]
+    }
+   ]
+  },
+  {
+   "model": "Trg_Ograda_02",
+   "fbx": "Trg_Ograda_02.fbx",
+   "trouglova": 834,
+   "delovi": [
+    {
+     "deo": "Trg_Ograda_02__Lodge_Brvno_A",
+     "trouglova": 61,
+     "tekstura": "Lodge_Brvno_A",
+     "CastShadow": true,
+     "CanCollide": false,
+     "poz": [
+      0.0003,
+      1.1884,
+      -0.0029
+     ],
+     "vel": [
+      0.576,
+      2.884,
+      0.601
+     ]
+    },
+    {
+     "deo": "Trg_Ograda_02__Sneg",
+     "trouglova": 317,
+     "tekstura": "Sneg",
+     "CastShadow": false,
+     "CanCollide": false,
+     "poz": [
+      3.2687,
+      1.7526,
+      0.0267
+     ],
+     "vel": [
+      7.299,
+      2.124,
+      0.606
+     ]
+    },
+    {
+     "deo": "Trg_Ograda_02__Lodge_Daska_B",
+     "trouglova": 456,
+     "tekstura": "Lodge_Daska_B",
+     "CastShadow": true,
+     "CanCollide": false,
+     "poz": [
+      3.6704,
+      1.1347,
+      -0.0244
+     ],
+     "vel": [
+      7.382,
+      2.218,
+      0.281
+     ]
+    }
+   ]
+  },
+  {
+   "model": "Trg_Ograda_03",
+   "fbx": "Trg_Ograda_03.fbx",
+   "trouglova": 786,
+   "delovi": [
+    {
+     "deo": "Trg_Ograda_03__Lodge_Brvno_A",
+     "trouglova": 61,
+     "tekstura": "Lodge_Brvno_A",
+     "CastShadow": true,
+     "CanCollide": false,
+     "poz": [
+      -0.0113,
+      1.175,
+      0.0029
+     ],
+     "vel": [
+      0.591,
+      2.862,
+      0.597
+     ]
+    },
+    {
+     "deo": "Trg_Ograda_03__Sneg",
+     "trouglova": 221,
+     "tekstura": "Sneg",
+     "CastShadow": false,
+     "CanCollide": false,
+     "poz": [
+      3.4779,
+      1.7305,
+      -0.0384
+     ],
+     "vel": [
+      7.517,
+      2.051,
+      0.622
+     ]
+    },
+    {
+     "deo": "Trg_Ograda_03__Lodge_Daska_C",
+     "trouglova": 504,
+     "tekstura": "Lodge_Daska_C",
+     "CastShadow": true,
+     "CanCollide": false,
+     "poz": [
+      3.6751,
+      1.1645,
+      -0.0249
+     ],
+     "vel": [
+      7.392,
+      2.287,
+      0.28
+     ]
+    }
+   ]
+  },
+  {
+   "model": "Trg_Ograda_Stub_01",
+   "fbx": "Trg_Ograda_Stub_01.fbx",
+   "trouglova": 138,
+   "delovi": [
+    {
+     "deo": "Trg_Ograda_Stub_01__Lodge_Brvno_A",
+     "trouglova": 61,
+     "tekstura": "Lodge_Brvno_A",
+     "CastShadow": true,
+     "CanCollide": false,
+     "poz": [
+      0.0241,
+      1.1936,
+      0.001
+     ],
+     "vel": [
+      0.644,
+      2.906,
+      0.591
+     ]
+    },
+    {
+     "deo": "Trg_Ograda_Stub_01__Sneg",
+     "trouglova": 77,
+     "tekstura": "Sneg",
+     "CastShadow": false,
+     "CanCollide": false,
+     "poz": [
+      0.0836,
+      2.7238,
+      0.029
+     ],
+     "vel": [
+      0.613,
+      0.288,
+      0.661
+     ]
+    }
+   ]
+  }
+ ],
+ "raspored_ograda": [
+  [
+   "Trg_Ograda_03",
+   -65.0,
+   65.0,
+   0
+  ],
+  [
+   "Trg_Ograda_02",
+   -57.667,
+   65.0,
+   0
+  ],
+  [
+   "Trg_Ograda_03",
+   -50.333,
+   65.0,
+   0
+  ],
+  [
+   "Trg_Ograda_Stub_01",
+   -43.0,
+   65.0,
+   0
+  ],
+  [
+   "Trg_Ograda_02",
+   -29.0,
+   65.0,
+   0
+  ],
+  [
+   "Trg_Ograda_01",
+   -21.667,
+   65.0,
+   0
+  ],
+  [
+   "Trg_Ograda_02",
+   -14.333,
+   65.0,
+   0
+  ],
+  [
+   "Trg_Ograda_Stub_01",
+   -7.0,
+   65.0,
+   90
+  ],
+  [
+   "Trg_Ograda_01",
+   7.0,
+   65.0,
+   0
+  ],
+  [
+   "Trg_Ograda_03",
+   14.333,
+   65.0,
+   0
+  ],
+  [
+   "Trg_Ograda_02",
+   21.667,
+   65.0,
+   0
+  ],
+  [
+   "Trg_Ograda_Stub_01",
+   29.0,
+   65.0,
+   90
+  ],
+  [
+   "Trg_Ograda_03",
+   43.0,
+   65.0,
+   0
+  ],
+  [
+   "Trg_Ograda_01",
+   50.333,
+   65.0,
+   0
+  ],
+  [
+   "Trg_Ograda_02",
+   57.667,
+   65.0,
+   0
+  ],
+  [
+   "Trg_Ograda_01",
+   65.0,
+   65.0,
+   90
+  ],
+  [
+   "Trg_Ograda_02",
+   65.0,
+   57.667,
+   90
+  ],
+  [
+   "Trg_Ograda_03",
+   65.0,
+   50.333,
+   90
+  ],
+  [
+   "Trg_Ograda_Stub_01",
+   65.0,
+   43.0,
+   180
+  ],
+  [
+   "Trg_Ograda_01",
+   65.0,
+   29.0,
+   90
+  ],
+  [
+   "Trg_Ograda_03",
+   65.0,
+   21.667,
+   90
+  ],
+  [
+   "Trg_Ograda_01",
+   65.0,
+   14.333,
+   90
+  ],
+  [
+   "Trg_Ograda_Stub_01",
+   65.0,
+   7.0,
+   0
+  ],
+  [
+   "Trg_Ograda_02",
+   65.0,
+   -7.0,
+   90
+  ],
+  [
+   "Trg_Ograda_03",
+   65.0,
+   -14.333,
+   90
+  ],
+  [
+   "Trg_Ograda_01",
+   65.0,
+   -21.667,
+   90
+  ],
+  [
+   "Trg_Ograda_Stub_01",
+   65.0,
+   -29.0,
+   90
+  ],
+  [
+   "Trg_Ograda_02",
+   65.0,
+   -43.0,
+   90
+  ],
+  [
+   "Trg_Ograda_01",
+   65.0,
+   -50.333,
+   90
+  ],
+  [
+   "Trg_Ograda_02",
+   65.0,
+   -57.667,
+   90
+  ],
+  [
+   "Trg_Ograda_01",
+   65.0,
+   -65.0,
+   180
+  ],
+  [
+   "Trg_Ograda_02",
+   57.667,
+   -65.0,
+   180
+  ],
+  [
+   "Trg_Ograda_01",
+   50.333,
+   -65.0,
+   180
+  ],
+  [
+   "Trg_Ograda_Stub_01",
+   43.0,
+   -65.0,
+   180
+  ],
+  [
+   "Trg_Ograda_03",
+   29.0,
+   -65.0,
+   180
+  ],
+  [
+   "Trg_Ograda_01",
+   21.667,
+   -65.0,
+   180
+  ],
+  [
+   "Trg_Ograda_02",
+   14.333,
+   -65.0,
+   180
+  ],
+  [
+   "Trg_Ograda_Stub_01",
+   7.0,
+   -65.0,
+   90
+  ],
+  [
+   "Trg_Ograda_01",
+   -7.0,
+   -65.0,
+   180
+  ],
+  [
+   "Trg_Ograda_03",
+   -14.333,
+   -65.0,
+   180
+  ],
+  [
+   "Trg_Ograda_02",
+   -21.667,
+   -65.0,
+   180
+  ],
+  [
+   "Trg_Ograda_Stub_01",
+   -29.0,
+   -65.0,
+   0
+  ],
+  [
+   "Trg_Ograda_03",
+   -43.0,
+   -65.0,
+   180
+  ],
+  [
+   "Trg_Ograda_02",
+   -50.333,
+   -65.0,
+   180
+  ],
+  [
+   "Trg_Ograda_01",
+   -57.667,
+   -65.0,
+   180
+  ],
+  [
+   "Trg_Ograda_02",
+   -65.0,
+   -65.0,
+   270
+  ],
+  [
+   "Trg_Ograda_03",
+   -65.0,
+   -57.667,
+   270
+  ],
+  [
+   "Trg_Ograda_01",
+   -65.0,
+   -50.333,
+   270
+  ],
+  [
+   "Trg_Ograda_Stub_01",
+   -65.0,
+   -43.0,
+   180
+  ],
+  [
+   "Trg_Ograda_03",
+   -65.0,
+   -29.0,
+   270
+  ],
+  [
+   "Trg_Ograda_01",
+   -65.0,
+   -21.667,
+   270
+  ],
+  [
+   "Trg_Ograda_03",
+   -65.0,
+   -14.333,
+   270
+  ],
+  [
+   "Trg_Ograda_Stub_01",
+   -65.0,
+   -7.0,
+   0
+  ],
+  [
+   "Trg_Ograda_02",
+   -65.0,
+   7.0,
+   270
+  ],
+  [
+   "Trg_Ograda_03",
+   -65.0,
+   14.333,
+   270
+  ],
+  [
+   "Trg_Ograda_02",
+   -65.0,
+   21.667,
+   270
+  ],
+  [
+   "Trg_Ograda_Stub_01",
+   -65.0,
+   29.0,
+   270
+  ],
+  [
+   "Trg_Ograda_03",
+   -65.0,
+   43.0,
+   270
+  ],
+  [
+   "Trg_Ograda_01",
+   -65.0,
+   50.333,
+   270
+  ],
+  [
+   "Trg_Ograda_03",
+   -65.0,
+   57.667,
+   270
+  ]
+ ]
+}
