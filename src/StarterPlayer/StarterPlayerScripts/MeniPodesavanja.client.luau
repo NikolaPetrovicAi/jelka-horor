@@ -18,6 +18,7 @@ local RS = game:GetService("ReplicatedStorage")
 
 local Kretanje = RS:WaitForChild("Kretanje")
 local P = require(Kretanje:WaitForChild("Podesavanja"))
+local Prikaz = require(RS:WaitForChild("TillDawn"):WaitForChild("UI"):WaitForChild("KonfigPrikaza"))
 local LP = Players.LocalPlayer
 
 local BOJA_POZ = Color3.fromRGB(18, 22, 26)
@@ -175,7 +176,8 @@ otvori.Size = UDim2.new(0, 110, 0, 40)
 local panel = napravi("Frame", {
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.new(0.5, 0, 0.5, 0),
-	Size = UDim2.new(0, 360, 0, 350),
+	Size = UDim2.new(0, 360, 0, 0),
+	AutomaticSize = Enum.AutomaticSize.Y,
 	BackgroundColor3 = BOJA_POZ,
 	BackgroundTransparency = 0.08,
 	Visible = false,
@@ -198,10 +200,12 @@ local vbRed = klizac(panel, "View Bobbing", 0, 100, LP:GetAttribute("ViewBobbing
 	posalji()
 end)
 vbRed.LayoutOrder = 2
+vbRed.Visible = Prikaz.PODESAVANJE_KAMERE
 
 -- red "naziv + On/Off"; vrednost živi u atributu igrača
 local function prekidac(naziv, atribut, podrazumevano, red)
 	local r = napravi("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 40), LayoutOrder = red }, panel)
+	r.Visible = atribut ~= "CameraEffects" or Prikaz.PODESAVANJE_KAMERE
 	local lbl = tekst(r, naziv, 15)
 	lbl.Size = UDim2.new(0.7, 0, 1, 0)
 	local d = dugme(r, "")
@@ -233,10 +237,12 @@ local opis = tekst(panel, "Run field of view and landing shake.", 13)
 opis.Size = UDim2.new(1, 0, 0, 16)
 opis.TextColor3 = Color3.fromRGB(160, 168, 176)
 opis.LayoutOrder = 4
+opis.Visible = Prikaz.PODESAVANJE_KAMERE
 
 local zatvori = dugme(panel, "Close")
 zatvori.Size = UDim2.new(1, 0, 0, 40)
 zatvori.LayoutOrder = 7
+zatvori.Modal = true -- u prvom licu oslobodi miš dok je prozor otvoren
 
 otvori.Activated:Connect(function()
 	panel.Visible = not panel.Visible
@@ -256,6 +262,7 @@ LP:GetAttributeChangedSignal("ViewBobbing"):Connect(function()
 			posalji()
 		end)
 		vbRed.LayoutOrder = stari
+		vbRed.Visible = Prikaz.PODESAVANJE_KAMERE
 	end
 end)
 
@@ -264,7 +271,7 @@ gui.Parent = LP:WaitForChild("PlayerGui")
 ------------------------------------------------------------------ PRIVREMENI panel za fino podešavanje
 local vlasnik = RunService:IsStudio()
 	or (game.CreatorType == Enum.CreatorType.User and LP.UserId == game.CreatorId)
-if not vlasnik then
+if not vlasnik or not Prikaz.PODESAVANJE_KAMERE then
 	return
 end
 

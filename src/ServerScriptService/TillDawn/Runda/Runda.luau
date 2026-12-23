@@ -15,7 +15,7 @@
 	  Runda.uloga(igrac) -> "Plac"|"Tragac"|"Cuvar"                  Runda.ucesnici() -> { Player } (još u rundi)
 	  Runda.cuvar() -> Player?                                        Runda.ispadni(igrac, razlog?) (tragač napušta rundu -> plac)
 	  Signali: Pocela(biom, cuvar: Player?, tragaci: { Player }), Svice(), Zavrsena(pobednik "Tragaci"|"Cuvar"),
-	           FazaPromenjena(faza)
+	           FazaPromenjena(faza), Preskocio(igrac) (sam izašao iz runde dugmetom "Leave round")
 	Atributi: vidi ReplicatedStorage.TillDawn.Runda.RundaKlijent.
 
 	Veze sa drugim temama (sve opcione, rade i bez njih):
@@ -56,6 +56,7 @@ Runda.Pocela = Signal.novi()
 Runda.Svice = Signal.novi()
 Runda.Zavrsena = Signal.novi()
 Runda.FazaPromenjena = Signal.novi()
+Runda.Preskocio = Signal.novi()
 
 ------------------------------------------------------------------ stanje
 local faza: Faza = "Plac"
@@ -341,6 +342,40 @@ function Runda.ispadni(igrac: Player, razlog: string?)
 	end)
 end
 
+-- Dugme "Skip round": van runde pali/gasi preskakanje sledeće runde; u rundi (da = true) izlazak na plac.
+-- Čuvar ne može da izađe (odluka: nema odbijanja uloge), osim u Studiju i vlasnika igre (proba).
+local function smeKaoCuvar(igrac: Player): boolean
+	return RunService:IsStudio() or (game.CreatorType == Enum.CreatorType.User and igrac.UserId == game.CreatorId)
+end
+
+local function zahtevPreskoci(igrac: Player, da: any)
+	if type(da) ~= "boolean" then
+		return
+	end
+	local u = uloge[igrac]
+	if u then
+		if not da or (faza ~= "Noc" and faza ~= "Svitanje") then
+			return
+		end
+		if u == "Tragac" then
+			Runda.Preskocio:Fire(igrac)
+			Runda.ispadni(igrac, "Preskocio")
+		elseif smeKaoCuvar(igrac) then
+			Runda.Preskocio:Fire(igrac)
+			cuvarOtisao = true -- runda se odmah završava, tragači pobeđuju
+		end
+		return
+	end
+	igrac:SetAttribute("TD_Preskace", if da then true else nil)
+	if da and glasovi[igrac] then
+		glasovi[igrac] = nil
+		igrac:SetAttribute("TD_Glas", "")
+		if faza == "Glasanje" then
+			upisiGlasove()
+		end
+	end
+end
+
 ------------------------------------------------------------------ čekanje
 
 local function minUcesnika(): number
@@ -361,6 +396,9 @@ local function spremni(): { Player }
 		local hum = lik and lik:FindFirstChildOfClass("Humanoid")
 		if p:GetAttribute("TD_Proba") == true then
 			continue -- Studio proba čuvara (Cuvar/ProbaStudio)
+		end
+		if p:GetAttribute("TD_Preskace") == true then
+			continue -- igrač preskače sledeću rundu
 		end
 		if p:GetAttribute("TD_Plac") ~= nil and hum and hum.Health > 0 and lik:FindFirstChild("HumanoidRootPart") then
 			table.insert(t, p)
@@ -447,7 +485,7 @@ local function fazaNoc(): boolean
 			table.remove(lista, rng:NextInteger(1, #lista))
 		end
 	end
-	if #lista < 1 then
+	if #lista < 1 or (not RunService:IsStudio() and #lista < minUcesnika()) then
 		RemotesServer.poruka(nil, "Not enough players. Waiting...", "Info", 4)
 		return false
 	end
@@ -464,6 +502,9 @@ local function fazaNoc(): boolean
 	end
 	cuvarIgrac = cuvar
 	cuvarOtisao = false
+	for _, p in Players:GetPlayers() do
+		p:SetAttribute("TD_Preskace", nil) -- preskakanje važi za jednu rundu
+	end
 
 	local tragaci: { Player } = {}
 	for _, p in lista do
@@ -745,7 +786,7 @@ function Runda.pokreni()
 	TD:SetAttribute("FazaKraj", 0) -- stari tajmer dana/noći (T8 Hud) se ne prikazuje
 
 	RemotesServer.slusaj("Runda_Glas", function(igrac: Player, izbor: any)
-		if faza ~= "Glasanje" then
+		if faza ~= "Glasanje" or igrac:GetAttribute("TD_Preskace") == true then
 			return
 		end
 		local b = Provera.izbor(izbor, opcije)
@@ -756,6 +797,8 @@ function Runda.pokreni()
 		igrac:SetAttribute("TD_Glas", b)
 		upisiGlasove()
 	end, { poSekundi = 4, rafal = 6 })
+
+	RemotesServer.slusaj("Runda_Preskoci", zahtevPreskoci, { poSekundi = 2, rafal = 4 })
 
 	Players.PlayerAdded:Connect(igracUsao)
 	for _, p in Players:GetPlayers() do

@@ -111,6 +111,7 @@ local zatvoriDugme = Stil.dugme({
 	Position = UDim2.new(1, -10, 0, 8),
 	Size = UDim2.fromOffset(40, 36),
 	Text = "X",
+	Modal = true, -- u prvom licu oslobodi miš dok je prozor otvoren
 }, prozor)
 
 local lista = Stil.napravi("ScrollingFrame", {

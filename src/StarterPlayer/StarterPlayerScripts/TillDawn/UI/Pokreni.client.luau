@@ -4,7 +4,7 @@
 
 	Pravi ScreenGui "TillDawn_UI" i pokreće delove:
 	  Hud           pare + "+$/s" (gore levo), "Night falls in 1:23" / "Dawn in" + broj noći (gore sredina)
-	  Kolekcija     dugme "Collection" + prozor sa 22 vrste
+	  Kolekcija     dugme "Collection" + prozor sa 22 vrste (sakriveno, KonfigPrikaza.KOLEKCIJA)
 	  Poruke        poruke servera (remote "Poruka") i lokalne (UIDogadjaji.Poruka)
 	  KompasPrikaz  strelica ka čuvaru (remote "Cuvar_Smer")
 	  Dugmad        Grab / Crouch / Lantern (telefon, E/C/F, gamepad X/B/Y) -> UIDogadjaji
@@ -20,6 +20,7 @@ local RS = game:GetService("ReplicatedStorage")
 local TD = RS:WaitForChild("TillDawn")
 local Remotes = require(TD:WaitForChild("Osnova"):WaitForChild("Remotes"))
 local UIDogadjaji = require(TD:WaitForChild("UI"):WaitForChild("UIDogadjaji"))
+local Prikaz = require(TD:WaitForChild("UI"):WaitForChild("KonfigPrikaza"))
 
 local Stil = require(script.Parent:WaitForChild("Stil"))
 local Stanje = require(script.Parent:WaitForChild("Stanje"))
@@ -64,7 +65,9 @@ Stanje.pokreni()
 Hud.pokreni(gui)
 Poruke.pokreni(gui, Hud.sredina)
 KompasPrikaz.pokreni(gui)
-Kolekcija.pokreni(gui, Hud.levo)
+if Prikaz.KOLEKCIJA then
+	Kolekcija.pokreni(gui, Hud.levo)
+end
 Dugmad.pokreni(gui, guiDugmad)
 KeepSell.pokreni(gui)
 Hvatanje.pokreni(gui)

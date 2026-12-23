@@ -7,6 +7,7 @@
 	    ispod uloga i koliko tragača je ostalo;
 	  - glasanje na placu: dva velika dugmeta sa imenima bioma i brojem glasova (šalje Runda_Glas);
 	  - na početku noći veliki natpis uloge; na kraju ekran pobede;
+	  - dugme "Skip next round" na placu, a u rundi "Leave round" (dva pritiska; na PC-u taster K);
 	  - upozorenje kad se približiš granici bioma (server te vraća ako pređeš);
 	  - zatamnjenje pri prebacivanju u šumu i nazad na plac.
 	Stanje čita iz atributa (ReplicatedStorage.TillDawn.Runda.RundaKlijent).
@@ -16,6 +17,7 @@ local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
 
 local TD = RS:WaitForChild("TillDawn")
 local RundaMapa = TD:WaitForChild("Runda")
@@ -29,6 +31,7 @@ local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"
 local B = Stil.BOJE
 local LP = Players.LocalPlayer
 local glasRemote = Remotes.dogadjaj("Runda_Glas")
+local preskociRemote = Remotes.dogadjaj("Runda_Preskoci")
 
 local function imeBioma(b: string): string
 	return (Biomi.IMENA_EN :: any)[b] or b
@@ -91,6 +94,63 @@ local podnaslov = Stil.tekst({
 	TextStrokeTransparency = 0.5,
 }, vrh)
 
+-- preskakanje runde
+local preskociDugme = Stil.dugme({
+	Name = "Preskoci",
+	LayoutOrder = 3,
+	Size = UDim2.fromOffset(190, 34),
+	TextSize = 15,
+	Text = "",
+	Visible = false,
+}, vrh)
+local PITANJE_SEKUNDI = 3 -- "Leave round" traži drugi pritisak u ovom roku
+local pitanjeDo = 0
+-- Isto pravilo kao na serveru: čuvar ne može da izađe, osim u Studiju i vlasnika igre.
+local cuvarSme = RunService:IsStudio() or (game.CreatorType == Enum.CreatorType.User and LP.UserId == game.CreatorId)
+
+local function mozePreskok(): boolean
+	local f = RK.faza()
+	if RK.uRundi() then
+		return (f == "Noc" or f == "Svitanje") and (RK.uloga() == "Tragac" or cuvarSme)
+	end
+	return true
+end
+
+local function pritisnutPreskok()
+	if not mozePreskok() then
+		return
+	end
+	if not RK.uRundi() then
+		preskociRemote:FireServer(LP:GetAttribute("TD_Preskace") ~= true)
+	elseif os.clock() < pitanjeDo then
+		pitanjeDo = 0
+		preskociRemote:FireServer(true)
+	else
+		pitanjeDo = os.clock() + PITANJE_SEKUNDI
+	end
+end
+preskociDugme.Activated:Connect(pritisnutPreskok)
+UIS.InputBegan:Connect(function(ulaz: InputObject, obradjeno: boolean)
+	if not obradjeno and ulaz.KeyCode == Enum.KeyCode.K then
+		pritisnutPreskok()
+	end
+end)
+
+local function osveziPreskok()
+	preskociDugme.Visible = mozePreskok()
+	local taster = if UIS.KeyboardEnabled then "  [K]" else ""
+	local preskace = LP:GetAttribute("TD_Preskace") == true
+	local pita = false
+	if RK.uRundi() then
+		pita = os.clock() < pitanjeDo
+		preskociDugme.Text = (if pita then "Leave? Press again" else "Leave round") .. taster
+	else
+		pitanjeDo = 0
+		preskociDugme.Text = (if preskace then "Join next round" else "Skip next round") .. taster
+	end
+	preskociDugme.TextColor3 = if pita then B.opasnost elseif preskace then B.fenjer else B.tekst
+end
+
 -- glasanje
 local glasanje = Stil.ploca({
 	Name = "Glasanje",
@@ -116,6 +176,7 @@ for i = 1, 2 do
 		Position = UDim2.new(if i == 1 then 0 else 0.5, if i == 1 then 14 else 6, 0, 48),
 		Size = UDim2.new(0.5, -20, 0, 106),
 		Text = "",
+		Modal = true, -- u prvom licu oslobodi miš dok traje glasanje
 	}, glasanje)
 	local ime = Stil.tekst({
 		Name = "Ime",
@@ -323,6 +384,7 @@ end)
 
 ------------------------------------------------------------------ svaki frejm (10x u sekundi)
 local function osvezi()
+	osveziPreskok()
 	local f = RK.faza()
 	local uRundi = RK.uRundi()
 	local vreme = L.formatVreme(RK.preostalo())
@@ -332,7 +394,10 @@ local function osvezi()
 	local tekst, boja = "", B.tekst
 	if f == "Plac" then
 		local c = RK.cekanje()
-		if c ~= "" then
+		if c ~= "" and LP:GetAttribute("TD_Preskace") == true then
+			tekst = "You're sitting out"
+			boja = B.tekstSlab
+		elseif c ~= "" then
 			tekst = "Waiting for players (" .. c .. ")"
 			boja = B.tekstSlab
 		else
@@ -374,7 +439,7 @@ local function osvezi()
 
 	-- glasanje
 	local opcije = RK.opcije()
-	local glasaj = f == "Glasanje" and #opcije == 2
+	local glasaj = f == "Glasanje" and #opcije == 2 and LP:GetAttribute("TD_Preskace") ~= true
 	glasanje.Visible = glasaj
 	if glasaj then
 		local glasovi = RK.glasovi()

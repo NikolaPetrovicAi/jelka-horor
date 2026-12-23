@@ -19,6 +19,7 @@
 	  TD_Runda_Broj        redni broj runde na serveru
 	Player:
 	  TD_Uloga  "Plac" | "Tragac" | "Cuvar"      TD_Glas  biom za koji je glasao ("" = nije)
+	  TD_Preskace  true = preskače sledeću rundu (ostaje na placu)
 	  TD_Stanje (piše nit B) "Aktivan" | "Pao" | "Ispao"
 
 	API:

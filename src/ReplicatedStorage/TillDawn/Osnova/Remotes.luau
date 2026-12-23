@@ -55,6 +55,7 @@ local LISTA: { [string]: Opis } = {
 	Skrivanje_Pomoc = { vrsta = "RE", smer = "KS", vlasnik = "B", argumenti = "(oboren: Player, drzi: boolean)" },
 
 	-------------------------------------------------- Skrivalica nit R: Runda
+	Runda_Preskoci = { vrsta = "RE", smer = "KS", vlasnik = "R", argumenti = "(da: boolean) van runde: preskoči sledeću; u rundi: true = izađi" },
 	Runda_Glas = { vrsta = "RE", smer = "KS", vlasnik = "R", argumenti = "(biom: string)" },
 
 	-------------------------------------------------- L Cuvar (skrivalica: The Listener kao igrač)

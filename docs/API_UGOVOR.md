@@ -247,6 +247,7 @@ KS = klijent → server (server proverava sve), SK = server → klijent. URE = U
 | `BukaTalas` | URE | SK | `(pozicija: Vector3, jacina: 0..1)` samo klijentima čuvara u dometu | klijent: nit L (šalje nit B) |
 | `Buka_Granje` | URE | SK | `(jacina: 0..1, pozicija: Vector3, izvorUserId)` tragaču koji je prošao kroz granje i drugim tragačima do 60 studova | klijent: nit B (zvuk šuškanja, skok merača buke) |
 | `Skrivanje_Pomoc` | RE | KS | `(oboren: Player, drzi: boolean)` drži/pusti "Help up" | nit B |
+| `Runda_Preskoci` | RE | KS | `(da: boolean)` na placu: preskoči / ne preskoči sledeću rundu; u rundi `true` = izađi na plac | R |
 | `Runda_Glas` | RE | KS | `(biom: string)` glas za biom (samo faza Glasanje) | R |
 | `Otvaranje_Otvori` | RF | KS | `(ids: {string}) -> { ok, razlog?, rezultati }` 1 do 3 jele iz ranca, van runde | Otvaranje |
 | `Otvaranje_Vidjeno` | RE | KS | `(jelaId: string)` karta je na ekranu (tad ide objava) | Otvaranje |
@@ -376,6 +377,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Fajlovi: klijent `StarterPlayerScripts/TillDawn/UI/` (`Pokreni.client.luau` + moduli Hud, Poruke, KompasPrikaz, Kolekcija,
   Dugmad, KeepSell, Hvatanje, Stil, Stanje, Demo); deljeno `ReplicatedStorage/TillDawn/UI/{UIDogadjaji, Kompas, UIFormat}`.
   Testovi: `python3 testovi/pokreni_ui.py <luau>`.
+- Šta se vidi: `UI/KonfigPrikaza` (sakriveno od 23.12.: podešavanje hoda, kamera, Collection). Sitan FPS: `FpsPrikaz.client`.
 - ScreenGui-ji: `TillDawn_UI` (DisplayOrder 10), `TillDawn_Dugmad` (6, dugmad na dodir), `TillDawn_Hvatanje` (100), `TillDawn_UIDemo` (samo Studio).
 - Čita: `ProfilKlijent` (pare/s, kolekcija), atribute `Pare`, `Faza`, `FazaKraj`, `BrojNoci`, `TD_Nosi`, `TD_Pomaze`, `TD_Cucanj`,
   `TD_Fenjer`, `TD_Uhvacen`; remote-ove `Poruka`, `Plac_PitajOdluku`, `Cuvar_Smer`, `Hvatanje`.
@@ -427,6 +429,9 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - workspace atributi: `TD_Runda_Faza`, `TD_Runda_FazaKraj` (kraj trenutne faze, 0 = čeka igrače), `TD_Runda_Biom`, `TD_Runda_Kraj`,
   `TD_Runda_SvitanjeOd`, `TD_Runda_Opcije` ("Sever,Jug"), `TD_Runda_Glasovi` ("3,2"), `TD_Runda_Pobednik`, `TD_Runda_Preostalo`,
   `TD_Runda_Ukupno`, `TD_Runda_Cekanje` ("1/2"), `TD_Runda_Broj`. Player: `TD_Uloga`, `TD_Glas`. Čitanje: `Runda.RundaKlijent`.
+- Preskakanje (23.12.): dugme pod tajmerom / taster K. Van runde Player atribut `TD_Preskace = true` (važi za jednu rundu, `spremni()` ga izostavi).
+  U rundi "Leave round" -> signal `Runda.Preskocio(igrac)` pa `Runda.ispadni(igrac, "Preskocio")`; ta runda se ne broji u statistiku.
+  Čuvar ne može da izađe osim u Studiju i vlasnika igre (tada tragači pobeđuju).
 - Remote `Runda_Glas(biom)` KS: samo u fazi Glasanje, samo ponuđen biom.
 - Čuvar: težina `1 + brojacCuvar` (profil v2), može 2x zaredom. Sa 1 igračem (Studio) nema čuvara.
 - Kraj: Čuvar pobeđuje kad nijedan tragač nije `Aktivan`; kad svane pobeđuju tragači ako bar jedan nije `Ispao` (i onaj koji puzi).

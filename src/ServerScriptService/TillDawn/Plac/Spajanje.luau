@@ -447,6 +447,15 @@ local function poveziRundu()
 			table.insert(ucesnici, c)
 		end
 	end)
+	-- ko sam izađe iz runde, ta runda mu se ne broji (ni runde ni pobede)
+	if Runda.Preskocio then
+		Runda.Preskocio:Connect(function(igrac: Player)
+			local i = table.find(ucesnici, igrac)
+			if i then
+				table.remove(ucesnici, i)
+			end
+		end)
+	end
 	Runda.Zavrsena:Connect(function(pobednik: string)
 		for _, igrac in ucesnici do
 			local jeCuvar = igrac == cuvar

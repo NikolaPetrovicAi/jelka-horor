@@ -13,6 +13,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 if not RunService:IsStudio() then
 	return
 end
+-- Sakriveno 23.12. (Nikola); vraća se sa PODESAVANJE_HODA = true
+if not require(ReplicatedStorage:WaitForChild("TillDawn"):WaitForChild("UI"):WaitForChild("KonfigPrikaza")).PODESAVANJE_HODA then
+	return
+end
 
 local telo = ReplicatedStorage:WaitForChild("Telo")
 local P = require(telo:WaitForChild("TeloPodesavanja")) :: any
