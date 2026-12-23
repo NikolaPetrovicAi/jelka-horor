@@ -8,6 +8,7 @@
 	  Umaranje je ISTO na svim podlogama (Nikola 4.12.).
 	- Brzina je ista na svim podlogama (Nikola 5.12.); podloga se samo prijavljuje kao atribut.
 	- Sveća izdržljivosti na dnu ekrana (sakrije se kad je puna).
+	  The Listener umesto sveće ima samo ravnu liniju u boji svojih obrisa (Nikola 23.12.).
 
 	Atributi na Humanoidu (čitaju ih SatKoraka, kamera i Animate skripta):
 	  Trci (bool), Umor (0..1), Izdrzljivost (0..100), Iscrpljen (bool),
@@ -268,6 +269,24 @@ local function crtajSvecu(deo, ugasena)
 	sjajPlamena.Position = UDim2.fromOffset(x, SVECA_Y + 38)
 	sjajPlamena.ImageTransparency = 0.52 - 0.12 * a
 end
+-- The Listener: ravna linija bez teksta i podloge, skuplja se ka sredini; vidi se samo dok trči ili se oporavlja
+local OBRIS = require(RS.TillDawn:WaitForChild("Cuvar"):WaitForChild("KonfigCuvara")).OBRIS_BOJA
+local LINIJA_SIRINA = 0.24 -- deo širine ekrana kad je puna
+local linija = Instance.new("Frame")
+linija.Name = "StaminaListener"
+linija.AnchorPoint = Vector2.new(0.5, 1)
+linija.Position = UDim2.new(0.5, 0, 1, -36)
+linija.BackgroundColor3 = Color3.fromRGB(OBRIS[1], OBRIS[2], OBRIS[3])
+linija.BackgroundTransparency = 1
+linija.BorderSizePixel = 0
+linija.Visible = false
+linija.Parent = gui
+local function crtajLiniju(deo, vidi, ugasena, dt)
+	local cilj = if not vidi then 1 elseif ugasena then 0.6 else 0.1
+	linija.BackgroundTransparency += (cilj - linija.BackgroundTransparency) * math.min(1, dt * 10)
+	linija.Size = UDim2.new(LINIJA_SIRINA * deo, 0, 0, 3)
+	linija.Visible = linija.BackgroundTransparency < 0.98
+end
 gui.Parent = LP:WaitForChild("PlayerGui")
 
 ------------------------------------------------------------------ stanje lika
@@ -378,7 +397,13 @@ RunService.Heartbeat:Connect(function(dt)
 	postaviAtr("Izdrzljivost", math.floor(izdrz + 0.5))
 
 	-- HUD
-	grupa.Visible = grupa.GroupTransparency < 0.98 or izdrz < P.IzdrzljivostMax
+	local listener = LP.Character ~= nil and LP.Character:GetAttribute("TD_Listener") == true
+	crtajLiniju(izdrz / P.IzdrzljivostMax, listener and (trci or izdrz < P.IzdrzljivostMax), iscrpljen, dt)
+	if not listener then
+		grupa.Visible = grupa.GroupTransparency < 0.98 or izdrz < P.IzdrzljivostMax
+	else
+		grupa.Visible = false
+	end
 	if grupa.Visible then
 		crtajSvecu(izdrz / P.IzdrzljivostMax, iscrpljen)
 	end
