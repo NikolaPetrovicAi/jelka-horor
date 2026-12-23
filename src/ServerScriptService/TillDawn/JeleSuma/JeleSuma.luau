@@ -1,163 +1,128 @@
 --!strict
 --[[
-	JELE SUMA  (ModuleScript "JeleSuma" u ServerScriptService.TillDawn.JeleSuma) — nit T6
+	JELE SUMA  (ModuleScript "JeleSuma" u ServerScriptService.TillDawn.JeleSuma) — samo server
 
-	Ukleta mladica jele niče u šumi: po biomu (sada samo Sever) i po daljini od centra
-	(pojasi Ivica / Suma / Duboko iz KonfigJela), danju dnevne i obične, noću noćne i više jela.
-	Jele niču u LANCIMA (15.12.): idući od centra ka dubini svaka sledeća je vrednija i vidi se
-	sa prethodne (Raspored.planLanca + provera vidljivosti zrakom).
-	Izgubljena jela (ispuštena pa ostavljena, propala kroz mapu) se vraća na NOVO mesto u svom biomu.
+	Jele u rundi skrivalice: niču u 3 talasa u biomu runde (KonfigSuma.TALASI), tragač drži dugme 3 s i jela
+	ide u njegovu torbu (tema Ranac). Kad svane, sve nepokupljene nestanu.
 
-	Jele su Model-i "Jela_<id>" u workspace.TillDawn_Jele, sa atributima:
-	  TD_Vrsta (id), TD_Uid (GUID), TD_Biom ("Sever"...), TD_Pojas (1..3),
-	  TD_Budna (bool: može da se podigne u ovo doba; klijent tad pali sjaj i šapat; danju retke spavaju).
-	Model: ServerStorage.TillDawn.Jele.Jela_<id> (nit T2). Dok ga nema -> ZamenskiModel.
-	Svi delovi su Anchored dok jela stoji u šumi; nit T5 (Nosenje) ih otkači kad je podigne.
+	U svetu je jela samo nevidljiv znak: Model "Jela_<id>" u workspace.TillDawn_Jele sa delom "Koren" (pivot = dno
+	grudve). Pravi model crta svaki klijent sam i samo blizu (JeleSumaKlijent), pa server ne šalje 10.000 trouglova.
+	Atributi modela: TD_Vrsta ("Tragac"|"Cuvar"|"Skin"), TD_Biom, TD_Zona (1..3), TD_Talas (1..3),
+	  TD_Niklo (GetServerTimeNow), TD_Vadi (UserId onog ko je vadi, nil = niko).
 
-	API (docs/API_UGOVOR.md, T6):
-	  JeleSuma.pokreni()                     -- iz Pokreni.server.luau; bezbedno više puta
-	  JeleSuma.vrati(jela) -> boolean        -- izgubljena jela na novo mesto u svom biomu (false: nosi je neko / nije iz šume)
-	  JeleSuma.ukloni(jela)                  -- posađena/prodata: nestaje, na njenom mestu kasnije nikne nova
-	  JeleSuma.biomJele(jela) -> string?
-	  JeleSuma.jele() -> { Model }           -- sve jele koje su sad u šumi (i nošene)
-	  JeleSuma.Pojavila(jela)                -- signal: nova jela ili vraćena na novo mesto
-	  JeleSuma.Nestala(jela)                 -- signal: jela više nije u šumi (posađena, prodata, isteklo doba)
-	  JeleSuma.stvoriProbu(vrstaId, pozicija?) -> Model?   -- SAMO Studio: jela pred nosom za probu
+	API:
+	  JeleSuma.pokreni()
+	  JeleSuma.jele() -> { Model }             jele koje sad stoje u šumi
+	  JeleSuma.slobodne() -> { Model }         isto, bez onih koje neko upravo vadi
+	  JeleSuma.uzmiBot(bot, jela) -> boolean   bot kreće da vadi: isto kao igrač (3 s, buka, domet, najviše 3 po rundi)
+	  JeleSuma.pusti(ko)                       prekine vađenje (bot je krenuo dalje)
+	  JeleSuma.ukloni(jela)
+	  JeleSuma.vadi(ko) -> Model?              jela koju igrač ili bot upravo vadi (nil = gotov ili prekinut)
+	Signali: Pojavila(jela), Nestala(jela), Izvadjena(ko, { vrsta, biom })
+	Remote (KS): Jele_Vadi(jela, drzi)
 
-	Doba: čita atribut ReplicatedStorage.TillDawn.Faza ("Dan"/"Noc", piše T4). Ako postoji
-	Ciklus (T4) sa signalom Sumrak, dnevne jele nestaju već u sumrak, a noćne počinju da niču.
+	Bot je tabela koja glumi Player (Character, UserId, GetAttribute). Nema profil ni ranac, pa se kod njega samo broji.
+	Broj tragača je veći od: #tragaci iz Runda.Pocela, atribut TD_Runda_Ukupno (botovi se računaju).
 ]]
 
 local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerStorage = game:GetService("ServerStorage")
-local ServerScriptService = game:GetService("ServerScriptService")
+local RS = game:GetService("ReplicatedStorage")
+local SSS = game:GetService("ServerScriptService")
 local RunService = game:GetService("RunService")
-local HttpService = game:GetService("HttpService")
 
-local TD = ReplicatedStorage:WaitForChild("TillDawn")
+local TD = RS:WaitForChild("TillDawn")
 local Osnova = TD:WaitForChild("Osnova")
-local KonfigJela = require(Osnova:WaitForChild("KonfigJela"))
 local Signal = require(Osnova:WaitForChild("Signal"))
-local Deljeno = TD:WaitForChild("JeleSuma")
-local K = require(Deljeno:WaitForChild("KonfigSuma"))
-local Raspored = require(Deljeno:WaitForChild("Raspored"))
-local Biomi = require(ReplicatedStorage:WaitForChild("Biomi"))
-local ZamenskiModel = require(script.Parent:WaitForChild("ZamenskiModel"))
+local Provera = require(Osnova:WaitForChild("Provera"))
+local K = require(TD:WaitForChild("JeleSuma"):WaitForChild("KonfigSuma"))
+local KonfigRanca = require(TD:WaitForChild("Ranac"):WaitForChild("KonfigRanca"))
+local Raspored = require(TD:WaitForChild("JeleSuma"):WaitForChild("Raspored"))
+local KonfigRunde = require(TD:WaitForChild("Runda"):WaitForChild("KonfigRunde"))
+local KonfigOtvaranja = require(TD:WaitForChild("Otvaranje"):WaitForChild("KonfigOtvaranja"))
+local Biomi = require(RS:WaitForChild("Biomi"))
 
-local JeleSuma = {}
-JeleSuma.Pojavila = Signal.novi()
-JeleSuma.Nestala = Signal.novi()
+local TDS = SSS:WaitForChild("TillDawn")
+local RemotesServer = require(TDS:WaitForChild("Osnova"):WaitForChild("RemotesServer"))
+local Ranac = require(TDS:WaitForChild("Ranac"):WaitForChild("Ranac"))
+local Buka = require(TDS:WaitForChild("Buka"):WaitForChild("Buka"))
 
-type Stanje = {
-	model: Model,
-	uid: string,
-	vrsta: string,
-	biom: string,
-	pojas: number,
-	mesto: string?, -- posebno mesto (K.MESTA) ako je niknula tu
-	cf: CFrame, -- gde stoji (da se vidi da je pomerena)
-	ostavljena: number?, -- os.clock() kad je primećena ispuštena van mesta
-	veza: RBXScriptConnection?,
-}
+export type Opis = { vrsta: string, biom: string }
+type Stanje = { opis: Opis, poz: Vector3, igrac: any, od: number, buka: number }
+
+local M = {}
+M.Pojavila = Signal.novi()
+M.Nestala = Signal.novi()
+M.Izvadjena = Signal.novi()
 
 local stanja: { [Model]: Stanje } = {}
-local blokirano: { [string]: { number } } = {} -- ključ slota -> vremena do kad je mesto prazno (ponovo nikne)
-local folder: Folder? = nil
-local pokrenuto = false
-local sumrak = false -- između Ciklus.Sumrak i Faza = "Noc"
-local prvoPunjenje = true
+local vadjenja: { [any]: Model } = {} -- igrač ili bot -> jela
+local botJele: { [any]: number } = {} -- koliko je bot izvadio ove runde
+local mesta: { Raspored.Tacka } = {} -- sva mesta ove runde (i već izvađena: nova jela nikne drugde)
+local ucesnici: { any } = {} -- tragači i čuvar ove runde (i botovi)
+local folder: Folder
+local runda = 0 -- raste na početku i kraju runde; stari talasi se po tome sami ugase
+local redni = 0
+local pokrenut = false
 local rnd = Random.new()
 local function rng(): number
 	return rnd:NextNumber()
 end
 
------------------------------------------------------------------- doba
-local function jeDan(): boolean
-	return TD:GetAttribute("Faza") ~= "Noc"
-end
--- doba za ono što niče i nestaje (u sumrak se već ponaša kao noć)
-local function dobaDan(): boolean
-	return jeDan() and not sumrak
+local function sada(): number
+	return workspace:GetServerTimeNow()
 end
 
------------------------------------------------------------------- zraci
-local zrakTlo = RaycastParams.new()
-zrakTlo.IgnoreWater = true
-local zrakVid = RaycastParams.new() -- da li se sledeća jela vidi (sve što zaklanja, i krošnje)
-zrakVid.FilterType = Enum.RaycastFilterType.Exclude
-zrakVid.RespectCanCollide = false
-zrakVid.IgnoreWater = true
-local zrakPrepreke = RaycastParams.new()
-zrakPrepreke.FilterType = Enum.RaycastFilterType.Exclude
-zrakPrepreke.RespectCanCollide = false -- drveće u šumi nema koliziju, a jela ne sme u njega ni ispod grana
-zrakPrepreke.IgnoreWater = true
+local function izmedju(t: { number }): number
+	return t[1] + rng() * (t[2] - t[1])
+end
 
-local function osveziZrake()
+------------------------------------------------------------------ mesto
+
+type Zraci = { tlo: RaycastParams, prepreke: RaycastParams }
+local function zraci(): Zraci
 	local mapa = workspace:FindFirstChild("Mapa")
 	local teren = mapa and mapa:FindFirstChild("Teren")
-	if teren then
-		zrakTlo.FilterType = Enum.RaycastFilterType.Include
-		zrakTlo.FilterDescendantsInstances = { teren }
-	else
-		zrakTlo.FilterType = Enum.RaycastFilterType.Exclude
-		zrakTlo.FilterDescendantsInstances = { folder :: any }
-	end
-	local iskljuci: { Instance } = { folder :: any }
-	if teren then
-		table.insert(iskljuci, teren)
-	end
 	local prelazi = mapa and mapa:FindFirstChild("PrelaziTla")
-	if prelazi then
-		table.insert(iskljuci, prelazi)
-	end
+	local iskljuci: { Instance } = { folder }
 	for _, p in Players:GetPlayers() do
 		if p.Character then
 			table.insert(iskljuci, p.Character)
 		end
 	end
-	zrakPrepreke.FilterDescendantsInstances = iskljuci
-	-- vid: teren (brda) zaklanja, prelazne trake i likovi ne
-	local vid: { Instance } = {}
-	for _, i in iskljuci do
-		if i ~= teren then
-			table.insert(vid, i)
+	for _, p in ucesnici do
+		if typeof(p.Character) == "Instance" then
+			table.insert(iskljuci, p.Character) -- lik bota
 		end
 	end
-	zrakVid.FilterDescendantsInstances = vid
-end
-
------------------------------------------------------------------- pomoćno
-local function kljuc(biom: string, mesto: string?): string
-	return biom .. "|" .. (mesto or "")
-end
-
-local function tezinaBioma(biom: string, x: number, z: number): number
-	local _, wS, wI, wJ, wZ = Biomi.tezine(x, z)
-	if biom == "Sever" then
-		return wS
-	elseif biom == "Istok" then
-		return wI
-	elseif biom == "Jug" then
-		return wJ
-	elseif biom == "Zapad" then
-		return wZ
+	local tlo = RaycastParams.new()
+	tlo.IgnoreWater = true
+	if teren then
+		tlo.FilterType = Enum.RaycastFilterType.Include
+		tlo.FilterDescendantsInstances = { teren }
+	else
+		tlo.FilterType = Enum.RaycastFilterType.Exclude
+		tlo.FilterDescendantsInstances = table.clone(iskljuci)
 	end
-	return 0
-end
-
-local function nosiSe(m: Model): boolean
-	return m:GetAttribute("TD_Nosac") ~= nil
+	if teren then
+		table.insert(iskljuci, teren)
+	end
+	if prelazi then
+		table.insert(iskljuci, prelazi)
+	end
+	local prepreke = RaycastParams.new()
+	prepreke.FilterType = Enum.RaycastFilterType.Exclude
+	prepreke.FilterDescendantsInstances = iskljuci
+	prepreke.RespectCanCollide = false -- drveće nema koliziju, a jela ne sme u njega ni ispod grana
+	prepreke.IgnoreWater = true
+	return { tlo = tlo, prepreke = prepreke }
 end
 
 local function blizuIgraca(x: number, z: number): boolean
-	local m2 = K.IGRAC_RAZMAK * K.IGRAC_RAZMAK
-	for _, p in Players:GetPlayers() do
-		local lik = p.Character
-		local root = lik and lik:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if root then
-			local dx, dz = root.Position.X - x, root.Position.Z - z
-			if dx * dx + dz * dz < m2 then
+	for _, p in ucesnici do
+		local koren = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if koren then
+			local dx, dz = koren.Position.X - x, koren.Position.Z - z
+			if dx * dx + dz * dz < K.IGRAC_RAZMAK * K.IGRAC_RAZMAK then
 				return true
 			end
 		end
@@ -165,317 +130,278 @@ local function blizuIgraca(x: number, z: number): boolean
 	return false
 end
 
-local function tackeJela(osim: Model?): { Raspored.Tacka }
-	local t: { Raspored.Tacka } = {}
-	for m, st in stanja do
-		if m ~= osim then
-			local p = st.cf.Position
-			table.insert(t, { x = p.X, z = p.Z })
-		end
+local function tloZaJelu(biom: string, x: number, z: number, q: Zraci): Vector3?
+	local b = Biomi.uTacki(x, z)
+	if b.biom ~= biom or b.staza or b.zona == "Bara" or blizuIgraca(x, z) then
+		return nil
 	end
-	return t
+	local r = workspace:Raycast(Vector3.new(x, 1500, z), Vector3.new(0, -3000, 0), q.tlo)
+	if not r or r.Normal.Y < K.MIN_NORMALA_Y then
+		return nil
+	end
+	local start = r.Position + Vector3.new(0, K.SLOBODNO_VISINA, 0)
+	if workspace:Spherecast(start, K.SLOBODNO_POLUPRECNIK, Vector3.new(0, 0.3 - K.SLOBODNO_VISINA, 0), q.prepreke) then
+		return nil
+	end
+	return r.Position
 end
 
--- Da li tačka može da primi jelu. Vraća poziciju na tlu i zonu (Biomi), ili nil.
-local function proveriTacku(biom: string, x: number, z: number, paziIgrace: boolean, tacke: { Raspored.Tacka }): (Vector3?, string?)
-	if tezinaBioma(biom, x, z) < K.MIN_TEZINA_BIOMA then
-		return nil, nil
-	end
-	if not Raspored.dovoljnoDaleko(x, z, tacke, K.MIN_RAZMAK) then
-		return nil, nil
-	end
-	if paziIgrace and blizuIgraca(x, z) then
-		return nil, nil
-	end
-	local pogodak = workspace:Raycast(Vector3.new(x, 1500, z), Vector3.new(0, -3000, 0), zrakTlo)
-	if not pogodak or pogodak.Normal.Y < K.MIN_NORMALA_Y then
-		return nil, nil
-	end
-	-- slobodno: sferni zrak visoko odozgo do tla ne sme da udari drvo (ni krošnju), kamen, građevinu
-	local start = pogodak.Position + Vector3.new(0, K.SLOBODNO_VISINA, 0)
-	local prepreka = workspace:Spherecast(start, K.SLOBODNO_POLUPRECNIK, Vector3.new(0, -(K.SLOBODNO_VISINA - 0.3), 0), zrakPrepreke)
-	if prepreka then
-		return nil, nil
-	end
-	return pogodak.Position, Biomi.uTacki(x, z).zona
-end
-
--- Traži mesto za jelu u pojasu (ili posebnom mestu). Vraća poziciju na tlu i zonu, ili nil.
-local function nadjiMesto(biom: string, pojas: number, mestoIme: string?, paziIgrace: boolean, osim: Model?): (Vector3?, string?)
-	local mesto = if mestoIme then K.MESTA[mestoIme] else nil
-	local tacke = tackeJela(osim)
-	for _ = 1, K.POKUSAJA_PO_JELI do
-		local x, z
-		if mesto then
-			x, z = Raspored.tackaUMestu(mesto, rng)
-		else
-			x, z = Raspored.tackaUPojasu(biom, pojas, rng)
-		end
-		local poz, zona = proveriTacku(biom, x, z, paziIgrace, tacke)
-		if poz then
-			return poz, zona
-		end
-	end
-	return nil, nil
-end
-
--- Vidi li igrač koji stoji kod jele na `od` sledeću jelu na `ka` (visine `visinaKa`)?
-local function vidiSe(od: Vector3, ka: Vector3, visinaKa: number): boolean
-	local oko = od + Vector3.new(0, K.VISINA_OCIJU, 0)
-	local cilj = ka + Vector3.new(0, visinaKa * K.VIDLJIVO_VISINA, 0)
-	return workspace:Raycast(oko, cilj - oko, zrakVid) == nil
-end
-
-local function cfZa(m: Model, vrstaId: string, poz: Vector3): CFrame
-	local lebdi = K.LEBDI[vrstaId] or (if m:GetAttribute("Lebdi") == true then K.LEBDI_PODRAZUMEVANO else 0)
-	local y = poz.Y - K.UPUSTI_U_TLO + lebdi
-	return CFrame.new(poz.X, y, poz.Z) * CFrame.Angles(0, rng() * 2 * math.pi, 0)
-end
-
-local function usidri(m: Model)
-	for _, d in m:GetDescendants() do
-		if d:IsA("BasePart") then
-			d.Anchored = true
-			d.AssemblyLinearVelocity = Vector3.zero
-			d.AssemblyAngularVelocity = Vector3.zero
-		end
-	end
-end
-
--- Roblox crta najviše 255 Highlight-a po igraču i broji i ugašene, a jela ima preko 250. Zato jela u šumi
--- NEMA Highlight, nego samo opis obrisa u atributima; klijent (JeleSumaKlijent) ga pravi za najbliže.
-local function obrisUAtribute(m: Model)
-	for _, d in m:GetDescendants() do
-		if d:IsA("Highlight") then
-			if d.Name == "Obris" then
-				m:SetAttribute("TD_ObrisBoja", d.OutlineColor)
-				m:SetAttribute("TD_ObrisProvidnost", d.OutlineTransparency)
-				m:SetAttribute("TD_ObrisIspuna", d.FillColor)
-				m:SetAttribute("TD_ObrisIspunaProvidnost", d.FillTransparency)
-				m:SetAttribute("TD_ObrisKrozSve", d.DepthMode == Enum.HighlightDepthMode.AlwaysOnTop)
+local function nadjiMesto(biom: string, zona: number, q: Zraci): Vector3?
+	for _, razmak in { K.MIN_RAZMAK, K.MIN_RAZMAK / 2 } do
+		for _ = 1, K.POKUSAJA do
+			local x, z = Raspored.tacka(biom, zona, rng)
+			if Raspored.dovoljnoDaleko(x, z, mesta, razmak) then
+				local poz = tloZaJelu(biom, x, z, q)
+				if poz then
+					return poz
+				end
 			end
-			d:Destroy()
 		end
 	end
+	return nil
 end
 
-local function napraviModel(vrstaId: string): Model
-	local td = ServerStorage:FindFirstChild("TillDawn")
-	local jele = td and td:FindFirstChild("Jele")
-	local sablon = jele and jele:FindFirstChild("Jela_" .. vrstaId)
-	local m: Model
-	if sablon and sablon:IsA("Model") then
-		m = sablon:Clone()
-	else
-		m = ZamenskiModel.napravi(vrstaId)
+local function drugaUParu(biom: string, prva: Vector3, q: Zraci): Vector3?
+	for _ = 1, K.POKUSAJA do
+		local a, d = rng() * 2 * math.pi, izmedju(K.PAR_RAZMAK)
+		local poz = tloZaJelu(biom, prva.X + math.cos(a) * d, prva.Z + math.sin(a) * d, q)
+		if poz and math.abs(poz.Y - prva.Y) < 5 then
+			return poz
+		end
 	end
-	m.Name = "Jela_" .. vrstaId
-	m.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
-	usidri(m)
-	obrisUAtribute(m)
-	return m
+	return nil
 end
 
------------------------------------------------------------------- nestajanje
-local function blokiraj(st: Stanje)
-	local k = kljuc(st.biom, st.mesto)
-	local lista = blokirano[k] or {}
-	blokirano[k] = lista
-	table.insert(lista, os.clock() + K.PONOVO_NIKNE[1] + rng() * (K.PONOVO_NIKNE[2] - K.PONOVO_NIKNE[1]))
+------------------------------------------------------------------ jela
+
+local function prekini(m: Model)
+	local st = stanja[m]
+	if st and st.igrac then
+		vadjenja[st.igrac] = nil
+		st.igrac = nil
+		m:SetAttribute("TD_Vadi", nil)
+	end
 end
 
--- Skloni jelu iz šume. saPauzom = na tom mestu nova nikne tek posle PONOVO_NIKNE.
-local function skloni(m: Model, saPauzom: boolean)
+local function skloni(m: Model)
 	local st = stanja[m]
 	if not st then
 		return
 	end
+	if st.igrac then
+		vadjenja[st.igrac] = nil
+	end
 	stanja[m] = nil
-	if st.veza then
-		st.veza:Disconnect()
-	end
-	if saPauzom then
-		blokiraj(st)
-	end
-	JeleSuma.Nestala:Fire(m)
-	if m.Parent then
-		m:Destroy()
-	end
+	M.Nestala:Fire(m)
+	m:Destroy()
 end
 
------------------------------------------------------------------- nicanje
-local function stvori(vrstaId: string, biom: string, pojas: number, poz: Vector3, mestoIme: string?): Model
-	local m = napraviModel(vrstaId)
-	local cf = cfZa(m, vrstaId, poz)
-	m:SetAttribute("TD_Vrsta", vrstaId)
-	m:SetAttribute("TD_Uid", HttpService:GenerateGUID(false))
-	m:SetAttribute("TD_Biom", biom)
-	m:SetAttribute("TD_Pojas", pojas)
-	m:SetAttribute("TD_Budna", KonfigJela.mozeSePodici(vrstaId, jeDan()))
-	m:PivotTo(cf)
-	local st: Stanje = {
-		model = m,
-		uid = m:GetAttribute("TD_Uid") :: string,
-		vrsta = vrstaId,
-		biom = biom,
-		pojas = pojas,
-		mesto = mestoIme,
-		cf = cf,
-		ostavljena = nil,
-		veza = nil,
-	}
-	stanja[m] = st
-	-- neko drugi uništio model (npr. pogrešan Destroy) -> čisto stanje i kasnije nova
-	st.veza = m.Destroying:Connect(function()
-		if stanja[m] then
-			skloni(m, true)
-		end
-	end)
+local function stvori(opis: Opis, zona: number, talas: number, poz: Vector3)
+	redni += 1
+	local dno = poz - Vector3.new(0, K.UPUSTI_U_TLO, 0)
+	local koren = Instance.new("Part")
+	koren.Name = "Koren"
+	koren.Size = Vector3.new(1, 1, 1)
+	koren.CFrame = CFrame.new(dno) * CFrame.Angles(0, rng() * 2 * math.pi, 0)
+	koren.Transparency = 1
+	koren.Anchored = true
+	koren.CanCollide = false
+	koren.CanQuery = false
+	koren.CanTouch = false
+	koren.CastShadow = false
+	local m = Instance.new("Model")
+	m.Name = "Jela_" .. redni
+	koren.Parent = m
+	m.PrimaryPart = koren
+	-- uvek kod svih klijenata (jedan mali deo): zvonce nove jele se čuje i sa daljine preko streaming-a
+	m.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+	m:SetAttribute("TD_Vrsta", opis.vrsta)
+	m:SetAttribute("TD_Biom", opis.biom)
+	m:SetAttribute("TD_Zona", zona)
+	m:SetAttribute("TD_Talas", talas)
+	m:SetAttribute("TD_Niklo", sada())
+	stanja[m] = { opis = opis, poz = dno, igrac = nil, od = 0, buka = 0 }
 	m.Parent = folder
-	JeleSuma.Pojavila:Fire(m)
-	return m
+	M.Pojavila:Fire(m)
 end
 
-local function brojPoVrsti(): { [string]: number }
-	local b: { [string]: number } = {}
-	for _, st in stanja do
-		b[st.vrsta] = (b[st.vrsta] or 0) + 1
-	end
-	return b
-end
-
-local function nikni(biom: string, pojas: number, mestoIme: string?, paziIgrace: boolean): Model?
-	local poz, zona = nadjiMesto(biom, pojas, mestoIme, paziIgrace, nil)
-	if not poz then
-		return nil
-	end
-	local id = Raspored.izaberiVrstu(biom, pojas, dobaDan(), rng, { zona = zona, brojPoVrsti = brojPoVrsti() })
-	if not id then
-		return nil
-	end
-	return stvori(id, biom, pojas, poz, mestoIme)
-end
-
--- Jedan lanac: vrh na slučajnom mestu u svom pojasu, pa ka centru jeftinije jele, svaka na
--- mestu odakle se vidi prethodno postavljena (vrednija). Vraća koliko jela je niklo.
-local function rastiLanac(biom: string, paziIgrace: boolean, maxNovih: number): number
-	local pojasVrha = Raspored.pojasVrha(rng)
-	local poz = nadjiMesto(biom, pojasVrha, nil, paziIgrace, nil)
-	if not poz then
-		return 0
-	end
-	-- bez zone: vrste posebnih mesta (Galaxy Fir) niču samo u svom mestu (K.MESTA), ne u lancima.
-	-- 16.12. proba: lanci na čistini dali su 3 Galaxy Fir odjednom.
-	local vrh, jeftinije = Raspored.planLanca(biom, pojasVrha, dobaDan(), rng, { zona = nil, brojPoVrsti = brojPoVrsti() })
-	if not vrh then
-		return 0
-	end
-	stvori(vrh, biom, pojasVrha, poz, nil)
-	local n = 1
-	local naslednik: Vector3 = poz
-	local visina = (KonfigJela.retkost(vrh) :: KonfigJela.Retkost).visina
-	local tacke = tackeJela(nil)
-	for i = #jeftinije, 1, -1 do
-		if n >= maxNovih then
-			break
+local function nikni(biom: string, talas: number, broj: number, moja: number)
+	local q = zraci()
+	for i, mesto in Raspored.mesta(broj, talas, rng) do
+		if talas > 1 then
+			task.wait(izmedju(K.NICANJE_PAUZA))
+		elseif i % 4 == 0 then
+			task.wait() -- traženje mesta raspoređeno na više frejmova
 		end
-		local id = jeftinije[i]
-		local v = KonfigJela.VRSTE[id]
-		local nadjeno: Vector3? = nil
-		local nadjenPojas = 1
-		for _ = 1, K.POKUSAJA_PO_JELI do
-			local x, z = Raspored.sledecaTacka(naslednik.X, naslednik.Z, rng, -1)
-			local pojas = KonfigJela.pojasZaDaljinu(math.sqrt(x * x + z * z))
-			if not pojas or pojas < v.pojasOd then
-				continue
+		if moja ~= runda then
+			return
+		end
+		local prva = nadjiMesto(biom, mesto.zona, q)
+		if not prva then
+			warn(("[TillDawn JeleSuma] nema mesta: %s, zona %d"):format(biom, mesto.zona))
+			continue
+		end
+		table.insert(mesta, { x = prva.X, z = prva.Z })
+		stvori({ vrsta = Raspored.vrsta(mesto.zona, rng), biom = biom }, mesto.zona, talas, prva)
+		if mesto.broj == 2 then
+			local druga = drugaUParu(biom, prva, q)
+			if not druga then
+				druga = nadjiMesto(biom, mesto.zona, q)
+				if druga then
+					table.insert(mesta, { x = druga.X, z = druga.Z })
+				end
 			end
-			local p = proveriTacku(biom, x, z, paziIgrace, tacke)
-			if p and vidiSe(p, naslednik, visina) then
-				nadjeno = p
-				nadjenPojas = pojas
-				break
+			if druga then
+				stvori({ vrsta = Raspored.vrsta(mesto.zona, rng), biom = biom }, mesto.zona, talas, druga)
 			end
 		end
-		if not nadjeno then
-			break -- dalje ka centru nema mesta sa pogledom; lanac je kraći
+		if talas > 1 then
+			Buka.prijavi(prva, K.NICANJE_BUKA, nil)
 		end
-		local p = nadjeno :: Vector3
-		stvori(id, biom, nadjenPojas, p, nil)
-		table.insert(tacke, { x = p.X, z = p.Z })
-		naslednik = p
-		visina = KonfigJela.RETKOSTI[v.retkost].visina
-		n += 1
 	end
-	return n
 end
 
--- Popuni šumu do ciljanog broja. budzet = najviše novih jela sad (nil = koliko treba).
-local function popuni(budzet: number?)
-	osveziZrake()
-	local sad = os.clock()
-	local brojac: { [string]: number } = {}
-	for _, st in stanja do
-		local k = kljuc(st.biom, st.mesto)
-		brojac[k] = (brojac[k] or 0) + 1
-	end
-	local function slobodno(k: string, cilj: number): number
-		local cekaju = 0
-		local lista = blokirano[k]
-		if lista then
-			for i = #lista, 1, -1 do
-				if lista[i] <= sad then
-					table.remove(lista, i)
-				else
-					cekaju += 1
+------------------------------------------------------------------ runda
+
+local function pocetak(biom: string, tragaca: number)
+	runda += 1
+	local moja = runda
+	table.clear(mesta)
+	local ukupno = workspace:GetAttribute("TD_Runda_Ukupno")
+	local broj = Raspored.talasi(math.max(tragaca, if type(ukupno) == "number" then ukupno else 0))
+	local kraj = workspace:GetAttribute("TD_Runda_Kraj")
+	local od = (if type(kraj) == "number" then kraj else sada() + KonfigRunde.NOC_SEKUNDI) - KonfigRunde.NOC_SEKUNDI
+	for talas, t in K.TALASI do
+		while moja == runda and sada() < od + t.vreme do
+			task.wait(0.25)
+		end
+		if moja ~= runda or workspace:GetAttribute("TD_Runda_Faza") ~= "Noc" then
+			return -- svitanje: nema novih
+		end
+		if talas > 1 then
+			for _, p in Players:GetPlayers() do
+				if p:GetAttribute("TD_Uloga") == "Tragac" then
+					local tekst = if talas == #K.TALASI then "Bells ring deep in the woods. The last trees have risen." else "Bells ring in the woods. New trees have risen."
+					RemotesServer.poruka(p, tekst, "Info", 5)
 				end
 			end
 		end
-		return cilj - (brojac[k] or 0) - cekaju
+		nikni(biom, talas, broj[talas], moja)
 	end
-
-	local igraca = math.max(1, #Players:GetPlayers())
-	local paziIgrace = not prvoPunjenje
-	local ostalo = budzet or math.huge
-	for _, biom in K.AKTIVNI_BIOMI do
-		for ime, mesto in K.MESTA do
-			if mesto.biom == biom then
-				local n = slobodno(kljuc(biom, ime), mesto.broj)
-				for _ = 1, math.min(n, ostalo) do
-					if nikni(biom, mesto.pojas, ime, paziIgrace) then
-						ostalo -= 1
-					end
-				end
-			end
-		end
-		local cilj = 0
-		for pojas = 1, #KonfigJela.POJASI do
-			cilj += Raspored.ciljaniBroj(pojas, dobaDan(), igraca)
-		end
-		local n = slobodno(kljuc(biom, nil), cilj)
-		local promasaji = 0
-		while n > 0 and ostalo > 0 and promasaji < 5 do
-			local novih = rastiLanac(biom, paziIgrace, math.min(n, ostalo))
-			if novih == 0 then
-				promasaji += 1
-			end
-			n -= novih
-			ostalo -= novih
-		end
-	end
-	prvoPunjenje = false
 end
 
------------------------------------------------------------------- javni API
-function JeleSuma.biomJele(jela: Model): string?
+local function krajRunde()
+	runda += 1
+	for m in table.clone(stanja) do
+		skloni(m)
+	end
+	table.clear(botJele)
+	ucesnici = {}
+end
+
+------------------------------------------------------------------ vađenje
+
+local function jeBot(ko: any): boolean
+	return typeof(ko) ~= "Instance"
+end
+
+local function imaMesta(ko: any): boolean
+	if jeBot(ko) then
+		return (botJele[ko] or 0) < KonfigRanca.PO_RUNDI
+	end
+	return (Ranac.mozeDaUzme(ko))
+end
+
+local function mozeDaVadi(igrac: any, st: Stanje): boolean
+	local faza = workspace:GetAttribute("TD_Runda_Faza")
+	if faza ~= "Noc" and faza ~= "Svitanje" then
+		return false
+	end
+	if igrac:GetAttribute("TD_Uloga") ~= "Tragac" or igrac:GetAttribute("TD_Stanje") ~= "Aktivan" then
+		return false
+	end
+	local hum = igrac.Character and igrac.Character:FindFirstChildOfClass("Humanoid")
+	return hum ~= nil and hum.Health > 0 and Provera.blizu(igrac, st.poz, K.DOMET_VADJENJA)
+end
+
+local function kreni(ko: any, jela: Model): boolean
 	local st = stanja[jela]
-	if st then
-		return st.biom
+	if not st or st.igrac or not mozeDaVadi(ko, st) or not imaMesta(ko) then
+		return false
 	end
-	local b = jela:GetAttribute("TD_Biom")
-	return if type(b) == "string" then b else nil
+	local stara = vadjenja[ko]
+	if stara then
+		prekini(stara)
+	end
+	st.igrac = ko
+	st.od = sada()
+	st.buka = 0
+	vadjenja[ko] = jela
+	jela:SetAttribute("TD_Vadi", ko.UserId)
+	return true
 end
 
-function JeleSuma.jele(): { Model }
+local function zahtev(igrac: Player, vJela: any, vDrzi: any)
+	local jela = Provera.instanca(vJela, "Model") :: Model?
+	local drzi = Provera.bool(vDrzi)
+	if drzi == nil then
+		return
+	end
+	local stara = vadjenja[igrac]
+	if not drzi then
+		-- pušteno; jela je možda već nestala, pa se ne traži da argument bude ispravan
+		if stara and (jela == nil or jela == stara) then
+			prekini(stara)
+		end
+		return
+	end
+	if jela then
+		kreni(igrac, jela)
+	end
+end
+
+local function zavrsi(ko: any, m: Model, st: Stanje)
+	if jeBot(ko) then
+		botJele[ko] = (botJele[ko] or 0) + 1
+	elseif Ranac.dodaj(ko, st.opis) then
+		local ime = (KonfigOtvaranja.IME_JELE :: any)[st.opis.vrsta] or "Cursed tree"
+		RemotesServer.poruka(ko, ime .. " is in your backpack.", "Nagrada", 3)
+	else
+		prekini(m)
+		return
+	end
+	skloni(m)
+	M.Izvadjena:Fire(ko, st.opis)
+end
+
+local akum = 0
+local function nadzor(dt: number)
+	akum += dt
+	if akum < 0.1 then
+		return
+	end
+	akum = 0
+	local t = sada()
+	for igrac, m in table.clone(vadjenja) do
+		local st = stanja[m]
+		if not st or (not jeBot(igrac) and igrac.Parent == nil) or not mozeDaVadi(igrac, st) then
+			vadjenja[igrac] = nil
+			prekini(m)
+			continue
+		end
+		if t >= st.buka then
+			st.buka = t + K.VADJENJE_BUKA_NA
+			Buka.prijavi(st.poz, K.VADJENJE_BUKA, if jeBot(igrac) then nil else igrac)
+		end
+		if t - st.od >= K.VADJENJE_SEKUNDI then
+			zavrsi(igrac, m, st)
+		end
+	end
+end
+
+------------------------------------------------------------------ API
+
+function M.jele(): { Model }
 	local t = {}
 	for m in stanja do
 		table.insert(t, m)
@@ -483,153 +409,69 @@ function JeleSuma.jele(): { Model }
 	return t
 end
 
-function JeleSuma.ukloni(jela: Model)
-	skloni(jela, true)
+function M.ukloni(jela: Model)
+	skloni(jela)
 end
 
-function JeleSuma.vrati(jela: Model): boolean
-	local st = stanja[jela]
-	if not st or nosiSe(jela) then
-		return false
-	end
-	-- isteklo joj doba (noćna u zoru): ne vraća se, na njenom mestu nikne nova
-	if not Raspored.pripadaDobu(st.vrsta, dobaDan()) then
-		skloni(jela, false)
-		return true
-	end
-	osveziZrake()
-	local poz = nadjiMesto(st.biom, st.pojas, st.mesto, true, jela)
-	if not poz then
-		skloni(jela, true)
-		return true
-	end
-	usidri(jela)
-	local cf = cfZa(jela, st.vrsta, poz)
-	jela:PivotTo(cf)
-	st.cf = cf
-	st.ostavljena = nil
-	if jela.Parent ~= folder then
-		jela.Parent = folder
-	end
-	JeleSuma.Pojavila:Fire(jela)
-	return true
-end
-
-function JeleSuma.stvoriProbu(vrstaId: string, pozicija: Vector3?): Model?
-	if not RunService:IsStudio() or not KonfigJela.vrsta(vrstaId) then
-		return nil
-	end
-	local poz: Vector3
-	if pozicija then
-		poz = pozicija
-	else
-		local p = Players:GetPlayers()[1]
-		local root = p and p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if not root then
-			return nil
-		end
-		osveziZrake()
-		local napred = root.Position + root.CFrame.LookVector * 8
-		local pog = workspace:Raycast(napred + Vector3.new(0, 50, 0), Vector3.new(0, -200, 0), zrakTlo)
-		poz = if pog then pog.Position else napred - Vector3.new(0, 3, 0)
-	end
-	local biom = Biomi.biom(poz.X, poz.Z)
-	local pojas = KonfigJela.pojasZaDaljinu(math.sqrt(poz.X * poz.X + poz.Z * poz.Z)) or 1
-	return stvori(vrstaId, if biom == "Baza" then "Sever" else biom, pojas, poz, nil)
-end
-
------------------------------------------------------------------- doba i provera
-local function promenaDoba()
-	local dan = dobaDan()
-	local budnaDan = jeDan()
+function M.slobodne(): { Model }
+	local t = {}
 	for m, st in stanja do
-		if not Raspored.pripadaDobu(st.vrsta, dan) and not nosiSe(m) then
-			skloni(m, false)
-		else
-			m:SetAttribute("TD_Budna", KonfigJela.mozeSePodici(st.vrsta, budnaDan))
+		if not st.igrac then
+			table.insert(t, m)
 		end
 	end
-	popuni(nil)
+	return t
 end
 
-local function proveri()
-	local sad = os.clock()
-	local dan = dobaDan()
-	for m, st in stanja do
-		if m.Parent == nil then
-			skloni(m, true)
-			continue
-		end
-		if nosiSe(m) then
-			st.ostavljena = nil
-			continue
-		end
-		local poz = m:GetPivot().Position
-		if poz.Y < K.PALA_ISPOD_Y then
-			JeleSuma.vrati(m)
-		elseif not Raspored.pripadaDobu(st.vrsta, dan) then
-			skloni(m, false) -- ispuštena posle kraja svog doba
-		elseif (poz - st.cf.Position).Magnitude > K.POMERENA_STUDOVA then
-			if not st.ostavljena then
-				st.ostavljena = sad
-			elseif sad - st.ostavljena >= K.VRATI_POSLE_SEKUNDI then
-				JeleSuma.vrati(m)
-			end
-		else
-			st.ostavljena = nil
-		end
+function M.uzmiBot(bot: any, jela: Model): boolean
+	return kreni(bot, jela)
+end
+
+function M.pusti(ko: any)
+	local m = vadjenja[ko]
+	if m then
+		prekini(m)
 	end
-	popuni(K.MAX_NOVIH_PO_PROVERI)
 end
 
-local function poveziCiklus()
-	-- T4 možda još ne postoji: čekaj ga kratko, bez blokiranja
-	local tdS = ServerScriptService:FindFirstChild("TillDawn")
-	local f = tdS and tdS:WaitForChild("Ciklus", 30)
-	local modul = f and f:WaitForChild("Ciklus", 10)
-	if not (modul and modul:IsA("ModuleScript")) then
+function M.vadi(ko: any): Model?
+	return vadjenja[ko]
+end
+
+function M.pokreni()
+	if pokrenut then
 		return
 	end
-	local ok, Ciklus = pcall(require, modul)
-	if ok and type(Ciklus) == "table" and type((Ciklus :: any).Sumrak) == "table" then
-		(Ciklus :: any).Sumrak:Connect(function()
-			sumrak = true
-			promenaDoba()
-		end)
-	end
-end
-
-function JeleSuma.pokreni()
-	if pokrenuto then
-		return
-	end
-	pokrenuto = true
+	pokrenut = true
 
 	local f = workspace:FindFirstChild("TillDawn_Jele")
 	if not f then
-		local novi = Instance.new("Folder")
-		novi.Name = "TillDawn_Jele"
-		novi.Parent = workspace
-		f = novi
+		f = Instance.new("Folder")
+		f.Name = "TillDawn_Jele"
+		f.Parent = workspace
 	end
 	folder = f :: Folder
 
-	TD:GetAttributeChangedSignal("Faza"):Connect(function()
-		sumrak = false
-		promenaDoba()
-	end)
-	task.spawn(poveziCiklus)
+	RemotesServer.slusaj("Jele_Vadi", zahtev, { poSekundi = 6, rafal = 12 })
+	RunService.Heartbeat:Connect(nadzor)
 
-	popuni(nil)
 	task.spawn(function()
-		while true do
-			task.wait(K.PROVERA_SEKUNDI)
-			local ok, greska = pcall(proveri)
-			if not ok then
-				warn("JeleSuma.proveri: " .. tostring(greska))
+		local Runda = require(TDS:WaitForChild("Runda"):WaitForChild("Runda")) :: any
+		Runda.Pocela:Connect(function(biom: string, cuvar: any, tragaci: { any })
+			krajRunde()
+			ucesnici = table.clone(tragaci)
+			if cuvar then
+				table.insert(ucesnici, cuvar)
 			end
-		end
+			pocetak(biom, #tragaci)
+		end)
+		Runda.Zavrsena:Connect(krajRunde)
+		Runda.FazaPromenjena:Connect(function(faza: string)
+			if faza == "Plac" then
+				krajRunde() -- i kad runda pukne usred noći
+			end
+		end)
 	end)
 end
 
-return JeleSuma
+return M

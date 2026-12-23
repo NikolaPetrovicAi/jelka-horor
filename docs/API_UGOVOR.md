@@ -23,7 +23,8 @@ dodaj ili promeni red ovde u istom commit-u i javi koordinatoru (ne menjaj tuđi
 | Osnova (T1) | `ReplicatedStorage.TillDawn.Osnova` | `ServerScriptService.TillDawn.Osnova` | – |
 | Ciklus (T4) | `ReplicatedStorage.TillDawn.Ciklus` | `ServerScriptService.TillDawn.Ciklus` | `StarterPlayerScripts.TillDawn.Ciklus` |
 | Nosenje (T5) | `ReplicatedStorage.TillDawn.Nosenje` | `ServerScriptService.TillDawn.Nosenje` | `StarterPlayerScripts.TillDawn.Nosenje` |
-| JeleSuma (T6) | `ReplicatedStorage.TillDawn.JeleSuma` | `ServerScriptService.TillDawn.JeleSuma` | `StarterPlayerScripts.TillDawn.JeleSuma` |
+| JeleSuma (jele u rundi) | `ReplicatedStorage.TillDawn.JeleSuma` | `ServerScriptService.TillDawn.JeleSuma` | `StarterPlayerScripts.TillDawn.JeleSuma` |
+| Ranac | `ReplicatedStorage.TillDawn.Ranac` | `ServerScriptService.TillDawn.Ranac` | `StarterPlayerScripts.TillDawn.Ranac` |
 | Plac (T7) | `ReplicatedStorage.TillDawn.Plac` | `ServerScriptService.TillDawn.Plac` | `StarterPlayerScripts.TillDawn.Plac` |
 | UI (T8) | `ReplicatedStorage.TillDawn.UI` | – | `StarterPlayerScripts.TillDawn.UI` |
 | Cuvari (T10) | `ReplicatedStorage.TillDawn.Cuvari` | `ServerScriptService.TillDawn.Cuvari` | `StarterPlayerScripts.TillDawn.Cuvari` |
@@ -209,7 +210,8 @@ Ako menjaš značenje postojećeg polja: `ProfilSema.VERZIJA += 1` i korak migra
 | ReplicatedStorage.TillDawn | `Faza` | `"Dan"` / `"Noc"` | T4 (T1 stavlja početno `"Dan"`) |
 | ReplicatedStorage.TillDawn | `FazaKraj` | number (`GetServerTimeNow`) | T4 |
 | ReplicatedStorage.TillDawn | `BrojNoci` | number | T4 |
-| Model jele u šumi | `TD_Vrsta`, `TD_Uid`, `TD_Biom`, `TD_Pojas` | string/string/string/number | T6 |
+| Player | `TD_RundaJele`, `TD_RundaMax` | string?, number? (samo tragač u rundi) | Ranac |
+| Model jele u šumi | `TD_Vrsta`, `TD_Biom`, `TD_Zona`, `TD_Talas`, `TD_Niklo`, `TD_Vadi` | string/string/number/number/number/number? | JeleSuma |
 | Model jele | `TD_Nosac`, `TD_Pomagac` | number? (UserId) | T5 |
 
 ## 4. Remotes (`ReplicatedStorage.TillDawn.Remotes`, pravi T1)
@@ -249,6 +251,8 @@ KS = klijent → server (server proverava sve), SK = server → klijent. URE = U
 | `Skrivanje_Pomoc` | RE | KS | `(oboren: Player, drzi: boolean)` drži/pusti "Help up" | nit B |
 | `Runda_Preskoci` | RE | KS | `(da: boolean)` na placu: preskoči / ne preskoči sledeću rundu; u rundi `true` = izađi na plac | R |
 | `Runda_Glas` | RE | KS | `(biom: string)` glas za biom (samo faza Glasanje) | R |
+| `Jele_Vadi` | RE | KS | `(jela: Model, drzi: boolean)` drži/pusti "Pull out" | JeleSuma |
+| `Ranac_Nagrada` | RE | SK | `(jele: {Jela}, razlog: "Zora"/"Ispao"/"Cuvar", nijeStalo: number)` | klijent: Ranac |
 | `Otvaranje_Otvori` | RF | KS | `(ids: {string}) -> { ok, razlog?, rezultati }` 1 do 3 jele iz ranca, van runde | Otvaranje |
 | `Otvaranje_Vidjeno` | RE | KS | `(jelaId: string)` karta je na ekranu (tad ide objava) | Otvaranje |
 | `Otvaranje_Objava` | RE | SK | `({ igrac, userId, retkost, ime, plac?, drugiServer })` Legendary i ređe | klijent: Otvaranje |
@@ -301,28 +305,27 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   i T5 sluša `Grab` (dok nosiš: Plant na placu, inače Drop), `Crouch`, `Lantern`; bez T8 dugmad pravi ContextActionService.
 - Čiste funkcije: `ReplicatedStorage.TillDawn.Nosenje.NosenjeLogika`; testovi `python3 testovi/pokreni_nosenje.py <luau>`.
 
-### T6 JeleSuma – `ServerScriptService.TillDawn.JeleSuma.JeleSuma` (T6, gotovo za Sever)
-- Jele u šumi su Model-i `Jela_<id>` u `workspace.TillDawn_Jele` sa atributima `TD_Vrsta`, `TD_Uid`, `TD_Biom`, `TD_Pojas`,
-  `TD_Budna` (bool: može da se podigne u ovo doba = `KonfigJela.mozeSePodici`; klijent tad pali sjaj i šapat).
-- Šabloni modela (T2): `ServerStorage.TillDawn.Jele.Jela_<id>`. Dok šablona nema, T6 pravi zamensku mladicu
-  (isti dogovor: pivot na dnu grudve, PrimaryPart = grudva, deo `_Sjaj`, Attachment `Ruke`, atribut `TD_Zamena`).
-- Dok jela stoji u šumi svi delovi su `Anchored`; T5 ih otkači kad je podigne. Ako je T5 spusti van mesta i niko je
-  ne nosi `KonfigSuma.VRATI_POSLE_SEKUNDI` (40 s), T6 je sam vraća na novo mesto (i kad propadne ispod mape).
-- `JeleSuma.vrati(jela) -> boolean` (izgubljena jela se pojavi na novom mestu u svom biomu i pojasu; false ako je neko nosi
-  ili nije iz šume; noćna jela posle zore se ne vraća nego nestaje), `JeleSuma.ukloni(jela)` (posađena/prodata;
-  na tom mestu nova nikne posle 20–60 s)
-- `JeleSuma.biomJele(jela) -> string?`, `JeleSuma.jele() -> { Model }`
-- Signali: `JeleSuma.Pojavila(jela)` (i kad se vrati na novo mesto), `JeleSuma.Nestala(jela)`
-- Samo Studio: `JeleSuma.stvoriProbu(vrstaId, pozicija?) -> Model?` (jela ispred prvog igrača).
-- Spawn: `KonfigJela.vrsteZa(biom, pojas, jeDan)`, `retkost.sansa` × bonus dubine i noći, `maxPoServeru`;
-  brojke u `ReplicatedStorage.TillDawn.JeleSuma.KonfigSuma`, čiste funkcije u `JeleSuma.Raspored` (testovi:
-  `python3 testovi/pokreni_jelesuma.py <luau>`). Aktivni biomi: `KonfigSuma.AKTIVNI_BIOMI` (sada samo Sever).
-- Lanci (15.12.): jele niču u lancima; idući od centra ka dubini svaka sledeća je vrednija i vidi se sa prethodne
-  (35–65 studova, zrak bez prepreke). Oko 250 jela na severu danju, ~325 noću, najviše u Ivici (`KonfigSuma.BROJ_PO_POJASU`).
-- Doba: atribut `Faza`; ako T4 ima `Ciklus.Sumrak`, dnevne jele nestaju već u sumrak.
-- Modeli T2 v5: server skine Highlight `Obris` i zapiše ga u atribute `TD_Obris*`, a klijent pravi Highlight za 28 najbližih
-  jela. **Nikad ne ostavljaj ugašen Highlight u svetu: Roblox broji i ugašene, najviše 255 po igraču.** PointLight-ove modela samo blizu, čestice iz `_Iglice`; atribut `Lebdi` = jela lebdi 1,2 studa.
-- Šapat: klijent pušta zvuke iz `SoundService.TillDawn_Sapat` (Sound-ovi, atribut `Regije` = `"od-do;od-do"`).
+### JeleSuma – jele u rundi, `ServerScriptService.TillDawn.JeleSuma.JeleSuma` **(23.12., zamenjuje stari T6; čeka probu u Studiju)**
+- Runda.Pocela → 3 talasa u biomu runde: 0:00 (2 po tragaču), 1:00 (1), 2:00 (0,5, samo duboko); 9 tragača = 32 jele, najmanje 8.
+  U svitanju nema novih, na kraju runde sve nestanu. Brojke: `KonfigSuma`; čiste funkcije: `Raspored`.
+- U svetu je samo nevidljiv znak: Model `Jela_<n>` (deo `Koren`, pivot na dnu grudve) u `workspace.TillDawn_Jele`, atributi
+  `TD_Vrsta` (`"Tragac"`/`"Cuvar"`/`"Skin"`), `TD_Biom`, `TD_Zona` 1..3, `TD_Talas` 1..3, `TD_Niklo` (server vreme),
+  `TD_Vadi` (UserId onog ko je vadi, nil = niko). Pravi model (`ReplicatedStorage.TillDawn.ModeliJela`) crta svaki klijent blizu
+  sebe u `workspace.TillDawn_JeleVid`: tragač u boji vrste, čuvar siv oblik bez vrha.
+- Vađenje: klijent šalje `Jele_Vadi(jela, true/false)`; server meri 3 s, razdaljinu, `TD_Stanje == "Aktivan"` i mesto u torbi. Buka kao hod.
+- API: `jele()`, `slobodne()`, `uzmiBot(bot, jela) -> boolean` (bot kreće da vadi, isto kao igrač), `pusti(ko)`, `vadi(ko) -> Model?`,
+  `ukloni(jela)`. Signali: `Pojavila(jela)`, `Nestala(jela)`, `Izvadjena(ko, { vrsta, biom })`.
+- Bot = tabela koja glumi Player (`typeof(p) ~= "Instance"`): ima `UserId`, `Character`, `GetAttribute`. Nema profil ni ranac.
+- **Nikad ne ostavljaj ugašen Highlight u svetu: Roblox broji i ugašene, najviše 255 po igraču.**
+- Testovi (i za Ranac): `python3 testovi/pokreni_jelesuma.py <luau>`.
+
+### Ranac – torba za rundu i nagrada, `ServerScriptService.TillDawn.Ranac.Ranac` **(23.12., čeka probu u Studiju)**
+- Tragač izvadi najviše 3 jele po rundi (`KonfigRanca.PO_RUNDI`). Idu u `profil.ranac` (do 30) kad svane, kad prestane da bude
+  tragač (`TD_Uloga`: ispao, umro, sam izašao) ili kad napusti igru. Odatle ih uzimaju Otvaranje i Spajanje.
+- Uhvaćen zadržava `KonfigRanca.UHVACEN_ZADRZI` jela (sada 3 = sve što je imao). Čuvar posle runde dobija 3 jele nivoa 2.
+- Atributi igrača u rundi: `TD_RundaJele` = `"Tragac,Skin"`, `TD_RundaMax` = koliko najviše može ove runde (manje kad je ranac skoro pun).
+- `Ranac_Nagrada(jele: {Jela}, razlog "Zora"/"Ispao"/"Cuvar", nijeStalo)`: šta je stvarno upisano u ranac; stiže dok je igrač još u šumi.
+- API: `mozeDaUzme(igrac) -> (bool, "Pune"/"RanacPun"?)`, `dodaj(igrac, { vrsta, biom }) -> bool`, `torba(igrac)`; signal `Dodeljeno(igrac, jele, razlog)`.
 
 ### Plac skrivalice (22.12.) – spajanje, ciljevi, bina **(kod gotov; čeka probu u Studiju)**
 - Predlog koji je Nikola odobrio: https://claude.ai/artifact/KAZoccin9evJ6Qfgssu9ng. Test: `python3 testovi/spajanje.py <luau>`.

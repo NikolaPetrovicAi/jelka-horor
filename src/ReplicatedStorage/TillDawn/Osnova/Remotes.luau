@@ -58,6 +58,10 @@ local LISTA: { [string]: Opis } = {
 	Runda_Preskoci = { vrsta = "RE", smer = "KS", vlasnik = "R", argumenti = "(da: boolean) van runde: preskoči sledeću; u rundi: true = izađi" },
 	Runda_Glas = { vrsta = "RE", smer = "KS", vlasnik = "R", argumenti = "(biom: string)" },
 
+	-------------------------------------------------- Skrivalica: jele u rundi i ranac
+	Jele_Vadi = { vrsta = "RE", smer = "KS", vlasnik = "JeleSuma", argumenti = "(jela: Model, drzi: boolean)" },
+	Ranac_Nagrada = { vrsta = "RE", smer = "SK", vlasnik = "Ranac", argumenti = "(jele: { Tipovi.Jela }, razlog: \"Zora\" | \"Ispao\" | \"Cuvar\", nijeStalo: number)" },
+
 	-------------------------------------------------- L Cuvar (skrivalica: The Listener kao igrač)
 	Cuvar_Zgrabi = { vrsta = "RE", smer = "KS", vlasnik = "L", argumenti = "()" },
 	Cuvar_ProbaStudio = { vrsta = "RE", smer = "KS", vlasnik = "L", argumenti = "(sta: \"Listener\" | \"Biom\") samo Studio" },
