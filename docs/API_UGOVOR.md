@@ -29,6 +29,7 @@ dodaj ili promeni red ovde u istom commit-u i javi koordinatoru (ne menjaj tuđi
 | UI (T8) | `ReplicatedStorage.TillDawn.UI` | – | `StarterPlayerScripts.TillDawn.UI` |
 | Cuvari (T10) | `ReplicatedStorage.TillDawn.Cuvari` | `ServerScriptService.TillDawn.Cuvari` | `StarterPlayerScripts.TillDawn.Cuvari` |
 | Noc (T11) | – | `ServerScriptService.TillDawn.Noc` | `StarterPlayerScripts.TillDawn.Noc` |
+| Zvuk | `ReplicatedStorage.TillDawn.Zvuk` | – | `StarterPlayerScripts.TillDawn.Zvuk` |
 | Napetost (T12) | – | `ServerScriptService.TillDawn.Napetost` | `StarterPlayerScripts.TillDawn.Napetost` |
 
 Fajlovi u repou: `src/<servis>/TillDawn/<Tema>/...` (za klijenta `src/StarterPlayer/StarterPlayerScripts/TillDawn/<Tema>/`).
@@ -568,6 +569,16 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   Proverava tipove (`luau-analyze`) i pokreće `testovi/osnova.spec.luau`.
 - Ako tvoja tema ima čiste funkcije (bez `game`), stavi ih u poseban modul i dodaj svoj `testovi/<tema>.spec.luau`.
 - Čuvanje u Studiju: Game Settings → Security → Enable Studio Access to API Services, pa Play, promeni pare, Stop, Play.
+
+### Zvuk – zvučna slika igre, samo klijent **(23.12., čeka upload i probu u Studiju)**
+- Fajlovi: `StarterPlayerScripts/TillDawn/Zvuk/Zvuk.client`, deljeno `ReplicatedStorage/TillDawn/Zvuk/{KonfigZvuka (id-jevi, brojke), ZvukLogika}`.
+  Fajlovi zvuka i uvoz: `izvoz/zvuk_igre/PROCITAJ.md`. Test: `python3 testovi/pokreni_zvuk.py <luau>`.
+- **Tuđi kod ne mora ništa da zove.** Svako dugme (`GuiButton`) u PlayerGui samo dobije klik (van runde). `UIDogadjaji.OtvorenProzor` = otvori/zatvori,
+  poruka vrste `Upozorenje` = greška, `TD_Glas` = glas, `TD_RundaJele` poraste = nagrada, `statistika.spojeno` poraste = spojeno.
+- Svaki `Sound` bez `SoundGroup` u workspace-u ili SoundService-u sam ide u grupu `TillDawn_Zvuci` (klizač Sounds). Muzika neka sama uzme
+  `SoundService.TillDawn_Muzika` (klizač Music). Player atributi `TD_GlasMuzike`, `TD_GlasZvuka` 0..100 (nil = 100), čuva `PodesavanjaServer`.
+- Napetost: po daljini do učesnika sa `TD_Uloga == "Cuvar"` (igrač ili bot), 120 -> 20 studova. Ćuti dok je Listener pod zemljom (`TD_PodZemljom`).
+  Listener ne čuje muziku straha. Tragač čuje 3D klik Listenera na 8–14 s. Remote `Napetost_Nivo` se ne koristi.
 
 ## 7. Otvorena pitanja (za Nikolu / T13)
 

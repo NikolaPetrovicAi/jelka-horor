@@ -3,8 +3,8 @@
 
 	Za sve igrače (tekst na engleskom):
 	  - dugme "Settings" gore desno -> View Bobbing 0–100% (podrazumevano 70%), Camera Effects,
-	    Reduce Screen Shake i Skip Animation On/Off (poslednja dva za otvaranje jela)
-	  - izbor se upisuje u atribute LocalPlayer-a (ViewBobbing, CameraEffects, TD_ManjeTresenja, TD_PreskociAnimaciju) i šalje serveru da ga sačuva
+	    Reduce Screen Shake i Skip Animation On/Off (poslednja dva za otvaranje jela), Music i Sounds 0–100%
+	  - izbor se upisuje u atribute LocalPlayer-a (ViewBobbing, CameraEffects, TD_ManjeTresenja, TD_PreskociAnimaciju, TD_GlasMuzike, TD_GlasZvuka) i šalje serveru da ga sačuva
 
 	PRIVREMENO (samo u Studiju ili za vlasnika igre): panel "Tuning" sa klizačima za fino podešavanje
 	ljuljanja uživo (menja tabelu Podesavanja u memoriji). Dugme "Print values" ispiše vrednosti u
@@ -43,7 +43,8 @@ local function posalji()
 		poslednjeSlanje = os.clock()
 		if sacuvaj then
 			sacuvaj:FireServer(LP:GetAttribute("ViewBobbing"), LP:GetAttribute("CameraEffects"),
-				LP:GetAttribute("TD_ManjeTresenja") == true, LP:GetAttribute("TD_PreskociAnimaciju") == true)
+				LP:GetAttribute("TD_ManjeTresenja") == true, LP:GetAttribute("TD_PreskociAnimaciju") == true,
+				LP:GetAttribute("TD_GlasMuzike"), LP:GetAttribute("TD_GlasZvuka"))
 		end
 	end)
 end
@@ -233,6 +234,30 @@ prekidac("Camera Effects", "CameraEffects", true, 3)
 prekidac("Reduce Screen Shake", "TD_ManjeTresenja", false, 5)
 prekidac("Skip Animation (tree opening)", "TD_PreskociAnimaciju", false, 6)
 
+-- glasnoća (primenjuje je TillDawn/Zvuk); bez atributa = 100%
+local function glasnoca(naziv, atribut, red)
+	local r = nil
+	local function napraviKlizac()
+		if r then
+			r:Destroy()
+		end
+		r = klizac(panel, naziv, 0, 100, LP:GetAttribute(atribut) or 100, 5, "%d%%", function(v)
+			LP:SetAttribute(atribut, v)
+			posalji()
+		end)
+		r.LayoutOrder = red
+	end
+	napraviKlizac()
+	-- server je učitao sačuvano
+	LP:GetAttributeChangedSignal(atribut):Connect(function()
+		if not panel.Visible then
+			napraviKlizac()
+		end
+	end)
+end
+glasnoca("Music", "TD_GlasMuzike", 7)
+glasnoca("Sounds", "TD_GlasZvuka", 8)
+
 local opis = tekst(panel, "Run field of view and landing shake.", 13)
 opis.Size = UDim2.new(1, 0, 0, 16)
 opis.TextColor3 = Color3.fromRGB(160, 168, 176)
@@ -241,7 +266,7 @@ opis.Visible = Prikaz.PODESAVANJE_KAMERE
 
 local zatvori = dugme(panel, "Close")
 zatvori.Size = UDim2.new(1, 0, 0, 40)
-zatvori.LayoutOrder = 7
+zatvori.LayoutOrder = 9
 zatvori.Modal = true -- u prvom licu oslobodi miš dok je prozor otvoren
 
 otvori.Activated:Connect(function()

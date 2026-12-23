@@ -2,7 +2,7 @@
 	PODEŠAVANJA SERVER  (Script "PodesavanjaServer" u ServerScriptService)
 
 	Pravi ReplicatedStorage.Kretanje.SacuvajPodesavanja (RemoteEvent), učitava igračev izbor
-	(View Bobbing, Camera Effects, Reduce Screen Shake, Skip Animation) iz DataStore-a i postavlja ga kao atribute igrača, i čuva promene.
+	(View Bobbing, Camera Effects, Reduce Screen Shake, Skip Animation, Music, Sounds) iz DataStore-a i postavlja ga kao atribute igrača, i čuva promene.
 	Kad igra dobije pravi sistem podataka igrača, ovo se preseli tamo.
 
 	U Studiju DataStore radi samo ako je uključeno Game Settings > Security > Enable Studio Access
@@ -33,13 +33,21 @@ local function kljuc(p)
 	return "u_" .. p.UserId
 end
 
+-- glasnoća 0..100; sve drugo (nil, tekst, NaN) = ne diraj
+local function postaviGlasnocu(p, atribut, v)
+	if type(v) == "number" and v == v then
+		p:SetAttribute(atribut, math.clamp(math.floor(v + 0.5), 0, 100))
+	end
+end
+
 local function sacuvajSada(p)
 	if not store or not prljavo[p] then
 		return
 	end
 	prljavo[p] = nil
 	local podaci = { vb = p:GetAttribute("ViewBobbing"), ce = p:GetAttribute("CameraEffects"),
-		mt = p:GetAttribute("TD_ManjeTresenja"), pa = p:GetAttribute("TD_PreskociAnimaciju") }
+		mt = p:GetAttribute("TD_ManjeTresenja"), pa = p:GetAttribute("TD_PreskociAnimaciju"),
+		gm = p:GetAttribute("TD_GlasMuzike"), gz = p:GetAttribute("TD_GlasZvuka") }
 	for pokusaj = 1, 3 do
 		local uspeh = pcall(function()
 			store:SetAsync(kljuc(p), podaci, { p.UserId })
@@ -71,10 +79,12 @@ Players.PlayerAdded:Connect(function(p)
 		if type(podaci.pa) == "boolean" then
 			p:SetAttribute("TD_PreskociAnimaciju", podaci.pa)
 		end
+		postaviGlasnocu(p, "TD_GlasMuzike", podaci.gm)
+		postaviGlasnocu(p, "TD_GlasZvuka", podaci.gz)
 	end
 end)
 
-dogadjaj.OnServerEvent:Connect(function(p, vb, ce, mt, pa)
+dogadjaj.OnServerEvent:Connect(function(p, vb, ce, mt, pa, gm, gz)
 	-- provera: tipovi i opseg, najviše jedna promena u sekundi
 	if type(vb) ~= "number" or vb ~= vb or type(ce) ~= "boolean" then
 		return
@@ -88,6 +98,8 @@ dogadjaj.OnServerEvent:Connect(function(p, vb, ce, mt, pa)
 	p:SetAttribute("CameraEffects", ce)
 	p:SetAttribute("TD_ManjeTresenja", mt == true)
 	p:SetAttribute("TD_PreskociAnimaciju", pa == true)
+	postaviGlasnocu(p, "TD_GlasMuzike", gm)
+	postaviGlasnocu(p, "TD_GlasZvuka", gz)
 	prljavo[p] = true
 end)
 
