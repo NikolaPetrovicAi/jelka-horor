@@ -151,17 +151,17 @@ K.SMEROVI = table.freeze({
 -- Otvor U-a gleda ka ulazu (trgu). Plan je gledan sa ulaza ka kolibi, pa je +X ovde levo od igrača koji ulazi:
 -- mesto 1 levo, 2 desno, 3 levo ... 9 i 10 pored kolibe.
 K.SLOTOVI = table.freeze({
-	{ 21, -12 },
-	{ -21, -12 },
-	{ 21, -2 },
-	{ -21, -2 },
-	{ 21, 8 },
-	{ -21, 8 },
-	{ 21, 18 },
-	{ -21, 18 },
-	{ 13.5, 24 },
-	{ -13.5, 24 },
-}) :: { { number } } -- [n] = { x, z } lokalno
+	{ 21, -12, 90 },
+	{ -21, -12, -90 },
+	{ 21, -2, 90 },
+	{ -21, -2, -90 },
+	{ 21, 8, 90 },
+	{ -21, 8, -90 },
+	{ 21, 18, 90 },
+	{ -21, 18, -90 },
+	{ 13.5, 24, 30 },
+	{ -13.5, 24, -30 },
+}) :: { { number } } -- [n] = { x, z, okret } lokalno; okret (stepeni) = lice jele i tabla gledaju ka sredini placa
 K.BINA = table.freeze({ x = 0, z = 1, r = 7 }) -- otvaranje 1 ili 3 jele
 K.BINA_JELE = table.freeze({ 4.6, 0, -4.6 }) :: { number } -- x tri jele na bini (razmak kao KonfigFX.GRUPA)
 K.KOLIBA = table.freeze({ x = 0, z = 25 }) -- Plac_Koliba od stepena KOLIBA_OD, do tada Plac_Sto_Ogledalo

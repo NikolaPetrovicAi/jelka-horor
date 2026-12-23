@@ -373,7 +373,8 @@ local function osveziMesto(s: Stanje, profil: Tipovi.Profil, n: number, stepen: 
 		if m then
 			m:Destroy()
 		end
-		local cf = s.naTlu(K.SLOTOVI[n][1], K.SLOTOVI[n][2])
+		local x = K.SLOTOVI[n]
+		local cf = s.naTlu(x[1], x[2]) * CFrame.Angles(0, math.rad(x[3]), 0)
 		local novi = sidroModel(f, ime, cf, K.VISINA_PANJ)
 		novi:SetAttribute("TD_Mesto", n)
 		if otkljucano then
@@ -422,7 +423,7 @@ function M.osvezi(plac: Model, ime: string, profil: Tipovi.Profil)
 			sidroModel(f, "Bina_" .. i, bina * CFrame.new(x, 0, K.BINA_JELE_Z), K.VISINA_BINA_JELE)
 		end
 		for i, xz in K.PANJEVI_DRUG do
-			local cf = s.naTlu(xz[1], xz[2])
+			local cf = s.naTlu(xz[1], xz[2]) * CFrame.Angles(0, math.pi, 0) -- lice ka sredini placa
 			postavi(sidroModel(f, "Drug_" .. i, cf, K.VISINA_PANJ_DRUG), "Plac_Panj_Drug", cf)
 		end
 		sidro(f, "Ogledalo", s.naTlu(K.OGLEDALO.x, K.OGLEDALO.z) * CFrame.new(0, 3, 0))

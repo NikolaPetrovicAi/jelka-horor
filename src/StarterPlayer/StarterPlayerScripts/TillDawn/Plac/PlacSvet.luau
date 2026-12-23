@@ -45,6 +45,8 @@ type Crtez = {
 	gore: TextLabel?,
 	dole: TextLabel?,
 	svetlo: PointLight?,
+	kraj: number?, -- tajmer još teče do ovog trenutka
+	sekunda: number?,
 }
 type Tacka = { izvor: Model, sidro: BasePart, jela: string, opis: L.OpisJele, d: number }
 
@@ -133,7 +135,7 @@ local function nacrtaj(t: Tacka, pun: boolean)
 	local m = if pun then MJ.napravi(o.biom, o.vrsta, o.nivo) else prostaJela(o)
 	m.Name = "JelaNaPlacu"
 	m:ScaleTo(m:GetScale() * K.JELA_SKALA)
-	-- lice jele ka ulazu i malo ka sredini placa (modeli gledaju JELA_OKRET u stranu)
+	-- lice jele na istu stranu kao sidro, tj. ka sredini placa (modeli gledaju JELA_OKRET u stranu)
 	local cf = t.sidro.CFrame * CFrame.Angles(0, math.rad(180 + FX.JELA_OKRET), 0)
 	m:PivotTo(cf)
 	m.Parent = folder
@@ -154,7 +156,9 @@ local function osveziNatpis(t: Tacka, c: Crtez)
 	gore.TextColor3 = KO.BOJA_JELE[o.vrsta] or Stil.BOJE.tekst
 	local kraj = t.izvor:GetAttribute("TD_Kraj")
 	local ime = t.izvor:GetAttribute("TD_Ime")
+	c.kraj = nil
 	if type(kraj) == "number" then
+		c.kraj = if kraj > workspace:GetServerTimeNow() then kraj else nil
 		local ostalo = kraj - workspace:GetServerTimeNow()
 		dole.Text = if ostalo > 0 then L.vreme(ostalo) else "READY"
 		dole.TextColor3 = if ostalo > 0 then Stil.BOJE.tekst else Stil.BOJE.keep
@@ -343,9 +347,30 @@ local function osvezi(akcije: Akcije)
 	end
 end
 
+-- Sat iznad jele se blago zatrese na svaku sekundu, tačno kad se broj promeni.
+local TRZAJ_S, TRZAJ_UGAO = 0.35, 5
+local function otkucaj()
+	local sada = workspace:GetServerTimeNow()
+	local f = sada % 1
+	local ugao = if f < TRZAJ_S then math.sin(f / TRZAJ_S * math.pi * 4) * TRZAJ_UGAO * (1 - f / TRZAJ_S) else 0
+	for _, c in crtezi do
+		local dole = c.dole
+		if not dole then
+			continue
+		end
+		local kraj = c.kraj
+		dole.Rotation = if kraj then ugao else 0
+		if kraj and kraj > sada and c.sekunda ~= math.floor(sada) then
+			c.sekunda = math.floor(sada)
+			dole.Text = L.vreme(kraj - sada)
+		end
+	end
+end
+
 -- Jele na bini se tresu dok ih vlasnik otvara, sve jače.
 local pocetakTresa: { [Model]: number } = {}
 local function tresi()
+	otkucaj()
 	for izvor, c in crtezi do
 		if string.sub(izvor.Name, 1, 5) ~= "Bina_" then
 			continue
