@@ -1,0 +1,11 @@
+# Slike interfejsa (stil odobren 23.12., nit "Osmisli šareni izgled interfejsa")
+107 PNG-ova, upload kao Image. ID-jevi idu u `src/ReplicatedStorage/TillDawn/UI/SlikeUI.luau` i u `asset_ids.json` ovde
+(ime fajla bez .png -> broj). Slike su bez teksta; tekst crta igra (Fondamento).
+- `UI_t_*` traka vremena, `UI_novac`, `UI_dgrove`/`UI_dcabin` dugmad levo, `UI_znacka` broj na dugmetu
+- `UI_grove` prozor gaja, `UI_nisa*`, `UI_zaklj`, `UI_panj`, `UI_red`, `UI_strelica`
+- `UI_orman` prozor kolibe, `UI_natpis`, `UI_tab_*`, `UI_papir`, `UI_j_<Retkost>` tegle
+- `UI_d_*` dugmad (rastežu se, 9-slice), `UI_pecat` zatvaranje
+- `UI_sv_sina|telo|cas` sveća izdržljivosti (isto platno), `UI_fx_*` plamen, sjaj, dim, kvačica, crta
+- `UI_Jela_<Biom><Vrsta>` + `UI_Krug_zad_N` / `UI_Krug_pred_N` (N = nivo 2..6, bele, boji ih ImageColor3): isto platno, slažu se jedna preko druge
+- `UI_Pow_<id powerupa>`, `UI_Skin_<id skina>` 256x256
+Izvor i skripte: /mnt/project-files/till_dawn/interfejs/v2 (paket.py pravi ovaj folder)

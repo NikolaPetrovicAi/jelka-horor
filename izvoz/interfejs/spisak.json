@@ -1,0 +1,430 @@
+{
+"UI_t_dan": [
+920,
+216
+],
+"UI_t_sumrak": [
+920,
+216
+],
+"UI_t_noc": [
+920,
+216
+],
+"UI_t_zora": [
+920,
+216
+],
+"UI_novac": [
+500,
+200
+],
+"UI_dgrove": [
+460,
+240
+],
+"UI_dcabin": [
+460,
+240
+],
+"UI_grove": [
+1024,
+624
+],
+"UI_orman": [
+1024,
+559
+],
+"UI_red": [
+1024,
+174
+],
+"UI_natpis": [
+840,
+220
+],
+"UI_tab_da": [
+378,
+144
+],
+"UI_tab_ne": [
+378,
+144
+],
+"UI_papir": [
+400,
+752
+],
+"UI_pecat": [
+160,
+160
+],
+"UI_panj": [
+306,
+234
+],
+"UI_strelica": [
+450,
+270
+],
+"UI_j_Common": [
+300,
+350
+],
+"UI_j_Uncommon": [
+300,
+350
+],
+"UI_j_Rare": [
+300,
+350
+],
+"UI_j_Epic": [
+300,
+350
+],
+"UI_j_Legendary": [
+300,
+350
+],
+"UI_j_Mythic": [
+300,
+350
+],
+"UI_j_Secret": [
+300,
+350
+],
+"UI_sv_sina": [
+960,
+220
+],
+"UI_sv_telo": [
+960,
+220
+],
+"UI_sv_cas": [
+960,
+220
+],
+"UI_nisa": [
+320,
+352
+],
+"UI_nisa_zlato": [
+320,
+352
+],
+"UI_zaklj": [
+320,
+352
+],
+"UI_d_zeleno": [
+304,
+134
+],
+"UI_d_jantar": [
+560,
+144
+],
+"UI_d_drvo": [
+304,
+96
+],
+"UI_znacka": [
+150,
+150
+],
+"UI_fx_plamen": [
+216,
+336
+],
+"UI_fx_sjaj": [
+256,
+256
+],
+"UI_fx_dim": [
+160,
+224
+],
+"UI_fx_kvacica": [
+136,
+136
+],
+"UI_fx_crta": [
+512,
+32
+],
+"UI_Jela_ZapadListener": [
+384,
+498
+],
+"UI_Jela_SeverSeeker": [
+384,
+498
+],
+"UI_Krug_pred_3": [
+384,
+498
+],
+"UI_Jela_SeverWardrobe": [
+384,
+498
+],
+"UI_Jela_JugListener": [
+384,
+498
+],
+"UI_Krug_pred_2": [
+384,
+498
+],
+"UI_Krug_zad_3": [
+384,
+498
+],
+"UI_Jela_JugWardrobe": [
+384,
+498
+],
+"UI_Krug_zad_6": [
+384,
+498
+],
+"UI_Krug_zad_2": [
+384,
+498
+],
+"UI_Jela_ZapadWardrobe": [
+384,
+498
+],
+"UI_Krug_pred_5": [
+384,
+498
+],
+"UI_Jela_JugSeeker": [
+384,
+498
+],
+"UI_Krug_zad_5": [
+384,
+498
+],
+"UI_Krug_zad_4": [
+384,
+498
+],
+"UI_Jela_IstokWardrobe": [
+384,
+498
+],
+"UI_Jela_SeverListener": [
+384,
+498
+],
+"UI_Jela_IstokListener": [
+384,
+498
+],
+"UI_Krug_pred_6": [
+384,
+498
+],
+"UI_Krug_pred_4": [
+384,
+498
+],
+"UI_Jela_ZapadSeeker": [
+384,
+498
+],
+"UI_Jela_IstokSeeker": [
+384,
+498
+],
+"UI_Pow_QuietHands": [
+256,
+256
+],
+"UI_Pow_PineconeDecoy": [
+256,
+256
+],
+"UI_Pow_Burrow": [
+256,
+256
+],
+"UI_Pow_LastBreath": [
+256,
+256
+],
+"UI_Pow_CrowWatch": [
+256,
+256
+],
+"UI_Pow_StarfallSense": [
+256,
+256
+],
+"UI_Pow_LostPath": [
+256,
+256
+],
+"UI_Pow_PhantomTwin": [
+256,
+256
+],
+"UI_Pow_EchoCrystalSense": [
+256,
+256
+],
+"UI_Pow_Snare": [
+256,
+256
+],
+"UI_Pow_DeafeningBell": [
+256,
+256
+],
+"UI_Pow_ListenClose": [
+256,
+256
+],
+"UI_Pow_GraspingRoots": [
+256,
+256
+],
+"UI_Pow_NotMe": [
+256,
+256
+],
+"UI_Pow_LongReach": [
+256,
+256
+],
+"UI_Pow_JingleCurse": [
+256,
+256
+],
+"UI_Pow_OpenEyes": [
+256,
+256
+],
+"UI_Pow_DeadAir": [
+256,
+256
+],
+"UI_Pow_MinersEar": [
+256,
+256
+],
+"UI_Pow_EchoPulse": [
+256,
+256
+],
+"UI_Pow_Rush": [
+256,
+256
+],
+"UI_Pow_SawmillSense": [
+256,
+256
+],
+"UI_Pow_MurderOfCrows": [
+256,
+256
+],
+"UI_Pow_QuickFeet": [
+256,
+256
+],
+"UI_Pow_GraveWhisper": [
+256,
+256
+],
+"UI_Pow_Scent": [
+256,
+256
+],
+"UI_Pow_LightFeet": [
+256,
+256
+],
+"UI_Pow_CandlelightSense": [
+256,
+256
+],
+"UI_Skin_BirchBarkPack": [
+256,
+256
+],
+"UI_Skin_BirchListener": [
+256,
+256
+],
+"UI_Skin_TinCanLantern": [
+256,
+256
+],
+"UI_Skin_CrowTracks": [
+256,
+256
+],
+"UI_Skin_SawdustTracks": [
+256,
+256
+],
+"UI_Skin_HollowLogPack": [
+256,
+256
+],
+"UI_Skin_SnowGlobeLantern": [
+256,
+256
+],
+"UI_Skin_CrystalListener": [
+256,
+256
+],
+"UI_Skin_StarjarLantern": [
+256,
+256
+],
+"UI_Skin_HobnailTracks": [
+256,
+256
+],
+"UI_Skin_FrostbiteListener": [
+256,
+256
+],
+"UI_Skin_CrystalLamp": [
+256,
+256
+],
+"UI_Skin_SnowshoeTracks": [
+256,
+256
+],
+"UI_Skin_PineListener": [
+256,
+256
+],
+"UI_Skin_GingerbreadListener": [
+256,
+256
+],
+"UI_Skin_LogCarrierPack": [
+256,
+256
+],
+"UI_Skin_OreCartPack": [
+256,
+256
+],
+"UI_Skin_ChapelLantern": [
+256,
+256
+]
+}
