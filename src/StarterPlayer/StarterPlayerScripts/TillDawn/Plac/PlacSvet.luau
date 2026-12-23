@@ -18,6 +18,7 @@ local TD = RS:WaitForChild("TillDawn")
 local K = require(TD:WaitForChild("Plac"):WaitForChild("KonfigPlaca"))
 local L = require(TD:WaitForChild("Plac"):WaitForChild("SpajanjeLogika"))
 local KO = require(TD:WaitForChild("Otvaranje"):WaitForChild("KonfigOtvaranja"))
+local KSp = require(TD:WaitForChild("Plac"):WaitForChild("KonfigSpajanja"))
 local FX = require(TD:WaitForChild("OtvaranjeFX"):WaitForChild("KonfigFX"))
 local MJ = require(TD:WaitForChild("OtvaranjeFX"):WaitForChild("ModelJele"))
 local RK = require(TD:WaitForChild("Runda"):WaitForChild("RundaKlijent"))
@@ -25,6 +26,7 @@ local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"
 
 local DOMET = 170 -- studova od kamere: dalje se ne crta
 local BLIZU = 75 -- do ovde pravi modeli i natpisi
+local STOTINKE_GLATKO = 45 -- do ovde se stotinke menjaju svaki kadar, dalje 8 puta u sekundi
 local NAJVISE_PUNIH = 14
 local NAJVISE_SVETALA = 2 -- gotove jele bacaju svetlo, samo najbliže
 local KORAK = 0.25 -- s između osvežavanja
@@ -37,16 +39,25 @@ export type Akcije = {
 	drug: (number) -> (),
 }
 
+type Natpis = {
+	sreca: TextLabel,
+	sat: Frame, -- vreme + stotinke, trese se zajedno
+	vreme: TextLabel,
+	stotinke: TextLabel,
+	linija: Frame,
+	punjenje: Frame,
+	nivo: TextLabel,
+}
 type Crtez = {
 	kljuc: string, -- jela + "|pun" ili "|prost"
 	model: Model,
 	cf: CFrame,
 	natpis: BillboardGui?,
-	gore: TextLabel?,
-	dole: TextLabel?,
+	deo: Natpis?,
 	svetlo: PointLight?,
 	kraj: number?, -- tajmer još teče do ovog trenutka
-	sekunda: number?,
+	ukupno: number, -- koliko traje celo spajanje (za liniju napretka)
+	d: number, -- studova od kamere
 }
 type Tacka = { izvor: Model, sidro: BasePart, jela: string, opis: L.OpisJele, d: number }
 
@@ -90,30 +101,92 @@ local function visina(o: L.OpisJele): number
 	return 4.1 * K.JELA_SKALA * (1 + 0.15 * (o.nivo - 1))
 end
 
+-- Natpis: veliko vreme sa stotinkama, tanka linija napretka i nivo u boji vrste. Bez okvira, samo mek tamni oblak iza.
+local NW, NH = 240, 132 -- mere iz skice; sve ispod je deo toga
 local function napraviNatpis(c: Crtez, o: L.OpisJele)
 	local g = Instance.new("BillboardGui")
 	g.Name = "Tajmer"
-	g.Size = UDim2.fromScale(6, 2.4)
-	g.StudsOffsetWorldSpace = Vector3.new(0, visina(o) + 1.4, 0)
+	g.Size = UDim2.fromScale(7.2, 7.2 * NH / NW)
+	g.StudsOffsetWorldSpace = Vector3.new(0, visina(o) + 2, 0)
 	g.MaxDistance = BLIZU
 	g.LightInfluence = 0
 	g.Adornee = c.model.PrimaryPart :: BasePart
-	local function red(y: number, h: number): TextLabel
-		local t = Instance.new("TextLabel")
-		t.Position = UDim2.fromScale(0, y)
-		t.Size = UDim2.fromScale(1, h)
-		t.BackgroundTransparency = 1
-		t.FontFace = Stil.FONT_JAK
-		t.TextScaled = true
-		t.TextColor3 = Stil.BOJE.tekst
-		t.TextStrokeTransparency = 0.35
-		t.Parent = g
-		return t
+	local bojaVrste = KO.BOJA_JELE[o.vrsta] or Stil.BOJE.tekst
+	Stil.slika("fx_sjaj", { 0, 0, 0, 0 }, g, {
+		Size = UDim2.fromScale(1, 1),
+		ImageColor3 = Color3.fromRGB(6, 6, 12),
+		ImageTransparency = 0.2,
+	})
+	local function red(y: number, h: number, b: Color3, roditelj: Instance): TextLabel
+		return Stil.slovo("", { 0, 0, 0, 0 }, 30, roditelj, {
+			Position = UDim2.fromScale(0, y / NH),
+			Size = UDim2.fromScale(1, h / NH),
+			TextScaled = true,
+			TextColor3 = b,
+			ZIndex = 2,
+		})
 	end
-	c.gore = red(0, 0.44)
-	c.dole = red(0.44, 0.56)
+	local sat = Stil.napravi("Frame", {
+		BackgroundTransparency = 1,
+		Position = UDim2.fromScale(0, 23 / NH),
+		Size = UDim2.fromScale(1, 58 / NH),
+		ZIndex = 2,
+	}, g) :: Frame
+	local vreme = red(0, NH, Color3.fromRGB(255, 250, 240), sat)
+	local stotinke = red(0, 0, Color3.fromRGB(255, 250, 240), sat)
+	stotinke.Size = UDim2.fromScale(0.2, 0.56)
+	stotinke.Position = UDim2.fromScale(0, 0.35)
+	stotinke.TextXAlignment = Enum.TextXAlignment.Left
+	local linija = Stil.napravi("Frame", {
+		Position = UDim2.fromScale(0.21, 81 / NH),
+		Size = UDim2.fromScale(0.58, 4 / NH),
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 0.4,
+		BorderSizePixel = 0,
+		ZIndex = 2,
+	}, g) :: Frame
+	local punjenje = Stil.napravi("Frame", {
+		Size = UDim2.fromScale(0, 1),
+		BackgroundColor3 = bojaVrste,
+		BorderSizePixel = 0,
+		ZIndex = 3,
+	}, linija) :: Frame
+	c.deo = {
+		sreca = red(0, 23, Color3.fromRGB(168, 230, 160), g),
+		sat = sat,
+		vreme = vreme,
+		stotinke = stotinke,
+		linija = linija,
+		punjenje = punjenje,
+		nivo = red(90, 27, bojaVrste, g),
+	}
 	c.natpis = g
 	g.Parent = c.model
+end
+
+-- Glavni broj i stotinke su odvojeni i imaju stalno mesto, da se ništa ne pomera dok stotinke lete.
+local function pisiVreme(n: Natpis, ostalo: number)
+	local cele = math.floor(ostalo)
+	local t = L.vreme(cele)
+	if n.vreme.Text ~= t then
+		n.vreme.Text = t
+		local desno = if #t <= 4 then 0.61 elseif #t == 5 then 0.66 else 0.71
+		n.vreme.TextXAlignment = Enum.TextXAlignment.Right
+		n.vreme.Size = UDim2.fromScale(desno, 1)
+		n.stotinke.Position = UDim2.fromScale(desno + 0.005, 0.35)
+	end
+	n.stotinke.Text = string.format(".%02d", math.floor((ostalo - cele) * 100))
+end
+
+-- Jedna reč ili ime na sredini, bez stotinki.
+local function pisiTekst(n: Natpis, tekst: string, b: Color3)
+	n.vreme.Text = tekst
+	n.vreme.TextColor3 = b
+	n.vreme.TextXAlignment = Enum.TextXAlignment.Center
+	n.vreme.Size = UDim2.fromScale(1, 1)
+	n.stotinke.Visible = false
+	n.linija.Visible = false
+	n.sat.Rotation = 0
 end
 
 local function ukloni(izvor: Model)
@@ -139,7 +212,7 @@ local function nacrtaj(t: Tacka, pun: boolean)
 	local cf = t.sidro.CFrame * CFrame.Angles(0, math.rad(180 + FX.JELA_OKRET), 0)
 	m:PivotTo(cf)
 	m.Parent = folder
-	local novi: Crtez = { kljuc = kljuc, model = m, cf = cf }
+	local novi: Crtez = { kljuc = kljuc, model = m, cf = cf, ukupno = 1, d = t.d }
 	if pun then
 		napraviNatpis(novi, o)
 	end
@@ -147,27 +220,40 @@ local function nacrtaj(t: Tacka, pun: boolean)
 end
 
 local function osveziNatpis(t: Tacka, c: Crtez)
-	local gore, dole = c.gore, c.dole
-	if not gore or not dole then
+	local n = c.deo
+	if not n then
 		return
 	end
 	local o = t.opis
-	gore.Text = ("Lv %d%s"):format(o.nivo, if o.sreca then " Lucky" else "")
-	gore.TextColor3 = KO.BOJA_JELE[o.vrsta] or Stil.BOJE.tekst
+	n.sreca.Text = if o.sreca then "Lucky" else ""
+	n.nivo.Text = "Level " .. o.nivo
 	local kraj = t.izvor:GetAttribute("TD_Kraj")
 	local ime = t.izvor:GetAttribute("TD_Ime")
+	local prosli = c.kraj
 	c.kraj = nil
+	c.d = t.d
 	if type(kraj) == "number" then
-		c.kraj = if kraj > workspace:GetServerTimeNow() then kraj else nil
 		local ostalo = kraj - workspace:GetServerTimeNow()
-		dole.Text = if ostalo > 0 then L.vreme(ostalo) else "READY"
-		dole.TextColor3 = if ostalo > 0 then Stil.BOJE.tekst else Stil.BOJE.keep
+		if ostalo > 0 then
+			c.kraj = kraj
+			if prosli ~= kraj then
+				-- prvo spajanje u životu traje samo TRAJANJE_PRVO
+				c.ukupno = if ostalo <= KSp.TRAJANJE_PRVO then KSp.TRAJANJE_PRVO else L.trajanje(o.nivo, false)
+				n.vreme.TextColor3 = Color3.fromRGB(255, 250, 240)
+				n.stotinke.Visible = true
+				n.linija.Visible = true
+				pisiVreme(n, ostalo)
+			end
+			n.punjenje.Size = UDim2.fromScale(math.clamp(1 - ostalo / c.ukupno, 0, 1), 1)
+		else
+			pisiTekst(n, "Ready", Color3.fromRGB(255, 223, 148))
+			n.nivo.TextColor3 = Stil.BOJE.zlato
+		end
 	elseif type(ime) == "string" then
 		local ok = t.izvor:GetAttribute("TD_Potvrdio") == true
-		dole.Text = ime .. (if ok then ": ready" else "")
-		dole.TextColor3 = if ok then Stil.BOJE.keep else Stil.BOJE.tekst
+		pisiTekst(n, ime .. (if ok then ": ready" else ""), if ok then Stil.BOJE.keep else Stil.BOJE.tekst)
 	else
-		dole.Text = ""
+		pisiTekst(n, "", Stil.BOJE.tekst)
 	end
 end
 
@@ -347,23 +433,22 @@ local function osvezi(akcije: Akcije)
 	end
 end
 
--- Sat iznad jele se blago zatrese na svaku sekundu, tačno kad se broj promeni.
-local TRZAJ_S, TRZAJ_UGAO = 0.35, 5
+-- Stotinke teku, a sat se blago zatrese tačno kad se sekunda promeni.
+local TRZAJ_S, TRZAJ_UGAO = 0.35, 3
+local osmina = 0
 local function otkucaj()
 	local sada = workspace:GetServerTimeNow()
-	local f = sada % 1
-	local ugao = if f < TRZAJ_S then math.sin(f / TRZAJ_S * math.pi * 4) * TRZAJ_UGAO * (1 - f / TRZAJ_S) else 0
+	local daleki = math.floor(sada * 8) ~= osmina
+	osmina = math.floor(sada * 8)
 	for _, c in crtezi do
-		local dole = c.dole
-		if not dole then
+		local n, kraj = c.deo, c.kraj
+		if not n or not kraj or (c.d > STOTINKE_GLATKO and not daleki) then
 			continue
 		end
-		local kraj = c.kraj
-		dole.Rotation = if kraj then ugao else 0
-		if kraj and kraj > sada and c.sekunda ~= math.floor(sada) then
-			c.sekunda = math.floor(sada)
-			dole.Text = L.vreme(kraj - sada)
-		end
+		local ostalo = math.max(0, kraj - sada)
+		pisiVreme(n, ostalo)
+		local f = 1 - ostalo % 1
+		n.sat.Rotation = if f < TRZAJ_S then math.sin(f / TRZAJ_S * math.pi * 4) * TRZAJ_UGAO * (1 - f / TRZAJ_S) else 0
 	end
 end
 
