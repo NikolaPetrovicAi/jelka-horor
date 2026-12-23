@@ -402,15 +402,15 @@ end
 
 ------------------------------------------------------------------ dok predstava traje: HUD sakriven, lik stoji
 
-local SAKRIJ = { "TillDawn_UI", "TillDawn_Dugmad", "MeniPodesavanja", "Kretanje_Tuning", "PregledSkinova", "BiracHoda" }
+-- sakriva se SVE osim predstave i ovog ekrana (runda, stamina, Quiet, probna dugmad...)
+local OSTAJE = { TillDawn_OtvaranjeFX = true, TillDawn_OtvaranjeRezerva = true, [gui.Name] = true, TouchGui = true }
 local sakriveni: { ScreenGui } = {}
 local kontrole: any = nil
 
 local function zamrzni(da: boolean)
 	if da then
-		for _, ime in SAKRIJ do
-			local g = PlayerGui:FindFirstChild(ime)
-			if g and g:IsA("ScreenGui") and g.Enabled then
+		for _, g in PlayerGui:GetChildren() do
+			if g:IsA("ScreenGui") and g.Enabled and not OSTAJE[g.Name] then
 				g.Enabled = false
 				table.insert(sakriveni, g)
 			end
@@ -924,6 +924,15 @@ if RunService:IsStudio() then
 	end
 	d.Activated:Connect(function()
 		panel.Visible = not panel.Visible
+	end)
+	task.spawn(function()
+		while true do
+			task.wait(0.2)
+			d.Visible = not u_toku
+			if u_toku then
+				panel.Visible = false
+			end
+		end
 	end)
 end
 

@@ -79,15 +79,15 @@ function C.nova(): Natpis
 
 	local natpis = okvir("Natpis", 6, { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false })
 	local retkost = tekst({
-		Name = "Retkost", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.575), Size = UDim2.fromScale(0.7, 0.045),
+		Name = "Retkost", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.595), Size = UDim2.fromScale(0.7, 0.045),
 		FontFace = Stil.FONT_JAK, ZIndex = 7,
 	}, 34, natpis)
 	local ime = tekst({
-		Name = "Ime", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.67), Size = UDim2.fromScale(0.86, 0.1),
+		Name = "Ime", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.685), Size = UDim2.fromScale(0.86, 0.1),
 		FontFace = Stil.FONT_NASLOV, TextColor3 = Color3.fromRGB(255, 250, 240), ZIndex = 7,
 	}, 72, natpis)
 	local opis = tekst({
-		Name = "Opis", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.725), Size = UDim2.fromScale(0.82, 0.085),
+		Name = "Opis", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.735), Size = UDim2.fromScale(0.82, 0.085),
 		TextColor3 = Color3.fromRGB(232, 228, 220), TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 7,
 	}, 26, natpis)
 	Stil.napravi("UISizeConstraint", { MaxSize = Vector2.new(720, 1000) }, opis)

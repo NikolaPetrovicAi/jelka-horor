@@ -297,7 +297,7 @@ end
 local function napraviDole(f: Folder)
 	local deo = nevidljiv("SvetloDole", Vector3.new(0.2, 0.2, 0.2), PANJ * CFrame.new(0, 0.35, -0.9), f)
 	local l = Instance.new("PointLight")
-	l.Range = 17
+	l.Range = 12
 	l.Brightness = 0
 	l.Shadows = false
 	l.Parent = deo
@@ -1015,7 +1015,7 @@ end
 function S.svetloDole(self: Scena, boja: Color3, jacina: number, zraci: number, t: number)
 	local d = self.dole
 	d.zraci.Enabled = jacina > 0.01
-	d.svetlo.Brightness = 5 * jacina
+	d.svetlo.Brightness = 2 * jacina
 	d.svetlo.Color = boja
 	d.snop.Enabled = jacina > 0.01
 	d.snop.Color = ColorSequence.new(boja)

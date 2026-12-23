@@ -397,7 +397,7 @@ local function korakKarte(p: Predstava, s: Scena.Scena, e: Natpis.Natpis, t: num
 	s:pomeriNagradu(CFrame.new(0, 0.32 * math.exp(-t * 5) * math.sin(math.min(t * 14, math.pi)) + 0.07 * math.sin(p.ukupno * 1.6), 0) * CFrame.Angles(0.07, okret, 0))
 	local crveno = if n.retkost == "Mythic" then 0.35 + 0.65 * T.glatko(t / 0.5) * T.glatko((7 - t) / 2) else 0
 	-- prednje svetlo malo toplije i jače, da se model lepo vidi
-	s:svetlo(Color3.new(1, 0.97, 0.92):Lerp(boja, 0.25), 2.6 + 3 * r.udar * math.exp(-t * 2), 0, crveno, if crna then T.glatko((1.6 - t) / 1.2) else 0)
+	s:svetlo(Color3.new(1, 0.97, 0.92):Lerp(boja, 0.25), 1.6 + 1.6 * r.udar * math.exp(-t * 3), 0, crveno, if crna then T.glatko((1.6 - t) / 1.2) else 0)
 	s:kadar(1 - 0.65 * T.glatko(t / 0.35), (0.3 + 0.7 * r.udar) * K.TRES_PUCANJE * math.exp(-t * K.TRES_PUCANJE_GASI) * tresenje(), p.ukupno, 0, 7 * math.exp(-t * 7))
 	-- jedan blesak koji samo opada, bez treperenja
 	e:blesak(if crna then Scena.SJAJ else boja:Lerp(Color3.new(1, 1, 1), 0.45), r.blesak * math.exp(-t * 5) * (if t < 1.3 then 1 else 0))
