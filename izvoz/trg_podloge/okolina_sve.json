@@ -1,0 +1,5017 @@
+{
+ "modeli": [
+  {
+   "model": "Trg_Terasa_Cocoa_01",
+   "paket": "okolina_cocoa_lomaca",
+   "fbx": "Trg_Terasa_Cocoa_01.fbx",
+   "trouglova": 4043,
+   "delovi": [
+    {
+     "deo": "Trg_Terasa_Cocoa_01__Daska_A",
+     "poz": [
+      0.0547,
+      0.0749,
+      12.1899
+     ],
+     "vel": [
+      20.666,
+      0.75,
+      13.58
+     ],
+     "tekstura": "Daska_A",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Terasa_Cocoa_01__Daska_B",
+     "poz": [
+      0.4266,
+      0.0693,
+      11.444
+     ],
+     "vel": [
+      20.411,
+      0.739,
+      12.362
+     ],
+     "tekstura": "Daska_B",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Terasa_Cocoa_01__Daska_C",
+     "poz": [
+      0.0967,
+      0.0825,
+      11.5483
+     ],
+     "vel": [
+      21.046,
+      0.765,
+      12.57
+     ],
+     "tekstura": "Daska_C",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Terasa_Cocoa_01__Metal",
+     "poz": [
+      0.0847,
+      0.4272,
+      11.4255
+     ],
+     "vel": [
+      20.655,
+      0.083,
+      12.091
+     ],
+     "tekstura": "Metal",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Terasa_Cocoa_01__Sneg",
+     "poz": [
+      0.5103,
+      0.5202,
+      12.0279
+     ],
+     "vel": [
+      19.575,
+      0.316,
+      10.861
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Terasa_Cocoa_01__Sneg_Tanak",
+     "poz": [
+      -0.0187,
+      0.4182,
+      11.83
+     ],
+     "vel": [
+      20.877,
+      0.112,
+      11.962
+     ],
+     "tekstura": "Sneg_Tanak",
+     "Metalness": false,
+     "AlphaMode": "Transparency",
+     "CastShadow": false
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      20.6,
+      0.55,
+      12.4
+     ],
+     "p": [
+      0,
+      0.145,
+      11.4
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      5.2,
+      0.3,
+      1.05
+     ],
+     "p": [
+      2.4,
+      0.07,
+      18.5
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_CocoaHut_Natpisi_01",
+   "paket": "okolina_cocoa_lomaca",
+   "fbx": "Trg_CocoaHut_Natpisi_01.fbx",
+   "trouglova": 336,
+   "delovi": [
+    {
+     "deo": "Trg_CocoaHut_Natpisi_01_HotCocoa",
+     "poz": [
+      -0.0076,
+      9.7592,
+      1.8445
+     ],
+     "vel": [
+      6.716,
+      1.399,
+      0.079
+     ],
+     "tekstura": "Trg_CocoaHut_Natpisi_01_HotCocoa",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_CocoaHut_Natpisi_01_WarmUp",
+     "poz": [
+      -4.3072,
+      1.8885,
+      7.0012
+     ],
+     "vel": [
+      1.566,
+      1.911,
+      0.945
+     ],
+     "tekstura": "Trg_CocoaHut_Natpisi_01_WarmUp",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": []
+  },
+  {
+   "model": "Trg_CocoaHut_Zamena_01",
+   "paket": "okolina_cocoa_lomaca",
+   "fbx": "Trg_CocoaHut_Zamena_01.fbx",
+   "trouglova": 7150,
+   "delovi": [
+    {
+     "deo": "Gradjevina_CocoaHut_01__Farba_Drvo_Bela",
+     "poz": [
+      0.0,
+      5.6748,
+      0.3546
+     ],
+     "vel": [
+      12.88,
+      10.25,
+      9.755
+     ],
+     "tekstura": "Farba_Drvo_Bela",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Sneg",
+     "poz": [
+      -0.1114,
+      5.5933,
+      -1.061
+     ],
+     "vel": [
+      16.814,
+      11.312,
+      11.801
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Gradjevina_CocoaHut_01__Sneg_Tanak",
+     "poz": [
+      0.2825,
+      7.0032,
+      0.9149
+     ],
+     "vel": [
+      13.465,
+      7.725,
+      11.213
+     ],
+     "tekstura": "Sneg_Tanak",
+     "Metalness": false,
+     "AlphaMode": "Transparency",
+     "CastShadow": false
+    }
+   ],
+   "kolizija": []
+  },
+  {
+   "model": "Trg_Sto_Panj_01",
+   "paket": "okolina_cocoa_lomaca",
+   "fbx": "Trg_Sto_Panj_01.fbx",
+   "trouglova": 1788,
+   "delovi": [
+    {
+     "deo": "Trg_Sto_Panj_01",
+     "poz": [
+      -0.0171,
+      1.231,
+      0.031
+     ],
+     "vel": [
+      2.869,
+      2.462,
+      3.124
+     ],
+     "tekstura": "Trg_Sto_Panj_01",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Sto_Panj_01_Fitilj",
+     "poz": [
+      0.0403,
+      2.9075,
+      0.05
+     ],
+     "vel": [
+      0.042,
+      0.105,
+      0.022
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      20,
+      16,
+      12
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Sto_Panj_01_Plamen",
+     "poz": [
+      0.0505,
+      3.0708,
+      0.0476
+     ],
+     "vel": [
+      0.116,
+      0.325,
+      0.107
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      140,
+      40
+     ],
+     "Transparency": 0.35,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Sto_Panj_01_Plamen_Jezgro",
+     "poz": [
+      0.0499,
+      3.0162,
+      0.0496
+     ],
+     "vel": [
+      0.074,
+      0.179,
+      0.06
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      236,
+      170
+     ],
+     "Transparency": 0.05,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Sto_Panj_01_Sitno",
+     "poz": [
+      0.0162,
+      2.6825,
+      0.1704
+     ],
+     "vel": [
+      2.229,
+      0.435,
+      1.892
+     ],
+     "tekstura": "Trg_Sto_Panj_01_Sitno",
+     "Metalness": false,
+     "CastShadow": false
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      2.9,
+      0.27,
+      2.9
+     ],
+     "p": [
+      0,
+      2.33,
+      0
+     ],
+     "valjak": true,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      1.8,
+      2.2,
+      1.8
+     ],
+     "p": [
+      0,
+      1.1,
+      0
+     ],
+     "valjak": true,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Panj_Stolica_01",
+   "paket": "okolina_cocoa_lomaca",
+   "fbx": "Trg_Panj_Stolica_01.fbx",
+   "trouglova": 338,
+   "delovi": [
+    {
+     "deo": "Trg_Panj_Stolica_01",
+     "poz": [
+      0.0359,
+      0.7149,
+      0.0672
+     ],
+     "vel": [
+      1.834,
+      1.43,
+      1.849
+     ],
+     "tekstura": "Trg_Panj_Stolica_01",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      1.4,
+      1.4,
+      1.4
+     ],
+     "p": [
+      0,
+      0.7,
+      0
+     ],
+     "valjak": true,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Panj_Stolica_02",
+   "paket": "okolina_cocoa_lomaca",
+   "fbx": "Trg_Panj_Stolica_02.fbx",
+   "trouglova": 1086,
+   "delovi": [
+    {
+     "deo": "Trg_Panj_Stolica_02",
+     "poz": [
+      -0.0112,
+      0.6749,
+      -0.0721
+     ],
+     "vel": [
+      1.811,
+      1.35,
+      1.8
+     ],
+     "tekstura": "Trg_Panj_Stolica_02",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Panj_Stolica_02_Sitno",
+     "poz": [
+      0.0087,
+      1.4292,
+      0.0314
+     ],
+     "vel": [
+      1.332,
+      0.309,
+      1.297
+     ],
+     "tekstura": "Trg_Panj_Stolica_02_Sitno",
+     "Metalness": false,
+     "CastShadow": false
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      1.4,
+      1.45,
+      1.4
+     ],
+     "p": [
+      0,
+      0.72,
+      0
+     ],
+     "valjak": true,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Sto_Panj_02",
+   "paket": "okolina_cocoa_lomaca",
+   "fbx": "Trg_Sto_Panj_02.fbx",
+   "trouglova": 2124,
+   "delovi": [
+    {
+     "deo": "Trg_Sto_Panj_02",
+     "poz": [
+      0.0236,
+      1.231,
+      -0.0371
+     ],
+     "vel": [
+      3.045,
+      2.462,
+      2.965
+     ],
+     "tekstura": "Trg_Sto_Panj_02",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Sto_Panj_02_Fitilj",
+     "poz": [
+      0.0303,
+      2.8675,
+      -0.2073
+     ],
+     "vel": [
+      0.322,
+      0.345,
+      0.237
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      20,
+      16,
+      12
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Sto_Panj_02_Plamen",
+     "poz": [
+      0.0444,
+      3.03,
+      -0.2026
+     ],
+     "vel": [
+      0.39,
+      0.564,
+      0.294
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      140,
+      40
+     ],
+     "Transparency": 0.35,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Sto_Panj_02_Plamen_Jezgro",
+     "poz": [
+      0.0416,
+      2.9758,
+      -0.2012
+     ],
+     "vel": [
+      0.349,
+      0.418,
+      0.254
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      236,
+      170
+     ],
+     "Transparency": 0.05,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Sto_Panj_02_Sitno",
+     "poz": [
+      -0.0017,
+      2.7225,
+      0.1245
+     ],
+     "vel": [
+      2.09,
+      0.515,
+      2.415
+     ],
+     "tekstura": "Trg_Sto_Panj_02_Sitno",
+     "Metalness": false,
+     "CastShadow": false
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      2.9,
+      0.27,
+      2.9
+     ],
+     "p": [
+      0,
+      2.33,
+      0
+     ],
+     "valjak": true,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      1.8,
+      2.2,
+      1.8
+     ],
+     "p": [
+      0,
+      1.1,
+      0
+     ],
+     "valjak": true,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Polica_Solje_01",
+   "paket": "okolina_cocoa_lomaca",
+   "fbx": "Trg_Polica_Solje_01.fbx",
+   "trouglova": 6076,
+   "delovi": [
+    {
+     "deo": "Trg_Polica_Solje_01",
+     "poz": [
+      0.0007,
+      3.0722,
+      -0.3731
+     ],
+     "vel": [
+      7.201,
+      6.746,
+      2.002
+     ],
+     "tekstura": "Trg_Polica_Solje_01",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Polica_Solje_01__Sneg",
+     "poz": [
+      0.554,
+      6.4891,
+      0.0644
+     ],
+     "vel": [
+      5.68,
+      0.641,
+      1.136
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Polica_Solje_01__Sneg_Tanak",
+     "poz": [
+      0.0007,
+      6.3274,
+      0.0644
+     ],
+     "vel": [
+      7.101,
+      0.321,
+      1.136
+     ],
+     "tekstura": "Sneg_Tanak",
+     "Metalness": false,
+     "AlphaMode": "Transparency",
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Polica_Solje_01_Sitno",
+     "poz": [
+      0.0304,
+      3.348,
+      0.2137
+     ],
+     "vel": [
+      5.78,
+      3.726,
+      0.793
+     ],
+     "tekstura": "Trg_Polica_Solje_01_Sitno",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Polica_Solje_01_Tabla",
+     "poz": [
+      -0.0061,
+      5.7217,
+      0.1875
+     ],
+     "vel": [
+      6.461,
+      0.947,
+      0.135
+     ],
+     "tekstura": "Trg_Polica_Solje_01_Tabla",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      6.8,
+      6.3,
+      0.8
+     ],
+     "p": [
+      0,
+      3.15,
+      0.1
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Kante_Mleko_01",
+   "paket": "okolina_cocoa_lomaca",
+   "fbx": "Trg_Kante_Mleko_01.fbx",
+   "trouglova": 1880,
+   "delovi": [
+    {
+     "deo": "Trg_Kante_Mleko_01",
+     "poz": [
+      0.1698,
+      1.2955,
+      0.3396
+     ],
+     "vel": [
+      3.275,
+      2.649,
+      2.158
+     ],
+     "tekstura": "Trg_Kante_Mleko_01",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      1.3,
+      2.4,
+      1.3
+     ],
+     "p": [
+      -0.72,
+      1.2,
+      -0.1
+     ],
+     "valjak": true,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      1.3,
+      2.3,
+      1.3
+     ],
+     "p": [
+      0.75,
+      1.15,
+      0.22
+     ],
+     "valjak": true,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Dzakovi_Kakao_01",
+   "paket": "okolina_cocoa_lomaca",
+   "fbx": "Trg_Dzakovi_Kakao_01.fbx",
+   "trouglova": 5404,
+   "delovi": [
+    {
+     "deo": "Trg_Dzakovi_Kakao_01",
+     "poz": [
+      0.0419,
+      1.5221,
+      0.4326
+     ],
+     "vel": [
+      3.625,
+      3.205,
+      3.425
+     ],
+     "tekstura": "Trg_Dzakovi_Kakao_01",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      3.4,
+      1.7,
+      1.5
+     ],
+     "p": [
+      0.1,
+      0.85,
+      -0.2
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      1.4,
+      1.1,
+      1.3
+     ],
+     "p": [
+      0.35,
+      0.55,
+      1.05
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Sanduci_01",
+   "paket": "okolina_cocoa_lomaca",
+   "fbx": "Trg_Sanduci_01.fbx",
+   "trouglova": 1852,
+   "delovi": [
+    {
+     "deo": "Trg_Sanduci_01",
+     "poz": [
+      -0.0003,
+      1.11,
+      -0.0011
+     ],
+     "vel": [
+      2.524,
+      2.22,
+      1.937
+     ],
+     "tekstura": "Trg_Sanduci_01",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Sanduci_01_Sitno",
+     "poz": [
+      0.0131,
+      2.0797,
+      -0.0292
+     ],
+     "vel": [
+      1.676,
+      1.08,
+      1.353
+     ],
+     "tekstura": "Trg_Sanduci_01_Sitno",
+     "Metalness": false,
+     "CastShadow": false
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      2.4,
+      2.25,
+      1.8
+     ],
+     "p": [
+      0,
+      1.12,
+      0
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Motka_Cizme_01",
+   "paket": "okolina_cocoa_lomaca",
+   "fbx": "Trg_Motka_Cizme_01.fbx",
+   "trouglova": 9868,
+   "delovi": [
+    {
+     "deo": "Trg_Motka_Cizme_01",
+     "poz": [
+      0.0234,
+      1.5034,
+      -0.025
+     ],
+     "vel": [
+      5.462,
+      3.627,
+      0.76
+     ],
+     "tekstura": "Trg_Motka_Cizme_01",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Motka_Cizme_01_Sitno",
+     "poz": [
+      -0.0146,
+      1.9994,
+      0.0748
+     ],
+     "vel": [
+      3.728,
+      2.088,
+      1.285
+     ],
+     "tekstura": "Trg_Motka_Cizme_01_Sitno",
+     "Metalness": false,
+     "CastShadow": false
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      0.4,
+      3,
+      0.4
+     ],
+     "p": [
+      -2.05,
+      1.5,
+      0
+     ],
+     "valjak": true,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      0.4,
+      3,
+      0.4
+     ],
+     "p": [
+      2.05,
+      1.5,
+      0
+     ],
+     "valjak": true,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Lonac_Tronozac_01",
+   "paket": "okolina_cocoa_lomaca",
+   "fbx": "Trg_Lonac_Tronozac_01.fbx",
+   "trouglova": 8078,
+   "delovi": [
+    {
+     "deo": "Trg_Lonac_Tronozac_01",
+     "poz": [
+      0.0242,
+      2.6375,
+      0.3118
+     ],
+     "vel": [
+      3.307,
+      5.684,
+      3.144
+     ],
+     "tekstura": "Trg_Lonac_Tronozac_01",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Lonac_Tronozac_01_Sitno",
+     "poz": [
+      -0.0009,
+      2.7924,
+      0.0102
+     ],
+     "vel": [
+      1.732,
+      3.605,
+      1.66
+     ],
+     "tekstura": "Trg_Lonac_Tronozac_01_Sitno",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Lonac_Tronozac_01_Zar_Sjaj",
+     "poz": [
+      0.0144,
+      0.0678,
+      -0.0879
+     ],
+     "vel": [
+      1.102,
+      0.161,
+      0.911
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      90,
+      30
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      1.9,
+      2.4,
+      1.9
+     ],
+     "p": [
+      0,
+      1.2,
+      0
+     ],
+     "valjak": true,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Marshmallow_01",
+   "paket": "okolina_cocoa_lomaca",
+   "fbx": "Trg_Marshmallow_01.fbx",
+   "trouglova": 2580,
+   "delovi": [
+    {
+     "deo": "Trg_Marshmallow_01",
+     "poz": [
+      0.5117,
+      0.9892,
+      1.1507
+     ],
+     "vel": [
+      3.316,
+      2.318,
+      4.635
+     ],
+     "tekstura": "Trg_Marshmallow_01",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": []
+  },
+  {
+   "model": "Trg_Panj_Prazan_01",
+   "paket": "okolina_cocoa_lomaca",
+   "fbx": "Trg_Panj_Prazan_01.fbx",
+   "trouglova": 1732,
+   "delovi": [
+    {
+     "deo": "Trg_Panj_Prazan_01",
+     "poz": [
+      0.0786,
+      0.7649,
+      -0.0408
+     ],
+     "vel": [
+      2.686,
+      1.53,
+      2.644
+     ],
+     "tekstura": "Trg_Panj_Prazan_01",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Panj_Prazan_01_Fitilj",
+     "poz": [
+      -0.4297,
+      2.0425,
+      -0.32
+     ],
+     "vel": [
+      0.042,
+      0.105,
+      0.022
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      20,
+      16,
+      12
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Panj_Prazan_01_Plamen",
+     "poz": [
+      -0.4195,
+      2.2162,
+      -0.3226
+     ],
+     "vel": [
+      0.124,
+      0.345,
+      0.113
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      140,
+      40
+     ],
+     "Transparency": 0.35,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Panj_Prazan_01_Plamen_Jezgro",
+     "poz": [
+      -0.4201,
+      2.1569,
+      -0.3205
+     ],
+     "vel": [
+      0.079,
+      0.19,
+      0.064
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      236,
+      170
+     ],
+     "Transparency": 0.05,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Panj_Prazan_01_Sitno",
+     "poz": [
+      -0.0066,
+      1.8367,
+      0.0263
+     ],
+     "vel": [
+      1.296,
+      0.742,
+      1.459
+     ],
+     "tekstura": "Trg_Panj_Prazan_01_Sitno",
+     "Metalness": false,
+     "CastShadow": false
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      2,
+      1.5,
+      2
+     ],
+     "p": [
+      0,
+      0.75,
+      0
+     ],
+     "valjak": true,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Ok_Lodge_Tabla_01",
+   "paket": "okolina_lodge_izlazi",
+   "fbx": "Trg_Ok_Lodge_Tabla_01.fbx",
+   "trouglova": 192,
+   "delovi": [
+    {
+     "deo": "Trg_Ok_Lodge_Tabla_01_Tabla",
+     "poz": [
+      -0.001,
+      7.2002,
+      11.62
+     ],
+     "vel": [
+      4.841,
+      1.118,
+      0.19
+     ],
+     "tekstura": "Trg_Ok_Lodge_Tabla_01_Tabla",
+     "Metalness": true,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Ok_Lodge_Tabla_01_Svece",
+     "poz": [
+      -0.8,
+      6.46,
+      9.775
+     ],
+     "vel": [
+      6.88,
+      0.72,
+      3.73
+     ],
+     "tekstura": "Trg_Ok_Lodge_Tabla_01_Svece",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": []
+  },
+  {
+   "model": "Trg_Ok_Broj_Prijatelje_01",
+   "paket": "okolina_lodge_izlazi",
+   "fbx": "Trg_Ok_Broj_Prijatelje_01.fbx",
+   "trouglova": 1170,
+   "delovi": [
+    {
+     "deo": "Trg_Ok_Broj_Prijatelje_01__Sneg",
+     "poz": [
+      0.1147,
+      2.884,
+      -0.0764
+     ],
+     "vel": [
+      6.529,
+      5.888,
+      1.838
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Ok_Broj_Prijatelje_01",
+     "poz": [
+      0.0701,
+      2.7043,
+      -0.1978
+     ],
+     "vel": [
+      5.201,
+      5.814,
+      0.347
+     ],
+     "tekstura": "Trg_Ok_Broj_Prijatelje_01",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Ok_Broj_Prijatelje_01_Tabla",
+     "poz": [
+      -0.0553,
+      4.4905,
+      -0.0094
+     ],
+     "vel": [
+      6.1,
+      2.083,
+      0.189
+     ],
+     "tekstura": "Trg_Ok_Broj_Prijatelje_01_Tabla",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      5.9,
+      2.2,
+      0.35
+     ],
+     "p": [
+      0,
+      4.550000000000001,
+      0
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      0.4,
+      3.45,
+      0.4
+     ],
+     "p": [
+      -2.35,
+      1.725,
+      -0.2
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      0.4,
+      3.45,
+      0.4
+     ],
+     "p": [
+      2.4,
+      1.725,
+      -0.2
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Ok_Ostavljeno_Jug_01",
+   "paket": "okolina_lodge_izlazi",
+   "fbx": "Trg_Ok_Ostavljeno_Jug_01.fbx",
+   "trouglova": 916,
+   "delovi": [
+    {
+     "deo": "Trg_Ok_Ostavljeno_Jug_01__Sneg",
+     "poz": [
+      -0.4087,
+      0.1806,
+      -0.6227
+     ],
+     "vel": [
+      3.504,
+      0.481,
+      1.279
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Ok_Ostavljeno_Jug_01",
+     "poz": [
+      0.1779,
+      0.9644,
+      0.0805
+     ],
+     "vel": [
+      3.444,
+      2.064,
+      2.765
+     ],
+     "tekstura": "Trg_Ok_Ostavljeno_Jug_01",
+     "Metalness": true,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      3,
+      0.95,
+      0.95
+     ],
+     "p": [
+      0,
+      0.48,
+      -0.2
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Lampion_LastLight_02",
+   "paket": "okolina_lodge_izlazi",
+   "fbx": "Trg_Lampion_LastLight_02.fbx",
+   "trouglova": 2492,
+   "delovi": [
+    {
+     "deo": "Trg_Lampion_LastLight_02__Sneg",
+     "poz": [
+      0.2776,
+      0.478,
+      -0.2714
+     ],
+     "vel": [
+      4.198,
+      1.076,
+      3.947
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_02__Sneg_Tanak",
+     "poz": [
+      0.0,
+      0.61,
+      -0.0
+     ],
+     "vel": [
+      1.6,
+      0.116,
+      1.6
+     ],
+     "tekstura": "Sneg_Tanak",
+     "Metalness": false,
+     "CastShadow": false,
+     "AlphaMode": "Transparency"
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_02__Led",
+     "poz": [
+      0.1354,
+      6.4225,
+      0.6736
+     ],
+     "vel": [
+      0.316,
+      0.685,
+      0.77
+     ],
+     "tekstura": "Led",
+     "Metalness": false,
+     "CastShadow": false,
+     "AlphaMode": "Transparency"
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_02",
+     "poz": [
+      0.2071,
+      3.9431,
+      0.675
+     ],
+     "vel": [
+      1.914,
+      8.047,
+      2.85
+     ],
+     "tekstura": "Trg_Lampion_LastLight_02",
+     "Metalness": true,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_02_Tabla",
+     "poz": [
+      -0.0093,
+      3.5202,
+      -0.0
+     ],
+     "vel": [
+      1.787,
+      1.047,
+      0.99
+     ],
+     "tekstura": "Trg_Lampion_LastLight_02_Tabla",
+     "Metalness": true,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_02_Fenjer__Sneg",
+     "poz": [
+      -0.1024,
+      6.3282,
+      1.8107
+     ],
+     "vel": [
+      0.548,
+      0.171,
+      0.394
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_02_Fenjer",
+     "poz": [
+      0.02,
+      5.615,
+      1.85
+     ],
+     "vel": [
+      0.98,
+      1.97,
+      0.98
+     ],
+     "tekstura": "Trg_Lampion_LastLight_02_Fenjer",
+     "Metalness": true,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_02_Fenjer_Sjaj",
+     "poz": [
+      0.02,
+      5.545,
+      1.85
+     ],
+     "vel": [
+      0.84,
+      0.95,
+      0.84
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      190,
+      110
+     ],
+     "Transparency": 0.5,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_02_Fenjer_Plamen",
+     "poz": [
+      0.0207,
+      5.7891,
+      1.8462
+     ],
+     "vel": [
+      0.182,
+      0.508,
+      0.167
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      140,
+      40
+     ],
+     "Transparency": 0.35,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_02_Fenjer_Plamen_Jezgro",
+     "poz": [
+      0.0198,
+      5.6925,
+      1.8493
+     ],
+     "vel": [
+      0.116,
+      0.279,
+      0.093
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      236,
+      170
+     ],
+     "Transparency": 0.05,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_02_Fenjer_Plamen_Plavo",
+     "poz": [
+      0.019,
+      5.6127,
+      1.851
+     ],
+     "vel": [
+      0.093,
+      0.152,
+      0.077
+     ],
+     "Material": "Neon",
+     "Color": [
+      70,
+      110,
+      255
+     ],
+     "Transparency": 0.55,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_02_Fenjer_Plamen_Zar",
+     "poz": [
+      -0.0055,
+      5.5881,
+      1.8495
+     ],
+     "vel": [
+      0.02,
+      0.03,
+      0.02
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      70,
+      20
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Lampion_LastLight_02_Fenjer_Fitilj",
+     "poz": [
+      0.0103,
+      5.5325,
+      1.85
+     ],
+     "vel": [
+      0.042,
+      0.105,
+      0.022
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      20,
+      16,
+      12
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      1.5,
+      0.6,
+      1.5
+     ],
+     "p": [
+      0,
+      0.3,
+      0
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      0.7,
+      7.6,
+      0.7
+     ],
+     "p": [
+      0,
+      3.8,
+      0
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Ok_Broj_Prijatelje_02",
+   "paket": "okolina_lodge_izlazi",
+   "fbx": "Trg_Ok_Broj_Prijatelje_02.fbx",
+   "trouglova": 1138,
+   "delovi": [
+    {
+     "deo": "Trg_Ok_Broj_Prijatelje_02__Sneg",
+     "poz": [
+      0.1257,
+      2.8689,
+      -0.0976
+     ],
+     "vel": [
+      6.551,
+      5.858,
+      2.036
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Ok_Broj_Prijatelje_02",
+     "poz": [
+      0.0615,
+      2.6908,
+      -0.2098
+     ],
+     "vel": [
+      5.165,
+      5.788,
+      0.342
+     ],
+     "tekstura": "Trg_Ok_Broj_Prijatelje_02",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Ok_Broj_Prijatelje_02_Tabla",
+     "poz": [
+      0.0122,
+      4.4763,
+      -0.0028
+     ],
+     "vel": [
+      5.951,
+      2.114,
+      0.192
+     ],
+     "tekstura": "Trg_Ok_Broj_Prijatelje_02_Tabla",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      5.9,
+      2.2,
+      0.35
+     ],
+     "p": [
+      0,
+      4.550000000000001,
+      0
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      0.4,
+      3.45,
+      0.4
+     ],
+     "p": [
+      -2.35,
+      1.725,
+      -0.2
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      0.4,
+      3.45,
+      0.4
+     ],
+     "p": [
+      2.4,
+      1.725,
+      -0.2
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Ok_Broj_Prijatelje_03",
+   "paket": "okolina_lodge_izlazi",
+   "fbx": "Trg_Ok_Broj_Prijatelje_03.fbx",
+   "trouglova": 1170,
+   "delovi": [
+    {
+     "deo": "Trg_Ok_Broj_Prijatelje_03__Sneg",
+     "poz": [
+      0.0954,
+      2.8662,
+      -0.1384
+     ],
+     "vel": [
+      6.491,
+      5.852,
+      2.054
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Ok_Broj_Prijatelje_03",
+     "poz": [
+      0.0252,
+      2.681,
+      -0.2435
+     ],
+     "vel": [
+      5.099,
+      5.769,
+      0.419
+     ],
+     "tekstura": "Trg_Ok_Broj_Prijatelje_03",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Ok_Broj_Prijatelje_03_Tabla",
+     "poz": [
+      0.0286,
+      4.4716,
+      0.0036
+     ],
+     "vel": [
+      6.073,
+      2.1,
+      0.187
+     ],
+     "tekstura": "Trg_Ok_Broj_Prijatelje_03_Tabla",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      5.9,
+      2.2,
+      0.35
+     ],
+     "p": [
+      0,
+      4.550000000000001,
+      0
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      0.4,
+      3.45,
+      0.4
+     ],
+     "p": [
+      -2.35,
+      1.725,
+      -0.2
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      0.4,
+      3.45,
+      0.4
+     ],
+     "p": [
+      2.4,
+      1.725,
+      -0.2
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Ok_Ostavljeno_Istok_01",
+   "paket": "okolina_lodge_izlazi",
+   "fbx": "Trg_Ok_Ostavljeno_Istok_01.fbx",
+   "trouglova": 1052,
+   "delovi": [
+    {
+     "deo": "Trg_Ok_Ostavljeno_Istok_01__Sneg",
+     "poz": [
+      0.2629,
+      0.0758,
+      -0.5159
+     ],
+     "vel": [
+      2.353,
+      0.272,
+      1.36
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Ok_Ostavljeno_Istok_01",
+     "poz": [
+      0.0308,
+      0.3853,
+      -0.5351
+     ],
+     "vel": [
+      3.477,
+      0.979,
+      3.603
+     ],
+     "tekstura": "Trg_Ok_Ostavljeno_Istok_01",
+     "Metalness": true,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": []
+  },
+  {
+   "model": "Trg_Ok_Konopac_01",
+   "paket": "okolina_lodge_izlazi",
+   "fbx": "Trg_Ok_Konopac_01.fbx",
+   "trouglova": 1836,
+   "delovi": [
+    {
+     "deo": "Trg_Ok_Konopac_01__Sneg",
+     "poz": [
+      -0.0729,
+      0.1259,
+      -0.128
+     ],
+     "vel": [
+      11.49,
+      0.372,
+      1.791
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Ok_Konopac_01",
+     "poz": [
+      0.0,
+      2.3997,
+      -0.0
+     ],
+     "vel": [
+      10.528,
+      5.205,
+      1.109
+     ],
+     "tekstura": "Trg_Ok_Konopac_01",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      0.4,
+      5,
+      0.4
+     ],
+     "p": [
+      -5,
+      2.5,
+      0
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      0.4,
+      5,
+      0.4
+     ],
+     "p": [
+      5,
+      2.5,
+      0
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Ok_Ploce_Lodge_01",
+   "paket": "okolina_lodge_izlazi",
+   "fbx": "Trg_Ok_Ploce_Lodge_01.fbx",
+   "trouglova": 228,
+   "delovi": [
+    {
+     "deo": "Trg_Ok_Ploce_Lodge_01__Kamen",
+     "poz": [
+      1.5555,
+      0.0109,
+      19.6413
+     ],
+     "vel": [
+      6.448,
+      0.367,
+      12.558
+     ],
+     "tekstura": "Kamen",
+     "Metalness": false,
+     "CastShadow": false
+    }
+   ],
+   "kolizija": []
+  },
+  {
+   "model": "Trg_Ok_Broj_Prijatelje_04",
+   "paket": "okolina_lodge_izlazi",
+   "fbx": "Trg_Ok_Broj_Prijatelje_04.fbx",
+   "trouglova": 1138,
+   "delovi": [
+    {
+     "deo": "Trg_Ok_Broj_Prijatelje_04__Sneg",
+     "poz": [
+      0.1134,
+      2.8503,
+      -0.0932
+     ],
+     "vel": [
+      6.527,
+      5.821,
+      1.972
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Ok_Broj_Prijatelje_04",
+     "poz": [
+      0.0583,
+      2.6991,
+      -0.1693
+     ],
+     "vel": [
+      5.164,
+      5.808,
+      0.406
+     ],
+     "tekstura": "Trg_Ok_Broj_Prijatelje_04",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Ok_Broj_Prijatelje_04_Tabla",
+     "poz": [
+      0.0011,
+      4.4714,
+      0.0047
+     ],
+     "vel": [
+      6.05,
+      2.105,
+      0.176
+     ],
+     "tekstura": "Trg_Ok_Broj_Prijatelje_04_Tabla",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      5.9,
+      2.2,
+      0.35
+     ],
+     "p": [
+      0,
+      4.550000000000001,
+      0
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      0.4,
+      3.45,
+      0.4
+     ],
+     "p": [
+      -2.35,
+      1.725,
+      -0.2
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      0.4,
+      3.45,
+      0.4
+     ],
+     "p": [
+      2.4,
+      1.725,
+      -0.2
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Ok_Ostavljeno_Zapad_01",
+   "paket": "okolina_lodge_izlazi",
+   "fbx": "Trg_Ok_Ostavljeno_Zapad_01.fbx",
+   "trouglova": 1712,
+   "delovi": [
+    {
+     "deo": "Trg_Ok_Ostavljeno_Zapad_01__Sneg",
+     "poz": [
+      -0.6395,
+      0.1383,
+      -0.8867
+     ],
+     "vel": [
+      1.955,
+      0.397,
+      1.98
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Ok_Ostavljeno_Zapad_01",
+     "poz": [
+      0.2578,
+      0.4874,
+      0.7318
+     ],
+     "vel": [
+      2.719,
+      0.97,
+      4.69
+     ],
+     "tekstura": "Trg_Ok_Ostavljeno_Zapad_01",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      1.3,
+      0.7,
+      2.8
+     ],
+     "p": [
+      0,
+      0.35,
+      -0.05
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Ok_Otisci_01",
+   "paket": "okolina_lodge_izlazi",
+   "fbx": "Trg_Ok_Otisci_01.fbx",
+   "trouglova": 1568,
+   "delovi": [
+    {
+     "deo": "Trg_Ok_Otisci_01",
+     "poz": [
+      0.0469,
+      0.0532,
+      9.0771
+     ],
+     "vel": [
+      3.23,
+      0.106,
+      18.932
+     ],
+     "tekstura": "Trg_Ok_Otisci_01",
+     "Metalness": false,
+     "CastShadow": false
+    }
+   ],
+   "kolizija": []
+  },
+  {
+   "model": "Trg_Ok_Drva_01",
+   "paket": "okolina_lodge_izlazi",
+   "fbx": "Trg_Ok_Drva_01.fbx",
+   "trouglova": 2138,
+   "delovi": [
+    {
+     "deo": "Trg_Ok_Drva_01__Sneg",
+     "poz": [
+      0.0,
+      1.8447,
+      0.212
+     ],
+     "vel": [
+      6.0,
+      3.809,
+      2.845
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Ok_Drva_01",
+     "poz": [
+      -0.01,
+      1.689,
+      -0.0018
+     ],
+     "vel": [
+      6.466,
+      3.581,
+      2.281
+     ],
+     "tekstura": "Trg_Ok_Drva_01",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      6.2,
+      3.5,
+      2
+     ],
+     "p": [
+      0,
+      1.75,
+      0
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Ok_Panj_Sekira_01",
+   "paket": "okolina_lodge_izlazi",
+   "fbx": "Trg_Ok_Panj_Sekira_01.fbx",
+   "trouglova": 1026,
+   "delovi": [
+    {
+     "deo": "Trg_Ok_Panj_Sekira_01__Sneg",
+     "poz": [
+      0.9393,
+      0.1569,
+      -0.886
+     ],
+     "vel": [
+      1.83,
+      0.434,
+      1.411
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Ok_Panj_Sekira_01",
+     "poz": [
+      -0.0095,
+      1.7738,
+      -0.1489
+     ],
+     "vel": [
+      7.343,
+      4.237,
+      6.381
+     ],
+     "tekstura": "Trg_Ok_Panj_Sekira_01",
+     "Metalness": true,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      2.1,
+      1.6,
+      2.1
+     ],
+     "p": [
+      0,
+      0.8,
+      0
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Ok_Basta_01",
+   "paket": "okolina_lodge_izlazi",
+   "fbx": "Trg_Ok_Basta_01.fbx",
+   "trouglova": 3746,
+   "delovi": [
+    {
+     "deo": "Trg_Ok_Basta_01__Sneg",
+     "poz": [
+      0.0228,
+      0.5072,
+      -0.0511
+     ],
+     "vel": [
+      6.822,
+      1.125,
+      6.998
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Ok_Basta_01",
+     "poz": [
+      0.0,
+      2.3113,
+      -0.0
+     ],
+     "vel": [
+      8.52,
+      4.923,
+      7.52
+     ],
+     "tekstura": "Trg_Ok_Basta_01",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      8.4,
+      0.55,
+      0.25
+     ],
+     "p": [
+      0,
+      0.27,
+      3.6
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      8.4,
+      0.55,
+      0.25
+     ],
+     "p": [
+      0,
+      0.27,
+      -3.6
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      0.25,
+      0.55,
+      7.2
+     ],
+     "p": [
+      4.1,
+      0.27,
+      0
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      0.25,
+      0.55,
+      7.2
+     ],
+     "p": [
+      -4.1,
+      0.27,
+      0
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      0.5,
+      4.6,
+      0.5
+     ],
+     "p": [
+      -2.4,
+      2.3,
+      -2.75
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Ok_Cizme_01",
+   "paket": "okolina_lodge_izlazi",
+   "fbx": "Trg_Ok_Cizme_01.fbx",
+   "trouglova": 3208,
+   "delovi": [
+    {
+     "deo": "Trg_Ok_Cizme_01__Sneg",
+     "poz": [
+      -0.3103,
+      0.0806,
+      -0.3461
+     ],
+     "vel": [
+      6.694,
+      0.281,
+      1.183
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Ok_Cizme_01",
+     "poz": [
+      0.0,
+      0.6536,
+      0.1326
+     ],
+     "vel": [
+      6.319,
+      1.307,
+      1.423
+     ],
+     "tekstura": "Trg_Ok_Cizme_01",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": []
+  },
+  {
+   "model": "Trg_Ok_Svece_Izlaz_01",
+   "paket": "okolina_lodge_izlazi",
+   "fbx": "Trg_Ok_Svece_Izlaz_01.fbx",
+   "trouglova": 1776,
+   "delovi": [
+    {
+     "deo": "Trg_Ok_Svece_Izlaz_01",
+     "poz": [
+      1.5919,
+      0.4018,
+      0.9493
+     ],
+     "vel": [
+      2.249,
+      0.904,
+      1.973
+     ],
+     "tekstura": "Trg_Ok_Svece_Izlaz_01",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Ok_Svece_Izlaz_01_Plamen",
+     "poz": [
+      1.8473,
+      0.8607,
+      0.5731
+     ],
+     "vel": [
+      1.303,
+      0.516,
+      0.834
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      140,
+      40
+     ],
+     "Transparency": 0.35,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Ok_Svece_Izlaz_01_Plamen_Jezgro",
+     "poz": [
+      1.8473,
+      0.8152,
+      0.576
+     ],
+     "vel": [
+      1.265,
+      0.387,
+      0.802
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      236,
+      170
+     ],
+     "Transparency": 0.05,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Ok_Svece_Izlaz_01_Plamen_Plavo",
+     "poz": [
+      1.8478,
+      0.7637,
+      0.5745
+     ],
+     "vel": [
+      1.252,
+      0.316,
+      0.79
+     ],
+     "Material": "Neon",
+     "Color": [
+      70,
+      110,
+      255
+     ],
+     "Transparency": 0.55,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Ok_Svece_Izlaz_01_Plamen_Zar",
+     "poz": [
+      1.8264,
+      0.7732,
+      0.5728
+     ],
+     "vel": [
+      1.223,
+      0.26,
+      0.803
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      70,
+      20
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Ok_Svece_Izlaz_01_Fitilj",
+     "poz": [
+      1.8403,
+      0.7175,
+      0.5726
+     ],
+     "vel": [
+      1.242,
+      0.335,
+      0.797
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      20,
+      16,
+      12
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    }
+   ],
+   "kolizija": []
+  },
+  {
+   "model": "Trg_Ok_Ostavljeno_Sever_01",
+   "paket": "okolina_lodge_izlazi",
+   "fbx": "Trg_Ok_Ostavljeno_Sever_01.fbx",
+   "trouglova": 1572,
+   "delovi": [
+    {
+     "deo": "Trg_Ok_Ostavljeno_Sever_01__Sneg",
+     "poz": [
+      0.3898,
+      0.1759,
+      -0.5699
+     ],
+     "vel": [
+      2.049,
+      0.472,
+      1.236
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Ok_Ostavljeno_Sever_01",
+     "poz": [
+      -0.2125,
+      1.1434,
+      0.4864
+     ],
+     "vel": [
+      3.874,
+      2.496,
+      2.817
+     ],
+     "tekstura": "Trg_Ok_Ostavljeno_Sever_01",
+     "Metalness": true,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      1.6,
+      2.2,
+      1
+     ],
+     "p": [
+      0,
+      1.1,
+      -0.1
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Ok_Potraga_01",
+   "paket": "okolina_lodge_izlazi",
+   "fbx": "Trg_Ok_Potraga_01.fbx",
+   "trouglova": 1924,
+   "delovi": [
+    {
+     "deo": "Trg_Ok_Potraga_01__Sneg",
+     "poz": [
+      -0.3065,
+      2.6815,
+      -0.2434
+     ],
+     "vel": [
+      6.113,
+      5.483,
+      1.487
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Ok_Potraga_01",
+     "poz": [
+      0.5967,
+      2.5949,
+      0.8858
+     ],
+     "vel": [
+      5.87,
+      5.596,
+      2.523
+     ],
+     "tekstura": "Trg_Ok_Potraga_01",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Ok_Potraga_01_Tabla",
+     "poz": [
+      0.0034,
+      3.572,
+      0.1468
+     ],
+     "vel": [
+      5.171,
+      3.2,
+      0.455
+     ],
+     "tekstura": "Trg_Ok_Potraga_01_Tabla",
+     "Metalness": true,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      5,
+      3.4,
+      0.35
+     ],
+     "p": [
+      0,
+      3.7,
+      0
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      0.4,
+      2,
+      0.4
+     ],
+     "p": [
+      -2.1,
+      1.0,
+      -0.2
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      0.4,
+      2,
+      0.4
+     ],
+     "p": [
+      2.05,
+      1.0,
+      -0.2
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    },
+    {
+     "v": [
+      0.9,
+      0.6,
+      0.8
+     ],
+     "p": [
+      2.75,
+      0.3,
+      0.75
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Snesko_Mali_01",
+   "paket": "trg_okolina_bell_pond",
+   "fbx": "Trg_Snesko_Mali_01.fbx",
+   "trouglova": 1396,
+   "delovi": [
+    {
+     "deo": "Trg_Snesko_Mali_01__Sneg",
+     "poz": [
+      0.0894,
+      1.2283,
+      -0.1457
+     ],
+     "vel": [
+      2.558,
+      2.852,
+      2.304
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Snesko_Mali_01",
+     "poz": [
+      -0.03,
+      2.3714,
+      0.3779
+     ],
+     "vel": [
+      0.425,
+      0.152,
+      0.086
+     ],
+     "Material": "Slate",
+     "Color": [
+      24,
+      23,
+      24
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      1.5,
+      2.6,
+      1.5
+     ],
+     "p": [
+      0,
+      1.3,
+      0
+     ],
+     "valjak": true,
+     "mat": "Snow"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Snesko_Tudji_01",
+   "paket": "trg_okolina_bell_pond",
+   "fbx": "Trg_Snesko_Tudji_01.fbx",
+   "trouglova": 4923,
+   "delovi": [
+    {
+     "deo": "Trg_Snesko_Tudji_01__Sneg",
+     "poz": [
+      0.0901,
+      3.3022,
+      -0.3167
+     ],
+     "vel": [
+      6.959,
+      7.417,
+      6.689
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Snesko_Tudji_01_Ruke__Tkanina",
+     "poz": [
+      -4.0885,
+      3.2246,
+      1.2699
+     ],
+     "vel": [
+      0.513,
+      0.789,
+      0.4
+     ],
+     "tekstura": "Tkanina",
+     "Metalness": false,
+     "Color_lin": [
+      0.549,
+      0.137,
+      0.137
+     ],
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Snesko_Tudji_01_Ruke__Kora",
+     "poz": [
+      -0.0941,
+      3.5566,
+      0.0766
+     ],
+     "vel": [
+      9.904,
+      5.163,
+      4.812
+     ],
+     "tekstura": "Kora",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      3.9,
+      3,
+      3.9
+     ],
+     "p": [
+      0,
+      1.5,
+      0
+     ],
+     "valjak": true,
+     "mat": "Snow"
+    },
+    {
+     "v": [
+      2.6,
+      4,
+      2.6
+     ],
+     "p": [
+      0,
+      5,
+      0
+     ],
+     "valjak": true,
+     "mat": "Snow"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Klupa_Jezerce_01",
+   "paket": "trg_okolina_bell_pond",
+   "fbx": "Trg_Klupa_Jezerce_01.fbx",
+   "trouglova": 1294,
+   "delovi": [
+    {
+     "deo": "Trg_Klupa_Jezerce_01__Sneg_Tanak",
+     "poz": [
+      -1.35,
+      1.7195,
+      -0.02
+     ],
+     "vel": [
+      2.1,
+      0.095,
+      0.76
+     ],
+     "tekstura": "Sneg_Tanak",
+     "Metalness": false,
+     "AlphaMode": "Transparency",
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Klupa_Jezerce_01",
+     "poz": [
+      -0.0002,
+      0.6698,
+      0.0
+     ],
+     "vel": [
+      5.21,
+      2.193,
+      1.539
+     ],
+     "tekstura": "Trg_Klupa_Jezerce_01",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Klupa_Jezerce_01_Klizaljke",
+     "poz": [
+      0.8636,
+      1.5205,
+      0.304
+     ],
+     "vel": [
+      1.756,
+      3.079,
+      1.505
+     ],
+     "tekstura": "Trg_Klupa_Jezerce_01_Klizaljke",
+     "Metalness": true,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      5.2,
+      1.75,
+      0.95
+     ],
+     "p": [
+      0,
+      0.87,
+      0
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Hokej_01",
+   "paket": "trg_okolina_bell_pond",
+   "fbx": "Trg_Hokej_01.fbx",
+   "trouglova": 844,
+   "delovi": [
+    {
+     "deo": "Trg_Hokej_01",
+     "poz": [
+      -0.231,
+      0.059,
+      -0.4676
+     ],
+     "vel": [
+      5.757,
+      0.142,
+      4.284
+     ],
+     "tekstura": "Trg_Hokej_01",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": []
+  },
+  {
+   "model": "Trg_Fenjer_U_Ledu_01",
+   "paket": "trg_okolina_bell_pond",
+   "fbx": "Trg_Fenjer_U_Ledu_01.fbx",
+   "trouglova": 2218,
+   "delovi": [
+    {
+     "deo": "Trg_Fenjer_U_Ledu_01",
+     "poz": [
+      0.1117,
+      0.4696,
+      -0.1131
+     ],
+     "vel": [
+      1.355,
+      0.826,
+      0.779
+     ],
+     "tekstura": "Trg_Fenjer_U_Ledu_01",
+     "Metalness": true,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Fenjer_U_Ledu_01_Sjaj",
+     "poz": [
+      -0.0629,
+      0.4692,
+      -0.1128
+     ],
+     "vel": [
+      0.751,
+      0.574,
+      0.533
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      190,
+      110
+     ],
+     "Transparency": 0.1,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Fenjer_U_Ledu_01_Gromada__Led",
+     "poz": [
+      -0.092,
+      0.4027,
+      -0.049
+     ],
+     "vel": [
+      3.834,
+      0.865,
+      3.103
+     ],
+     "tekstura": "Led",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Fenjer_U_Ledu_01_Siljak__Sneg",
+     "poz": [
+      0.2773,
+      0.0773,
+      0.7896
+     ],
+     "vel": [
+      4.315,
+      0.242,
+      1.158
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Fenjer_U_Ledu_01_Siljak",
+     "poz": [
+      1.3528,
+      0.8101,
+      0.9624
+     ],
+     "vel": [
+      0.901,
+      1.161,
+      0.636
+     ],
+     "tekstura": "Trg_Fenjer_U_Ledu_01_Siljak",
+     "Metalness": true,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [],
+   "svetlo": {
+    "deo": "Trg_Fenjer_U_Ledu_01_Sjaj",
+    "Color": [
+     255,
+     170,
+     90
+    ],
+    "Range": 11,
+    "Brightness": 1.4,
+    "Shadows": false
+   }
+  },
+  {
+   "model": "Trg_Tabla_NightsSurvived_01",
+   "paket": "trg_okolina_bell_pond",
+   "fbx": "Trg_Tabla_NightsSurvived_01.fbx",
+   "trouglova": 1648,
+   "delovi": [
+    {
+     "deo": "Trg_Tabla_NightsSurvived_01_Daske",
+     "poz": [
+      -0.01,
+      3.5457,
+      -0.0006
+     ],
+     "vel": [
+      5.9,
+      3.86,
+      0.214
+     ],
+     "tekstura": "Trg_Tabla_NightsSurvived_01_Daske",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Tabla_NightsSurvived_01",
+     "poz": [
+      0.0028,
+      2.6073,
+      -0.3247
+     ],
+     "vel": [
+      5.625,
+      6.418,
+      1.017
+     ],
+     "tekstura": "Trg_Tabla_NightsSurvived_01",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      5.7,
+      5.6,
+      0.7
+     ],
+     "p": [
+      0,
+      2.8,
+      -0.1
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Tabla_NotOurs_01",
+   "paket": "trg_okolina_bell_pond",
+   "fbx": "Trg_Tabla_NotOurs_01.fbx",
+   "trouglova": 1390,
+   "delovi": [
+    {
+     "deo": "Trg_Tabla_NotOurs_01_Daske",
+     "poz": [
+      0.0266,
+      2.5417,
+      0.0039
+     ],
+     "vel": [
+      5.696,
+      2.475,
+      0.22
+     ],
+     "tekstura": "Trg_Tabla_NotOurs_01_Daske",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Tabla_NotOurs_01__Sneg_Tanak",
+     "poz": [
+      0.0,
+      3.7528,
+      -0.02
+     ],
+     "vel": [
+      5.75,
+      0.102,
+      0.4
+     ],
+     "tekstura": "Sneg_Tanak",
+     "Metalness": false,
+     "AlphaMode": "Transparency",
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Tabla_NotOurs_01__Sneg",
+     "poz": [
+      0.0337,
+      1.8598,
+      -0.289
+     ],
+     "vel": [
+      5.677,
+      4.26,
+      1.024
+     ],
+     "tekstura": "Sneg",
+     "Metalness": false,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Tabla_NotOurs_01",
+     "poz": [
+      0.0425,
+      1.8331,
+      -0.1943
+     ],
+     "vel": [
+      5.174,
+      4.869,
+      0.756
+     ],
+     "tekstura": "Trg_Tabla_NotOurs_01",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      5.7,
+      4,
+      0.7
+     ],
+     "p": [
+      0,
+      2,
+      -0.1
+     ],
+     "valjak": false,
+     "mat": "WoodPlanks"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Tabla_DawnBell_01",
+   "paket": "trg_okolina_bell_pond",
+   "fbx": "Trg_Tabla_DawnBell_01.fbx",
+   "trouglova": 424,
+   "delovi": [
+    {
+     "deo": "Trg_Tabla_DawnBell_01_Daske",
+     "poz": [
+      -0.0081,
+      4.2938,
+      3.7832
+     ],
+     "vel": [
+      3.917,
+      1.061,
+      0.15
+     ],
+     "tekstura": "Trg_Tabla_DawnBell_01_Daske",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Tabla_DawnBell_01",
+     "poz": [
+      -0.0243,
+      4.2998,
+      3.757
+     ],
+     "vel": [
+      3.074,
+      1.122,
+      0.314
+     ],
+     "tekstura": "Trg_Tabla_DawnBell_01",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": []
+  },
+  {
+   "model": "Trg_Zvono_Puklo_01",
+   "paket": "trg_okolina_bell_pond",
+   "fbx": "Trg_Zvono_Puklo_01.fbx",
+   "trouglova": 3888,
+   "delovi": [
+    {
+     "deo": "Trg_Zvono_Puklo_01",
+     "poz": [
+      0.2393,
+      0.9173,
+      0.0373
+     ],
+     "vel": [
+      4.338,
+      4.046,
+      4.572
+     ],
+     "tekstura": "Trg_Zvono_Puklo_01",
+     "Metalness": true,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Zvono_Puklo_01_Zemlja",
+     "poz": [
+      0.0726,
+      0.0494,
+      0.0569
+     ],
+     "vel": [
+      5.708,
+      0.891,
+      6.551
+     ],
+     "tekstura": "Trg_Zvono_Puklo_01_Zemlja",
+     "Metalness": true,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": [
+    {
+     "v": [
+      3.4,
+      2.9,
+      3.6
+     ],
+     "p": [
+      0,
+      1.45,
+      0
+     ],
+     "valjak": false,
+     "mat": "Metal"
+    }
+   ]
+  },
+  {
+   "model": "Trg_Ploca_01",
+   "paket": "trg_okolina_bell_pond",
+   "fbx": "Trg_Ploca_01.fbx",
+   "trouglova": 76,
+   "delovi": [
+    {
+     "deo": "Trg_Ploca_01__Mahovina",
+     "poz": [
+      -1.0411,
+      0.0779,
+      0.0188
+     ],
+     "vel": [
+      0.527,
+      0.228,
+      0.406
+     ],
+     "tekstura": "Mahovina",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Ploca_01__Kamen",
+     "poz": [
+      -0.0313,
+      0.0469,
+      -0.0469
+     ],
+     "vel": [
+      2.15,
+      0.443,
+      1.984
+     ],
+     "tekstura": "Kamen",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": []
+  },
+  {
+   "model": "Trg_Ploca_02",
+   "paket": "trg_okolina_bell_pond",
+   "fbx": "Trg_Ploca_02.fbx",
+   "trouglova": 69,
+   "delovi": [
+    {
+     "deo": "Trg_Ploca_02__Mahovina",
+     "poz": [
+      0.9025,
+      0.0814,
+      0.1903
+     ],
+     "vel": [
+      0.495,
+      0.255,
+      0.376
+     ],
+     "tekstura": "Mahovina",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Ploca_02__Kamen",
+     "poz": [
+      0.0453,
+      0.0356,
+      -0.0033
+     ],
+     "vel": [
+      2.144,
+      0.401,
+      2.016
+     ],
+     "tekstura": "Kamen",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": []
+  },
+  {
+   "model": "Trg_Ploca_03",
+   "paket": "trg_okolina_bell_pond",
+   "fbx": "Trg_Ploca_03.fbx",
+   "trouglova": 83,
+   "delovi": [
+    {
+     "deo": "Trg_Ploca_03__Mahovina",
+     "poz": [
+      -0.2094,
+      0.086,
+      0.7968
+     ],
+     "vel": [
+      0.57,
+      0.255,
+      0.39
+     ],
+     "tekstura": "Mahovina",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Ploca_03__Kamen",
+     "poz": [
+      0.0262,
+      0.0474,
+      -0.0011
+     ],
+     "vel": [
+      2.411,
+      0.416,
+      1.612
+     ],
+     "tekstura": "Kamen",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": []
+  },
+  {
+   "model": "Trg_Kamen_Krug_01",
+   "paket": "trg_okolina_bell_pond",
+   "fbx": "Trg_Kamen_Krug_01.fbx",
+   "trouglova": 100,
+   "delovi": [
+    {
+     "deo": "Trg_Kamen_Krug_01__Mahovina",
+     "poz": [
+      0.5905,
+      0.069,
+      0.1854
+     ],
+     "vel": [
+      0.472,
+      0.345,
+      0.593
+     ],
+     "tekstura": "Mahovina",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Kamen_Krug_01__Kamen",
+     "poz": [
+      -0.0002,
+      0.0599,
+      0.0553
+     ],
+     "vel": [
+      1.683,
+      1.11,
+      1.22
+     ],
+     "tekstura": "Kamen",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": []
+  },
+  {
+   "model": "Trg_Kamen_Krug_02",
+   "paket": "trg_okolina_bell_pond",
+   "fbx": "Trg_Kamen_Krug_02.fbx",
+   "trouglova": 100,
+   "delovi": [
+    {
+     "deo": "Trg_Kamen_Krug_02__Mahovina",
+     "poz": [
+      0.6136,
+      0.0742,
+      0.2321
+     ],
+     "vel": [
+      0.436,
+      0.324,
+      0.546
+     ],
+     "tekstura": "Mahovina",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Kamen_Krug_02__Kamen",
+     "poz": [
+      0.133,
+      0.0501,
+      0.0019
+     ],
+     "vel": [
+      1.758,
+      1.069,
+      1.376
+     ],
+     "tekstura": "Kamen",
+     "Metalness": false,
+     "CastShadow": true
+    }
+   ],
+   "kolizija": []
+  },
+  {
+   "model": "Trg_Kamen_Sveca_01",
+   "paket": "trg_okolina_bell_pond",
+   "fbx": "Trg_Kamen_Sveca_01.fbx",
+   "trouglova": 828,
+   "delovi": [
+    {
+     "deo": "Trg_Kamen_Sveca_01__Mahovina",
+     "poz": [
+      0.594,
+      0.0807,
+      0.1938
+     ],
+     "vel": [
+      0.482,
+      0.326,
+      0.619
+     ],
+     "tekstura": "Mahovina",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_01__Kamen",
+     "poz": [
+      0.0165,
+      0.0425,
+      0.0803
+     ],
+     "vel": [
+      1.572,
+      0.76,
+      1.327
+     ],
+     "tekstura": "Kamen",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_01_Vosak",
+     "poz": [
+      0.1582,
+      0.655,
+      -0.0882
+     ],
+     "vel": [
+      0.789,
+      0.57,
+      0.649
+     ],
+     "tekstura": "Trg_Kamen_Sveca_01_Vosak",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_01_Plamen",
+     "poz": [
+      0.1491,
+      0.9554,
+      -0.0781
+     ],
+     "vel": [
+      0.406,
+      0.555,
+      0.252
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      140,
+      40
+     ],
+     "Transparency": 0.35,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_01_Plamen_Jezgro",
+     "poz": [
+      0.1484,
+      0.9055,
+      -0.0786
+     ],
+     "vel": [
+      0.367,
+      0.418,
+      0.213
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      236,
+      170
+     ],
+     "Transparency": 0.05,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_01_Plamen_Plavo",
+     "poz": [
+      0.1485,
+      0.8516,
+      -0.0785
+     ],
+     "vel": [
+      0.354,
+      0.341,
+      0.204
+     ],
+     "Material": "Neon",
+     "Color": [
+      70,
+      110,
+      255
+     ],
+     "Transparency": 0.55,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_01_Plamen_Zar",
+     "poz": [
+      0.1291,
+      0.8581,
+      -0.0894
+     ],
+     "vel": [
+      0.329,
+      0.28,
+      0.198
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      70,
+      20
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_01_Fitilj",
+     "poz": [
+      0.1403,
+      0.8025,
+      -0.0873
+     ],
+     "vel": [
+      0.342,
+      0.355,
+      0.197
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      20,
+      16,
+      12
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    }
+   ],
+   "kolizija": []
+  },
+  {
+   "model": "Trg_Kamen_Sveca_02",
+   "paket": "trg_okolina_bell_pond",
+   "fbx": "Trg_Kamen_Sveca_02.fbx",
+   "trouglova": 464,
+   "delovi": [
+    {
+     "deo": "Trg_Kamen_Sveca_02__Mahovina",
+     "poz": [
+      0.5765,
+      0.0734,
+      0.2044
+     ],
+     "vel": [
+      0.481,
+      0.384,
+      0.613
+     ],
+     "tekstura": "Mahovina",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_02__Kamen",
+     "poz": [
+      0.0104,
+      0.034,
+      0.0416
+     ],
+     "vel": [
+      1.698,
+      0.777,
+      1.387
+     ],
+     "tekstura": "Kamen",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_02_Vosak",
+     "poz": [
+      -0.12,
+      0.57,
+      -0.05
+     ],
+     "vel": [
+      0.421,
+      0.4,
+      0.421
+     ],
+     "tekstura": "Trg_Kamen_Sveca_02_Vosak",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_02_Plamen",
+     "poz": [
+      -0.1196,
+      0.9105,
+      -0.0523
+     ],
+     "vel": [
+      0.109,
+      0.305,
+      0.1
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      140,
+      40
+     ],
+     "Transparency": 0.35,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_02_Plamen_Jezgro",
+     "poz": [
+      -0.1201,
+      0.8605,
+      -0.0504
+     ],
+     "vel": [
+      0.07,
+      0.168,
+      0.056
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      236,
+      170
+     ],
+     "Transparency": 0.05,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_02_Plamen_Plavo",
+     "poz": [
+      -0.1206,
+      0.8066,
+      -0.0494
+     ],
+     "vel": [
+      0.056,
+      0.091,
+      0.046
+     ],
+     "Material": "Neon",
+     "Color": [
+      70,
+      110,
+      255
+     ],
+     "Transparency": 0.55,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_02_Plamen_Zar",
+     "poz": [
+      -0.1455,
+      0.8132,
+      -0.0505
+     ],
+     "vel": [
+      0.02,
+      0.03,
+      0.02
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      70,
+      20
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_02_Fitilj",
+     "poz": [
+      -0.1297,
+      0.7575,
+      -0.05
+     ],
+     "vel": [
+      0.042,
+      0.105,
+      0.022
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      20,
+      16,
+      12
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    }
+   ],
+   "kolizija": []
+  },
+  {
+   "model": "Trg_Kamen_Sveca_03",
+   "paket": "trg_okolina_bell_pond",
+   "fbx": "Trg_Kamen_Sveca_03.fbx",
+   "trouglova": 1192,
+   "delovi": [
+    {
+     "deo": "Trg_Kamen_Sveca_03__Mahovina",
+     "poz": [
+      0.6199,
+      0.071,
+      0.1782
+     ],
+     "vel": [
+      0.497,
+      0.316,
+      0.53
+     ],
+     "tekstura": "Mahovina",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_03__Kamen",
+     "poz": [
+      0.023,
+      0.0702,
+      -0.0496
+     ],
+     "vel": [
+      1.656,
+      0.719,
+      1.407
+     ],
+     "tekstura": "Kamen",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_03_Vosak",
+     "poz": [
+      -0.1107,
+      0.74,
+      -0.1113
+     ],
+     "vel": [
+      0.842,
+      0.74,
+      0.843
+     ],
+     "tekstura": "Trg_Kamen_Sveca_03_Vosak",
+     "Metalness": false,
+     "CastShadow": true
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_03_Plamen",
+     "poz": [
+      -0.087,
+      1.0103,
+      -0.0965
+     ],
+     "vel": [
+      0.484,
+      0.785,
+      0.488
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      140,
+      40
+     ],
+     "Transparency": 0.35,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_03_Plamen_Jezgro",
+     "poz": [
+      -0.0895,
+      0.9604,
+      -0.0992
+     ],
+     "vel": [
+      0.449,
+      0.648,
+      0.454
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      236,
+      170
+     ],
+     "Transparency": 0.05,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_03_Plamen_Plavo",
+     "poz": [
+      -0.0887,
+      0.9066,
+      -0.0974
+     ],
+     "vel": [
+      0.432,
+      0.572,
+      0.442
+     ],
+     "Material": "Neon",
+     "Color": [
+      70,
+      110,
+      255
+     ],
+     "Transparency": 0.55,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_03_Plamen_Zar",
+     "poz": [
+      -0.1093,
+      0.9131,
+      -0.0917
+     ],
+     "vel": [
+      0.387,
+      0.51,
+      0.403
+     ],
+     "Material": "Neon",
+     "Color": [
+      255,
+      70,
+      20
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    },
+    {
+     "deo": "Trg_Kamen_Sveca_03_Fitilj",
+     "poz": [
+      -0.0946,
+      0.8575,
+      -0.1
+     ],
+     "vel": [
+      0.411,
+      0.585,
+      0.422
+     ],
+     "Material": "SmoothPlastic",
+     "Color": [
+      20,
+      16,
+      12
+     ],
+     "Transparency": 0,
+     "CastShadow": false
+    }
+   ],
+   "kolizija": []
+  }
+ ],
+ "raspored": [
+  {
+   "m": "Trg_Terasa_Cocoa_01",
+   "x": -38,
+   "z": -38,
+   "f": [
+    0.70710678,
+    0.70710678
+   ],
+   "y": 0.239
+  },
+  {
+   "m": "Trg_CocoaHut_Natpisi_01",
+   "x": -38,
+   "z": -38,
+   "f": [
+    0.70710678,
+    0.70710678
+   ],
+   "sidro": "CocoaHut"
+  },
+  {
+   "m": "Trg_CocoaHut_Zamena_01",
+   "x": -38,
+   "z": -38,
+   "f": [
+    0.70710678,
+    0.70710678
+   ],
+   "sidro": "CocoaHut"
+  },
+  {
+   "m": "Trg_Sto_Panj_01",
+   "x": -23.292,
+   "z": -32.485,
+   "f": [
+    0.342,
+    0.9397
+   ],
+   "y": 0.659
+  },
+  {
+   "m": "Trg_Panj_Stolica_01",
+   "x": -22.299,
+   "z": -34.614,
+   "f": [
+    0.0,
+    1.0
+   ],
+   "y": 0.659
+  },
+  {
+   "m": "Trg_Panj_Stolica_01",
+   "x": -25.633,
+   "z": -32.28,
+   "f": [
+    0.9744,
+    0.225
+   ],
+   "y": 0.659
+  },
+  {
+   "m": "Trg_Panj_Stolica_02",
+   "x": -21.944,
+   "z": -30.56,
+   "f": [
+    0.4384,
+    -0.8988
+   ],
+   "y": 0.659
+  },
+  {
+   "m": "Trg_Sto_Panj_02",
+   "x": -28.383,
+   "z": -26.403,
+   "f": [
+    0.9659,
+    0.2588
+   ],
+   "y": 0.659
+  },
+  {
+   "m": "Trg_Panj_Stolica_01",
+   "x": -26.175,
+   "z": -27.207,
+   "f": [
+    -0.7771,
+    -0.6293
+   ],
+   "y": 0.659
+  },
+  {
+   "m": "Trg_Panj_Stolica_02",
+   "x": -29.894,
+   "z": -28.204,
+   "f": [
+    -0.788,
+    0.6157
+   ],
+   "y": 0.659
+  },
+  {
+   "m": "Trg_Panj_Stolica_01",
+   "x": -29.377,
+   "z": -24.274,
+   "f": [
+    0.4226,
+    0.9063
+   ],
+   "y": 0.659
+  },
+  {
+   "m": "Trg_Sto_Panj_01",
+   "x": -33.616,
+   "z": -22.302,
+   "f": [
+    0.342,
+    -0.9397
+   ],
+   "y": 0.659
+  },
+  {
+   "m": "Trg_Panj_Stolica_01",
+   "x": -32.623,
+   "z": -24.432,
+   "f": [
+    0.9781,
+    -0.2079
+   ],
+   "y": 0.659
+  },
+  {
+   "m": "Trg_Panj_Stolica_02",
+   "x": -35.886,
+   "z": -21.694,
+   "f": [
+    0.0175,
+    -0.9998
+   ],
+   "y": 0.659
+  },
+  {
+   "m": "Trg_Panj_Stolica_01",
+   "x": -31.691,
+   "z": -20.954,
+   "f": [
+    -0.9703,
+    -0.2419
+   ],
+   "y": 0.659
+  },
+  {
+   "m": "Trg_Polica_Solje_01",
+   "x": -23.009,
+   "z": -40.263,
+   "f": [
+    0.9383431168171102,
+    0.34570535882735637
+   ],
+   "y": 0.065
+  },
+  {
+   "m": "Trg_Kante_Mleko_01",
+   "x": -42.95,
+   "z": -25.131,
+   "f": [
+    0.9397,
+    0.342
+   ],
+   "y": 0.267
+  },
+  {
+   "m": "Trg_Dzakovi_Kakao_01",
+   "x": -42.808,
+   "z": -29.515,
+   "f": [
+    0.8192,
+    0.5736
+   ],
+   "y": 0.277
+  },
+  {
+   "m": "Trg_Sanduci_01",
+   "x": -45.99,
+   "z": -27.747,
+   "f": [
+    0.6157,
+    0.788
+   ],
+   "y": 0.237
+  },
+  {
+   "m": "Trg_Motka_Cizme_01",
+   "x": 7.952,
+   "z": -7.16,
+   "f": [
+    -0.7431,
+    0.6691
+   ],
+   "y": 0.087
+  },
+  {
+   "m": "Trg_Lonac_Tronozac_01",
+   "x": -8.994,
+   "z": 3.634,
+   "f": [
+    0.9272,
+    -0.3746
+   ],
+   "y": 0.079
+  },
+  {
+   "m": "Trg_Marshmallow_01",
+   "x": 3.318,
+   "z": 9.115,
+   "f": [
+    -0.342,
+    -0.9397
+   ],
+   "y": 0.074
+  },
+  {
+   "m": "Trg_Marshmallow_01",
+   "x": -9.115,
+   "z": -3.318,
+   "f": [
+    0.9703,
+    0.2419
+   ],
+   "y": 0.085
+  },
+  {
+   "m": "Trg_Panj_Prazan_01",
+   "x": -7.294,
+   "z": -7.553,
+   "f": [
+    0.6947,
+    0.7193
+   ],
+   "y": 0.093
+  },
+  {
+   "m": "Trg_Panj_Stolica_01",
+   "x": 10.006,
+   "z": 12.357,
+   "f": [
+    -0.6293,
+    -0.7771
+   ],
+   "y": 0.078
+  },
+  {
+   "m": "Trg_Panj_Stolica_02",
+   "x": -12.357,
+   "z": 10.006,
+   "f": [
+    0.1908,
+    -0.9816
+   ],
+   "y": 0.085
+  },
+  {
+   "m": "Trg_Panj_Stolica_01",
+   "x": 12.357,
+   "z": -10.006,
+   "f": [
+    0.8572,
+    0.515
+   ],
+   "y": 0.084
+  },
+  {
+   "m": "Trg_Ok_Potraga_01",
+   "x": 25.5,
+   "z": -23.5,
+   "f": [
+    -0.5,
+    0.85
+   ],
+   "y": 0.123
+  },
+  {
+   "m": "Trg_Ok_Panj_Sekira_01",
+   "x": 50,
+   "z": -23,
+   "f": [
+    -0.35,
+    0.94
+   ],
+   "y": 0.173
+  },
+  {
+   "m": "Trg_Ok_Drva_01",
+   "x": 54.9,
+   "z": -31,
+   "f": [
+    -0.05,
+    1
+   ],
+   "y": 0.365
+  },
+  {
+   "m": "Trg_Ok_Cizme_01",
+   "x": 41.61,
+   "z": -22.12,
+   "f": [
+    -0.26,
+    0.97
+   ],
+   "y": 0.281
+  },
+  {
+   "m": "Trg_Ok_Basta_01",
+   "x": 57.3,
+   "z": -55,
+   "f": [
+    0,
+    1
+   ],
+   "y": 0.327
+  },
+  {
+   "m": "Trg_Ok_Konopac_01",
+   "x": 61.2,
+   "z": -45,
+   "f": [
+    -1,
+    0
+   ],
+   "y": 0.273
+  },
+  {
+   "m": "Trg_Ok_Ploce_Lodge_01",
+   "x": 38,
+   "z": -38,
+   "f": [
+    -0.26,
+    0.97
+   ],
+   "y": 0.18
+  },
+  {
+   "m": "Trg_Lampion_LastLight_02",
+   "x": 8,
+   "z": -136,
+   "f": [
+    0,
+    -1
+   ],
+   "y": 0.0,
+   "izlaz": "Sever"
+  },
+  {
+   "m": "Trg_Ok_Svece_Izlaz_01",
+   "x": 8,
+   "z": -136,
+   "f": [
+    0,
+    -1
+   ],
+   "y": 0.0,
+   "izlaz": "Sever"
+  },
+  {
+   "m": "Trg_Ok_Broj_Prijatelje_01",
+   "x": -8.1,
+   "z": -139.9,
+   "f": [
+    0.3,
+    0.95
+   ],
+   "y": 0.072,
+   "izlaz": "Sever"
+  },
+  {
+   "m": "Trg_Ok_Ostavljeno_Sever_01",
+   "x": 6.4,
+   "z": -132.6,
+   "f": [
+    -0.45,
+    0.9
+   ],
+   "y": 0.12,
+   "izlaz": "Sever"
+  },
+  {
+   "m": "Trg_Ok_Otisci_01",
+   "x": 0.0,
+   "z": -138.6,
+   "f": [
+    0,
+    -1
+   ],
+   "y": 0.162,
+   "izlaz": "Sever"
+  },
+  {
+   "m": "Trg_Lampion_LastLight_02",
+   "x": 136,
+   "z": 8,
+   "f": [
+    1,
+    0
+   ],
+   "y": 0.0,
+   "izlaz": "Istok"
+  },
+  {
+   "m": "Trg_Ok_Svece_Izlaz_01",
+   "x": 136,
+   "z": 8,
+   "f": [
+    1,
+    0
+   ],
+   "y": 0.0,
+   "izlaz": "Istok"
+  },
+  {
+   "m": "Trg_Ok_Broj_Prijatelje_02",
+   "x": 139.9,
+   "z": -8.1,
+   "f": [
+    -0.95,
+    0.3
+   ],
+   "y": 0.079,
+   "izlaz": "Istok"
+  },
+  {
+   "m": "Trg_Ok_Ostavljeno_Istok_01",
+   "x": 132.6,
+   "z": 6.35,
+   "f": [
+    -0.94,
+    -0.35
+   ],
+   "y": 0.128,
+   "izlaz": "Istok"
+  },
+  {
+   "m": "Trg_Ok_Otisci_01",
+   "x": 138.6,
+   "z": 0.0,
+   "f": [
+    1,
+    0
+   ],
+   "y": 0.188,
+   "izlaz": "Istok"
+  },
+  {
+   "m": "Trg_Lampion_LastLight_02",
+   "x": -8,
+   "z": 136,
+   "f": [
+    0,
+    1
+   ],
+   "y": 0.0,
+   "izlaz": "Jug"
+  },
+  {
+   "m": "Trg_Ok_Svece_Izlaz_01",
+   "x": -8,
+   "z": 136,
+   "f": [
+    0,
+    1
+   ],
+   "y": 0.0,
+   "izlaz": "Jug"
+  },
+  {
+   "m": "Trg_Ok_Broj_Prijatelje_03",
+   "x": 8.1,
+   "z": 139.9,
+   "f": [
+    -0.3,
+    -0.95
+   ],
+   "y": 0.075,
+   "izlaz": "Jug"
+  },
+  {
+   "m": "Trg_Ok_Ostavljeno_Jug_01",
+   "x": -6.3,
+   "z": 132.4,
+   "f": [
+    0.3,
+    -0.95
+   ],
+   "y": 0.133,
+   "izlaz": "Jug"
+  },
+  {
+   "m": "Trg_Ok_Otisci_01",
+   "x": 0.0,
+   "z": 138.6,
+   "f": [
+    0,
+    1
+   ],
+   "y": 0.198,
+   "izlaz": "Jug"
+  },
+  {
+   "m": "Trg_Lampion_LastLight_02",
+   "x": -136,
+   "z": -8,
+   "f": [
+    -1,
+    0
+   ],
+   "y": 0.0,
+   "izlaz": "Zapad"
+  },
+  {
+   "m": "Trg_Ok_Svece_Izlaz_01",
+   "x": -136,
+   "z": -8,
+   "f": [
+    -1,
+    0
+   ],
+   "y": 0.0,
+   "izlaz": "Zapad"
+  },
+  {
+   "m": "Trg_Ok_Broj_Prijatelje_04",
+   "x": -139.9,
+   "z": 8.1,
+   "f": [
+    0.95,
+    -0.3
+   ],
+   "y": 0.09,
+   "izlaz": "Zapad"
+  },
+  {
+   "m": "Trg_Ok_Ostavljeno_Zapad_01",
+   "x": -132.6,
+   "z": -6.4,
+   "f": [
+    -1.0,
+    0.12
+   ],
+   "y": 0.155,
+   "izlaz": "Zapad"
+  },
+  {
+   "m": "Trg_Ok_Otisci_01",
+   "x": -138.6,
+   "z": 0.0,
+   "f": [
+    -1,
+    0
+   ],
+   "y": 0.16,
+   "izlaz": "Zapad"
+  },
+  {
+   "m": "Trg_Tabla_DawnBell_01",
+   "x": -40,
+   "z": 40,
+   "f": [
+    0.7071,
+    -0.7071
+   ],
+   "sidro": "Zvonik"
+  },
+  {
+   "m": "Trg_Ploca_01",
+   "x": -34.63,
+   "z": 34.63,
+   "f": [
+    0.921,
+    0.389
+   ],
+   "y": 0.436
+  },
+  {
+   "m": "Trg_Ploca_02",
+   "x": -33.02,
+   "z": 33.76,
+   "f": [
+    -0.801,
+    0.598
+   ],
+   "y": 0.38
+  },
+  {
+   "m": "Trg_Ploca_03",
+   "x": -32.64,
+   "z": 31.66,
+   "f": [
+    -0.112,
+    -0.994
+   ],
+   "y": 0.423
+  },
+  {
+   "m": "Trg_Ploca_01",
+   "x": -30.63,
+   "z": 31.2,
+   "f": [
+    0.914,
+    0.405
+   ],
+   "y": 0.365
+  },
+  {
+   "m": "Trg_Ploca_02",
+   "x": -29.57,
+   "z": 29.79,
+   "f": [
+    -0.811,
+    0.585
+   ],
+   "y": 0.357
+  },
+  {
+   "m": "Trg_Ploca_03",
+   "x": -28.87,
+   "z": 28.01,
+   "f": [
+    -0.095,
+    -0.995
+   ],
+   "y": 0.261
+  },
+  {
+   "m": "Trg_Ploca_01",
+   "x": -26.73,
+   "z": 27.67,
+   "f": [
+    0.907,
+    0.42
+   ],
+   "y": 0.378
+  },
+  {
+   "m": "Trg_Zvono_Puklo_01",
+   "x": -26.71,
+   "z": 39.72,
+   "f": [
+    0.6,
+    -0.8
+   ],
+   "y": 0.472
+  },
+  {
+   "m": "Trg_Tabla_NightsSurvived_01",
+   "x": -41.77,
+   "z": 27.63,
+   "f": [
+    0.95,
+    -0.3
+   ],
+   "y": 0.461
+  },
+  {
+   "m": "Trg_Kamen_Sveca_01",
+   "x": -33.47,
+   "z": 46.58,
+   "f": [
+    -0.939,
+    0.343
+   ],
+   "y": 0.303
+  },
+  {
+   "m": "Trg_Kamen_Krug_02",
+   "x": -31.29,
+   "z": 43.67,
+   "f": [
+    0.988,
+    0.155
+   ],
+   "y": 0.287
+  },
+  {
+   "m": "Trg_Kamen_Krug_01",
+   "x": -30.67,
+   "z": 40.19,
+   "f": [
+    -0.879,
+    0.476
+   ],
+   "y": 0.319
+  },
+  {
+   "m": "Trg_Kamen_Krug_02",
+   "x": -43.29,
+   "z": 30.92,
+   "f": [
+    0.059,
+    -0.998
+   ],
+   "y": 0.336
+  },
+  {
+   "m": "Trg_Kamen_Krug_01",
+   "x": -46.98,
+   "z": 33.2,
+   "f": [
+    -0.535,
+    -0.845
+   ],
+   "y": 0.327
+  },
+  {
+   "m": "Trg_Kamen_Sveca_02",
+   "x": -49.13,
+   "z": 35.92,
+   "f": [
+    -0.987,
+    0.164
+   ],
+   "y": 0.384
+  },
+  {
+   "m": "Trg_Kamen_Krug_01",
+   "x": -49.5,
+   "z": 40.08,
+   "f": [
+    -0.946,
+    0.326
+   ],
+   "y": 0.438
+  },
+  {
+   "m": "Trg_Kamen_Krug_02",
+   "x": -48.83,
+   "z": 43.42,
+   "f": [
+    0.435,
+    0.901
+   ],
+   "y": 0.244
+  },
+  {
+   "m": "Trg_Kamen_Sveca_03",
+   "x": -47.02,
+   "z": 47.14,
+   "f": [
+    0.336,
+    0.942
+   ],
+   "y": 0.298
+  },
+  {
+   "m": "Trg_Kamen_Krug_02",
+   "x": -44.06,
+   "z": 48.6,
+   "f": [
+    0.97,
+    0.242
+   ],
+   "y": 0.266
+  },
+  {
+   "m": "Trg_Kamen_Krug_01",
+   "x": -40.2,
+   "z": 49.77,
+   "f": [
+    0.427,
+    -0.904
+   ],
+   "y": 0.26
+  },
+  {
+   "m": "Trg_Kamen_Sveca_01",
+   "x": -36.44,
+   "z": 48.84,
+   "f": [
+    -0.239,
+    0.971
+   ],
+   "y": 0.35
+  },
+  {
+   "m": "Trg_Klupa_01",
+   "x": -55,
+   "z": 28.5,
+   "f": [
+    0.6,
+    0.5
+   ],
+   "iz_igre": true,
+   "y": 0.065
+  },
+  {
+   "m": "Trg_Snesko_01",
+   "x": 27.5,
+   "z": 40,
+   "f": [
+    1,
+    0
+   ],
+   "iz_igre": true,
+   "y": -0.055
+  },
+  {
+   "m": "Trg_Snesko_02_Nakrivljen",
+   "x": 36,
+   "z": 26.8,
+   "f": [
+    0,
+    1
+   ],
+   "iz_igre": true,
+   "y": 0.429
+  },
+  {
+   "m": "Trg_Snesko_01",
+   "x": 51.5,
+   "z": 32,
+   "f": [
+    -1,
+    0.3
+   ],
+   "iz_igre": true,
+   "y": 0.561
+  },
+  {
+   "m": "Trg_Snesko_Mali_01",
+   "x": 31.5,
+   "z": 29.5,
+   "f": [
+    1,
+    1
+   ],
+   "y": 0.29
+  },
+  {
+   "m": "Trg_Snesko_Tudji_01",
+   "x": 56,
+   "z": 55.5,
+   "f": [
+    -0.75,
+    -0.66
+   ],
+   "y": 0.624
+  },
+  {
+   "m": "Trg_Tabla_NotOurs_01",
+   "x": 50.3,
+   "z": 53.2,
+   "f": [
+    -0.75,
+    -0.66
+   ],
+   "y": 0.77
+  },
+  {
+   "m": "Trg_Klupa_Jezerce_01",
+   "x": 33,
+   "z": 52.2,
+   "f": [
+    0.3,
+    -1
+   ],
+   "y": 0.709
+  },
+  {
+   "m": "Trg_Hokej_01",
+   "x": 37.6,
+   "z": 35.6,
+   "f": [
+    0.3,
+    -1
+   ],
+   "y": 0.045
+  },
+  {
+   "m": "Trg_Fenjer_U_Ledu_01",
+   "x": 43,
+   "z": 42,
+   "f": [
+    -0.6,
+    -0.8
+   ],
+   "y": 0.045
+  },
+  {
+   "m": "Trska_01",
+   "x": 27,
+   "z": 47.5,
+   "f": [
+    0.5,
+    1
+   ],
+   "iz_igre": true,
+   "y": 0.176
+  },
+  {
+   "m": "Trska_02",
+   "x": 29.5,
+   "z": 50,
+   "f": [
+    1,
+    0.2
+   ],
+   "iz_igre": true,
+   "y": 0.352
+  },
+  {
+   "m": "Trska_01",
+   "x": 50,
+   "z": 40.5,
+   "f": [
+    -1,
+    0.4
+   ],
+   "iz_igre": true,
+   "y": -0.185
+  },
+  {
+   "m": "Trska_02",
+   "x": 51,
+   "z": 43.5,
+   "f": [
+    0.3,
+    -1
+   ],
+   "iz_igre": true,
+   "y": 0.298
+  },
+  {
+   "m": "Trska_01",
+   "x": 46,
+   "z": 28.5,
+   "f": [
+    0.8,
+    -0.6
+   ],
+   "iz_igre": true,
+   "y": 0.318
+  },
+  {
+   "m": "Trska_02",
+   "x": 43,
+   "z": 27.2,
+   "f": [
+    -0.4,
+    0.9
+   ],
+   "iz_igre": true,
+   "y": 0.279
+  },
+  {
+   "m": "Trg_Lopate_Gomila_01",
+   "x": 58,
+   "z": 45,
+   "f": [
+    -1,
+    0
+   ],
+   "iz_igre": true,
+   "y": 0.836
+  },
+  {
+   "m": "Jela_Zatrpana_01",
+   "x": 46,
+   "z": 58,
+   "f": [
+    0.4,
+    -1
+   ],
+   "iz_igre": true,
+   "y": 0.707
+  },
+  {
+   "m": "Trg_Ok_Lodge_Tabla_01",
+   "x": 38,
+   "z": -38,
+   "f": [
+    -0.26,
+    0.97
+   ],
+   "sidro": "Lodge"
+  }
+ ],
+ "raspored_opis": "m, x, z, f = pravac napred, y = visina iznad kaldrme (izlaz: iznad terena); sidro = isti CFrame kao ta zgrada; iz_igre = model već postoji u mestu",
+ "burad": {
+  "xz": [
+   [
+    -34.182,
+    -26.262
+   ],
+   [
+    -25.555,
+    -36.303
+   ]
+  ],
+  "y": 0.659
+ },
+ "skloni_delove": {
+  "Lodge": [
+   "Gradjevina_Lodge_01__Natpis",
+   "Gradjevina_Lodge_01__Farba_Zelena"
+  ],
+  "CocoaHut": [
+   "Gradjevina_CocoaHut_01__Farba_Drvo_Bela",
+   "Gradjevina_CocoaHut_01__Sneg",
+   "Gradjevina_CocoaHut_01__Sneg_Tanak"
+  ],
+  "Zvonik": [
+   "Trg_Zvonik_Zora_01__Farba_Bela"
+  ]
+ }
+}

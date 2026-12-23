@@ -305,7 +305,7 @@
   {
    "model": "Trg_Staze",
    "fbx": "Trg_Staze.fbx",
-   "trouglova": 10820,
+   "trouglova": 8107,
    "delovi": [
     {
      "deo": "Okolina_Staze_1__Tlo",
@@ -449,37 +449,37 @@
     },
     {
      "deo": "Okolina_Staze_Fleke__Tlo",
-     "trouglova": 2118,
+     "trouglova": 777,
      "tekstura": "Sneg",
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      0.1399,
-      0.142,
-      1.1217
+      0.1073,
+      0.1263,
+      1.3774
      ],
      "vel": [
-      131.497,
-      0.094,
-      129.557
+      131.449,
+      0.091,
+      128.825
      ]
     },
     {
      "deo": "Okolina_Staze_Fleke__Ivica",
-     "trouglova": 2120,
+     "trouglova": 748,
      "tekstura": "Okolina_Ivice",
      "AlphaMode": "Transparency",
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      0.1534,
-      0.105,
-      1.126
+      8.7846,
+      0.1055,
+      1.4215
      ],
      "vel": [
-      133.21,
-      0.14,
-      131.326
+      115.143,
+      0.141,
+      130.507
      ]
     }
    ]
@@ -487,7 +487,7 @@
   {
    "model": "Trg_Podloga_Izlaz_Sever",
    "fbx": "Trg_Podloga_Izlaz_Sever.fbx",
-   "trouglova": 1822,
+   "trouglova": 1418,
    "delovi": [
     {
      "deo": "Okolina_Izlaz_Sever_Spolja__Tlo",
@@ -561,37 +561,37 @@
     },
     {
      "deo": "Okolina_Izlaz_Sever_Fleke__Tlo",
-     "trouglova": 340,
+     "trouglova": 136,
      "tekstura": "Sneg",
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      3.8855,
-      0.2505,
-      -138.4714
+      8.3203,
+      0.2376,
+      -137.4376
      ],
      "vel": [
-      31.103,
-      0.246,
-      27.196
+      22.482,
+      0.227,
+      25.561
      ]
     },
     {
      "deo": "Okolina_Izlaz_Sever_Fleke__Ivica",
-     "trouglova": 332,
+     "trouglova": 132,
      "tekstura": "Okolina_Ivice",
      "AlphaMode": "Transparency",
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      7.1095,
-      0.2006,
-      -138.1136
+      4.4752,
+      0.1974,
+      -137.7759
      ],
      "vel": [
-      26.169,
-      0.331,
-      28.047
+      16.119,
+      0.325,
+      17.545
      ]
     }
    ]
@@ -599,7 +599,7 @@
   {
    "model": "Trg_Podloga_Izlaz_Istok",
    "fbx": "Trg_Podloga_Izlaz_Istok.fbx",
-   "trouglova": 2094,
+   "trouglova": 1455,
    "delovi": [
     {
      "deo": "Okolina_Izlaz_Istok_Spolja__Tlo",
@@ -673,37 +673,37 @@
     },
     {
      "deo": "Okolina_Izlaz_Istok_Fleke__Tlo",
-     "trouglova": 466,
+     "trouglova": 151,
      "tekstura": "Sneg",
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      136.8537,
-      0.2547,
-      4.2146
+      136.6961,
+      0.2599,
+      3.4238
      ],
      "vel": [
-      27.129,
-      0.275,
-      24.829
+      26.208,
+      0.247,
+      22.352
      ]
     },
     {
      "deo": "Okolina_Izlaz_Istok_Fleke__Ivica",
-     "trouglova": 468,
+     "trouglova": 144,
      "tekstura": "Okolina_Ivice",
      "AlphaMode": "Transparency",
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      136.7215,
-      0.2004,
-      3.9743
+      138.1794,
+      0.1858,
+      3.8413
      ],
      "vel": [
-      28.454,
-      0.331,
-      26.072
+      24.886,
+      0.302,
+      22.932
      ]
     }
    ]
@@ -711,7 +711,7 @@
   {
    "model": "Trg_Podloga_Izlaz_Jug",
    "fbx": "Trg_Podloga_Izlaz_Jug.fbx",
-   "trouglova": 2102,
+   "trouglova": 1649,
    "delovi": [
     {
      "deo": "Okolina_Izlaz_Jug_Spolja__Tlo",
@@ -785,37 +785,37 @@
     },
     {
      "deo": "Okolina_Izlaz_Jug_Fleke__Tlo",
-     "trouglova": 488,
+     "trouglova": 239,
      "tekstura": "Sneg",
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -1.8935,
-      0.2459,
-      137.4646
+      -0.9391,
+      0.2431,
+      137.2193
      ],
      "vel": [
-      21.787,
-      0.254,
-      28.271
+      18.885,
+      0.224,
+      27.639
      ]
     },
     {
      "deo": "Okolina_Izlaz_Jug_Fleke__Ivica",
-     "trouglova": 448,
+     "trouglova": 244,
      "tekstura": "Okolina_Ivice",
      "AlphaMode": "Transparency",
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -1.7886,
-      0.2086,
-      137.4326
+      -0.9604,
+      0.1963,
+      136.7953
      ],
      "vel": [
-      23.128,
-      0.347,
-      29.493
+      20.379,
+      0.323,
+      28.135
      ]
     }
    ]
@@ -823,7 +823,7 @@
   {
    "model": "Trg_Podloga_Izlaz_Zapad",
    "fbx": "Trg_Podloga_Izlaz_Zapad.fbx",
-   "trouglova": 1468,
+   "trouglova": 1318,
    "delovi": [
     {
      "deo": "Okolina_Izlaz_Zapad_Spolja__Tlo",
@@ -897,37 +897,37 @@
     },
     {
      "deo": "Okolina_Izlaz_Zapad_Fleke__Tlo",
-     "trouglova": 168,
+     "trouglova": 102,
      "tekstura": "Sneg",
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -138.5545,
-      0.2622,
-      -5.6973
+      -137.6355,
+      0.2455,
+      1.5721
      ],
      "vel": [
-      27.109,
-      0.274,
-      31.381
+      24.368,
+      0.242,
+      16.664
      ]
     },
     {
      "deo": "Okolina_Izlaz_Zapad_Fleke__Ivica",
-     "trouglova": 176,
+     "trouglova": 92,
      "tekstura": "Okolina_Ivice",
      "AlphaMode": "Transparency",
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -136.2898,
-      0.1941,
-      1.4829
+      -135.7729,
+      0.1979,
+      1.0403
      ],
      "vel": [
-      24.232,
-      0.318,
-      18.475
+      22.178,
+      0.326,
+      17.04
      ]
     }
    ]
@@ -935,258 +935,258 @@
   {
    "model": "Trg_Trava_Lodge",
    "fbx": "Trg_Trava_Lodge.fbx",
-   "trouglova": 15554,
+   "trouglova": 15496,
    "delovi": [
     {
      "deo": "Okolina_Trava_Lodge_01",
-     "trouglova": 1576,
+     "trouglova": 3299,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      59.5196,
-      1.8874,
-      -37.1616
+      50.2339,
+      2.0329,
+      -49.2985
      ],
      "vel": [
-      9.102,
-      3.698,
-      9.823
+      14.768,
+      3.743,
+      16.819
      ]
     },
     {
      "deo": "Okolina_Trava_Lodge_02",
-     "trouglova": 1361,
+     "trouglova": 714,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      51.9348,
-      2.02,
-      -35.2466
+      50.1217,
+      1.4616,
+      -23.5641
      ],
      "vel": [
-      9.438,
-      3.708,
-      16.765
+      10.722,
+      2.882,
+      11.116
      ]
     },
     {
      "deo": "Okolina_Trava_Lodge_03",
-     "trouglova": 3399,
+     "trouglova": 1916,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      48.5937,
-      1.9205,
-      -48.906
+      34.9354,
+      1.9794,
+      -50.9771
      ],
      "vel": [
-      15.673,
-      3.616,
-      16.337
+      15.454,
+      3.859,
+      12.38
      ]
     },
     {
      "deo": "Okolina_Trava_Lodge_04",
-     "trouglova": 818,
+     "trouglova": 1696,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      49.8413,
-      1.9876,
-      -23.67
+      59.5075,
+      1.6766,
+      -37.3346
      ],
      "vel": [
-      10.455,
-      3.866,
-      11.926
+      9.706,
+      3.317,
+      10.906
      ]
     },
     {
      "deo": "Okolina_Trava_Lodge_05",
-     "trouglova": 311,
+     "trouglova": 987,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      58.1138,
-      1.2042,
-      -62.6974
+      37.9443,
+      1.884,
+      -58.1644
      ],
      "vel": [
-      7.37,
-      2.321,
-      3.155
+      9.78,
+      3.714,
+      7.673
      ]
     },
     {
      "deo": "Okolina_Trava_Lodge_06",
-     "trouglova": 1820,
+     "trouglova": 279,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      23.1954,
-      1.7575,
-      -35.4419
+      34.6648,
+      1.3871,
+      -21.786
      ],
      "vel": [
-      9.16,
-      3.491,
-      15.822
+      10.431,
+      2.733,
+      8.26
      ]
     },
     {
      "deo": "Okolina_Trava_Lodge_07",
-     "trouglova": 1054,
+     "trouglova": 1212,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      48.5856,
-      1.9611,
-      -59.8388
+      48.6579,
+      1.7232,
+      -59.2635
      ],
      "vel": [
-      14.295,
-      3.889,
-      8.172
+      14.847,
+      3.298,
+      9.008
      ]
     },
     {
      "deo": "Okolina_Trava_Lodge_08",
-     "trouglova": 816,
+     "trouglova": 915,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      37.874,
-      1.7413,
-      -57.9856
+      23.8588,
+      1.364,
+      -48.1349
      ],
      "vel": [
-      9.442,
-      3.372,
-      7.176
+      9.845,
+      2.708,
+      14.524
      ]
     },
     {
      "deo": "Okolina_Trava_Lodge_09",
-     "trouglova": 2178,
+     "trouglova": 1567,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      35.2772,
-      1.9699,
-      -51.9531
+      51.9241,
+      1.9571,
+      -35.0908
      ],
      "vel": [
-      16.101,
-      3.891,
-      11.894
+      10.899,
+      3.62,
+      15.435
      ]
     },
     {
      "deo": "Okolina_Trava_Lodge_10",
-     "trouglova": 739,
+     "trouglova": 284,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      23.3979,
-      1.7564,
-      -48.8469
+      60.3433,
+      1.1936,
+      -61.8549
      ],
      "vel": [
-      10.568,
-      3.437,
-      13.52
+      6.006,
+      2.285,
+      4.558
      ]
     },
     {
      "deo": "Okolina_Trava_Lodge_11",
-     "trouglova": 98,
+     "trouglova": 1259,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      26.6956,
-      1.2054,
-      -26.6215
+      22.7284,
+      1.9246,
+      -35.1747
      ],
      "vel": [
-      6.335,
-      2.11,
-      2.862
+      8.898,
+      3.788,
+      15.648
      ]
     },
     {
      "deo": "Okolina_Trava_Lodge_12",
-     "trouglova": 1049,
+     "trouglova": 463,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      59.1083,
-      1.6891,
-      -46.1266
+      25.8723,
+      1.1985,
+      -61.0845
      ],
      "vel": [
-      8.519,
-      3.255,
-      10.297
+      5.193,
+      2.366,
+      4.97
      ]
     },
     {
      "deo": "Okolina_Trava_Lodge_13",
-     "trouglova": 170,
+     "trouglova": 207,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      29.6418,
-      2.0351,
-      -25.8323
+      25.8885,
+      1.5703,
+      -26.1991
      ],
      "vel": [
-      4.298,
-      3.687,
-      3.35
+      6.664,
+      3.025,
+      4.187
      ]
     },
     {
      "deo": "Okolina_Trava_Lodge_14",
-     "trouglova": 165,
+     "trouglova": 698,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      26.2388,
-      1.1683,
-      -61.3551
+      59.053,
+      1.3731,
+      -46.114
      ],
      "vel": [
-      3.357,
-      2.316,
-      4.594
+      9.115,
+      2.602,
+      9.497
      ]
     }
    ]
@@ -1194,276 +1194,276 @@
   {
    "model": "Trg_Trava_Zvono",
    "fbx": "Trg_Trava_Zvono.fbx",
-   "trouglova": 18743,
+   "trouglova": 17040,
    "delovi": [
     {
      "deo": "Okolina_Trava_Zvono_01",
-     "trouglova": 1362,
+     "trouglova": 2557,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -35.0277,
-      1.4971,
-      34.6846
+      -35.3486,
+      1.3738,
+      48.8442
      ],
      "vel": [
-      15.028,
-      2.433,
-      16.232
+      16.205,
+      2.685,
+      15.694
      ]
     },
     {
      "deo": "Okolina_Trava_Zvono_02",
-     "trouglova": 270,
+     "trouglova": 1739,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -26.9174,
-      1.0368,
-      43.1658
+      -48.9387,
+      1.3778,
+      35.1229
      ],
      "vel": [
-      3.618,
-      1.987,
-      4.91
+      14.79,
+      2.713,
+      15.741
      ]
     },
     {
      "deo": "Okolina_Trava_Zvono_03",
-     "trouglova": 1541,
+     "trouglova": 215,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -59.5955,
-      1.4395,
-      48.9168
+      -26.6185,
+      0.9482,
+      25.3459
      ],
      "vel": [
-      8.743,
-      2.674,
-      16.335
+      4.564,
+      1.816,
+      2.365
      ]
     },
     {
      "deo": "Okolina_Trava_Zvono_04",
-     "trouglova": 3395,
+     "trouglova": 642,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -34.6843,
-      1.3468,
-      49.0446
+      -59.2698,
+      1.1657,
+      37.4123
      ],
      "vel": [
-      15.854,
-      2.589,
-      16.584
+      8.124,
+      2.233,
+      10.205
      ]
     },
     {
      "deo": "Okolina_Trava_Zvono_05",
-     "trouglova": 895,
+     "trouglova": 517,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -37.6725,
-      1.385,
-      59.1386
+      -58.1904,
+      1.2937,
+      57.9659
      ],
      "vel": [
-      10.834,
-      2.661,
-      7.673
+      5.468,
+      2.403,
+      6.026
      ]
     },
     {
      "deo": "Okolina_Trava_Zvono_06",
-     "trouglova": 1686,
+     "trouglova": 1480,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -49.2862,
-      1.4463,
-      59.3133
+      -34.5556,
+      1.5055,
+      34.6995
      ],
      "vel": [
-      16.014,
-      2.726,
-      9.006
+      15.856,
+      2.507,
+      15.981
      ]
     },
     {
      "deo": "Okolina_Trava_Zvono_07",
-     "trouglova": 2101,
+     "trouglova": 2513,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -49.1256,
-      1.3612,
-      35.4417
+      -48.6473,
+      1.4151,
+      49.0528
      ],
      "vel": [
-      15.477,
-      2.68,
-      15.997
+      15.928,
+      2.472,
+      15.606
      ]
     },
     {
      "deo": "Okolina_Trava_Zvono_08",
-     "trouglova": 1969,
+     "trouglova": 1564,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -34.5452,
-      1.2862,
-      24.3644
+      -33.6879,
+      1.4473,
+      24.5029
      ],
      "vel": [
-      14.569,
-      2.503,
-      8.842
+      12.27,
+      2.727,
+      9.682
      ]
     },
     {
      "deo": "Okolina_Trava_Zvono_09",
-     "trouglova": 2861,
+     "trouglova": 966,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -48.909,
-      1.4594,
-      49.5599
+      -37.5129,
+      1.4414,
+      59.4924
      ],
      "vel": [
-      15.605,
-      2.56,
-      16.368
+      9.263,
+      2.59,
+      8.691
      ]
     },
     {
      "deo": "Okolina_Trava_Zvono_10",
-     "trouglova": 1076,
+     "trouglova": 1899,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -24.3969,
-      1.2558,
-      35.2352
+      -48.856,
+      1.4079,
+      59.1112
      ],
      "vel": [
-      7.711,
-      2.455,
-      15.224
+      14.904,
+      2.636,
+      9.494
      ]
     },
     {
      "deo": "Okolina_Trava_Zvono_11",
-     "trouglova": 221,
+     "trouglova": 1427,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -58.9092,
-      1.1679,
-      58.2999
+      -59.4595,
+      1.2737,
+      49.1818
      ],
      "vel": [
-      5.032,
-      2.151,
-      6.497
+      8.853,
+      2.334,
+      15.905
      ]
     },
     {
      "deo": "Okolina_Trava_Zvono_12",
-     "trouglova": 350,
+     "trouglova": 930,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -46.5987,
-      0.9801,
-      26.6405
+      -24.4766,
+      1.3088,
+      33.0526
      ],
      "vel": [
-      5.201,
-      1.84,
-      4.184
+      8.315,
+      2.556,
+      9.385
      ]
     },
     {
      "deo": "Okolina_Trava_Zvono_13",
-     "trouglova": 879,
+     "trouglova": 162,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -59.0997,
-      1.3568,
-      37.6485
+      -26.7235,
+      1.1233,
+      46.1819
      ],
      "vel": [
-      8.426,
-      2.568,
-      10.538
+      3.803,
+      2.052,
+      5.593
      ]
     },
     {
      "deo": "Okolina_Trava_Zvono_14",
-     "trouglova": 92,
+     "trouglova": 380,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -26.5739,
-      0.8794,
-      26.0509
+      -45.0977,
+      1.1274,
+      26.1383
      ],
      "vel": [
-      5.538,
-      1.654,
-      3.807
+      7.439,
+      2.188,
+      4.572
      ]
     },
     {
      "deo": "Okolina_Trava_Zvono_15",
-     "trouglova": 45,
+     "trouglova": 49,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -57.2159,
-      0.6262,
-      22.817
+      -57.1353,
+      0.5275,
+      23.3422
      ],
      "vel": [
-      1.747,
-      1.215,
-      1.522
+      1.544,
+      1.017,
+      1.465
      ]
     }
    ]
@@ -1471,150 +1471,132 @@
   {
    "model": "Trg_Trava_Izlaz_Sever",
    "fbx": "Trg_Trava_Izlaz_Sever.fbx",
-   "trouglova": 6731,
+   "trouglova": 6600,
    "delovi": [
     {
      "deo": "Okolina_Trava_Izlaz_Sever_01",
-     "trouglova": 2961,
+     "trouglova": 977,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      9.0136,
-      1.6757,
-      -146.0673
+      15.9942,
+      1.3447,
+      -144.9772
      ],
      "vel": [
-      13.425,
-      3.349,
-      14.4
+      6.586,
+      2.676,
+      12.603
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Sever_02",
-     "trouglova": 984,
+     "trouglova": 2970,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -8.8136,
-      1.4206,
-      -144.1664
+      9.4244,
+      1.6771,
+      -145.8437
      ],
      "vel": [
-      8.498,
-      2.85,
-      10.25
+      13.153,
+      3.367,
+      13.959
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Sever_03",
-     "trouglova": 996,
+     "trouglova": 1258,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      16.5464,
-      1.6173,
-      -144.9361
+      -8.495,
+      1.3046,
+      -144.7201
      ],
      "vel": [
-      7.895,
-      3.238,
-      12.062
+      11.194,
+      2.625,
+      11.817
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Sever_04",
-     "trouglova": 446,
+     "trouglova": 349,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      5.917,
-      0.9977,
-      -133.6047
+      6.0094,
+      0.8107,
+      -133.3288
      ],
      "vel": [
-      3.477,
-      1.996,
-      15.523
+      2.912,
+      1.629,
+      15.14
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Sever_05",
-     "trouglova": 176,
+     "trouglova": 864,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      15.8561,
-      0.9217,
-      -139.7908
+      -5.6749,
+      0.9756,
+      -132.6926
      ],
      "vel": [
-      3.979,
-      1.856,
-      2.999
+      4.203,
+      1.958,
+      9.488
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Sever_06",
-     "trouglova": 820,
+     "trouglova": 135,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -5.9727,
-      1.0803,
-      -133.5185
+      6.007,
+      0.7398,
+      -125.2037
      ],
      "vel": [
-      3.96,
-      2.185,
-      15.122
+      3.512,
+      1.496,
+      2.288
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Sever_07",
-     "trouglova": 170,
+     "trouglova": 47,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -5.4383,
-      0.3817,
-      -125.4456
+      -5.037,
+      0.3039,
+      -124.6093
      ],
      "vel": [
-      2.168,
-      0.725,
-      1.369
-     ]
-    },
-    {
-     "deo": "Okolina_Trava_Izlaz_Sever_08",
-     "trouglova": 178,
-     "tekstura": "Okolina_Trava",
-     "DoubleSided": true,
-     "CastShadow": false,
-     "CanCollide": false,
-     "poz": [
-      5.1607,
-      1.0855,
-      -125.2019
-     ],
-     "vel": [
-      1.771,
-      2.163,
-      3.128
+      0.827,
+      0.599,
+      0.959
      ]
     }
    ]
@@ -1622,132 +1604,150 @@
   {
    "model": "Trg_Trava_Izlaz_Istok",
    "fbx": "Trg_Trava_Izlaz_Istok.fbx",
-   "trouglova": 6797,
+   "trouglova": 6721,
    "delovi": [
     {
      "deo": "Okolina_Trava_Izlaz_Istok_01",
-     "trouglova": 1604,
+     "trouglova": 2757,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      143.7739,
-      1.6228,
-      17.4284
+      145.5931,
+      1.5405,
+      9.487
      ],
      "vel": [
-      11.161,
-      3.238,
-      9.643
+      15.443,
+      3.098,
+      12.554
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Istok_02",
-     "trouglova": 2676,
+     "trouglova": 1173,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      145.5897,
-      1.6817,
-      8.9866
+      143.472,
+      1.7014,
+      16.508
      ],
      "vel": [
-      14.513,
-      3.374,
-      10.631
+      11.371,
+      3.387,
+      9.275
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Istok_03",
-     "trouglova": 1001,
+     "trouglova": 1244,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      143.7131,
-      1.6248,
-      -8.3613
+      143.7005,
+      1.6023,
+      -8.9086
      ],
      "vel": [
-      10.376,
-      3.213,
-      10.373
+      12.15,
+      3.212,
+      11.791
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Istok_04",
-     "trouglova": 332,
+     "trouglova": 366,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      133.325,
-      1.1007,
-      6.8844
+      133.4317,
+      0.8484,
+      6.263
      ],
      "vel": [
-      15.984,
-      2.198,
-      5.51
+      15.607,
+      1.702,
+      3.852
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Istok_05",
-     "trouglova": 977,
+     "trouglova": 50,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      131.0481,
-      0.9753,
-      -5.9246
+      139.3831,
+      0.5876,
+      15.9385
      ],
      "vel": [
-      10.534,
-      1.966,
-      3.848
+      2.926,
+      1.185,
+      3.201
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Istok_06",
-     "trouglova": 168,
+     "trouglova": 47,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      124.6352,
-      0.5757,
-      5.9942
+      125.7585,
+      0.4263,
+      -5.1769
      ],
      "vel": [
-      3.35,
-      1.141,
-      2.722
+      1.015,
+      0.851,
+      1.12
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Istok_07",
-     "trouglova": 39,
+     "trouglova": 918,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      126.0623,
-      0.2799,
-      -5.7611
+      131.5349,
+      0.8591,
+      -5.9918
      ],
      "vel": [
-      1.749,
-      0.577,
-      1.69
+      10.809,
+      1.734,
+      3.285
+     ]
+    },
+    {
+     "deo": "Okolina_Trava_Izlaz_Istok_08",
+     "trouglova": 166,
+     "tekstura": "Okolina_Trava",
+     "DoubleSided": true,
+     "CastShadow": false,
+     "CanCollide": false,
+     "poz": [
+      125.0472,
+      0.5158,
+      5.8771
+     ],
+     "vel": [
+      2.264,
+      0.887,
+      2.738
      ]
     }
    ]
@@ -1755,132 +1755,150 @@
   {
    "model": "Trg_Trava_Izlaz_Jug",
    "fbx": "Trg_Trava_Izlaz_Jug.fbx",
-   "trouglova": 6587,
+   "trouglova": 6583,
    "delovi": [
     {
      "deo": "Okolina_Trava_Izlaz_Jug_01",
-     "trouglova": 655,
+     "trouglova": 3152,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      8.0373,
-      1.295,
-      145.8872
+      -9.1845,
+      1.7473,
+      145.4696
      ],
      "vel": [
-      8.371,
-      2.609,
-      12.742
+      13.258,
+      3.501,
+      13.955
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Jug_02",
-     "trouglova": 2499,
+     "trouglova": 687,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -9.4381,
-      1.6746,
-      145.932
+      8.6204,
+      1.0061,
+      144.8266
      ],
      "vel": [
-      14.358,
-      3.332,
-      14.821
+      9.828,
+      2.016,
+      12.554
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Jug_03",
-     "trouglova": 1857,
+     "trouglova": 1112,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -17.1378,
-      1.6472,
-      143.9124
+      -16.558,
+      1.5944,
+      144.951
      ],
      "vel": [
-      10.587,
-      3.316,
-      10.964
+      8.492,
+      3.172,
+      11.566
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Jug_04",
-     "trouglova": 159,
+     "trouglova": 107,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -18.7818,
-      0.8792,
-      139.8926
+      -18.0853,
+      0.8146,
+      139.7114
      ],
      "vel": [
-      4.68,
-      1.786,
-      3.592
+      5.952,
+      1.633,
+      3.163
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Jug_05",
-     "trouglova": 147,
+     "trouglova": 452,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -6.8003,
-      0.6737,
-      133.5949
+      -5.6235,
+      1.213,
+      133.3585
      ],
      "vel": [
+      3.64,
       2.396,
-      1.338,
-      15.562
+      15.937
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Jug_06",
-     "trouglova": 947,
+     "trouglova": 871,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      5.9004,
-      0.6617,
-      131.3773
+      5.8165,
+      0.7086,
+      131.449
      ],
      "vel": [
-      3.594,
-      1.34,
-      11.788
+      3.431,
+      1.428,
+      11.072
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Jug_07",
-     "trouglova": 323,
+     "trouglova": 161,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -5.5614,
-      0.841,
-      124.2865
+      -5.7631,
+      0.9092,
+      124.4745
      ],
      "vel": [
-      3.598,
-      1.671,
-      4.404
+      2.642,
+      1.771,
+      3.826
+     ]
+    },
+    {
+     "deo": "Okolina_Trava_Izlaz_Jug_08",
+     "trouglova": 41,
+     "tekstura": "Okolina_Trava",
+     "DoubleSided": true,
+     "CastShadow": false,
+     "CanCollide": false,
+     "poz": [
+      5.0911,
+      0.4655,
+      125.7224
+     ],
+     "vel": [
+      1.289,
+      0.919,
+      1.478
      ]
     }
    ]
@@ -1888,132 +1906,132 @@
   {
    "model": "Trg_Trava_Izlaz_Zapad",
    "fbx": "Trg_Trava_Izlaz_Zapad.fbx",
-   "trouglova": 6561,
+   "trouglova": 6634,
    "delovi": [
     {
      "deo": "Okolina_Trava_Izlaz_Zapad_01",
-     "trouglova": 2635,
+     "trouglova": 2592,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -145.7934,
-      1.6179,
-      -9.5064
+      -146.1866,
+      1.6322,
+      -9.8013
      ],
      "vel": [
-      15.511,
-      3.227,
-      13.616
+      15.244,
+      3.27,
+      13.595
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Zapad_02",
-     "trouglova": 1242,
+     "trouglova": 836,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -143.9296,
-      1.4875,
-      -17.9399
+      -145.0227,
+      1.5152,
+      6.9764
      ],
      "vel": [
-      9.699,
-      2.989,
-      11.677
+      11.327,
+      3.054,
+      8.773
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Zapad_03",
-     "trouglova": 1097,
+     "trouglova": 1564,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -144.8568,
-      1.3201,
-      6.8958
+      -143.6432,
+      1.641,
+      -17.926
      ],
      "vel": [
-      12.335,
-      2.653,
-      9.502
+      10.862,
+      3.286,
+      11.337
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Zapad_04",
-     "trouglova": 830,
+     "trouglova": 1024,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -133.5025,
-      0.9834,
-      7.6407
+      -134.0297,
+      1.1123,
+      7.208
      ],
      "vel": [
-      15.105,
-      1.982,
-      8.394
+      15.305,
+      2.227,
+      7.802
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Zapad_05",
-     "trouglova": 46,
+     "trouglova": 52,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -139.8282,
-      0.6096,
-      -16.9106
+      -140.0693,
+      0.5841,
+      -20.0404
      ],
      "vel": [
-      2.961,
-      1.239,
-      3.61
+      1.886,
+      1.14,
+      2.785
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Zapad_06",
-     "trouglova": 421,
+     "trouglova": 320,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -133.0109,
-      0.9718,
-      -8.3074
+      -127.6279,
+      0.7909,
+      -6.1232
      ],
      "vel": [
-      15.396,
-      1.945,
-      7.551
+      4.176,
+      1.573,
+      2.866
      ]
     },
     {
      "deo": "Okolina_Trava_Izlaz_Zapad_07",
-     "trouglova": 290,
+     "trouglova": 246,
      "tekstura": "Okolina_Trava",
      "DoubleSided": true,
      "CastShadow": false,
      "CanCollide": false,
      "poz": [
-      -124.2471,
-      0.496,
-      -6.4244
+      -124.6626,
+      0.5411,
+      -6.1039
      ],
      "vel": [
-      3.666,
-      1.004,
-      2.635
+      3.341,
+      1.079,
+      2.952
      ]
     }
    ]
