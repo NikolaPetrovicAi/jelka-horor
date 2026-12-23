@@ -10,4 +10,5 @@ return table.freeze({
 	PODESAVANJE_KAMERE = false, -- "Tuning" panel (F7) i redovi "View Bobbing" / "Camera Effects" u Settings
 	KOLEKCIJA = false, -- dugme "Collection" (stare 22 vrste jela)
 	FPS = true, -- sitan broj FPS-a dole levo
+	FONTOVI = true, -- sitno dugme "Aa" dole levo: lista fontova za probu (samo Studio i vlasnik igre)
 })
