@@ -73,6 +73,7 @@ function M.novi(bot: Player, kretac: BotKretanje.Kretac, biom: string): (dt: num
 	local izvadjeno = 0
 	local losaJela: { [Model]: boolean } = {}
 	local oboren: Player? = nil
+	local gledaJelu = 0
 	local losOboren: { [Player]: number } = {}
 
 	local function cucanj(da: boolean)
@@ -326,8 +327,9 @@ function M.novi(bot: Player, kretac: BotKretanje.Kretac, biom: string): (dt: num
 			return
 		end
 
-		-- lutanje
-		if not cilj then
+		-- lutanje (usput gleda ima li jele, da ne prođe pored nje)
+		if not cilj or sada >= gledaJelu then
+			gledaJelu = sada + T.JELA_GLEDA
 			local m = nadjiJelu(poz)
 			if m then
 				pocni("Jela", T.JELA_STRPLJENJE)
@@ -335,7 +337,9 @@ function M.novi(bot: Player, kretac: BotKretanje.Kretac, biom: string): (dt: num
 				trci = rnd() < T.TRCI_SANSA
 				return
 			end
-			luta(poz)
+			if not cilj then
+				luta(poz)
+			end
 		end
 		if kretac.stigao() or kretac.zaglavljen() or sada >= do_ then
 			pocni("Odmor", rng:NextNumber(T.ODMOR_MIN, T.ODMOR_MAX))
