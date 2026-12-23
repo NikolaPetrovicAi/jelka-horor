@@ -30,7 +30,23 @@
   "Trg_Snesko_01_ColorMap": 118640924120277,
   "Trg_Snesko_01_MetalnessMap": 138847085779298,
   "Trg_Snesko_01_NormalMap": 80917156688202,
-  "Trg_Snesko_01_RoughnessMap": 89828163517781
+  "Trg_Snesko_01_RoughnessMap": 89828163517781,
+  "Plac_Natpisi_ColorMap": 115971960789189,
+  "Plac_Natpisi_NormalMap": 88553894259033,
+  "Plac_Natpisi_RoughnessMap": 112462108930735
  },
- "modeli": {}
+ "modeli": {
+  "Plac_Bina": 107975458774184,
+  "Plac_Koliba": 104126877218336,
+  "Plac_Panj": 109931329667222,
+  "Plac_Panj_Drug": 135971767237305,
+  "Plac_Panj_Kamen": 87041857284854,
+  "Plac_Slobodan": 128393110694163,
+  "Plac_Stepen_1": 87564258264102,
+  "Plac_Stepen_2": 75202687985298,
+  "Plac_Stepen_3": 107979045084122,
+  "Plac_Stepen_4": 132996145712169,
+  "Plac_Sto_Ogledalo": 105258787957717,
+  "Plac_Zakljucano": 107971069048396
+ }
 }

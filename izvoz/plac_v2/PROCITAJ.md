@@ -1,6 +1,6 @@
 # Plac "Zimski gaj" v1 – uvoz u Studio
 
-Nikola odobrio izgled 22. 12. 2026. Izvor, skripte i slike: projektni folder `till_dawn/plac_v2/v1/`. **Još nije uvezeno.**
+Nikola odobrio izgled 22. 12. 2026. Izvor, skripte i slike: projektni folder `till_dawn/plac_v2/v1/`. Uvezeno 23. 12. (mesto v261), id-jevi u `asset_ids.json`. Provereno brojkama i u Play-u; izgled u Studiju još niko nije video (snimak ističe).
 
 ## Koraci (EDIT mod)
 1. Otpremi 12 FBX-ova odavde kao Model i ubaci ih u `ServerStorage.Uvoz_Plac`, ime = ime FBX-a. Imena delova ne menjati.
