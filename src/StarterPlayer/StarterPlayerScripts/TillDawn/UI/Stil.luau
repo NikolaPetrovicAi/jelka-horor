@@ -8,6 +8,7 @@
 
 local RS = game:GetService("ReplicatedStorage")
 local Signal = require(RS:WaitForChild("TillDawn"):WaitForChild("Osnova"):WaitForChild("Signal"))
+local SlikeUI = require(RS:WaitForChild("TillDawn"):WaitForChild("UI"):WaitForChild("SlikeUI"))
 
 local S = {}
 
@@ -26,6 +27,10 @@ S.BOJE = {
 	opasnost = Color3.fromRGB(220, 60, 60),
 	keep = Color3.fromRGB(110, 200, 140),
 	sell = Color3.fromRGB(255, 200, 90),
+	slonovaca = Color3.fromRGB(244, 232, 207), -- glavni tekst na drvetu i metalu
+	zlato = Color3.fromRGB(242, 196, 101),
+	mastilo = Color3.fromRGB(42, 26, 16), -- tekst na papiru
+	crvenilo = Color3.fromRGB(122, 29, 18), -- naglašen tekst na papiru
 }
 
 -- Boja okvira po vrsti poruke (Remotes.VRSTE_PORUKA)
@@ -37,8 +42,9 @@ S.BOJA_PORUKE = {
 } :: { [string]: Color3 }
 
 S.FONT_NASLOV = Font.new("rbxasset://fonts/families/Fondamento.json", Enum.FontWeight.Regular)
-S.FONT = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Medium)
-S.FONT_JAK = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Bold)
+-- Fondamento svuda (Nikola 23.12.); ima samo jednu debljinu
+S.FONT = S.FONT_NASLOV
+S.FONT_JAK = S.FONT_NASLOV
 
 S.KRUG = UDim.new(0, 10)
 
@@ -117,6 +123,122 @@ function S.dugme(osobine: { [string]: any }, roditelj: Instance?): TextButton
 	return b
 end
 
+------------------------------------------------------------------ slike (SlikeUI): sve mere su u pikselima skice
+type Mere = { number } -- x, y, širina, visina
+
+function S.slika(ime: string, m: Mere, roditelj: Instance?, osobine: { [string]: any }?): ImageLabel
+	local i = S.napravi("ImageLabel", {
+		Name = ime,
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(m[1], m[2]),
+		Size = UDim2.fromOffset(m[3], m[4]),
+		Image = SlikeUI.id(ime),
+	}, nil)
+	if osobine then
+		for k, v in osobine do
+			(i :: any)[k] = v
+		end
+	end
+	i.Parent = roditelj
+	return i
+end
+
+-- Tekst na slici: u sredini svog pravougaonika, sa mekom tamnom ivicom (na papiru je ivica = false).
+function S.slovo(tekst: string, m: Mere, velicina: number, roditelj: Instance?, osobine: { [string]: any }?, ivica: boolean?): TextLabel
+	local o: { [string]: any } = {
+		Text = tekst,
+		Position = UDim2.fromOffset(m[1], m[2]),
+		Size = UDim2.fromOffset(m[3], m[4]),
+		TextSize = velicina,
+		TextColor3 = S.BOJE.slonovaca,
+		TextWrapped = false,
+	}
+	if osobine then
+		for k, v in osobine do
+			o[k] = v
+		end
+	end
+	local t = S.tekst(o, roditelj)
+	if ivica ~= false then
+		S.napravi("UIStroke", {
+			Color = Color3.fromRGB(14, 9, 7),
+			Thickness = math.clamp(velicina / 16, 1, 2.5),
+			Transparency = 0.35,
+			LineJoinMode = Enum.LineJoinMode.Round,
+		}, t)
+	end
+	return t
+end
+
+-- Tekst se smanji samo ako ne staje u svoje mesto, nikad ne raste preko zadate veličine.
+function S.stani(t: TextLabel): TextLabel
+	S.napravi("UITextSizeConstraint", { MaxTextSize = t.TextSize }, t)
+	t.TextScaled = true
+	return t
+end
+
+-- Dugme od slike; blago posvetli pod mišem i utone na pritisak. Natpis je dete "Natpis".
+function S.dugmeSlika(ime: string, m: Mere, tekst: string, velicina: number, roditelj: Instance?, fn: (() -> ())?): ImageButton
+	local d = S.napravi("ImageButton", {
+		Name = ime,
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
+		Position = UDim2.fromOffset(m[1], m[2]),
+		Size = UDim2.fromOffset(m[3], m[4]),
+		Image = SlikeUI.id(ime),
+		ImageColor3 = Color3.fromRGB(228, 228, 228),
+	}, nil) :: ImageButton
+	local t = S.slovo(tekst, { 0, 0, 0, 0 }, velicina, d, { Name = "Natpis", Size = UDim2.new(1, 0, 1, -2) })
+	local mirno = UDim2.new()
+	d.MouseEnter:Connect(function()
+		d.ImageColor3 = Color3.new(1, 1, 1)
+	end)
+	d.MouseLeave:Connect(function()
+		d.ImageColor3 = Color3.fromRGB(228, 228, 228)
+		t.Position = mirno
+	end)
+	d.MouseButton1Down:Connect(function()
+		d.ImageColor3 = Color3.fromRGB(185, 185, 185)
+		t.Position = UDim2.fromOffset(0, 2)
+	end)
+	d.MouseButton1Up:Connect(function()
+		d.ImageColor3 = Color3.new(1, 1, 1)
+		t.Position = mirno
+	end)
+	if fn then
+		d.Activated:Connect(function()
+			fn()
+		end)
+	end
+	d.Parent = roditelj
+	return d
+end
+
+-- Meki krug svetla u datoj boji (iza jele, tegle, plamena).
+function S.sjaj(m: Mere, boja: Color3, providnost: number, roditelj: Instance?): ImageLabel
+	return S.slika("fx_sjaj", m, roditelj, { ImageColor3 = boja, ImageTransparency = providnost })
+end
+
+-- Tanka linija napretka (0..1). Vraća punjenje; menjaj njegov Size.X.Scale.
+function S.linija(m: Mere, deo: number, boja: Color3, roditelj: Instance?): Frame
+	local f = S.napravi("Frame", {
+		Position = UDim2.fromOffset(m[1], m[2]),
+		Size = UDim2.fromOffset(m[3], m[4]),
+		BackgroundColor3 = Color3.new(0, 0, 0),
+		BackgroundTransparency = 0.4,
+		BorderSizePixel = 0,
+	}, roditelj)
+	S.uglovi(f, UDim.new(1, 0))
+	local p = S.napravi("Frame", {
+		Size = UDim2.fromScale(math.clamp(deo, 0, 1), 1),
+		BackgroundColor3 = boja,
+		BorderSizePixel = 0,
+	}, f) :: Frame
+	S.uglovi(p, UDim.new(1, 0))
+	S.napravi("UIGradient", { Transparency = NumberSequence.new(0.6, 0) }, p)
+	return p
+end
+
 function S.bojaRetkosti(boja: { number }): Color3
 	return Color3.fromRGB(boja[1], boja[2], boja[3])
 end
@@ -188,6 +310,18 @@ function S.dodajSkalu(o: Instance, osnova: Vector2?, bezUvecanja: boolean?): UIS
 		kamera:GetPropertyChangedSignal("ViewportSize"):Connect(S.osveziSve)
 	end
 	return u
+end
+
+-- UIScale za veliki prozor sa slikom: na telefonu skoro ceo ekran, na većem ekranu ostane prostora oko njega.
+function S.skalaProzora(o: Instance, velicina: Vector2)
+	local u = S.napravi("UIScale", {}, o) :: UIScale
+	local function namesti()
+		local e = ekran()
+		local visina = if e.Y < 520 then 0.98 else 0.9
+		u.Scale = math.max(0.1, math.min(e.X * 0.96 / velicina.X, e.Y * visina / velicina.Y))
+	end
+	namesti()
+	S.Promenjeno:Connect(namesti)
 end
 
 function S.osveziSve()

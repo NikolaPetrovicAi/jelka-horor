@@ -10,6 +10,7 @@ local RS = game:GetService("ReplicatedStorage")
 local TD = RS:WaitForChild("TillDawn")
 local RK = require(TD:WaitForChild("Runda"):WaitForChild("RundaKlijent"))
 local ProfilKlijent = require(TD:WaitForChild("Osnova"):WaitForChild("ProfilKlijent"))
+local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
 local UIDogadjaji = require(TD:WaitForChild("UI"):WaitForChild("UIDogadjaji"))
 local UI = script.Parent.Parent:WaitForChild("UI")
 local Stil = require(UI:WaitForChild("Stil"))
@@ -41,22 +42,26 @@ PlacSvet.pokreni({
 while not Hud.levo do
 	task.wait(0.2)
 end
-local function dugme(red: number, tekst: string, fn: () -> ()): TextButton
-	local d = Stil.dugme({
-		LayoutOrder = red,
-		Size = UDim2.fromOffset(150, 40),
-		TextSize = 17,
-		Text = tekst,
-	}, Hud.levo)
-	d.Activated:Connect(function()
-		fn()
-	end)
+-- Grove: kamen, mahovina i jela; Cabin: brvna, sneg i prozor koji svetli. Broj na pečatu = koliko jela je gotovo.
+local function dugme(red: number, slika: string, tekst: string, m: { number }, fn: () -> ()): ImageButton
+	local d = Stil.dugmeSlika(slika, { 0, 0, 184, 96 }, "", 1, Hud.levo, fn)
+	d.LayoutOrder = red
+	Stil.napravi("UIScale", { Scale = 0.86 }, d)
+	Stil.slovo(tekst, m, 28, d)
 	return d
 end
-local gaj = dugme(4, "Grove", function()
+local gaj = dugme(4, "dgrove", "Grove", { 70, 30, 92, 36 }, function()
 	Prozori.gaj(nil)
 end)
-local koliba = dugme(5, "Cabin", function()
+local jela = Stil.napravi("Frame", {
+	BackgroundTransparency = 1,
+	Position = UDim2.fromOffset(12, 2),
+	Size = UDim2.fromOffset(62, 82),
+}, gaj) :: Frame
+SlikeUI.jela(jela, "Sever", "Tragac", 1, Stil.BOJE.zlato)
+local znacka = Stil.slika("znacka", { 152, 0, 36, 36 }, gaj, { ZIndex = 5 })
+local broj = Stil.slovo("", { 0, 0, 36, 35 }, 18, znacka, { ZIndex = 6 })
+local koliba = dugme(5, "dcabin", "Cabin", { 76, 34, 96, 36 }, function()
 	Prozori.koliba("Powerupi")
 end)
 
@@ -65,7 +70,7 @@ while true do
 	gaj.Visible = vidi
 	koliba.Visible = vidi
 	local n = Prozori.gotovih()
-	gaj.Text = if n > 0 then ("Grove (%d ready)"):format(n) else "Grove"
-	gaj.TextColor3 = if n > 0 then Stil.BOJE.keep else Stil.BOJE.tekst
+	znacka.Visible = n > 0
+	broj.Text = tostring(n)
 	task.wait(0.5)
 end
