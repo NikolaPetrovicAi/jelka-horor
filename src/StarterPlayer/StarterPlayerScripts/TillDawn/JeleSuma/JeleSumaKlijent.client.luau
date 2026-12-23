@@ -442,6 +442,9 @@ local function osvezi()
 	local novih, sapuce = 0, 0
 	local mogu = not cuvarMod and moguDaVadim()
 	local n, max = torba()
+	local lik = ja.Character
+	local hrp = lik and lik:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local ja3 = if hrp then hrp.Position else oko -- u 3. licu kamera je daleko, dugme i natpis idu od lika
 	local maxObrisa = if cuvarMod then K.CUVAR_MAX_OBRISA else K.MAX_OBRISA
 	for i, b in lista do
 		local info = b.info
@@ -484,7 +487,8 @@ local function osvezi()
 			end
 		end
 
-		if mogu and b.d <= DUGME_DALJINA then
+		local odLika = (info.koren.Position - ja3).Magnitude
+		if mogu and odLika <= DUGME_DALJINA then
 			local puno = n >= max
 			local slobodna = vadi == nil or vadi == ja.UserId
 			local dugme = info.dugme or dodajDugme(info)
@@ -493,7 +497,7 @@ local function osvezi()
 				dugme.Enabled = treba
 			end
 			local tekst: string? = nil
-			if b.d <= K.NATPIS_DALJINA then
+			if odLika <= K.NATPIS_DALJINA then
 				if puno then
 					tekst = if n >= KonfigRanca.PO_RUNDI then ("Full (%d/%d)"):format(n, KonfigRanca.PO_RUNDI) else "Backpack full"
 				elseif not slobodna then
