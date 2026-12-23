@@ -103,7 +103,8 @@ task.spawn(function()
 	end)
 end)
 
--- Zvuk koji ćuti je pauziran. Srce i žice uđu u isti takt kao prvi sloj; svitanje prati sat runde.
+-- Svira sve što je u tabeli ciljeva, i kad je glasnoća 0: tri sloja runde krenu u istom kadru, pa su u istom taktu
+-- (sloj koji se kasnije učita uskoči na mesto prvog). Svitanje prati sat runde.
 local function kreni(ime: string, s: Sound)
 	if ime == "Svitanje" then
 		local od = RK.svitanjeOd()
@@ -163,11 +164,11 @@ local function osveziPetlje(dt: number, cuvar: Player?, deo: BasePart?)
 		if s.Volume ~= cilj then
 			s.Volume = L.korak(s.Volume, cilj, dt, K)
 		end
-		if cilj > 0 and not s.IsPlaying then
+		if ciljevi[ime] and not s.IsPlaying then
 			if s.IsLoaded and (ime ~= "Svitanje" or RK.faza() == "Svitanje") then
 				kreni(ime, s)
 			end
-		elseif s.Volume == 0 and cilj == 0 and s.IsPlaying then
+		elseif s.Volume == 0 and not ciljevi[ime] and s.IsPlaying then
 			s:Stop()
 		end
 	end
@@ -311,10 +312,10 @@ LP:GetAttributeChangedSignal("TD_Stanje"):Connect(function()
 	local s = LP:GetAttribute("TD_Stanje")
 	if s == "Pao" then
 		udarac("uhvacen")
-	elseif s == "Ispao" then
-		poraz()
 	end
 end)
+-- Ispao se ne vidi preko atributa: server ga u istom trenutku vrati na Aktivan (proba 23.12.), pa se sluša remote
+Remotes.dogadjaj("Hvatanje").OnClientEvent:Connect(poraz)
 
 ------------------------------------------------------------------ Listener klikće
 local sledeciKlik = 0

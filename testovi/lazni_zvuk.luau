@@ -1,5 +1,5 @@
 -- Mali lažni Roblox samo za Zvuk.client (testovi/pokreni_zvuk.py). Vreme teče preko P.idi(sekundi).
-local P = { regije = "", kod = nil :: any }
+local P = { remote = {} :: any, regije = "", kod = nil :: any }
 local sada = 0
 local function signal() local f = {}; return { Connect = function(_, fn) table.insert(f, fn) end, Fire = function(_, ...) for _, fn in table.clone(f) do fn(...) end end } end
 local V = {}; V.__index = function(s, k) return if k == "Magnitude" then math.sqrt(s.X ^ 2 + s.Y ^ 2 + s.Z ^ 2) else nil end
@@ -45,7 +45,7 @@ P.lp = lp
 P.ui = { OtvorenProzor = signal(), Poruka = signal() }
 local moduli: any = {
 	UIDogadjaji = P.ui, Ucesnici = { svi = function() return { lp, cuvar } end },
-	Remotes = { dogadjaj = function() return { OnClientEvent = signal() } end },
+	Remotes = { dogadjaj = function(ime) P.remote[ime] = P.remote[ime] or signal(); return { OnClientEvent = P.remote[ime] } end },
 	ProfilKlijent = { pregled = function() return nil end, Promenjen = signal() },
 	RundaKlijent = nil,
 }
