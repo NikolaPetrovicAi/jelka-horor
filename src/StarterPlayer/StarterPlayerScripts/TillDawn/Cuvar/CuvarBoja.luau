@@ -7,7 +7,8 @@
 	ViewportFrame-u preko celog ekrana, istom kamerom, tačno preko pravog modela. Sve ostalo ostaje sivo.
 
 	Kopija stoji u mestu, a pomera se njena kamera; svaki kadar se prepisuju samo položaji kostiju
-	(Bone.Transform), pa animacija ide isto kao na pravom modelu.
+	pa animacija ide isto kao na pravom modelu. Poza se upisuje u Bone.CFrame, ne u Bone.Transform: 23.12. Nikola je
+	video dva modela, jedan nepomičan (kopija bez Animator-a verovatno ne prati Transform; proveriti u Studiju). Dok pravi model još nema pozu, kopija se ne crta.
 	Kad je između kamere i čuvara stablo ili zid, kopija izbledi (inače bi se videla kroz njega).
 
 	Boja.napravi(gui) / Boja.kadar(model?, lik, prikazi, dt) / Boja.ugasi()
@@ -157,6 +158,19 @@ function S.kadar(model: Instance?, lik: Model, prikazi: boolean, dt: number)
 		vp.Visible = false
 		return
 	end
+	local imaPozu = false
+	for _, p in kosti do
+		local t = p.a.Transform
+		if t ~= CFrame.identity then
+			imaPozu = true
+		end
+		p.b.CFrame = p.a.CFrame * t
+	end
+	if not imaPozu then
+		vp.Visible = false
+		vidljivo = 0
+		return
+	end
 	vidljivo += math.clamp(cilj - vidljivo, -dt / K.SKIN_BOJA.PRELAZ, dt / K.SKIN_BOJA.PRELAZ)
 	vp.ImageTransparency = 1 - vidljivo
 	vp.Visible = vidljivo > 0
@@ -167,9 +181,6 @@ function S.kadar(model: Instance?, lik: Model, prikazi: boolean, dt: number)
 	k.CFrame = r.CFrame:ToObjectSpace(kam.CFrame)
 	local s = K.SKIN_BOJA.SMER
 	vp.LightDirection = r.CFrame:VectorToObjectSpace(Vector3.new(s[1], s[2], s[3]))
-	for _, p in kosti do
-		p.b.Transform = p.a.Transform
-	end
 	if trn then
 		trnStrana = -trnStrana
 		trn.CFrame = CFrame.new(0, 0.01 * trnStrana, 0)

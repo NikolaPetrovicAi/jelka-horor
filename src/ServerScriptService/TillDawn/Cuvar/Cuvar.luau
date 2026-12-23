@@ -269,12 +269,23 @@ local function vrati(s: Stanje)
 end
 
 ------------------------------------------------------------------ pretvaranje
+local svuci: (s: Stanje) -> ()
+
 local function obuci(igrac: Player, s: Stanje): boolean
 	local lik = igrac.Character
 	local kor = koren(lik)
 	local hum = humanoid(lik)
 	if not lik or not kor or not hum or hum.Health <= 0 then
 		return false
+	end
+	-- dva poziva jedan za drugim (runda + novi lik) ne smeju da ostave dva modela na liku
+	if s.model then
+		svuci(s)
+	end
+	for _, d in lik:GetChildren() do
+		if d.Name == K.MODEL then
+			d:Destroy()
+		end
 	end
 	s.lik = lik
 	for _, d in lik:GetDescendants() do
@@ -289,6 +300,7 @@ local function obuci(igrac: Player, s: Stanje): boolean
 	sacuvaj(s, hum, "DisplayDistanceType", Enum.HumanoidDisplayDistanceType.None)
 
 	local model = sablon(igrac)
+	model.Name = K.MODEL -- i skin (zove se po svom id-ju): klijent ga traži po ovom imenu (1. lice ga krije, 3. lice boji)
 	s.model = model
 	zavari(model, lik, kor, hum)
 	s.animator = animatorZa(model)
@@ -309,7 +321,7 @@ local function obuci(igrac: Player, s: Stanje): boolean
 	return true
 end
 
-local function svuci(s: Stanje)
+function svuci(s: Stanje)
 	for _, v in s.veze do
 		v:Disconnect()
 	end

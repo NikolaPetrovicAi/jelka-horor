@@ -9,7 +9,7 @@
 	  - Granje (remote Buka_Granje): kad prođeš kroz granje/žbun, čuje se šuškanje, merač skoči,
 	    okvir mu se zažari i kratko zatrese (Nikola 22.12.: bez natpisa na ekranu).
 	    Šuškanje drugog tragača u blizini se čuje sa njegovog mesta (3D zvuk), merač se tad ne menja.
-	Čuvar (TD_Uloga == "Cuvar") ne vidi merač.
+	Čuvar (TD_Uloga == "Cuvar" ili lik TD_Listener, npr. proba tasterom L) ne vidi merač.
 	Zvuk: KonfigBuke.GRANJE_ZVUK_ID (atlas, delovi u GRANJE_ZVUK_REGIJE). Dok je prazan, nema zvuka.
 ]]
 
@@ -90,6 +90,11 @@ local function boja(j: number): Color3
 		return Color3.fromRGB(255, 170, 80)
 	end
 	return Color3.fromRGB(230, 70, 60)
+end
+
+local function samCuvar(): boolean
+	local lik = ja.Character
+	return ja:GetAttribute("TD_Uloga") == "Cuvar" or (lik ~= nil and lik:GetAttribute("TD_Listener") == true)
 end
 
 ------------------------------------------------------------------ zvuk šuškanja
@@ -174,7 +179,7 @@ rGranje.OnClientEvent:Connect(function(j: any, pozicija: any, izvor: any)
 	end
 	local moj = izvor == ja.UserId
 	pustiSuskanje(j, pozicija, moj)
-	if moj and ja:GetAttribute("TD_Uloga") ~= "Cuvar" then
+	if moj and not samCuvar() then
 		granjeNaMeracu(j)
 	end
 end)
@@ -182,7 +187,7 @@ end)
 local prikaz = 0
 RunService.RenderStepped:Connect(function(dt)
 	local stanje = ja:GetAttribute("TD_Stanje")
-	local vidljiv = ja:GetAttribute("TD_Uloga") ~= "Cuvar" and stanje ~= "Ispao"
+	local vidljiv = not samCuvar() and stanje ~= "Ispao"
 	okvir.Visible = vidljiv
 	if not vidljiv then
 		return
