@@ -374,6 +374,7 @@ local function dodajFenjer(igrac: Player, lik: Model)
 	f.Parent = lik
 	osveziFenjer(igrac)
 end
+Nosenje.dodajFenjer = dodajFenjer -- i za botove (tema Botovi)
 
 ------------------------------------------------------------------ zavarivanje jele za lika
 local function deloviJele(jela: Model): { BasePart }

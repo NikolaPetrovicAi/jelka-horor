@@ -25,6 +25,7 @@ local KonfigJela = require(Osnova:WaitForChild("KonfigJela"))
 local Remotes = require(Osnova:WaitForChild("Remotes"))
 local Deljeno = TD:WaitForChild("Nosenje")
 local K = require(Deljeno:WaitForChild("KonfigNosenja"))
+local Ucesnici = require(TD:WaitForChild("Botovi"):WaitForChild("Ucesnici"))
 local L = require(Deljeno:WaitForChild("NosenjeLogika"))
 
 local ja = Players.LocalPlayer
@@ -519,7 +520,7 @@ end
 
 RunService.PreSimulation:Connect(function(dt)
 	local a = 1 - math.exp(-dt * K.CUCANJ_PRELAZ)
-	for _, igrac in Players:GetPlayers() do
+	for _, igrac in Ucesnici.svi() do -- igrači i botovi
 		local lik = igrac.Character
 		if not lik then
 			continue
@@ -641,7 +642,7 @@ local fokusDaljina = 120
 RunService.Heartbeat:Connect(function()
 	local t = os.clock()
 	local cam = kamera.CFrame.Position
-	for _, igrac in Players:GetPlayers() do
+	for _, igrac in Ucesnici.svi() do -- igrači i botovi
 		local lik = igrac.Character
 		local f = lik and lik:FindFirstChild("TD_Fenjer")
 		local svetlo = f and f:FindFirstChildWhichIsA("PointLight", true)
@@ -680,7 +681,7 @@ RunService.PreSimulation:Connect(function(dt)
 	end
 	local cam = kamera.CFrame.Position
 	local maxUgao = math.rad(K.FENJER_NJIHANJE * 2)
-	for _, igrac in Players:GetPlayers() do
+	for _, igrac in Ucesnici.svi() do -- igrači i botovi
 		local lik = igrac.Character
 		if not lik then
 			continue

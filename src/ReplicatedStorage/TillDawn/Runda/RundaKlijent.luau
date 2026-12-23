@@ -16,7 +16,7 @@
 	  TD_Runda_Pobednik    "" | "Tragaci" | "Cuvar"
 	  TD_Runda_Preostalo   tragača koji nisu ispali   TD_Runda_Ukupno  tragača na početku
 	  TD_Runda_Cekanje     "1/2" dok nema dovoljno igrača, inače ""
-	  TD_Runda_Broj        redni broj runde na serveru
+	  TD_Runda_Broj        redni broj runde na serveru   TD_Runda_CuvarBot  true = čuvar ove runde je bot
 	Player:
 	  TD_Uloga  "Plac" | "Tragac" | "Cuvar"      TD_Glas  biom za koji je glasao ("" = nije)
 	  TD_Preskace  true = preskače sledeću rundu (ostaje na placu)

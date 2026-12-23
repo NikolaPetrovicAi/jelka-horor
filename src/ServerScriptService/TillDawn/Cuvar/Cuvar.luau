@@ -11,6 +11,7 @@
 	  Cuvar.skini(igrac)              -- vraća običan izgled (zove Runda na kraju / pre vraćanja na plac)
 	  Cuvar.jeCuvar(igrac) -> boolean
 	  Cuvar.cuvari() -> { Player }
+	  Cuvar.zgrabi(igrac)             -- pokušaj hvatanja (remote i bot čuvar); server bira metu
 	  Signali: Cuvar.Zgrabio(cuvar, tragac), Cuvar.Promasio(cuvar)
 	  Samo Studio: Cuvar.proba(igrac?), Cuvar.probaTalas(pozicija, jacina)
 	    ili atribut Cuvar_Proba = true na ReplicatedStorage.TillDawn (prvi igrač postaje čuvar; false = skini)
@@ -38,6 +39,7 @@ local RemotesServer = require(SSS:WaitForChild("TillDawn"):WaitForChild("Osnova"
 local Deljeno = TD:WaitForChild("Cuvar")
 local K = require(Deljeno:WaitForChild("KonfigCuvara"))
 local L = require(Deljeno:WaitForChild("CuvarLogika"))
+local Ucesnici = require(TD:WaitForChild("Botovi"):WaitForChild("Ucesnici"))
 
 local Cuvar = {}
 Cuvar.Zgrabio = Signal.novi()
@@ -427,7 +429,7 @@ local function jeTragac(p: Player): boolean
 	return u == "Tragac"
 end
 
-local function zgrabi(igrac: Player)
+function Cuvar.zgrabi(igrac: Player)
 	local s = poIgracu[igrac]
 	if not s then
 		return
@@ -443,7 +445,7 @@ local function zgrabi(igrac: Player)
 
 	local igraci: { Player } = {}
 	local kandidati: { L.Kandidat } = {}
-	for _, p in Players:GetPlayers() do
+	for _, p in Ucesnici.svi() do
 		if p ~= igrac and jeTragac(p) then
 			local k2 = koren(p.Character)
 			local h2 = humanoid(p.Character)
@@ -544,7 +546,7 @@ function Cuvar.pokreni()
 	end
 	pokrenut = true
 
-	RemotesServer.slusaj("Cuvar_Zgrabi", zgrabi, { poSekundi = 4, rafal = 4, trebaProfil = false })
+	RemotesServer.slusaj("Cuvar_Zgrabi", Cuvar.zgrabi, { poSekundi = 4, rafal = 4, trebaProfil = false })
 
 	local function pratiIgraca(p: Player)
 		p.CharacterAdded:Connect(function(lik)

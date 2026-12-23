@@ -19,7 +19,7 @@
 	Remote BukaTalas (URE) ide SAMO klijentima čuvara (TD_Uloga == "Cuvar") koji su u dometu:
 	  (pozicija: Vector3, jacina: number). Zvuk samog čuvara se ne šalje.
 
-	Ko pravi buku: igrači sa TD_Uloga == "Tragac" i TD_Stanje "Aktivan" (oboren "Pao" puzi tiho).
+	Ko pravi buku: igrači i botovi (Ucesnici.svi) sa TD_Uloga == "Tragac" i TD_Stanje "Aktivan" (oboren "Pao" puzi tiho).
 	Dok runda ne postoji (workspace atribut TD_Runda_Faza == nil): svi koji nisu čuvar (proba u Studiju).
 	Studio: workspace:SetAttribute("TD_BukaProba", true) -> svaki zvuk se vidi kao providna kugla dometa.
 ]]
@@ -36,6 +36,7 @@ local Signal = require(Osnova:WaitForChild("Signal"))
 local Deljeno = TD:WaitForChild("Buka")
 local K = require(Deljeno:WaitForChild("KonfigBuke"))
 local L = require(Deljeno:WaitForChild("BukaLogika"))
+local Ucesnici = require(TD:WaitForChild("Botovi"):WaitForChild("Ucesnici"))
 
 local OsnovaServer = SSS:WaitForChild("TillDawn"):WaitForChild("Osnova")
 local RemotesServer = require(OsnovaServer:WaitForChild("RemotesServer"))
@@ -323,7 +324,7 @@ local function korak(dt: number)
 	end
 	local proteklo = akum
 	akum = 0
-	for _, p in Players:GetPlayers() do
+	for _, p in Ucesnici.svi() do
 		uzorak(p, stanjeZa(p), proteklo)
 	end
 end
@@ -336,6 +337,9 @@ function Buka.pokreni()
 	end
 	pokrenut = true
 	Players.PlayerRemoving:Connect(function(p)
+		pracenje[p] = nil
+	end)
+	Ucesnici.BotUklonjen:Connect(function(p)
 		pracenje[p] = nil
 	end)
 	RunService.Heartbeat:Connect(korak)

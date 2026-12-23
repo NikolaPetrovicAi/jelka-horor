@@ -425,7 +425,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Fajlovi: server `ServerScriptService/TillDawn/Runda/{Runda.luau, Pokreni.server.luau}`, deljeno
   `ReplicatedStorage/TillDawn/Runda/{KonfigRunde, RundaLogika, RundaKlijent}`, klijent `StarterPlayerScripts/TillDawn/Runda/RundaHud.client.luau`.
   Testovi: `python3 testovi/runda.py <luau>`.
-- Tok: `Plac` (40 s, čeka `MIN_UCESNIKA`) -> `Glasanje` (15 s, 2 random bioma) -> `Noc` (svi u biom; čuvar na sredini, tragači
+- Tok: `Plac` (40 s, čeka `MIN_PRAVIH` igrača; botovi popune do `MIN_UCESNIKA` = 3) -> `Glasanje` (15 s, 2 random bioma) -> `Noc` (svi u biom; čuvar na sredini, tragači
   raštrkani ≥320 studova od njega) -> `Svitanje` (zadnjih 30 s od 180) -> `Kraj` (5 s ekran pobede) -> svi `Plac.naPlac`.
 - API: `Runda.faza()`, `Runda.biom()`, `Runda.uloga(igrac)`, `Runda.ucesnici()` (još u rundi), `Runda.cuvar()`, `Runda.ispadni(igrac, razlog?)`,
   `Runda.preskoci()` (Studio). Signali `Pocela(biom, cuvar: Player?, tragaci)`, `Svice()`, `Zavrsena("Tragaci"|"Cuvar")`, `FazaPromenjena(faza)`.
@@ -443,6 +443,23 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   (kvadrat ±175), inače `Plac.naPlac`. Plac ne vraća na plac lik igrača čija je uloga Tragac/Cuvar (novi lik u rundi).
 - Veze: zove `Cuvar.postavi` na početku i `Cuvar.skini` na kraju; sluša `Skrivanje.Ispao`; svetlo je lično (na placu dan i dok traje runda).
 - Studio: `workspace.TD_Runda_Preskoci = true` (sledeća faza; sa 1 igračem pokreće rundu), `workspace.TD_Runda_Min = n`.
+
+### Botovi (skrivalica) – `ServerScriptService.TillDawn.Botovi` **(22.12., čeka probu u Studiju)**
+- Fajlovi: server `ServerScriptService/TillDawn/Botovi/{Botovi, BotLik, BotKretanje, BotTragac, BotCuvar, Pokreni.server}`, deljeno
+  `ReplicatedStorage/TillDawn/Botovi/{KonfigBota (brojke), BotLogika, BotIgrac, Ucesnici}`. Testovi: `python3 testovi/pokreni_botovi.py <luau>`
+  (i simulacija 240 noći bez prepreka).
+- **U rundi ima učesnika koji nisu Player.** Bot je tabela koja glumi Player (`Character`, `Parent`, `UserId` < 0, `DisplayName` "[BOT] ...",
+  `GetAttribute`/`SetAttribute`/`GetAttributeChangedSignal`). Dolazi u `Runda.ucesnici()`, `Runda.cuvar()`, `Runda.Pocela` i u signalima
+  Skrivanje/Cuvar/Buka. Nema profil, plac ni ekran (`RemotesServer.posalji` ga preskače). `typeof(bot) ~= "Instance"`.
+- `ReplicatedStorage.TillDawn.Botovi.Ucesnici` (server i klijent): `svi()` = igrači + botovi (**umesto `Players:GetPlayers()`** za sve što
+  važi za učesnike runde), `botovi()`, `jeBot(p)`, `odVrednosti(v)`, `zaSlanje(p)` (bot preko remote-a ide kao model), `poId(userId)`, `pratiBotove(fn)`.
+- Model bota je u `workspace.TillDawn_Botovi`, oznaka CollectionService `TD_Bot`; na njemu su atributi `TD_Uloga`, `TD_Stanje`, `TD_Cucanj`...
+- workspace atribut `TD_Runda_CuvarBot` = true kad je čuvar ove runde bot (HUD treba da ga označi).
+- Uloge deli Runda isto kao igračima. Botovi se prave na početku noći i nestanu na kraju ili kad ispadnu, pa ih pravi igrač zameni sledeće runde.
+  Kad u rundi ostanu samo botovi, runda se odmah završava (pobeda čuvara).
+- Bot tragač: jele preko `JeleSuma.slobodne / uzmiBot / vadi / pusti` (dok toga nema, luta), beži ili čuči kad je čuvar blizu, diže oborene
+  preko `Skrivanje.pomozi(pomagac, oboren, drzi)`. Bot čuvar: samo `Buka.Zvuk` (isti domet kao igrač, sa greškom) i `Cuvar.zgrabi(bot)`.
+- Studio: `workspace.TD_Runda_Botova = n` (tačan broj, 0 = bez), `workspace.TD_Runda_Cuvar = "Bot" | "Igrac"`.
 
 ### Skrivalica – Otvaranje jela **(22.12., čeka probu u Studiju)**
 - Fajlovi: server `ServerScriptService/TillDawn/Otvaranje/{Otvaranje.luau, Pokreni.server.luau}`, deljeno

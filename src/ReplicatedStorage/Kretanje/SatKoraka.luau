@@ -128,6 +128,16 @@ for _, p in ipairs(Players:GetPlayers()) do
 	pratiIgraca(p)
 end
 Players.PlayerAdded:Connect(pratiIgraca)
+-- botovi (tema TillDawn.Botovi): isti koraci kao kod igrača
+task.spawn(function()
+	local td = game:GetService("ReplicatedStorage"):WaitForChild("TillDawn", 60)
+	local f = td and td:WaitForChild("Botovi", 60)
+	if f then
+		require(f:WaitForChild("Ucesnici")).pratiBotove(function(bot)
+			pratiIgraca(bot)
+		end)
+	end
+end)
 
 local function pozicijaStopala(st, stopalo)
 	local lik = st.lik

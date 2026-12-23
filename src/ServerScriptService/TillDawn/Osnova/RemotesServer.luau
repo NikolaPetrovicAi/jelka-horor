@@ -161,6 +161,9 @@ end
 
 function M.posalji(ime: string, igrac: Player, ...: any)
 	proveriSK(ime)
+	if typeof(igrac) ~= "Instance" then
+		return -- bot (tabela koja glumi Player, tema Botovi) nema ekran
+	end
 	local r = instanca(ime) :: any
 	r:FireClient(igrac, ...)
 end

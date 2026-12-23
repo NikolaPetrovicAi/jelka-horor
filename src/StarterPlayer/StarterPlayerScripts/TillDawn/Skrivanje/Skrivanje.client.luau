@@ -18,6 +18,7 @@ local RunService = game:GetService("RunService")
 local TD = RS:WaitForChild("TillDawn")
 local Remotes = require(TD:WaitForChild("Osnova"):WaitForChild("Remotes"))
 local K = require(TD:WaitForChild("Skrivanje"):WaitForChild("KonfigSkrivanja"))
+local Ucesnici = require(TD:WaitForChild("Botovi"):WaitForChild("Ucesnici"))
 
 local ja = Players.LocalPlayer
 local rPomoc = Remotes.dogadjaj("Skrivanje_Pomoc")
@@ -77,7 +78,7 @@ local poze: { [Model]: Poza } = {}
 
 RunService.PreSimulation:Connect(function(dt)
 	local a = 1 - math.exp(-dt * K.POZA_PRELAZ)
-	for _, p in Players:GetPlayers() do
+	for _, p in Ucesnici.svi() do
 		local lik = p.Character
 		if not lik then
 			continue
@@ -234,7 +235,7 @@ RunService.RenderStepped:Connect(function()
 	local od = ja:GetAttribute("TD_DizeOd")
 	if type(dize) == "number" and type(od) == "number" then
 		local t = math.clamp((workspace:GetServerTimeNow() - od) / K.PODIZANJE_SEKUNDI, 0, 1)
-		local ko = Players:GetPlayerByUserId(dize)
+		local ko = Ucesnici.poId(dize)
 		podnaslov.Text = (if ko then ko.DisplayName else "A friend") .. " is helping you up..."
 		puno.Size = UDim2.fromScale(t, 1)
 		puno.BackgroundColor3 = Color3.fromRGB(110, 200, 140)
@@ -261,7 +262,7 @@ local function ukloniOznaku(p: Player)
 	if o then
 		oznake[p] = nil
 		if o.drzim then
-			rPomoc:FireServer(p, false)
+			rPomoc:FireServer(Ucesnici.zaSlanje(p), false)
 		end
 		o.prompt:Destroy()
 		o.bb:Destroy()
@@ -308,12 +309,12 @@ local function dodajOznaku(p: Player)
 	oznake[p] = o
 	prompt.PromptButtonHoldBegan:Connect(function()
 		o.drzim = true
-		rPomoc:FireServer(p, true)
+		rPomoc:FireServer(Ucesnici.zaSlanje(p), true)
 	end)
 	prompt.PromptButtonHoldEnded:Connect(function()
 		if o.drzim then
 			o.drzim = false
-			rPomoc:FireServer(p, false)
+			rPomoc:FireServer(Ucesnici.zaSlanje(p), false)
 		end
 	end)
 end
@@ -326,7 +327,7 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 	akum = 0
 	local mogu = jaMoguDaPomognem()
-	for _, p in Players:GetPlayers() do
+	for _, p in Ucesnici.svi() do
 		local treba = p ~= ja and mogu and pao(p) and p.Character ~= nil
 		local o = oznake[p]
 		if treba and o and (o.prompt.Parent == nil or not o.prompt.Parent:IsDescendantOf(p.Character :: Model)) then

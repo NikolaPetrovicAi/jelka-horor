@@ -382,6 +382,16 @@ for _, p in ipairs(Players:GetPlayers()) do
 	dodajIgraca(p)
 end
 Players.PlayerAdded:Connect(dodajIgraca)
+-- botovi (tema TillDawn.Botovi): isti otisci kao kod igrača
+task.spawn(function()
+	local td = RS:WaitForChild("TillDawn", 60)
+	local f = td and td:WaitForChild("Botovi", 60)
+	if f then
+		require(f:WaitForChild("Ucesnici")).pratiBotove(function(bot)
+			dodajIgraca(bot)
+		end)
+	end
+end)
 
 local function dnoStopala(deo)
 	local cf, sz = deo.CFrame, deo.Size

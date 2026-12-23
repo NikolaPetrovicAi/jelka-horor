@@ -87,6 +87,16 @@ local function pratiIgraca(igrac: Player)
 end
 for _, igrac in Players:GetPlayers() do pratiIgraca(igrac) end
 Players.PlayerAdded:Connect(pratiIgraca)
+-- botovi (tema TillDawn.Botovi): isti hod kao kod igrača
+task.spawn(function()
+	local td = game:GetService("ReplicatedStorage"):WaitForChild("TillDawn", 60)
+	local f = td and td:WaitForChild("Botovi", 60)
+	if f then
+		require(f:WaitForChild("Ucesnici")).pratiBotove(function(bot)
+			pratiIgraca(bot)
+		end)
+	end
+end)
 
 -- Ciljne vrednosti: M.HOD, u Studiju zamenjene atributima igrača "Hod_<kljuc>"
 local c: {[string]: number} = {}

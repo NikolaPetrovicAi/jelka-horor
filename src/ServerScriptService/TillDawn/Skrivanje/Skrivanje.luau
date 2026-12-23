@@ -11,6 +11,7 @@
 	  Skrivanje.pokreni()
 	  Skrivanje.obori(igrac, cuvar: Player?) -> boolean    -- L zove kad zgrabi; false ako nije Tragac + Aktivan
 	  Skrivanje.podigni(igrac, pomagac: Player?) -> boolean  -- (i za powerupe/Studio) odmah digne
+	  Skrivanje.pomozi(pomagac, oboren, drzi: boolean)       -- počni/prekini dizanje (remote i botovi)
 	  Skrivanje.ispadni(igrac)                               -- odmah ispada (i za Runda/Studio)
 	  Skrivanje.stanje(igrac) -> "Aktivan" | "Pao" | "Ispao"
 	Signali (Osnova.Signal):
@@ -36,6 +37,7 @@ local Osnova = TD:WaitForChild("Osnova")
 local Signal = require(Osnova:WaitForChild("Signal"))
 local Provera = require(Osnova:WaitForChild("Provera"))
 local K = require(TD:WaitForChild("Skrivanje"):WaitForChild("KonfigSkrivanja"))
+local Ucesnici = require(TD:WaitForChild("Botovi"):WaitForChild("Ucesnici"))
 
 local SSS_TD = SSS:WaitForChild("TillDawn")
 local RemotesServer = require(SSS_TD:WaitForChild("Osnova"):WaitForChild("RemotesServer"))
@@ -149,7 +151,7 @@ end
 
 ------------------------------------------------------------------ API
 function Skrivanje.obori(igrac: Player, cuvar: Player?): boolean
-	if typeof(igrac) ~= "Instance" or not igrac:IsA("Player") then
+	if not Ucesnici.odVrednosti(igrac) then
 		return false
 	end
 	if pali[igrac] or Skrivanje.stanje(igrac) ~= "Aktivan" or not jeTragac(igrac) or not ziv(igrac) then
@@ -192,8 +194,8 @@ function Skrivanje.ispadni(igrac: Player)
 	ocisti(igrac)
 	igrac:SetAttribute("TD_Stanje", "Ispao")
 	Skrivanje.Ispao:Fire(igrac)
-	if igrac.Parent == nil then
-		return
+	if igrac.Parent == nil or Ucesnici.jeBot(igrac) then
+		return -- bota sklanja Runda
 	end
 	-- Mild: mirno zatamnjenje (UI.Hvatanje), pa na plac dok je ekran taman
 	igrac:SetAttribute("TD_Uhvacen", true)
@@ -223,8 +225,9 @@ function Skrivanje.ispadni(igrac: Player)
 end
 
 ------------------------------------------------------------------ pomoć (drži "Help up")
-local function pomoc(pomagac: Player, vOboren: any, vDrzi: any)
-	local oboren = Provera.instanca(vOboren, "Player") :: Player?
+-- vOboren: Player ili bot (sa klijenta: model bota). Bot tragač zove isto ovo.
+function Skrivanje.pomozi(pomagac: Player, vOboren: any, vDrzi: any)
+	local oboren = Ucesnici.odVrednosti(vOboren)
 	local drzi = Provera.bool(vDrzi)
 	if not oboren or drzi == nil or oboren == pomagac then
 		return
@@ -339,11 +342,12 @@ function Skrivanje.pokreni()
 		return
 	end
 	pokrenut = true
-	RemotesServer.slusaj("Skrivanje_Pomoc", pomoc, { poSekundi = 6, trebaProfil = false })
+	RemotesServer.slusaj("Skrivanje_Pomoc", Skrivanje.pomozi, { poSekundi = 6, trebaProfil = false })
 	for _, p in Players:GetPlayers() do
 		noviIgrac(p)
 	end
 	Players.PlayerAdded:Connect(noviIgrac)
+	Ucesnici.pratiBotove(noviIgrac)
 	Players.PlayerRemoving:Connect(function(igrac)
 		pali[igrac] = nil
 		for o, p in pali do

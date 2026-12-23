@@ -22,10 +22,9 @@ K.PRELAZ_SEKUNDI = 0.6 -- zatamnjenje pre prebacivanja (klijent ga prikazuje)
 
 ------------------------------------------------------------------ igrači
 K.MAX_IGRACA = 10
--- Odluka je "uvek bar 3 učesnika" (botovi popune). Botovi dolaze u talasu 2, pa do tada
--- runda kreće već sa 2 prava igrača (Team Test). Kad botovi stignu: MIN_UCESNIKA = 3.
-K.MIN_UCESNIKA = 2
-K.MIN_UCESNIKA_STUDIO = 1 -- Play Solo u Studiju: 1 igrač = tragač bez čuvara (proba toka runde)
+-- Uvek bar MIN_UCESNIKA u rundi: ako je pravih igrača manje, ostalo popune botovi (tema Botovi).
+K.MIN_UCESNIKA = 3
+K.MIN_PRAVIH = 1 -- runda čeka bar ovoliko pravih igrača
 -- Šansa za čuvara: težina = 1 + TEZINA_PO_RUNDI * (runde zaredom bez čuvara). Može 2x zaredom (težina 1).
 K.TEZINA_PO_RUNDI = 1
 

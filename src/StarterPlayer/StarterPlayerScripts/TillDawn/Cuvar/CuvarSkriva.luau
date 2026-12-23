@@ -14,6 +14,7 @@ local TextChatService = game:GetService("TextChatService")
 local RS = game:GetService("ReplicatedStorage")
 
 local K = require(RS:WaitForChild("TillDawn"):WaitForChild("Cuvar"):WaitForChild("KonfigCuvara"))
+local Ucesnici = require(RS:WaitForChild("TillDawn"):WaitForChild("Botovi"):WaitForChild("Ucesnici"))
 local igrac = Players.LocalPlayer
 
 local S = {}
@@ -189,7 +190,7 @@ function S.osvezi()
 			dodajKoren(f, nil)
 		end
 	end
-	for _, p in Players:GetPlayers() do
+	for _, p in Ucesnici.svi() do
 		local lik = p.Character
 		if p ~= igrac and lik and lik:GetAttribute("TD_Listener") ~= true then
 			dodajKoren(lik, p)
@@ -227,6 +228,13 @@ function S.ukljuci()
 		prati(p)
 	end
 	table.insert(veze, Players.PlayerAdded:Connect(prati))
+	for _, b in Ucesnici.botovi() do
+		prati(b)
+	end
+	table.insert(veze, Ucesnici.BotDodat:Connect(function(b)
+		prati(b)
+		S.osvezi()
+	end) :: any)
 	local balon = TextChatService:FindFirstChildOfClass("BubbleChatConfiguration")
 	if balon then
 		balonBio = balon.Enabled

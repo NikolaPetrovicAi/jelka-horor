@@ -3,7 +3,7 @@
 	RUNDA  (ModuleScript "Runda" u ServerScriptService.TillDawn.Runda) – nit R, srce skrivalice
 
 	Tok (Nikola 19.–20.12.; nema ciklusa dan/noć):
-	  Plac (dan, 40 s; čeka bar MIN_UCESNIKA)  ->  Glasanje (15 s, 2 random bioma, ekran na placu)
+	  Plac (dan, 40 s; čeka bar MIN_PRAVIH pravih igrača; botovi popune do MIN_UCESNIKA)  ->  Glasanje (15 s, 2 random bioma, ekran na placu)
 	  ->  Noc (odjednom noć, svi u izglasan biom: čuvar na sredini, tragači raštrkani)
 	  ->  Svitanje (zadnjih 30 s od 3 min)  ->  Kraj (5 s ekran pobede)  ->  svi nazad na plac (dan)
 	Pobeda: bar 1 tragač nije ispao kad svane = "Tragaci"; nijedan tragač nije Aktivan = "Cuvar".
@@ -25,6 +25,7 @@
 
 	Samo Studio: workspace atribut TD_Runda_Preskoci = true -> odmah sledeća faza (Plac kreće i sa 1 igračem;
 	u noći prvo skoči na svitanje, pa na kraj). TD_Runda_Min = broj -> drugi minimum igrača za probu.
+	TD_Runda_Botova = broj botova, TD_Runda_Cuvar = "Bot" | "Igrac".
 	Ili Command Bar (Server): require(game.ServerScriptService.TillDawn.Runda.Runda).preskoci()
 ]]
 
@@ -41,6 +42,9 @@ local RundaMapa = TD:WaitForChild("Runda")
 local K = require(RundaMapa:WaitForChild("KonfigRunde"))
 local L = require(RundaMapa:WaitForChild("RundaLogika"))
 local Biomi = require(RS:WaitForChild("Biomi"))
+local BotoviMapa = TD:WaitForChild("Botovi")
+local Ucesnici = require(BotoviMapa:WaitForChild("Ucesnici"))
+local BotLogika = require(BotoviMapa:WaitForChild("BotLogika"))
 
 local SSS_TD = SSS:WaitForChild("TillDawn")
 local OsnovaS = SSS_TD:WaitForChild("Osnova")
@@ -215,7 +219,7 @@ local function zrakTla(): RaycastParams
 		params.FilterDescendantsInstances = { teren }
 	else
 		local iskljuci: { Instance } = {}
-		for _, p in Players:GetPlayers() do
+		for _, p in Ucesnici.svi() do
 			if p.Character then
 				table.insert(iskljuci, p.Character)
 			end
@@ -228,7 +232,7 @@ end
 
 local function zrakPrepreka(): RaycastParams
 	local iskljuci: { Instance } = {}
-	for _, p in Players:GetPlayers() do
+	for _, p in Ucesnici.svi() do
 		if p.Character then
 			table.insert(iskljuci, p.Character)
 		end
@@ -295,6 +299,11 @@ local function prebaci(igrac: Player, cilj: Vector3, gledaKa: Vector3?)
 end
 
 local function naPlac(igrac: Player)
+	if Ucesnici.jeBot(igrac) then
+		uloge[igrac], poslednjaPoz[igrac], uPrelazu[igrac], umro[igrac] = nil, nil, nil, nil
+		pozovi("Botovi", "ukloni", igrac) -- bot nema plac
+		return
+	end
 	uPrelazu[igrac] = true
 	local Plac = tema("Plac")
 	if Plac and type(Plac.naPlac) == "function" then
@@ -332,7 +341,7 @@ function Runda.ispadni(igrac: Player, razlog: string?)
 	end
 	postaviUlogu(igrac, "Plac") -- klijent zatamni ekran i pređe u dan
 	osveziBrojTragaca()
-	if razlog == "Uhvacen" and tema("Skrivanje") then
+	if razlog == "Uhvacen" and not Ucesnici.jeBot(igrac) and tema("Skrivanje") then
 		return -- Skrivanje već zatamni ekran i vrati igrača na plac
 	end
 	task.delay(K.PRELAZ_SEKUNDI, function()
@@ -384,9 +393,32 @@ local function minUcesnika(): number
 		if type(m) == "number" and m >= 1 then
 			return m
 		end
-		return K.MIN_UCESNIKA_STUDIO
 	end
-	return K.MIN_UCESNIKA
+	return K.MIN_PRAVIH
+end
+
+-- Koliko botova dopunjava rundu. Studio: workspace TD_Runda_Botova = tačan broj (0 = bez botova).
+local function brojBotova(pravih: number): number
+	if RunService:IsStudio() then
+		local n = workspace:GetAttribute("TD_Runda_Botova")
+		if type(n) == "number" then
+			return math.clamp(math.floor(n), 0, K.MAX_IGRACA - pravih)
+		end
+	end
+	return BotLogika.brojBotova(pravih, K.MIN_UCESNIKA, K.MAX_IGRACA)
+end
+
+-- Studio: workspace TD_Runda_Cuvar = "Bot" | "Igrac" bira ko je čuvar (za probu).
+local function probaCuvar(lista: { Player }): Player?
+	local z = RunService:IsStudio() and workspace:GetAttribute("TD_Runda_Cuvar")
+	if z == "Bot" or z == "Igrac" then
+		for _, p in lista do
+			if Ucesnici.jeBot(p) == (z == "Bot") then
+				return p
+			end
+		end
+	end
+	return nil
 end
 
 local function spremni(): { Player }
@@ -490,6 +522,17 @@ local function fazaNoc(): boolean
 		return false
 	end
 
+	-- botovi popune do MIN_UCESNIKA; ulogu dobijaju isto kao igrači
+	local dopuna = brojBotova(#lista)
+	if dopuna > 0 then
+		local Botovi = tema("Botovi")
+		if Botovi then
+			for _, b in Botovi.stvori(dopuna) do
+				table.insert(lista, b)
+			end
+		end
+	end
+
 	-- čuvar: random, šansa raste svaku rundu bez čuvara (bez čuvara samo kad je 1 igrač, proba u Studiju)
 	local cuvar: Player? = nil
 	if #lista >= 2 then
@@ -498,7 +541,7 @@ local function fazaNoc(): boolean
 			tezine[i] = L.tezinaCuvara(brojacZa(p), K)
 		end
 		local i = L.izaberiCuvara(tezine, rng:NextNumber())
-		cuvar = lista[i]
+		cuvar = probaCuvar(lista) or lista[i]
 	end
 	cuvarIgrac = cuvar
 	cuvarOtisao = false
@@ -532,6 +575,7 @@ local function fazaNoc(): boolean
 	workspace:SetAttribute("TD_Runda_Ukupno", #tragaci)
 	workspace:SetAttribute("TD_Runda_Pobednik", "")
 	TD:SetAttribute("BrojNoci", brojRunde)
+	workspace:SetAttribute("TD_Runda_CuvarBot", cuvar ~= nil and Ucesnici.jeBot(cuvar))
 	osveziBrojTragaca()
 	postaviFazu("Noc", svitanjeOd) -- klijenti odmah zatamne ekran i pređu u noć
 
@@ -583,6 +627,15 @@ local function stanjaTragaca(): { string? }
 	return t
 end
 
+local function imaPravih(): boolean
+	for p in uloge do
+		if not Ucesnici.jeBot(p) then
+			return true
+		end
+	end
+	return false
+end
+
 -- Noć i svitanje. Vraća pobednika.
 local function tokNoci(): string
 	local kraj = workspace:GetAttribute("TD_Runda_Kraj") :: number
@@ -623,6 +676,9 @@ local function tokNoci(): string
 		end
 		if next(uloge) == nil then
 			return "Cuvar" -- svi su otišli
+		end
+		if not imaPravih() then
+			return "Cuvar" -- ostali su samo botovi: igrači ne čekaju da se oni dovijaju
 		end
 		local ishod = L.ishod(stanjaTragaca(), cuvarIgrac ~= nil, t >= kraj)
 		if ishod then
@@ -667,7 +723,7 @@ end
 local function proveriGranice()
 	local f = faza
 	local uSumi = f == "Noc" or f == "Svitanje" or f == "Kraj"
-	for _, p in Players:GetPlayers() do
+	for _, p in Ucesnici.svi() do
 		if uPrelazu[p] then
 			continue
 		end
@@ -857,6 +913,7 @@ function Runda.pokreni()
 					task.spawn(naPlac, p)
 				end
 				cuvarIgrac = nil
+				pozovi("Botovi", "ukloniSve")
 				task.wait(2)
 			end
 		end
