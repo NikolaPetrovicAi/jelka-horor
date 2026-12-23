@@ -7,8 +7,10 @@
 	ViewportFrame-u preko celog ekrana, istom kamerom, tačno preko pravog modela. Sve ostalo ostaje sivo.
 
 	Kopija stoji u mestu, a pomera se njena kamera; svaki kadar se prepisuju samo položaji kostiju
-	pa animacija ide isto kao na pravom modelu. Poza se upisuje u Bone.CFrame, ne u Bone.Transform: 23.12. Nikola je
-	video dva modela, jedan nepomičan (kopija bez Animator-a verovatno ne prati Transform; proveriti u Studiju). Dok pravi model još nema pozu, kopija se ne crta.
+	pa animacija ide isto kao na pravom modelu. VAŽNO (provereno u Studiju 23.12.): sve
+	kosti su u RootPart-u, a mreže su za njega vezane Motor6D-om. Ako se Motor6D obriše ili se mreže usidre svaka za
+	sebe, kopija ostane ukočena i vide se dva modela. Zato je usidren samo deo sa kostima, a Motor6D ostaju.
+	Dok pravi model još nema pozu, kopija se ne crta.
 	Kad je između kamere i čuvara stablo ili zid, kopija izbledi (inače bi se videla kroz njega).
 
 	Boja.napravi(gui) / Boja.kadar(model?, lik, prikazi, dt) / Boja.ugasi()
@@ -65,9 +67,14 @@ local function kopiraj(m: Model)
 	end
 	local prvi: BasePart? = nil
 	for _, d in stari do
-		if d:IsA("BasePart") then
+		if d:IsA("Bone") then
+			local deo = d:FindFirstAncestorWhichIsA("BasePart")
+			if deo and deo:IsDescendantOf(m) then
+				prvi = deo
+				break
+			end
+		elseif d:IsA("BasePart") and not prvi then
 			prvi = d
-			break
 		end
 	end
 	if not prvi then
@@ -77,12 +84,13 @@ local function kopiraj(m: Model)
 	for i, d in stari do
 		local n = novi[i]
 		if d:IsA("BasePart") and n:IsA("BasePart") then
-			n.Anchored = true
+			n.Anchored = d == prvi
+			n.CanCollide = false
 			n.LocalTransparencyModifier = 0
 			n.CFrame = prvi.CFrame:ToObjectSpace(d.CFrame)
 		elseif d:IsA("Bone") and n:IsA("Bone") then
 			table.insert(kosti, { a = d, b = n })
-		elseif n:IsA("LuaSourceContainer") or n:IsA("AnimationController") or n:IsA("JointInstance") or n:IsA("WeldConstraint") then
+		elseif n:IsA("LuaSourceContainer") or n:IsA("AnimationController") or n:IsA("WeldConstraint") then
 			table.insert(brisi, n)
 		end
 	end
