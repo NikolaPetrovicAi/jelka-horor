@@ -50,7 +50,7 @@ local gui = Stil.napravi("ScreenGui", {
 local vrh = Stil.napravi("Frame", {
 	Name = "Vrh",
 	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, 10),
+	Position = UDim2.new(0.5, 0, 0, 0), -- traka vremena stoji uz gornju ivicu ekrana
 	Size = UDim2.new(),
 	AutomaticSize = Enum.AutomaticSize.XY,
 	BackgroundTransparency = 1,
@@ -62,26 +62,82 @@ Stil.napravi("UIListLayout", {
 }, vrh)
 Stil.dodajSkalu(vrh)
 
-local tajmerPloca = Stil.ploca({
+-- traka vremena: trapez uz gornju ivicu, 4 izgleda (dan, sumrak, noć, zora); svetlo se skuplja ka sredini
+local TRAKE = { "t_dan", "t_sumrak", "t_noc", "t_zora" }
+local BOJA_SVETLA: { [string]: Color3 } = {
+	t_dan = Color3.fromRGB(191, 230, 255),
+	t_sumrak = Color3.fromRGB(255, 154, 74),
+	t_noc = Color3.fromRGB(169, 166, 255),
+	t_zora = Color3.fromRGB(255, 209, 138),
+}
+local tajmerPloca = Stil.napravi("Frame", {
 	Name = "Tajmer",
 	LayoutOrder = 1,
-	Size = UDim2.new(),
-	AutomaticSize = Enum.AutomaticSize.XY,
-}, vrh)
-Stil.napravi("UIPadding", {
-	PaddingLeft = UDim.new(0, 16),
-	PaddingRight = UDim.new(0, 16),
-	PaddingTop = UDim.new(0, 6),
-	PaddingBottom = UDim.new(0, 6),
-}, tajmerPloca)
-local tajmer = Stil.tekst({
-	Name = "Tekst",
-	Size = UDim2.new(),
-	AutomaticSize = Enum.AutomaticSize.XY,
-	TextWrapped = false,
-	FontFace = Stil.FONT_JAK,
-	TextSize = 22,
-}, tajmerPloca)
+	Size = UDim2.fromOffset(460, 108),
+	BackgroundTransparency = 1,
+}, vrh) :: Frame
+Stil.napravi("UIScale", { Scale = 0.8 }, tajmerPloca)
+local trake: { [string]: ImageLabel } = {}
+for _, ime in TRAKE do -- sve četiri odmah, da promena ne trepne dok se slika učitava
+	trake[ime] = Stil.slika(ime, { 0, 0, 460, 108 }, tajmerPloca, { Visible = false })
+end
+local natpisVremena = Stil.slovo("", { 60, 2, 340, 18 }, 17, tajmerPloca, { ZIndex = 3 })
+local tajmer = Stil.slovo("", { 130, 15, 200, 48 }, 42, tajmerPloca, { Name = "Tekst", ZIndex = 3, TextColor3 = Color3.fromRGB(255, 250, 240) })
+local samoTekst = Stil.slovo("", { 80, 6, 300, 52 }, 25, tajmerPloca, { ZIndex = 3 })
+local svetlo = Stil.napravi("Frame", {
+	Name = "Svetlo",
+	AnchorPoint = Vector2.new(0.5, 0.5),
+	Position = UDim2.fromOffset(230, 66),
+	Size = UDim2.fromOffset(238, 4),
+	BorderSizePixel = 0,
+	ZIndex = 2,
+}, tajmerPloca) :: Frame
+Stil.napravi("UIGradient", {
+	Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.14, 0.1),
+		NumberSequenceKeypoint.new(0.86, 0.1),
+		NumberSequenceKeypoint.new(1, 1),
+	}),
+}, svetlo)
+
+local fazaTrake, najviseSekundi = "", 1 -- najduže preostalo vreme viđeno u ovoj fazi = puna traka
+local otkucaj = 0 -- os.clock() poslednje promene sekunde
+-- ime = nil sakriva traku; sekundi = nil je samo tekst (bez odbrojavanja)
+local function postaviTraku(ime: string?, tekst: string, sekundi: number?, faza: string)
+	tajmerPloca.Visible = ime ~= nil
+	if not ime then
+		return
+	end
+	for k, t in trake do
+		t.Visible = k == ime
+	end
+	natpisVremena.Visible = sekundi ~= nil
+	tajmer.Visible = sekundi ~= nil
+	svetlo.Visible = sekundi ~= nil
+	samoTekst.Visible = sekundi == nil
+	if not sekundi then
+		samoTekst.Text = tekst
+		return
+	end
+	if faza ~= fazaTrake or sekundi > najviseSekundi then
+		fazaTrake = faza
+		najviseSekundi = math.max(1, sekundi)
+	end
+	natpisVremena.Text = tekst
+	local v = L.formatVreme(sekundi)
+	if v ~= tajmer.Text then
+		tajmer.Text = v
+		otkucaj = os.clock()
+	end
+	svetlo.BackgroundColor3 = BOJA_SVETLA[ime]
+	svetlo.Size = UDim2.fromOffset(238 * math.clamp(sekundi / najviseSekundi, 0, 1), 4)
+end
+-- broj se blago zatrese na svaku sekundu
+RunService.RenderStepped:Connect(function()
+	local t = (os.clock() - otkucaj) / 0.3
+	tajmer.Rotation = if t < 1 then math.sin(t * math.pi * 4) * 1.6 * (1 - t) else 0
+end)
 
 local podnaslov = Stil.tekst({
 	Name = "Uloga",
@@ -387,39 +443,30 @@ local function osvezi()
 	osveziPreskok()
 	local f = RK.faza()
 	local uRundi = RK.uRundi()
-	local vreme = L.formatVreme(RK.preostalo())
 	local ostalo, ukupno = RK.preostaloTragaca()
 
-	-- tajmer
-	local tekst, boja = "", B.tekst
+	-- traka vremena
 	if f == "Plac" then
 		local c = RK.cekanje()
 		if c ~= "" and LP:GetAttribute("TD_Preskace") == true then
-			tekst = "You're sitting out"
-			boja = B.tekstSlab
+			postaviTraku("t_dan", "You're sitting out", nil, f)
 		elseif c ~= "" then
-			tekst = "Waiting for players (" .. c .. ")"
-			boja = B.tekstSlab
+			postaviTraku("t_dan", "Waiting for players (" .. c .. ")", nil, f)
 		else
-			tekst = "Night falls in " .. vreme
-			boja = B.dan
+			local s = RK.preostalo()
+			postaviTraku(if s <= 10 then "t_sumrak" else "t_dan", "Night falls in", s, f)
 		end
 	elseif f == "Glasanje" then
-		tekst = "Vote for tonight's woods  " .. vreme
-		boja = B.fenjer
+		postaviTraku("t_sumrak", "Vote for tonight's woods", RK.preostalo(), f)
 	elseif f == "Noc" then
-		tekst = if uRundi then "Dawn in " .. L.formatVreme(RK.doZore()) else "Night in " .. imeBioma(RK.biom()) .. "  " .. L.formatVreme(RK.doZore())
-		boja = B.noc
+		postaviTraku("t_noc", if uRundi then "Dawn in" else "Night in " .. imeBioma(RK.biom()), RK.doZore(), f)
 	elseif f == "Svitanje" then
-		tekst = "Dawn is breaking  " .. L.formatVreme(RK.doZore())
-		boja = B.pare
+		postaviTraku("t_zora", "Dawn is breaking", RK.doZore(), f)
 	elseif f == "Kraj" then
-		tekst = if RK.pobednik() == "Tragaci" then "Dawn" else "Night is over"
-		boja = B.pare
+		postaviTraku("t_zora", if RK.pobednik() == "Tragaci" then "Dawn" else "Night is over", nil, f)
+	else
+		postaviTraku(nil, "", nil, f)
 	end
-	tajmer.Text = tekst
-	tajmer.TextColor3 = boja
-	tajmerPloca.Visible = tekst ~= ""
 
 	-- podnaslov
 	local pod = ""

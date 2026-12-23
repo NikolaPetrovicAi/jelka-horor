@@ -7,7 +7,7 @@
 	  Na 0 = iscrpljen: nema trčanja dok se ne vrati na IscrpljenDo, hod malo sporiji.
 	  Umaranje je ISTO na svim podlogama (Nikola 4.12.).
 	- Brzina je ista na svim podlogama (Nikola 5.12.); podloga se samo prijavljuje kao atribut.
-	- Traka izdržljivosti na dnu ekrana (sakrije se kad je puna).
+	- Sveća izdržljivosti na dnu ekrana (sakrije se kad je puna).
 
 	Atributi na Humanoidu (čitaju ih SatKoraka, kamera i Animate skripta):
 	  Trci (bool), Umor (0..1), Izdrzljivost (0..100), Iscrpljen (bool),
@@ -190,52 +190,84 @@ gui.Name = "Kretanje_HUD"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = false
 gui.DisplayOrder = 5
+-- Izdržljivost je voštana sveća: dok trčiš gori i skraćuje se, na nuli se plamen ugasi i ostane dim.
+-- Mere su iz skice (sveća 480x110, iznad nje mesto za plamen); slike: SlikeUI "sv_*" i "fx_*".
+local SlikeUI = require(RS:WaitForChild("TillDawn"):WaitForChild("UI"):WaitForChild("SlikeUI"))
+local SVECA_Y = 60
 local grupa = Instance.new("CanvasGroup")
 grupa.Name = "Stamina"
 grupa.AnchorPoint = Vector2.new(0.5, 1)
-grupa.Position = UDim2.new(0.5, 0, 1, -24)
-grupa.Size = UDim2.new(0.24, 0, 0, 26)
+grupa.Position = UDim2.new(0.5, 0, 1, -4)
+grupa.Size = UDim2.fromOffset(540, SVECA_Y + 110)
 grupa.BackgroundTransparency = 1
 grupa.GroupTransparency = 1
 grupa.Parent = gui
-local ogr = Instance.new("UISizeConstraint")
-ogr.MinSize = Vector2.new(170, 26)
-ogr.MaxSize = Vector2.new(360, 26)
-ogr.Parent = grupa
-local natpis = Instance.new("TextLabel")
-natpis.BackgroundTransparency = 1
-natpis.Size = UDim2.new(1, 0, 0, 14)
-natpis.Font = Enum.Font.GothamMedium
-natpis.TextSize = 12
-natpis.TextColor3 = Color3.fromRGB(225, 230, 235)
-natpis.TextStrokeTransparency = 0.6
-natpis.TextXAlignment = Enum.TextXAlignment.Left
-natpis.Text = "Stamina"
-natpis.Parent = grupa
-local okvir = Instance.new("Frame")
-okvir.Position = UDim2.new(0, 0, 0, 16)
-okvir.Size = UDim2.new(1, 0, 0, 8)
-okvir.BackgroundColor3 = Color3.fromRGB(20, 24, 28)
-okvir.BackgroundTransparency = 0.35
-okvir.BorderSizePixel = 0
-okvir.Parent = grupa
-Instance.new("UICorner", okvir).CornerRadius = UDim.new(0, 4)
-local puno = Instance.new("Frame")
-puno.Size = UDim2.new(1, 0, 1, 0)
-puno.BackgroundColor3 = Color3.fromRGB(205, 220, 230)
-puno.BorderSizePixel = 0
-puno.Parent = okvir
-Instance.new("UICorner", puno).CornerRadius = UDim.new(0, 4)
--- oznaka praga za ponovno trčanje (oblik, ne samo boja)
-local prag = Instance.new("Frame")
-prag.AnchorPoint = Vector2.new(0.5, 0.5)
-prag.Position = UDim2.new(P.IscrpljenDo / P.IzdrzljivostMax, 0, 0.5, 0)
-prag.Size = UDim2.new(0, 2, 1, 6)
-prag.BackgroundColor3 = Color3.fromRGB(225, 230, 235)
-prag.BackgroundTransparency = 0.4
-prag.BorderSizePixel = 0
-prag.Visible = false
-prag.Parent = okvir
+local skalaSvece = Instance.new("UIScale")
+skalaSvece.Parent = grupa
+local function namestiSkaluSvece()
+	local k = workspace.CurrentCamera
+	local e = if k then k.ViewportSize else Vector2.new(800, 500)
+	skalaSvece.Scale = math.clamp(math.min(e.X, e.Y) / 500, 0.72, 1.35) * 0.8
+end
+namestiSkaluSvece()
+if workspace.CurrentCamera then
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(namestiSkaluSvece)
+end
+local function slikaSvece(ime, x, y, w, h, z, roditelj)
+	local i = Instance.new("ImageLabel")
+	i.Name = ime
+	i.BackgroundTransparency = 1
+	i.Position = UDim2.fromOffset(x, y)
+	i.Size = UDim2.fromOffset(w, h)
+	i.Image = SlikeUI.id(ime)
+	i.ZIndex = z
+	i.Parent = roditelj or grupa
+	return i
+end
+slikaSvece("sv_sina", 0, SVECA_Y, 480, 110, 1)
+-- vosak klizi ulevo iza svećnjaka; ovaj okvir ga seče na ivici svećnjaka
+local KLIP_X = 62
+local klip = Instance.new("Frame")
+klip.BackgroundTransparency = 1
+klip.ClipsDescendants = true
+klip.Position = UDim2.fromOffset(KLIP_X, SVECA_Y)
+klip.Size = UDim2.fromOffset(480 - KLIP_X, 110)
+klip.ZIndex = 2
+klip.Parent = grupa
+local vosak = slikaSvece("sv_telo", -KLIP_X, 0, 480, 110, 2, klip)
+slikaSvece("sv_cas", 0, SVECA_Y, 480, 110, 3)
+local sjajPlamena = slikaSvece("fx_sjaj", 0, 0, 150, 150, 4)
+sjajPlamena.AnchorPoint = Vector2.new(0.5, 0.5)
+sjajPlamena.ImageColor3 = Color3.fromRGB(255, 140, 45)
+local plamen = slikaSvece("fx_plamen", 0, 0, 54, 84, 5)
+plamen.AnchorPoint = Vector2.new(0.5, 1)
+local dim = slikaSvece("fx_dim", 0, 0, 50, 70, 5)
+dim.AnchorPoint = Vector2.new(0.5, 1)
+dim.ImageTransparency = 1
+
+local KLIZANJE = 350 -- piksela skice od pune do prazne sveće
+local function crtajSvecu(deo, ugasena)
+	local t = os.clock()
+	vosak.Position = UDim2.fromOffset(-KLIP_X - KLIZANJE * (1 - deo), 0)
+	vosak.ImageColor3 = ugasena and Color3.fromRGB(150, 145, 150) or Color3.new(1, 1, 1)
+	local x = 88 + KLIZANJE * deo
+	plamen.Visible = not ugasena
+	sjajPlamena.Visible = not ugasena
+	dim.Visible = ugasena
+	if ugasena then
+		local f = t * 0.45 % 1
+		dim.Position = UDim2.fromOffset(x, SVECA_Y + 52 - 24 * f)
+		dim.ImageTransparency = 1 - 0.7 * math.sin(math.pi * f)
+		return
+	end
+	-- nemiran plamen: visina i nagib iz dva talasa različite brzine
+	local a, b = math.noise(t * 3.1, 0.5), math.noise(t * 5.3, 7.5)
+	plamen.Position = UDim2.fromOffset(x, SVECA_Y + 65)
+	plamen.Size = UDim2.fromOffset(54 - 5 * a, 84 + 14 * a)
+	plamen.Rotation = 7 * b
+	sjajPlamena.Position = UDim2.fromOffset(x, SVECA_Y + 38)
+	sjajPlamena.ImageTransparency = 0.52 - 0.12 * a
+end
 gui.Parent = LP:WaitForChild("PlayerGui")
 
 ------------------------------------------------------------------ stanje lika
@@ -346,10 +378,10 @@ RunService.Heartbeat:Connect(function(dt)
 	postaviAtr("Izdrzljivost", math.floor(izdrz + 0.5))
 
 	-- HUD
-	puno.Size = UDim2.new(izdrz / P.IzdrzljivostMax, 0, 1, 0)
-	puno.BackgroundColor3 = iscrpljen and Color3.fromRGB(190, 95, 80) or Color3.fromRGB(205, 220, 230)
-	natpis.Text = iscrpljen and "Stamina - exhausted" or "Stamina"
-	prag.Visible = iscrpljen
+	grupa.Visible = grupa.GroupTransparency < 0.98 or izdrz < P.IzdrzljivostMax
+	if grupa.Visible then
+		crtajSvecu(izdrz / P.IzdrzljivostMax, iscrpljen)
+	end
 	if izdrz >= P.IzdrzljivostMax then
 		punoOd += dt
 	else

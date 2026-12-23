@@ -55,30 +55,21 @@ function M.pokreni(gui: ScreenGui)
 	M.levo, M.sredina = levo, sredina
 
 	------------------------------------------------------------------ pare (gore levo)
-	local pare = Stil.ploca({
+	-- novčić sa jelom i drvena ploča (slika "novac", skica 250x100)
+	local pare = Stil.napravi("Frame", {
 		Name = "Pare",
 		LayoutOrder = 1,
-		Size = UDim2.fromOffset(150, 58),
-	}, levo)
-	local iznos = Stil.tekst({
-		Name = "Iznos",
-		Position = UDim2.fromOffset(12, 4),
-		Size = UDim2.new(1, -20, 0, 32),
-		FontFace = Stil.FONT_JAK,
-		TextSize = 28,
-		TextColor3 = B.pare,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		Text = "$0",
-	}, pare)
-	local poSek = Stil.tekst({
+		Size = UDim2.fromOffset(225, 90),
+		BackgroundTransparency = 1,
+	}, levo) :: Frame
+	Stil.napravi("UIScale", { Scale = 0.82 }, pare)
+	Stil.slika("novac", { 0, 0, 225, 90 }, pare)
+	local iznos = Stil.slovo("$0", { 94, 19, 118, 32 }, 30, pare, { Name = "Iznos", TextXAlignment = Enum.TextXAlignment.Left })
+	local poSek = Stil.slovo("", { 94, 48, 118, 18 }, 15, pare, {
 		Name = "PoSekundi",
-		Position = UDim2.fromOffset(12, 34),
-		Size = UDim2.new(1, -20, 0, 18),
-		TextSize = 16,
-		TextColor3 = B.tekstSlab,
+		TextColor3 = B.zlato,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		Text = "",
-	}, pare)
+	})
 
 	local prikazano = 0
 	local cilj = 0
@@ -93,7 +84,7 @@ function M.pokreni(gui: ScreenGui)
 	-- skrivalica nema zaradu po sekundi (KonfigPlaca.ZARADA_UKLJUCENA), pa nema ni tog reda
 	local imaZaradu = require(RS:WaitForChild("TillDawn"):WaitForChild("Plac"):WaitForChild("KonfigPlaca")).ZARADA_UKLJUCENA
 	if not imaZaradu then
-		pare.Size = UDim2.fromOffset(150, 40)
+		iznos.Position = UDim2.fromOffset(94, 27)
 	end
 	local function osveziZaradu()
 		local p = if imaZaradu then Stanje.pregled() else nil
