@@ -62,6 +62,11 @@ local LISTA: { [string]: Opis } = {
 	Jele_Vadi = { vrsta = "RE", smer = "KS", vlasnik = "JeleSuma", argumenti = "(jela: Model, drzi: boolean)" },
 	Ranac_Nagrada = { vrsta = "RE", smer = "SK", vlasnik = "Ranac", argumenti = "(jele: { Tipovi.Jela }, razlog: \"Zora\" | \"Ispao\" | \"Cuvar\", nijeStalo: number)" },
 
+	-------------------------------------------------- Skrivalica: powerupi u rundi
+	Powerup_Upotrebi = { vrsta = "RE", smer = "KS", vlasnik = "Powerupi", argumenti = "(smerKamere: Vector3)" },
+	Powerup_Efekat = { vrsta = "RE", smer = "SK", vlasnik = "Powerupi", argumenti = "(efekat: string, podaci: { [string]: any })" },
+	Powerup_Pozicije = { vrsta = "URE", smer = "SK", vlasnik = "Powerupi", argumenti = "(vrsta: string, mesta: { Vector3 })" },
+
 	-------------------------------------------------- L Cuvar (skrivalica: The Listener kao igrač)
 	Cuvar_Zgrabi = { vrsta = "RE", smer = "KS", vlasnik = "L", argumenti = "()" },
 	Cuvar_ProbaStudio = { vrsta = "RE", smer = "KS", vlasnik = "L", argumenti = "(sta: \"Listener\" | \"Biom\") samo Studio" },

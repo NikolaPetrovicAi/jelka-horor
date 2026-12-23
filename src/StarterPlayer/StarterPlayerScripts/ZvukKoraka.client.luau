@@ -164,7 +164,7 @@ end
 ------------------------------------------------------------------ puštanje
 local aktivnih = 0
 local function pusti(vrsta: string, poz: Vector3, jacina: number, ostrije: number)
-	if aktivnih >= MAX_AKTIVNIH then
+	if aktivnih >= MAX_AKTIVNIH or jacina <= 0 then
 		return
 	end
 	local z = izaberi(vrsta)
@@ -251,6 +251,12 @@ local function daleko(poz: Vector3): boolean
 	return kam ~= nil and (kam.CFrame.Position - poz).Magnitude > atr("Daljina", 90)
 end
 
+-- atribut lika TD_KorakZvuk (tema Powerupi): 0 = bez zvuka, 1 = obično
+local function tisina(lik: Model): number
+	local v = lik:GetAttribute("TD_KorakZvuk")
+	return if type(v) == "number" then v else 1
+end
+
 Sat.Korak:Connect(function(lik: Model, _stopalo: string, poz: Vector3, brzina: number)
 	if atr("Ukljuceno", true) == false or daleko(poz) then
 		return
@@ -262,7 +268,7 @@ Sat.Korak:Connect(function(lik: Model, _stopalo: string, poz: Vector3, brzina: n
 	if Players:GetPlayerFromCharacter(lik) == LP then
 		jacina *= 0.85
 	end
-	pusti(vrsta, poz, jacina, trci and 1.05 or 1)
+	pusti(vrsta, poz, jacina * tisina(lik), trci and 1.05 or 1)
 end)
 
 Sat.Doskok:Connect(function(lik: Model, brzinaPada: number)
@@ -276,7 +282,7 @@ Sat.Doskok:Connect(function(lik: Model, brzinaPada: number)
 	end
 	local poz = root.Position - Vector3.new(0, hum.HipHeight + root.Size.Y / 2, 0)
 	local vrsta = Podloga.u(poz, lik)
-	local jacina = math.clamp(brzinaPada / 30, 1.2, 2)
+	local jacina = math.clamp(brzinaPada / 30, 1.2, 2) * tisina(lik)
 	local desno = root.CFrame.RightVector * 0.5
 	pusti(vrsta, poz - desno, jacina, 0.88)
 	task.delay(0.05, pusti, vrsta, poz + desno, jacina * 0.9, 0.92)

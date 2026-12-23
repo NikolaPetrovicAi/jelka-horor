@@ -391,7 +391,7 @@ local function nadzor(dt: number)
 		end
 		if t >= st.buka then
 			st.buka = t + K.VADJENJE_BUKA_NA
-			Buka.prijavi(st.poz, K.VADJENJE_BUKA, if jeBot(igrac) then nil else igrac)
+			Buka.prijavi(st.poz, K.VADJENJE_BUKA, if jeBot(igrac) then nil else igrac, "Vadjenje")
 		end
 		if t - st.od >= K.VADJENJE_SEKUNDI then
 			zavrsi(igrac, m, st)

@@ -81,7 +81,7 @@ function M.novi(lik: Model): Kretac
 	local bioUsidren = true
 
 	local function stvarniNacin(): string
-		if trazen == "Trk" and iscrpljen then
+		if trazen == "Trk" and (iscrpljen or hum:GetAttribute("PowerupBezTrka") == true) then
 			return "Hod"
 		end
 		return trazen
@@ -169,7 +169,8 @@ function M.novi(lik: Model): Kretac
 		snaga, iscrpljen = L.snaga(snaga, c ~= nil and nacin == "Trk", iscrpljen, dt, K)
 		local mn = hum:GetAttribute("BrzinaMnozilac")
 		local osnova = if nacin == "Trk" then K.BRZINA_TRK elseif nacin == "Cucanj" then K.BRZINA_CUCANJ else K.BRZINA_HOD
-		hum.WalkSpeed = osnova * (if type(mn) == "number" then mn else 1)
+		local pb = hum:GetAttribute("PowerupBrzina")
+		hum.WalkSpeed = osnova * (if type(mn) == "number" then mn else 1) * (if type(pb) == "number" then pb else 1)
 		if not c then
 			return
 		end

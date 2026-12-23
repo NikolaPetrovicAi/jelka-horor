@@ -206,6 +206,10 @@ Ako menjaš značenje postojećeg polja: `ProfilSema.VERZIJA += 1` i korak migra
 | Player | `TD_Pomaze` | bool? (true = nosi u dvoje kao pomagač; tada i `TD_Nosi`) | T5 |
 | Player | `TD_Uhvacen` | bool (dok traje zatamnjenje) | T10 |
 | Humanoid | `BrzinaMnozilac` | number | T5 (već ga čita `KretanjeIgraca`) |
+| Humanoid | `PowerupBrzina`, `PowerupBezTrka` | number?, bool? (množi `BrzinaMnozilac` / ne može da trči) | Powerupi |
+| Lik | `TD_KorakZvuk`, `TD_PodZemljom` | number? (0 = koraci bez zvuka), bool? | Powerupi, Cuvar |
+| Player | `TD_PU`, `TD_PU_Ostalo`, `TD_PU_Do`, `TD_PU_Spreman` | id, broj, vreme, vreme (samo za svoje dugme) | Powerupi |
+| Player | `TD_TiheRuke`, `TD_CuvarDomet` | bool?, number? | Powerupi, Cuvar |
 | Humanoid | `DodatniCameraOffset` | Vector3 (samo klijent, svoj lik) | T5 čučanj (sabira ga `KameraLjuljanje`) |
 | ReplicatedStorage.TillDawn | `Faza` | `"Dan"` / `"Noc"` | T4 (T1 stavlja početno `"Dan"`) |
 | ReplicatedStorage.TillDawn | `FazaKraj` | number (`GetServerTimeNow`) | T4 |
@@ -251,6 +255,9 @@ KS = klijent → server (server proverava sve), SK = server → klijent. URE = U
 | `Skrivanje_Pomoc` | RE | KS | `(oboren: Player, drzi: boolean)` drži/pusti "Help up" | nit B |
 | `Runda_Preskoci` | RE | KS | `(da: boolean)` na placu: preskoči / ne preskoči sledeću rundu; u rundi `true` = izađi na plac | R |
 | `Runda_Glas` | RE | KS | `(biom: string)` glas za biom (samo faza Glasanje) | R |
+| `Powerup_Upotrebi` | RE | KS | `(smerKamere: Vector3)` pritisak na dugme powerupa; server proverava sve | Powerupi |
+| `Powerup_Efekat` | RE | SK | `(efekat: string, podaci: {})` šta da se nacrta; efekat koji odaje tragača ne ide čuvaru | klijent: Powerupi |
+| `Powerup_Pozicije` | URE | SK | `("Cuvar" / "Tragaci", mesta: {Vector3})` 10x u sekundi dok traje Miner's Ear / Open Eyes, samo tom igraču | klijent: Powerupi |
 | `Jele_Vadi` | RE | KS | `(jela: Model, drzi: boolean)` drži/pusti "Pull out" | JeleSuma |
 | `Ranac_Nagrada` | RE | SK | `(jele: {Jela}, razlog: "Zora"/"Ispao"/"Cuvar", nijeStalo: number)` | klijent: Ranac |
 | `Otvaranje_Otvori` | RF | KS | `(ids: {string}) -> { ok, razlog?, rezultati }` 1 do 3 jele iz ranca, van runde | Otvaranje |
@@ -404,7 +411,8 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   Doskok sa visine 0.6. Granje: server indeksira `workspace.Mapa.Objekti` (atribut `Vrsta`: Mlada, Obicna, Suva, ZbunS/K/Suvi,
   poluprečnici u `KonfigBuke.GRANJE_VRSTE`); prolaz kroz granje = buka (čučanj 0.3, hod 0.55, trk 0.8) + `Buka_Granje`
   (zvuk šuškanja iz atlasa `KonfigBuke.GRANJE_ZVUK_ID`, merač buke skoči i zatrese se; bez natpisa, Nikola 22.12.).
-  - `Buka.prijavi(pozicija, jacina, izvor?)` (bilo koji zvuk: powerupi, botovi), `Buka.poslednja(igrac)`, `Buka.brzina(igrac)`, signal `Buka.Zvuk(pozicija, jacina, izvor)`.
+  - `Buka.prijavi(pozicija, jacina, izvor?, vrsta?, domet?) -> boolean` (bilo koji zvuk: powerupi, botovi; vrsta "Korak"/"Granje"/"Doskok"/"Vadjenje"/"Powerup";
+    domet = studova umesto po jačini; false = powerup ga utišao), `Buka.filter` (postavlja samo Powerupi), `Buka.poslednja(igrac)`, `Buka.brzina(igrac)`, signal `Buka.Zvuk(pozicija, jacina, izvor, domet?)`.
   - Čuvar čuje do `KonfigBuke.DOMET_SLUHA * jacina` studova (140: trk ~119, hod ~49, čučanj ~6). `BukaTalas` ide samo igračima
     sa `TD_Uloga == "Cuvar"` u tom dometu; zvuk samog čuvara se ne šalje.
   - Buku prave `TD_Uloga == "Tragac"` sa `TD_Stanje` Aktivan (Pao puzi sa 0.06). Bez runde (`TD_Runda_Faza` nil) svi osim čuvara.
@@ -469,11 +477,27 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   **pre** animacije. Ko dodaje jele igraču: samo `Inventar.dodajJelu` u `Profili.izmeni`, UI ih sam prikaže.
 - **Šanse, sreća po nivou i pity su samo u `KonfigOtvaranja`.** Prozor pokazuje iste brojke koje server koristi.
   Pity ključevi u profilu: `Powerup_<vrsta>_Rare`, `Powerup_<vrsta>_<biom>_Legendary|Mythic`, `Skin_Legendary`, `Skin_Mythic`.
-- `KonfigPowerupa.POWERUPI` = spisak 24 powerupa (id, ime, opis, strana, biom, retkost, pasivni, upotrebe). Efekti nisu ovde.
+- `KonfigPowerupa.POWERUPI` = spisak 24 powerupa (id, ime, opis, strana, biom, retkost, pasivni, upotrebe). Efekti: odeljak "Powerupi u rundi".
 - Predstavu crta tema `OtvaranjeFX` (druga nit). Dok je nema ili ako pukne, radi `RezervnaPredstava` (prosta karta).
 - Objava: tek kad je karta viđena. Legendary/Mythic ovaj server, Secret svi serveri (MessagingService `TillDawn_RetkoOtvaranje`).
 - Player atributi `TD_ManjeTresenja`, `TD_PreskociAnimaciju` (Settings meni, čuva `PodesavanjaServer`).
   `profil.tutorijal`: `Otvaranje_Prvo`, `Otvaranje_Vidjeno_<retkost>` (Legendary+ se preskače tek kad je jednom viđen).
+
+### Powerupi u rundi – `ServerScriptService.TillDawn.Powerupi.Powerupi` **(23.12., čeka probu u Studiju)**
+- Fajlovi: server `Powerupi/{Powerupi, EfektiTragaca, EfektiCuvara, Radnje}.luau`, deljeno `ReplicatedStorage/TillDawn/Powerupi/{KonfigPowerupa
+  (spisak), KonfigEfekata (sve brojke), PowerupLogika}`, klijent `StarterPlayerScripts/TillDawn/Powerupi/{Powerupi.client (dugme), VizEfekti (crtanje, zvuk)}`.
+  Test: `python3 testovi/pokreni_powerupi.py <luau>`.
+- Svako nosi izbor iz kolibe za svoju ulogu (`izabraniPowerup` / `izabraniCuvar`), jedan komad po rundi. Pritisak (Q, L1, dodir) troši upotrebu tek kad
+  efekat uspe. Pasivni troši jednu upotrebu kad se runda završi za tog igrača. Botovi ih nemaju. Oboren: njegovi efekti prestaju.
+- `Powerupi.upotrebi(igrac, smer)`, `Powerupi.stanje(igrac)`, signal `Upotrebljen(igrac, id)`.
+- Kuke koje su dodate u druge teme: `Buka.filter`; `Skrivanje.izmakni(igrac, cuvar) -> boolean` (true = `obori` vraća false);
+  `Cuvar.omami(igrac, s)`, `Cuvar.sledeciDomet(igrac, mnozilac)`, `Cuvar.podZemlju(igrac, da, zgrabiPosle?)`;
+  `Runda.premesti(igrac, oko?, daljina) -> Vector3?`.
+- `workspace.TillDawn_Powerupi` = nevidljivi znaci `Zamka` i `Vrana` (klijent crta model). Phantom Twin je lik sa oznakom i atributom `TD_Dvojnik`,
+  obučen preko `Cuvar.postavi`; nije u `Ucesnici`, ali JESTE u `Cuvar.cuvari()` dok traje.
+- Lokalni atributi (piše klijent sebi): `TD_BukaNajvise` (merač buke), `TD_VidiJeleDo`, `TD_VidiJeleKrug` (JeleSumaKlijent).
+- Zvuk: `KonfigEfekata.ZVUK_ID` prazan dok se `izvoz/powerupi_zvuk` ne uveze; do tada slični zvuci iz otvaranja.
+- Studio: `igrac:SetAttribute("TD_ProbaPowerup", "DeadAir")` sa servera = taj powerup odmah, bez trošenja (nil = skini).
 
 ### L Cuvar (skrivalica) – `ServerScriptService.TillDawn.Cuvar.Cuvar`
 - Fajlovi: server `ServerScriptService/TillDawn/Cuvar/{Cuvar.luau, Pokreni.server.luau}`, deljeno

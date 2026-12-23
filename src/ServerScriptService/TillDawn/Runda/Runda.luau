@@ -13,6 +13,7 @@
 	API (docs/API_UGOVOR.md, Runda):
 	  Runda.faza() -> "Plac"|"Glasanje"|"Noc"|"Svitanje"|"Kraj"     Runda.biom() -> string ("" van runde)
 	  Runda.uloga(igrac) -> "Plac"|"Tragac"|"Cuvar"                  Runda.ucesnici() -> { Player } (još u rundi)
+	  Runda.premesti(igrac, oko: Vector3?, daljina) -> Vector3?       (powerupi: prebaci tragača na slobodno tlo)
 	  Runda.cuvar() -> Player?                                        Runda.ispadni(igrac, razlog?) (tragač napušta rundu -> plac)
 	  Signali: Pocela(biom, cuvar: Player?, tragaci: { Player }), Svice(), Zavrsena(pobednik "Tragaci"|"Cuvar"),
 	           FazaPromenjena(faza), Preskocio(igrac) (sam izašao iz runde dugmetom "Leave round")
@@ -276,16 +277,19 @@ local function slobodnoTlo(x: number, z: number, tlo: RaycastParams, prepreke: R
 	return y
 end
 
-local function prebaci(igrac: Player, cilj: Vector3, gledaKa: Vector3?)
+local function prebaci(igrac: Player, cilj: Vector3, gledaKa: Vector3?, cekajUcitavanje: number?)
 	local lik = igrac.Character
 	local koren = lik and lik:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not lik or not koren then
 		return
 	end
 	uPrelazu[igrac] = true
-	pcall(function()
-		igrac:RequestStreamAroundAsync(cilj, 6)
-	end)
+	local najduze = cekajUcitavanje or 6
+	if najduze > 0 then
+		pcall(function()
+			igrac:RequestStreamAroundAsync(cilj, najduze)
+		end)
+	end
 	if lik.Parent and igrac.Character == lik then
 		local ka = gledaKa or (cilj + Vector3.new(0, 0, -1))
 		local cf = CFrame.lookAt(cilj, Vector3.new(ka.X, cilj.Y, ka.Z))
@@ -313,6 +317,42 @@ local function naPlac(igrac: Player)
 	task.delay(1.5, function()
 		uPrelazu[igrac] = nil
 	end)
+end
+
+-- Powerupi (Lost Path, Last Breath): prebaci tragača na slobodno tlo u biomu runde.
+-- oko = nil: bilo gde u biomu, najmanje `daljina` od čuvara. Inače na `daljina` studova od tačke oko.
+-- Vraća novu poziciju ili nil (nema mesta, ništa se ne menja). Ne čeka: prebacivanje ide u pozadini.
+function Runda.premesti(igrac: Player, oko: Vector3?, daljina: number): Vector3?
+	if biom == "" or uPrelazu[igrac] then
+		return nil
+	end
+	local lik = cuvarIgrac and cuvarIgrac.Character
+	local kc = lik and lik:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local tlo, prepreke = zrakTla(), zrakPrepreka()
+	for i = 1, 80 do
+		local x, z
+		if oko then
+			local a = rng:NextNumber(0, 2 * math.pi)
+			local d = daljina * (if i <= 40 then 1 else rng:NextNumber(0.7, 1.3))
+			x, z = oko.X + math.cos(a) * d, oko.Z + math.sin(a) * d
+		else
+			x, z = L.tacka(biom, rng:NextNumber(-K.TRAGAC_UGAO, K.TRAGAC_UGAO), rng:NextNumber(K.TRAGAC_R_MIN, K.TRAGAC_R_MAX), K)
+			if kc and (Vector3.new(x, 0, z) - kc.Position * Vector3.new(1, 0, 1)).Magnitude < daljina then
+				continue
+			end
+		end
+		if L.granica(biom, x, z, K) == "Van" then
+			continue
+		end
+		local y = slobodnoTlo(x, z, tlo, prepreke)
+		if y then
+			local cilj = Vector3.new(x, y + 3.5, z)
+			-- blizu je sve već učitano; daleko čekaj najviše sekundu da se okolina učita
+			task.spawn(prebaci, igrac, cilj, if oko then cilj + (cilj - oko) else nil, if oko then 0 else 1)
+			return cilj
+		end
+	end
+	return nil
 end
 
 -- Samo Studio (Cuvar/ProbaStudio): prebaci igrača na slobodno tlo oko sredine bioma, van runde.

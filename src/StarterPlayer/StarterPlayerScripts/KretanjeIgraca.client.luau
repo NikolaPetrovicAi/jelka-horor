@@ -303,7 +303,7 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 
 	local zeli = (shiftDrzi or prekidac) and krece
-	local trci = zeli and not iscrpljen and izdrz > 0
+	local trci = zeli and not iscrpljen and izdrz > 0 and hum:GetAttribute("PowerupBezTrka") ~= true
 
 	-- izdržljivost (ista na svim podlogama)
 	if trci and hor > P.BrzinaHod * 0.8 then
@@ -325,6 +325,10 @@ RunService.Heartbeat:Connect(function(dt)
 	local mn = hum:GetAttribute("BrzinaMnozilac")
 	if type(mn) ~= "number" then
 		mn = 1
+	end
+	local pb = hum:GetAttribute("PowerupBrzina") -- tema Powerupi, odvojeno od BrzinaMnozilac
+	if type(pb) == "number" then
+		mn *= pb
 	end
 	local ciljBrz = (trci and P.BrzinaTrk or P.BrzinaHod) * mn
 	if iscrpljen then

@@ -408,6 +408,12 @@ local function granje(info: Info, t: number)
 	end
 end
 
+-- Quiet Hands (tema Powerupi): ovaj igrač vadi bez zvuka
+local function tihoVadi(userId: any): boolean
+	local p = if type(userId) == "number" and userId > 0 then Players:GetPlayerByUserId(userId) else nil
+	return p ~= nil and p:GetAttribute("TD_TiheRuke") == true
+end
+
 local function osvezi()
 	local kamera = workspace.CurrentCamera
 	if not kamera then
@@ -427,6 +433,10 @@ local function osvezi()
 	end
 
 	local oko = kamera.CFrame.Position
+	-- Grave Whisper (lokalni atributi, piše tema Powerupi): jele u krugu se vide kroz sve
+	local gd, gk = ja:GetAttribute("TD_VidiJeleDo"), ja:GetAttribute("TD_VidiJeleKrug")
+	local grobDo = if type(gd) == "number" and not cuvarMod then gd else 0
+	local grobKrug = if type(gk) == "number" then gk else 0
 	local lista: { Blizu } = {}
 	for _, info in jele do
 		local d = (info.koren.Position - oko).Magnitude
@@ -459,8 +469,14 @@ local function osvezi()
 			info.pomerena = true
 		end
 		local v = vid :: Model
-		if i <= maxObrisa and b.d <= K.OBRIS_DALJINA then
+		local krozSve = grobDo > workspace:GetServerTimeNow() and b.d <= grobKrug
+		if (i <= maxObrisa and b.d <= K.OBRIS_DALJINA) or krozSve then
 			dodajObris(info, v)
+			if info.obris then
+				info.obris.DepthMode = if krozSve then Enum.HighlightDepthMode.AlwaysOnTop else Enum.HighlightDepthMode.Occluded
+				info.obris.FillTransparency = if krozSve then 0.6 else 1
+				info.obris.FillColor = info.boja
+			end
 		else
 			skini(info, "obris")
 		end
@@ -474,7 +490,7 @@ local function osvezi()
 		end
 
 		local vadi = info.znak:GetAttribute("TD_Vadi")
-		if vadi ~= nil and b.d <= KonfigBuke.GRANJE_ZVUK_DOMET then
+		if vadi ~= nil and not tihoVadi(vadi) and b.d <= KonfigBuke.GRANJE_ZVUK_DOMET then
 			granje(info, t)
 		end
 		if b.d <= K.SAPAT_DALJINA and sapuce < K.MAX_SAPATA then

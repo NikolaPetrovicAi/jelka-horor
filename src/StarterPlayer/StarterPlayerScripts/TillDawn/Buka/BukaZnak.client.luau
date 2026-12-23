@@ -204,6 +204,10 @@ RunService.RenderStepped:Connect(function(dt)
 			j = L.jacinaKoraka(brz, ja:GetAttribute("TD_Cucanj") == true, K)
 		end
 	end
+	local najvise = ja:GetAttribute("TD_BukaNajvise") -- lokalno piše tema Powerupi (Dead Air, Quick Feet...)
+	if type(najvise) == "number" then
+		j = math.min(j, najvise)
+	end
 	j = math.max(j, bljesak)
 	bljesak = math.max(0, bljesak - dt * 0.9)
 	prikaz += (j - prikaz) * math.min(1, dt * 12)

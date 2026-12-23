@@ -12,6 +12,9 @@
 	  Cuvar.jeCuvar(igrac) -> boolean
 	  Cuvar.cuvari() -> { Player }
 	  Cuvar.zgrabi(igrac)             -- pokušaj hvatanja (remote i bot čuvar); server bira metu
+	  Cuvar.omami(igrac, sekundi)     -- stoji i ne hvata toliko dugo (powerup Deafening Bell)
+	  Cuvar.sledeciDomet(igrac, mnozilac)  -- sledeće hvatanje ima veći domet (Long Reach); atribut igrača TD_CuvarDomet
+	  Cuvar.podZemlju(igrac, da, zgrabiPosle?)  -- Burrow: model se ne vidi i ne hvata; atribut lika TD_PodZemljom
 	  Signali: Cuvar.Zgrabio(cuvar, tragac), Cuvar.Promasio(cuvar)
 	  Samo Studio: Cuvar.proba(igrac?), Cuvar.probaTalas(pozicija, jacina)
 	    ili atribut Cuvar_Proba = true na ReplicatedStorage.TillDawn (prvi igrač postaje čuvar; false = skini)
@@ -56,6 +59,9 @@ type Stanje = {
 	sledeci: number,
 	sacuvano: { Sacuvano },
 	veze: { RBXScriptConnection },
+	dometMn: number,
+	podZemljom: boolean,
+	skriveni: { Sacuvano }, -- delovi modela dok je pod zemljom
 }
 
 local poIgracu: { [Player]: Stanje } = {}
@@ -333,6 +339,8 @@ function svuci(s: Stanje)
 	end
 	table.clear(s.trake)
 	s.trenutna = nil
+	table.clear(s.skriveni)
+	s.podZemljom = false
 	if s.model then
 		s.model:Destroy()
 		s.model = nil
@@ -342,6 +350,7 @@ function svuci(s: Stanje)
 	local lik = s.lik
 	if lik and lik.Parent then
 		lik:SetAttribute("TD_Listener", nil)
+		lik:SetAttribute("TD_PodZemljom", nil)
 		local hum = humanoid(lik)
 		if hum then
 			hum:SetAttribute("BrzinaMnozilac", 1)
@@ -369,13 +378,18 @@ function Cuvar.postavi(igrac: Player): boolean
 			sledeci = 0,
 			sacuvano = {},
 			veze = {},
+			dometMn = 1,
+			podZemljom = false,
+			skriveni = {},
 		}
 		poIgracu[igrac] = s
 	end
 	local stanje = s :: Stanje
 	stanje.stojiDo = 0
 	stanje.sledeci = 0
+	stanje.dometMn = 1
 	igrac:SetAttribute("TD_CuvarStojiDo", nil)
+	igrac:SetAttribute("TD_CuvarDomet", nil)
 	return obuci(igrac, stanje)
 end
 
@@ -387,6 +401,7 @@ function Cuvar.skini(igrac: Player)
 	poIgracu[igrac] = nil
 	svuci(s)
 	igrac:SetAttribute("TD_CuvarStojiDo", nil)
+	igrac:SetAttribute("TD_CuvarDomet", nil)
 end
 
 function Cuvar.jeCuvar(igrac: Player): boolean
@@ -420,6 +435,52 @@ local function stani(igrac: Player, s: Stanje, sekundi: number)
 	end)
 end
 
+function Cuvar.omami(igrac: Player, sekundi: number)
+	local s = poIgracu[igrac]
+	if s and os.clock() + sekundi > s.stojiDo then
+		stani(igrac, s, sekundi)
+	end
+end
+
+function Cuvar.sledeciDomet(igrac: Player, mnozilac: number)
+	local s = poIgracu[igrac]
+	if s then
+		s.dometMn = mnozilac
+		igrac:SetAttribute("TD_CuvarDomet", if mnozilac ~= 1 then mnozilac else nil)
+	end
+end
+
+function Cuvar.podZemlju(igrac: Player, da: boolean, zgrabiPosle: number?)
+	local s = poIgracu[igrac]
+	if not s or s.podZemljom == da or not s.model or not s.lik then
+		return
+	end
+	s.podZemljom = da
+	s.lik:SetAttribute("TD_PodZemljom", if da then true else nil)
+	if da then
+		for _, d in s.model:GetDescendants() do
+			local svojstvo, nova: any = nil :: string?, nil
+			if d:IsA("BasePart") or d:IsA("Decal") then
+				svojstvo, nova = "Transparency", 1
+			elseif d:IsA("Light") or d:IsA("ParticleEmitter") or d:IsA("Beam") or d:IsA("Trail") then
+				svojstvo, nova = "Enabled", false
+			end
+			if svojstvo then
+				table.insert(s.skriveni, { inst = d, svojstvo = svojstvo, vrednost = (d :: any)[svojstvo] })
+				;(d :: any)[svojstvo] = nova
+			end
+		end
+	else
+		for _, z in s.skriveni do
+			if z.inst.Parent then
+				(z.inst :: any)[z.svojstvo] = z.vrednost
+			end
+		end
+		table.clear(s.skriveni)
+		s.sledeci = math.max(s.sledeci, os.clock() + (zgrabiPosle or 0))
+	end
+end
+
 local function jeTragac(p: Player): boolean
 	local u = p:GetAttribute("TD_Uloga")
 	if u == nil then
@@ -434,7 +495,7 @@ function Cuvar.zgrabi(igrac: Player)
 	if not s then
 		return
 	end
-	if os.clock() < s.sledeci then
+	if os.clock() < s.sledeci or s.podZemljom then
 		return
 	end
 	local kor = koren(s.lik)
@@ -462,13 +523,23 @@ function Cuvar.zgrabi(igrac: Player)
 		end
 	end
 	local look = kor.CFrame.LookVector
+	local mere = K :: any
+	if s.dometMn ~= 1 then
+		mere = {
+			ZGRABI_DOMET = K.ZGRABI_DOMET * s.dometMn,
+			ZGRABI_TOLERANCIJA = K.ZGRABI_TOLERANCIJA,
+			ZGRABI_VISINA = K.ZGRABI_VISINA,
+			ZGRABI_UGAO = K.ZGRABI_UGAO,
+		}
+		Cuvar.sledeciDomet(igrac, 1) -- važi za jedno hvatanje, i promašeno
+	end
 	local i = L.izaberiMetu({
 		x = kor.Position.X,
 		y = kor.Position.Y,
 		z = kor.Position.Z,
 		lookX = look.X,
 		lookZ = look.Z,
-	}, kandidati, K)
+	}, kandidati, mere)
 
 	if i then
 		local meta = igraci[i]

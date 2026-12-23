@@ -432,7 +432,7 @@ end
 Sat = okS and SatM or nil
 if Sat then
 	Sat.Korak:Connect(function(lik, stopalo, poz, brzina)
-		if Folder:GetAttribute("Ukljuceno") == false then
+		if Folder:GetAttribute("Ukljuceno") == false or lik:GetAttribute("TD_PodZemljom") == true then
 			return
 		end
 		local st = likovi[lik]

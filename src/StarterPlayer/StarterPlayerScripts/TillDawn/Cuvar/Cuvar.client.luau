@@ -255,6 +255,7 @@ task.spawn(function()
 	zgrabiRemote = Remotes.dogadjaj("Cuvar_Zgrabi")
 end)
 local zamahOd = -10
+local zamahDomet = 1 -- Long Reach (atribut TD_CuvarDomet) u trenutku pritiska
 
 local function stojiJos(): number
 	local d = igrac:GetAttribute("TD_CuvarStojiDo")
@@ -275,6 +276,8 @@ local function zgrabi(_ime: string, stanje: Enum.UserInputState, _ulaz: InputObj
 		return Enum.ContextActionResult.Sink
 	end
 	zamahOd = os.clock()
+	local dm = igrac:GetAttribute("TD_CuvarDomet")
+	zamahDomet = if type(dm) == "number" then dm else 1
 	if zgrabiRemote then
 		zgrabiRemote:FireServer()
 	end
@@ -373,9 +376,10 @@ local function kadar(dt: number)
 			local centar = Vector3.new(kp.X, nogeY + 3, kp.Z)
 			local ugao = math.rad(K.ZGRABI_UGAO)
 			local preth: Vector3? = nil
+			local domet = K.ZGRABI_DOMET * zamahDomet
 			for i = 0, 8 do
 				local u = -ugao + 2 * ugao * i / 8
-				local t = centar + (napred * math.cos(u) + desno * math.sin(u)) * K.ZGRABI_DOMET
+				local t = centar + (napred * math.cos(u) + desno * math.sin(u)) * domet
 				if preth then
 					linijaS(preth, t, BOJA_TALAS, 0.3 + zs * 2, 2)
 				end

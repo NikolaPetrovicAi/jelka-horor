@@ -11,11 +11,14 @@
 
 	API:
 	  Buka.pokreni()
-	  Buka.prijavi(pozicija: Vector3, jacina: number 0..1, izvor: Player?)   -- bilo koji zvuk (powerupi, botovi...)
+	  Buka.prijavi(pozicija: Vector3, jacina: number 0..1, izvor: Player?, vrsta: string?, domet: number?) -> boolean
+	      -- bilo koji zvuk. vrsta: "Korak" | "Granje" | "Doskok" | "Vadjenje" | "Powerup" | nil; domet = studova umesto po jačini;
+	      -- false = zvuka nema (utišao ga powerup)
+	  Buka.filter = fn(pozicija, jacina, izvor, vrsta) -> (pozicija?, jacina, izvor)   -- postavlja tema Powerupi; nil = tišina
 	  Buka.poslednja(igrac) -> number          -- jačina poslednjeg koraka tog igrača (0 = tih)
 	  Buka.brzina(igrac) -> number             -- horizontalna brzina koju server meri (studova/s)
 	Signal (Osnova.Signal):
-	  Buka.Zvuk(pozicija, jacina, izvor: Player?)
+	  Buka.Zvuk(pozicija, jacina, izvor: Player?, domet: number?)
 	Remote BukaTalas (URE) ide SAMO klijentima čuvara (TD_Uloga == "Cuvar") koji su u dometu:
 	  (pozicija: Vector3, jacina: number). Zvuk samog čuvara se ne šalje.
 
@@ -43,6 +46,7 @@ local RemotesServer = require(OsnovaServer:WaitForChild("RemotesServer"))
 
 local Buka = {}
 Buka.Zvuk = Signal.novi()
+Buka.filter = nil :: ((Vector3, number, Player?, string?) -> (Vector3?, number, Player?))?
 
 ------------------------------------------------------------------ uloge
 local function cuvari(): { Player }
@@ -99,15 +103,23 @@ local function kuglaProbe(pozicija: Vector3, jacina: number)
 end
 
 ------------------------------------------------------------------ prijava zvuka
-function Buka.prijavi(pozicija: Vector3, jacina: number, izvor: Player?)
+function Buka.prijavi(pozicija: Vector3, jacina: number, izvor: Player?, vrsta: string?, domet: number?): boolean
 	if typeof(pozicija) ~= "Vector3" or type(jacina) ~= "number" or jacina ~= jacina then
-		return
+		return false
+	end
+	local filter = Buka.filter
+	if filter then
+		local p, j, i = filter(pozicija, jacina, izvor, vrsta)
+		if not p then
+			return false
+		end
+		pozicija, jacina, izvor = p, j, i
 	end
 	jacina = math.clamp(jacina, 0, 1)
 	if jacina <= 0 then
-		return
+		return false
 	end
-	Buka.Zvuk:Fire(pozicija, jacina, izvor)
+	Buka.Zvuk:Fire(pozicija, jacina, izvor, domet)
 	for _, c in cuvari() do
 		if c == izvor then
 			continue
@@ -116,7 +128,10 @@ function Buka.prijavi(pozicija: Vector3, jacina: number, izvor: Player?)
 		local hrp = lik and lik:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if hrp then
 			local cp = hrp.Position
-			if L.cuje(pozicija.X, pozicija.Y, pozicija.Z, cp.X, cp.Y, cp.Z, jacina, K) then
+			local cuje = if domet
+				then (cp - pozicija).Magnitude <= domet
+				else L.cuje(pozicija.X, pozicija.Y, pozicija.Z, cp.X, cp.Y, cp.Z, jacina, K)
+			if cuje then
 				RemotesServer.posalji("BukaTalas", c, pozicija, jacina)
 			end
 		end
@@ -124,6 +139,7 @@ function Buka.prijavi(pozicija: Vector3, jacina: number, izvor: Player?)
 	if RunService:IsStudio() and workspace:GetAttribute("TD_BukaProba") == true then
 		kuglaProbe(pozicija, jacina)
 	end
+	return true
 end
 
 ------------------------------------------------------------------ granje: gde su (server zna celu mapu)
@@ -267,7 +283,7 @@ local function uzorak(igrac: Player, s: Pracenje, dt: number)
 		s.pad += -d.Y
 	else
 		if s.pad >= K.DOSKOK_PAD and st == "Aktivan" then
-			Buka.prijavi(poz, K.BUKA_DOSKOK, igrac)
+			Buka.prijavi(poz, K.BUKA_DOSKOK, igrac, "Doskok")
 			s.poslednja = K.BUKA_DOSKOK
 		end
 		s.pad = 0
@@ -288,7 +304,7 @@ local function uzorak(igrac: Player, s: Pracenje, dt: number)
 			end
 			local j = if st == "Pao" then K.BUKA_PUZANJE else L.jacinaKoraka(brzina, cuci, K)
 			s.poslednja = j
-			Buka.prijavi(poz - Vector3.new(0, 2.5, 0), j, igrac)
+			Buka.prijavi(poz - Vector3.new(0, 2.5, 0), j, igrac, "Korak")
 		end
 	end
 
@@ -299,7 +315,9 @@ local function uzorak(igrac: Player, s: Pracenje, dt: number)
 			local j = L.jacinaGranja(brzina, cuci, K)
 			if j > 0 and uGranju(poz.X, poz.Z) then
 				s.granjeDo = sada + K.GRANJE_PAUZA
-				Buka.prijavi(poz, j, igrac)
+				if not Buka.prijavi(poz, j, igrac, "Granje") then
+					return -- powerup: granje se ne čuje nikome
+				end
 				-- zvuk šuškanja: igrač koji prolazi + drugi tragači blizu (čuvar ga ne dobija, on ima talas)
 				for _, p in Players:GetPlayers() do
 					if p == igrac then

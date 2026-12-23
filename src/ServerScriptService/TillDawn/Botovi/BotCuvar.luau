@@ -56,7 +56,7 @@ function M.novi(bot: Player, kretac: BotKretanje.Kretac, biom: string): ((dt: nu
 	local veze: { any } = {}
 	table.insert(
 		veze,
-		Buka.Zvuk:Connect(function(poz: Vector3, jacina: number, izvor: Player?)
+		Buka.Zvuk:Connect(function(poz: Vector3, jacina: number, izvor: Player?, domet: number?)
 			if izvor == bot or not koren.Parent then
 				return
 			end
@@ -68,7 +68,11 @@ function M.novi(bot: Player, kretac: BotKretanje.Kretac, biom: string): ((dt: nu
 				return
 			end
 			local ja = koren.Position
-			if not BL.cuje(poz.X, poz.Y, poz.Z, ja.X, ja.Y, ja.Z, jacina, KB) then
+			if domet then
+				if (poz - ja).Magnitude > domet then
+					return
+				end
+			elseif not BL.cuje(poz.X, poz.Y, poz.Z, ja.X, ja.Y, ja.Z, jacina, KB) then
 				return
 			end
 			local d = daljina(ja, poz)

@@ -9,7 +9,8 @@
 
 	API:
 	  Skrivanje.pokreni()
-	  Skrivanje.obori(igrac, cuvar: Player?) -> boolean    -- L zove kad zgrabi; false ako nije Tragac + Aktivan
+	  Skrivanje.obori(igrac, cuvar: Player?) -> boolean    -- L zove kad zgrabi; false ako nije Tragac + Aktivan ili je izmakao
+	  Skrivanje.izmakni = fn(igrac, cuvar) -> boolean        -- postavlja tema Powerupi (LastBreath)
 	  Skrivanje.podigni(igrac, pomagac: Player?) -> boolean  -- (i za powerupe/Studio) odmah digne
 	  Skrivanje.pomozi(pomagac, oboren, drzi: boolean)       -- počni/prekini dizanje (remote i botovi)
 	  Skrivanje.ispadni(igrac)                               -- odmah ispada (i za Runda/Studio)
@@ -46,6 +47,7 @@ local Skrivanje = {}
 Skrivanje.Oboren = Signal.novi()
 Skrivanje.Podignut = Signal.novi()
 Skrivanje.Ispao = Signal.novi()
+Skrivanje.izmakni = nil :: ((Player, Player?) -> boolean)? -- tema Powerupi (LastBreath): true = izmakao, nije oboren
 
 local IME_CUVARA = "The Listener"
 
@@ -155,6 +157,9 @@ function Skrivanje.obori(igrac: Player, cuvar: Player?): boolean
 		return false
 	end
 	if pali[igrac] or Skrivanje.stanje(igrac) ~= "Aktivan" or not jeTragac(igrac) or not ziv(igrac) then
+		return false
+	end
+	if Skrivanje.izmakni and Skrivanje.izmakni(igrac, cuvar) then
 		return false
 	end
 	local p: Pao = { do_ = sada() + K.PUZANJE_SEKUNDI, pomagac = nil, pomocOd = 0 }

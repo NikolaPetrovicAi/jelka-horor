@@ -128,6 +128,16 @@ for _, p in ipairs(Players:GetPlayers()) do
 	pratiIgraca(p)
 end
 Players.PlayerAdded:Connect(pratiIgraca)
+-- kopija čuvara (powerup Phantom Twin): da je po koracima ne razlikuju od pravog
+do
+	local CS = game:GetService("CollectionService")
+	CS:GetInstanceAddedSignal("TD_Dvojnik"):Connect(function(lik)
+		task.spawn(dodaj, lik, nil)
+	end)
+	for _, lik in CS:GetTagged("TD_Dvojnik") do
+		task.spawn(dodaj, lik, nil)
+	end
+end
 -- botovi (tema TillDawn.Botovi): isti koraci kao kod igrača
 task.spawn(function()
 	local td = game:GetService("ReplicatedStorage"):WaitForChild("TillDawn", 60)
