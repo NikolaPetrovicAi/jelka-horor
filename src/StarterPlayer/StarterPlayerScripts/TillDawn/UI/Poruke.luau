@@ -91,6 +91,22 @@ function M.prikazi(tekst: string, vrsta: string?, trajanje: number?)
 	task.delay(t, ukloni, okvir)
 end
 
+-- Kolona gore u sredini stoji ispod HUD-a runde (sat, uloga, dugme za preskakanje), ma koliki on bio.
+-- AbsolutePosition je u istom sistemu za oba ScreenGui-ja, i sa i bez IgnoreGuiInset.
+local function drziIspodRunde(gui: ScreenGui, kolona: Frame)
+	local runda = (gui.Parent :: Instance):WaitForChild("TillDawn_Runda")
+	local vrh = runda:WaitForChild("Vrh") :: Frame
+	local function namesti()
+		local dno = vrh.AbsolutePosition.Y + vrh.AbsoluteSize.Y - gui.AbsolutePosition.Y
+		local p = kolona.Position
+		kolona.Position = UDim2.new(p.X.Scale, p.X.Offset, 0, math.max(8, math.ceil(dno) + 6))
+	end
+	vrh:GetPropertyChangedSignal("AbsolutePosition"):Connect(namesti)
+	vrh:GetPropertyChangedSignal("AbsoluteSize"):Connect(namesti)
+	gui:GetPropertyChangedSignal("AbsolutePosition"):Connect(namesti)
+	namesti()
+end
+
 -- roditelj = kolona gore u sredini (Hud.sredina, već ima UIScale), ispod tajmera
 function M.pokreni(gui: ScreenGui, roditelj: Frame?)
 	local l = Stil.napravi("Frame", {
@@ -111,6 +127,9 @@ function M.pokreni(gui: ScreenGui, roditelj: Frame?)
 		Stil.dodajSkalu(l)
 	end
 	lista = l
+	if roditelj then
+		task.spawn(drziIspodRunde, gui, roditelj)
+	end
 end
 
 return M
