@@ -11,4 +11,5 @@ return table.freeze({
 	KOLEKCIJA = false, -- dugme "Collection" (stare 22 vrste jela)
 	FPS = true, -- sitan broj FPS-a dole levo
 	FONTOVI = true, -- sitno dugme "Aa" dole levo: lista fontova za probu (samo Studio i vlasnik igre)
+	BRZINA = true, -- sitno dugme "Speed" dole levo: meri šta usporava telefon (samo Studio i vlasnik igre)
 })

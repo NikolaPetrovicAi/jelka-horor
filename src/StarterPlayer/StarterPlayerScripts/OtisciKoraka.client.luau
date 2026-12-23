@@ -462,6 +462,7 @@ if Sat then
 end
 
 local akum = 0
+local osvezenoOd = 0
 RunService.Heartbeat:Connect(function(dt)
 	if Folder:GetAttribute("Ukljuceno") == false then
 		return
@@ -472,8 +473,10 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 	local korakDt = akum
 	akum = 0
-	if prepravi then
+	-- dok se trči, delovi terena stižu stalno; pregled celog terena najviše jednom u sekundi
+	if prepravi and os.clock() - osvezenoOd >= 1 then
 		prepravi = false
+		osvezenoOd = os.clock()
 		osvezi()
 	end
 	local kam = workspace.CurrentCamera

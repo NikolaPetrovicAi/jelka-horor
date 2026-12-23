@@ -68,6 +68,12 @@ local samoDodir = UserInputService.TouchEnabled and not UserInputService.Keyboar
 local KR = require(TD:WaitForChild("Runda"):WaitForChild("KonfigRunde"))
 local igrac = game:GetService("Players").LocalPlayer
 
+-- Pomeranje meseca tera Roblox da ponovo crta senke cele šume. Na telefonu zato sat ide 5 puta u sekundi
+-- (korak ispod 0,1 stepen, ne vidi se), a na računaru kao i do sada (svaki prolaz, 20 puta).
+local SAT_SVAKIH = if samoDodir then 0.2 else 0
+local SAT_SKOK = 0.1 -- veća promena (početak runde, povratak na plac) ide odmah
+local satOd = 0
+
 local function primeni()
 	if Lighting:GetAttribute("Ciklus_Pauza") == true then
 		return
@@ -90,7 +96,11 @@ local function primeni()
 		if type(pobednik) == "string" then pobednik else nil
 	)
 
-	Lighting.ClockTime = sat
+	local sada = os.clock()
+	if sada - satOd >= SAT_SVAKIH or math.abs(Lighting.ClockTime - sat) > SAT_SKOK then
+		satOd = sada
+		Lighting.ClockTime = sat
+	end
 	Lighting.Brightness = p.Brightness
 	Lighting.Ambient = boja(p.Ambient)
 	Lighting.OutdoorAmbient = boja(p.OutdoorAmbient)
