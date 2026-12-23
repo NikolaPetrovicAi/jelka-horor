@@ -1,7 +1,7 @@
 {
  "modeli": {
   "Plac_Stepen_1": {
-   "trouglova": 4247,
+   "trouglova": 4235,
    "delovi": [
     {
      "deo": "Plac_Stepen_1__Kamen",
@@ -74,16 +74,16 @@
     },
     {
      "deo": "Plac_Stepen_1__Lodge_Daska_B",
-     "trouglova": 30,
+     "trouglova": 20,
      "centar_lokalno": [
       7.297,
       6.259,
-      -25.675
+      -27.455
      ],
      "velicina": [
       24.026,
       5.568,
-      8.97
+      5.41
      ],
      "tekstura": "Lodge_Daska_B",
      "CastShadow": true,
@@ -94,13 +94,13 @@
      "trouglova": 32,
      "centar_lokalno": [
       7.048,
-      7.147,
-      -25.653
+      7.144,
+      -27.458
      ],
      "velicina": [
       21.195,
-      4.506,
-      8.895
+      4.511,
+      5.284
      ],
      "tekstura": "Metal",
      "CastShadow": true,
@@ -108,16 +108,16 @@
     },
     {
      "deo": "Plac_Stepen_1__Plac_Natpisi",
-     "trouglova": 4,
+     "trouglova": 2,
      "centar_lokalno": [
       15.0,
       4.25,
-      -21.31
+      -24.738
      ],
      "velicina": [
       8.619,
       1.55,
-      0.224
+      0.0
      ],
      "tekstura": "Plac_Natpisi",
      "CastShadow": true,
@@ -146,12 +146,12 @@
      "centar_lokalno": [
       0.012,
       5.35,
-      -0.166
+      -0.188
      ],
      "velicina": [
       60.954,
       10.9,
-      61.513
+      61.47
      ],
      "tekstura": "Sneg",
      "CastShadow": false,
@@ -1945,9 +1945,9 @@
   }
  },
  "ukupno_plac": {
-  "stepen_1_(3_mesta)": 10892,
-  "stepen_2_(6_mesta)": 13264,
-  "stepen_3_(9_mesta)": 18934,
-  "stepen_4_(10_mesta)": 25226
+  "stepen_1_(3_mesta)": 10880,
+  "stepen_2_(6_mesta)": 13252,
+  "stepen_3_(9_mesta)": 18922,
+  "stepen_4_(10_mesta)": 25214
  }
 }

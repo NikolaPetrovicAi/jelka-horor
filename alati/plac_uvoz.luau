@@ -242,9 +242,9 @@ function T.proba(cf: CFrame, stepen: number)
 	local f = Instance.new("Folder")
 	f.Name = "Proba_Plac"
 	f.Parent = workspace
-	local function stavi(ime: string, x: number, z: number)
+	local function stavi(ime: string, x: number, z: number, okret: number?)
 		local m = ServerStorage.TillDawn.Plac.Modeli[ime]:Clone()
-		m:PivotTo(cf * CFrame.new(x, 0, z))
+		m:PivotTo(cf * CFrame.new(x, 0, z) * CFrame.Angles(0, math.rad(okret or 0), 0))
 		m.Parent = f
 	end
 	if stepen == 0 then
@@ -255,18 +255,18 @@ function T.proba(cf: CFrame, stepen: number)
 		stavi("Plac_Stepen_" .. k, 0, 0)
 	end
 	stavi("Plac_Bina", 0, 1)
-	stavi("Plac_Panj_Drug", 17, -23)
-	stavi("Plac_Panj_Drug", 13, -23)
+	stavi("Plac_Panj_Drug", 17, -23, 180)
+	stavi("Plac_Panj_Drug", 13, -23, 180)
 	stavi(if stepen > 2 then "Plac_Koliba" else "Plac_Sto_Ogledalo", 0, 25)
-	local mesta = { { 21, -12 }, { -21, -12 }, { 21, -2 }, { -21, -2 }, { 21, 8 }, { -21, 8 }, { 21, 18 }, { -21, 18 }, { 13.5, 24 }, { -13.5, 24 } }
+	local mesta = { { 21, -12, 90 }, { -21, -12, -90 }, { 21, -2, 90 }, { -21, -2, -90 }, { 21, 8, 90 }, { -21, 8, -90 }, { 21, 18, 90 }, { -21, 18, -90 }, { 13.5, 24, 30 }, { -13.5, 24, -30 } } -- kao KonfigPlaca.SLOTOVI
 	for i, p in mesta do
 		if i <= ({ 3, 6, 9, 10 })[stepen] then
-			stavi("Plac_Panj", p[1], p[2])
+			stavi("Plac_Panj", p[1], p[2], p[3])
 			if stepen > 1 then
-				stavi("Plac_Panj_Kamen", p[1], p[2])
+				stavi("Plac_Panj_Kamen", p[1], p[2], p[3])
 			end
 		else
-			stavi("Plac_Zakljucano", p[1], p[2])
+			stavi("Plac_Zakljucano", p[1], p[2], p[3])
 		end
 	end
 end
