@@ -1,6 +1,6 @@
 --!strict
 -- PROBA ČUVARA (samo Studio): taster L = postani The Listener / vrati se, N = sledeći biom.
--- Isto i klikom na natpis gore. Server: ServerScriptService.TillDawn.Cuvar.ProbaStudio.
+-- Isto i klikom na natpis dole desno. Server: ServerScriptService.TillDawn.Cuvar.ProbaStudio.
 
 local RunService = game:GetService("RunService")
 if not RunService:IsStudio() then
@@ -21,14 +21,14 @@ gui.DisplayOrder = 50
 gui.ResetOnSpawn = false
 
 local dugme = Instance.new("TextButton")
-dugme.AnchorPoint = Vector2.new(0.5, 0)
-dugme.Position = UDim2.new(0.5, 0, 0, 6)
-dugme.Size = UDim2.fromOffset(430, 30)
+dugme.AnchorPoint = Vector2.new(1, 1) -- dole desno, da ne pokrije sat i "Skip next round"
+dugme.Position = UDim2.new(1, -8, 1, -4)
+dugme.Size = UDim2.fromOffset(280, 24)
 dugme.BackgroundColor3 = Color3.fromRGB(20, 24, 32)
 dugme.BackgroundTransparency = 0.25
 dugme.BorderSizePixel = 0
 dugme.Font = Enum.Font.GothamMedium
-dugme.TextSize = 16
+dugme.TextSize = 13
 dugme.TextColor3 = Color3.fromRGB(225, 232, 245)
 dugme.Parent = gui
 
