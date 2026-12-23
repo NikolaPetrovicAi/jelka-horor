@@ -139,8 +139,8 @@ function M.pokreni(gui: ScreenGui)
 	------------------------------------------------------------------ panel
 	local g = Stil.napravi("ScreenGui", { Name = "TillDawn_UIDemo", ResetOnSpawn = false, DisplayOrder = 40 }, gui.Parent) :: ScreenGui
 	local otvori = Stil.dugme({
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 12, 0.5, 0),
+		AnchorPoint = Vector2.new(1, 0.5), -- desno: levo su Grove i Cabin
+		Position = UDim2.new(1, -12, 0.35, 0),
 		Size = UDim2.fromOffset(96, 32),
 		Text = "UI demo",
 		TextSize = 15,

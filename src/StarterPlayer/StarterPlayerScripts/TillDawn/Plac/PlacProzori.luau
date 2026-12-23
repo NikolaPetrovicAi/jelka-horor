@@ -455,8 +455,13 @@ local function tegla(x: Predmet, red: number, tab: string, roditelj: Instance)
 		ZIndex = 2,
 	}, g)
 	Stil.slika("j_" .. x.retkost, { 0, 0, 150, 175 }, g, { ZIndex = 3 })
-	Stil.stani(Stil.slovo(x.ime, { 22, 111, 106, 21 }, 17, g, { ZIndex = 4, TextColor3 = B.mastilo }, false))
-	Stil.slovo(x.dole, { 20, 131, 110, 22 }, 19, g, { ZIndex = 4, TextColor3 = if x.dole == x.retkost then BOJA_NA_PAPIRU[x.retkost] else B.crvenilo }, false)
+	if x.dole == x.retkost then
+		-- skin: ime u dva reda da bude čitljivo i na telefonu; retkost kaže prsten tegle i papir
+		Stil.stani(Stil.slovo(x.ime, { 20, 112, 110, 42 }, 20, g, { ZIndex = 4, TextColor3 = B.mastilo, TextWrapped = true }, false))
+	else
+		Stil.stani(Stil.slovo(x.ime, { 20, 111, 110, 22 }, 18, g, { ZIndex = 4, TextColor3 = B.mastilo }, false))
+		Stil.slovo(x.dole, { 20, 131, 110, 22 }, 20, g, { ZIndex = 4, TextColor3 = B.crvenilo }, false)
+	end
 	if x.uzet then
 		Stil.slika("fx_kvacica", { 112, 28, 34, 34 }, g, { ZIndex = 5 })
 	end
@@ -472,8 +477,8 @@ local function polica(ime: string, y: number, tekst: string, boja: Color3, tab: 
 		Stil.slovo(kadNema, { 118, y + 80, 660, 40 }, 28, sadrzaj, { TextColor3 = B.tekstSlab })
 		return
 	end
-	local k = klizac(ime, { 104, y + 22, 692, 192 }, true, 14, 22 + #predmeti * 164)
-	Stil.napravi("UIPadding", { PaddingLeft = UDim.new(0, 18), PaddingRight = UDim.new(0, 18), PaddingTop = UDim.new(0, 9) }, k)
+	local k = klizac(ime, { 104, y + 24, 692, 181 }, true, 14, 22 + #predmeti * 164)
+	Stil.napravi("UIPadding", { PaddingLeft = UDim.new(0, 18), PaddingRight = UDim.new(0, 18), PaddingTop = UDim.new(0, 4) }, k)
 	for i, x in predmeti do
 		tegla(x, i, tab, k)
 	end

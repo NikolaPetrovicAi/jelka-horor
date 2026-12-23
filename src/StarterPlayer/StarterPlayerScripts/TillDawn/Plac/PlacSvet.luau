@@ -102,12 +102,12 @@ local function visina(o: L.OpisJele): number
 end
 
 -- Natpis: veliko vreme sa stotinkama, tanka linija napretka i nivo u boji vrste. Bez okvira, samo mek tamni oblak iza.
-local NW, NH = 240, 132 -- mere iz skice; sve ispod je deo toga
+local NW, NH = 240, 140 -- mere iz skice; sve ispod je deo toga
 local function napraviNatpis(c: Crtez, o: L.OpisJele)
 	local g = Instance.new("BillboardGui")
 	g.Name = "Tajmer"
 	g.Size = UDim2.fromScale(7.2, 7.2 * NH / NW)
-	g.StudsOffsetWorldSpace = Vector3.new(0, visina(o) + 2, 0)
+	g.StudsOffsetWorldSpace = Vector3.new(0, visina(o) + 2.8, 0)
 	g.MaxDistance = BLIZU
 	g.LightInfluence = 0
 	g.Adornee = c.model.PrimaryPart :: BasePart
@@ -158,7 +158,7 @@ local function napraviNatpis(c: Crtez, o: L.OpisJele)
 		stotinke = stotinke,
 		linija = linija,
 		punjenje = punjenje,
-		nivo = red(90, 27, bojaVrste, g),
+		nivo = red(98, 28, bojaVrste, g),
 	}
 	c.natpis = g
 	g.Parent = c.model

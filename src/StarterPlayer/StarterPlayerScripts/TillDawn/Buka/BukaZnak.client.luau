@@ -34,7 +34,7 @@ gui.ResetOnSpawn = false
 gui.DisplayOrder = 8
 gui.Parent = ja:WaitForChild("PlayerGui")
 
-local MESTO = UDim2.new(0.5, 0, 1, -60)
+local MESTO = UDim2.new(0.5, 0, 1, -60) -- ispod se računa: uvek iznad sveće izdržljivosti
 local VELICINA = UDim2.fromOffset(200, 34)
 
 local okvir = Instance.new("Frame")
@@ -46,6 +46,16 @@ okvir.BackgroundColor3 = Color3.fromRGB(12, 14, 18)
 okvir.BackgroundTransparency = 0.35
 okvir.BorderSizePixel = 0
 okvir.Parent = gui
+task.spawn(function()
+	local hud = ja:WaitForChild("PlayerGui"):WaitForChild("Kretanje_HUD") -- KretanjeIgraca
+	local sveca = hud:WaitForChild("Stamina") :: GuiObject
+	local function namesti()
+		MESTO = UDim2.new(0.5, 0, 1, -math.max(60, sveca.AbsoluteSize.Y + 6))
+		okvir.Position = MESTO
+	end
+	namesti()
+	sveca:GetPropertyChangedSignal("AbsoluteSize"):Connect(namesti)
+end)
 local uk = Instance.new("UICorner")
 uk.CornerRadius = UDim.new(0, 8)
 uk.Parent = okvir
