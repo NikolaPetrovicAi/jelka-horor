@@ -111,7 +111,8 @@ local function napraviNatpis(c: Crtez, o: L.OpisJele)
 	g.MaxDistance = BLIZU
 	g.LightInfluence = 0
 	g.Adornee = c.model.PrimaryPart :: BasePart
-	local bojaVrste = KO.BOJA_JELE[o.vrsta] or Stil.BOJE.tekst
+	-- svetlije od boje vrste: crvena se inače gubi ispred tamne šume
+	local bojaVrste = (KO.BOJA_JELE[o.vrsta] or Stil.BOJE.tekst):Lerp(Color3.new(1, 1, 1), 0.35)
 	Stil.slika("fx_sjaj", { 0, 0, 0, 0 }, g, {
 		Size = UDim2.fromScale(1, 1),
 		ImageColor3 = Color3.fromRGB(6, 6, 12),
@@ -173,7 +174,7 @@ local function pisiVreme(n: Natpis, ostalo: number)
 		local desno = if #t <= 4 then 0.61 elseif #t == 5 then 0.66 else 0.71
 		n.vreme.TextXAlignment = Enum.TextXAlignment.Right
 		n.vreme.Size = UDim2.fromScale(desno, 1)
-		n.stotinke.Position = UDim2.fromScale(desno + 0.005, 0.35)
+		n.stotinke.Position = UDim2.fromScale(desno + 0.005, 0.32)
 	end
 	n.stotinke.Text = string.format(".%02d", math.floor((ostalo - cele) * 100))
 end

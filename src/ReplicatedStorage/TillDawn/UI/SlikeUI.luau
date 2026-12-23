@@ -7,8 +7,11 @@
 
 	  SlikeUI.id("grove") -> string                              "" ako slika nije uvezena
 	  SlikeUI.jela(roditelj, biom, vrsta, nivo, boja)            jela + krugovi nivoa preko celog roditelja (biom i vrsta kao u profilu)
+	  SlikeUI.pripremi()                                         učitaj ramove i dugmad unapred, da se prozor otvori ceo
 	  SlikeUI.powerup(id) / SlikeUI.skin(id) -> string
 ]]
+
+local ContentProvider = game:GetService("ContentProvider")
 
 local VRH: { [string]: string } = { Tragac = "Seeker", Cuvar = "Listener", Skin = "Wardrobe" }
 local NAJVISE_KRUGOVA = 6 -- nivo 6 i više: 5 krugova
@@ -139,6 +142,18 @@ end
 
 function S.skin(id: string): string
 	return S.id("Skin_" .. id)
+end
+
+function S.pripremi()
+	local slike: { string } = {}
+	for ime in ID do
+		if string.sub(ime, 1, 4) ~= "Pow_" and string.sub(ime, 1, 5) ~= "Skin_" then
+			table.insert(slike, S.id(ime))
+		end
+	end
+	task.spawn(function()
+		pcall(ContentProvider.PreloadAsync, ContentProvider, slike :: any)
+	end)
 end
 
 function S.jela(roditelj: GuiObject, biom: string, vrsta: string, nivo: number, boja: Color3)

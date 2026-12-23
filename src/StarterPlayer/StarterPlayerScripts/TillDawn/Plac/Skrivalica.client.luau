@@ -42,6 +42,7 @@ PlacSvet.pokreni({
 while not Hud.levo do
 	task.wait(0.2)
 end
+SlikeUI.pripremi()
 -- Grove: kamen, mahovina i jela; Cabin: brvna, sneg i prozor koji svetli. Broj na pečatu = koliko jela je gotovo.
 local function dugme(red: number, slika: string, tekst: string, m: { number }, fn: () -> ()): ImageButton
 	local d = Stil.dugmeSlika(slika, { 0, 0, 184, 96 }, "", 1, Hud.levo, fn)

@@ -53,7 +53,7 @@ local function akcijaTrk(_, stanje)
 end
 CAS:BindAction("JelkaRun", akcijaTrk, true)
 CAS:SetTitle("JelkaRun", "Run")
-CAS:SetPosition("JelkaRun", UDim2.new(1, -170, 1, -150))
+CAS:SetPosition("JelkaRun", UDim2.new(1, -220, 1, -150)) -- levo od dugmeta za skok, da ga ne pokriva
 
 ------------------------------------------------------------------ smetovi: brza mreža pravougaonika
 local CELIJA = 64

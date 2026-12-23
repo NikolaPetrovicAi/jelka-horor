@@ -302,7 +302,7 @@ local function kartica(n: number, p: Tipovi.ProfilPregled, roditelj: Instance)
 	if n > p.brojMesta then
 		local ima, treba = L.napredak(p.statistika, n)
 		Stil.slika("zaklj", { 0, 0, CW, CH }, k)
-		Stil.stani(Stil.slovo(KSp.CILJEVI[n].tekst, { 16, 118, CW - 32, 26 }, 20, k))
+		Stil.stani(Stil.slovo(KSp.CILJEVI[n].tekst, { 16, 106, CW - 32, 40 }, 20, k, { TextWrapped = true }))
 		Stil.slovo(("%d / %d"):format(ima, treba), { 0, 143, CW, 28 }, 24, k, { TextColor3 = Color3.fromRGB(207, 224, 242) })
 		Stil.linija({ 31, 177, 120, 5 }, ima / math.max(1, treba), Color3.fromRGB(169, 205, 240), k)
 		return
