@@ -11,18 +11,18 @@ local K = {}
 
 ------------------------------------------------------------------ id-jevi ("rbxassetid://..."); prazno = taj zvuk ćuti
 K.ID = table.freeze({
-	Suma_Sever = "",
-	Suma_Istok = "",
-	Suma_Jug = "",
-	Suma_Zapad = "",
-	Runda1 = "", -- uvek u rundi: dubok ton + slomljena kutija
-	Runda2 = "", -- bliže: srce
-	Runda3 = "", -- tik iza: žice
-	Plac = "",
-	Trg = "",
-	Svitanje = "", -- 34 s; treće zvono je tačno na 30. sekundi
-	Klik = "", -- mono, 3 niza po 3 s
-	Udarci = "", -- atlas, vidi REGIJE
+	Suma_Sever = "rbxassetid://136561717020254",
+	Suma_Istok = "rbxassetid://138698726411542",
+	Suma_Jug = "rbxassetid://115094784233482",
+	Suma_Zapad = "rbxassetid://84486256328904",
+	Runda1 = "rbxassetid://92105253836326", -- uvek u rundi: dubok ton + slomljena kutija
+	Runda2 = "rbxassetid://129253873669100", -- bliže: srce
+	Runda3 = "rbxassetid://90225422987594", -- tik iza: žice
+	Plac = "rbxassetid://124745332380239",
+	Trg = "rbxassetid://113227994732751",
+	Svitanje = "rbxassetid://79890983585692", -- 34 s; treće zvono je tačno na 30. sekundi
+	Klik = "rbxassetid://87604556064807", -- mono, 3 niza po 3 s
+	Udarci = "rbxassetid://135475283785712", -- atlas, vidi REGIJE
 }) :: { [string]: string }
 
 ------------------------------------------------------------------ glasnoća kad svira punom snagom
