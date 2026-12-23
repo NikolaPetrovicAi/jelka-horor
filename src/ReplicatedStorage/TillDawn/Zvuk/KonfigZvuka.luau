@@ -64,7 +64,6 @@ K.PLAC_R = 75
 
 ------------------------------------------------------------------ otvaranje jele: muzika placa se stiša
 K.OTVARANJE_STISAJ = 0.12
-K.OTVARANJE_DRZI = 2.5 -- s posle poslednjeg zvuka predstave
 
 ------------------------------------------------------------------ Listener klikće: tragač čuje sa koje strane dolazi
 K.KLIK_REGIJE = table.freeze({ { 0, 3 }, { 3, 6 }, { 6, 9 } }) :: { { number } }

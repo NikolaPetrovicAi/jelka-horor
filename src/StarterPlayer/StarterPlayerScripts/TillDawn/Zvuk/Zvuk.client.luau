@@ -47,16 +47,14 @@ end
 local grMuzika = grupa("TillDawn_Muzika", "TD_GlasMuzike")
 local grZvuci = grupa("TillDawn_Zvuci", "TD_GlasZvuka")
 
-local fxDo = 0 -- dokle traje predstava otvaranja jele (po njenim zvucima)
+-- scena otvaranja jele (ScenaFX) stoji u workspace-u dok je nagrada na ekranu
+local function otvaranje(): boolean
+	return workspace:FindFirstChild("TD_OtvaranjeScena") ~= nil
+end
+
 local function primiZvuk(o: Instance)
-	if not o:IsA("Sound") then
-		return
-	end
-	if not o.SoundGroup then
+	if o:IsA("Sound") and not o.SoundGroup then
 		o.SoundGroup = grZvuci
-	end
-	if string.sub(o.Name, 1, 12) == "OtvaranjeFX_" then
-		fxDo = os.clock() + K.OTVARANJE_DRZI
 	end
 end
 for _, mesto in { workspace :: Instance, SoundService :: Instance } do
@@ -157,7 +155,7 @@ local function osveziPetlje(dt: number, cuvar: Player?, deo: BasePart?)
 		biom = RK.biom(),
 		daljina = daljina,
 		odCentra = Vector3.new(poz.X, 0, poz.Z).Magnitude,
-		otvaranje = os.clock() < fxDo,
+		otvaranje = otvaranje(),
 	}, K)
 	for ime, s in petlje do
 		local cilj = ciljevi[ime] or 0
@@ -206,7 +204,7 @@ RunService.Heartbeat:Connect(function()
 	end
 	uRedu = nil
 	-- predstava otvaranja ima svoje zvuke tapkanja; u rundi dugmad ćute (strah, i telefon ima dugmad za kretanje)
-	if ime == "klik" and (os.clock() < fxDo or RK.uRundi()) then
+	if ime == "klik" and (otvaranje() or RK.uRundi()) then
 		return
 	end
 	udarac(ime)

@@ -81,6 +81,7 @@ function P.broj(ime) local n = 0; for _, z in zvuci do if z.Name == "Udarac_" ..
 function P.klikova() local n = 0; for _, z in zvuci do if z.Name == "ListenerKlik" and z.pusten then n += 1 end end; return n end
 function P.dugme() local d = novi("TextButton"); d.Parent = pg; return d end
 function P.tudji() local s = novi("Sound"); s.Parent = workspace_; return s end
+function P.scena(da) if da then local f = novi("Folder"); f.Name = "TD_OtvaranjeScena"; f.Parent = workspace_ else workspace_:FindFirstChild("TD_OtvaranjeScena"):Destroy() end end
 function P.uloga(u) lp:SetAttribute("TD_Uloga", u); lp:SetAttribute("TD_Stanje", "Aktivan"); if u == "Plac" then moj.Position = v3(110, 0, 0) else moj.Position = v3(0, 0, -900) end end
 function P.listener(d) njegov.Position = v3(d, 0, -900) end
 function P.podZemlju(da) cuvar.Character:SetAttribute("TD_PodZemljom", if da then true else nil) end
