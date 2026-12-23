@@ -6,7 +6,7 @@ import os, re, shutil, subprocess, sys, tempfile
 KOREN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TD = os.path.join(KOREN, "src", "ReplicatedStorage", "TillDawn"); KL = os.path.join(KOREN, "src", "StarterPlayer", "StarterPlayerScripts", "TillDawn")
 MODULI = {**{m: os.path.join(TD, "OtvaranjeFX") for m in ("KonfigFX", "TokFX", "MereFX", "ModelJele")},
-          **{m: os.path.join(KL, "OtvaranjeFX") for m in ("OtvaranjeFX", "ScenaFX", "KartaFX", "ZvukFX", "StubFX")},
+          **{m: os.path.join(KL, "OtvaranjeFX") for m in ("OtvaranjeFX", "ScenaFX", "NatpisFX", "NagradaFX", "ZvukFX", "StubFX")},
           "Signal": os.path.join(TD, "Osnova"), "KonfigSkinova": os.path.join(TD, "Skinovi"), "Stil": os.path.join(KL, "UI")}
 luau = sys.argv[1] if len(sys.argv) > 1 else (shutil.which("luau") or "luau")
 with tempfile.TemporaryDirectory() as tmp:
@@ -15,7 +15,7 @@ with tempfile.TemporaryDirectory() as tmp:
         s = open(os.path.join(folder, m + ".luau"), encoding="utf-8").read()
         s = re.sub(r'require\([^\n]*?WaitForChild\("(\w+)"\)\)', r'require("./\1")', s); s = re.sub(r"require\(script\.Parent\.(\w+)\)", r'require("./\1")', s)
         if m not in ("KonfigFX", "TokFX", "MereFX", "Signal"):  # u istom redu, da brojevi redova u greškama ostanu tačni
-            s = 'local _L = require("./lazni_roblox"); local game, workspace, script, Instance, Enum, Vector3, Vector2, CFrame, Color3, UDim, UDim2, NumberRange, NumberSequence, NumberSequenceKeypoint, ColorSequence, TweenInfo, Font, OverlapParams, task = _L.game, _L.workspace, _L.script("' + m + '"), _L.Instance, _L.Enum, _L.Vector3, _L.Vector2, _L.CFrame, _L.Color3, _L.UDim, _L.UDim2, _L.NumberRange, _L.NumberSequence, _L.NumberSequenceKeypoint, _L.ColorSequence, _L.TweenInfo, _L.Font, nil, _L.task; ' + s.replace("--!strict", "", 1).lstrip("\n")
+            s = 'local _L = require("./lazni_roblox"); local game, workspace, script, Instance, Enum, Vector3, Vector2, CFrame, Color3, UDim, UDim2, NumberRange, NumberSequence, NumberSequenceKeypoint, ColorSequence, TweenInfo, Font, OverlapParams, task, warn = _L.game, _L.workspace, _L.script("' + m + '"), _L.Instance, _L.Enum, _L.Vector3, _L.Vector2, _L.CFrame, _L.Color3, _L.UDim, _L.UDim2, _L.NumberRange, _L.NumberSequence, _L.NumberSequenceKeypoint, _L.ColorSequence, _L.TweenInfo, _L.Font, nil, _L.task, _L.warn; ' + s.replace("--!strict", "", 1).lstrip("\n")
         else: s = s.replace("task.spawn", "(function(f, ...) f(...) end)") if m == "Signal" else s
         open(os.path.join(tmp, m + ".luau"), "w", encoding="utf-8").write(s)
     kod = 0

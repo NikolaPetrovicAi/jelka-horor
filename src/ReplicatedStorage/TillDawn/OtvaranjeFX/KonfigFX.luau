@@ -11,19 +11,18 @@ local K = {}
 
 export type Retkost = {
 	nivo: number, -- 1..7, koliko boja lestvica prođe
-	trajanje: number, -- s od 3. tapa do mirne karte
-	otkrivanje: number, -- s od pucanja do mirne karte (deo trajanja)
+	lestvica: number, -- s od početka lestvice do pucanja
+	zvona: number, -- udaraca zvonca dok je nagrada crna, pa se otkrije
 	mrak: number, -- samo Secret: sva svetla ugašena, šapat
 	sjaj: number, -- samo Secret: crno-beli sjaj pre pucanja
-	udar: number, -- 0..1 jačina tresenja kamere kad pukne
-	komada: number, -- koliko 3D komada poleti
-	iskri: number, -- čestice u boji retkosti
+	udar: number, -- 0..1 jačina tresenja kamere
+	komada: number, -- koliko 3D komada poleti kad jela pukne
+	iskri: number, -- čestice u boji retkosti kad se nagrada otkrije
 	blesak: number, -- 0..1 koliko je blesak neproziran
-	zraci: number, -- 0..1 koliko se vide zraci iza karte
-	kugle: number, -- svetla koja kruže oko karte
+	zraci: number, -- 0..1 koliko se vide zraci iza nagrade
+	kugle: number, -- svetla koja kruže oko nagrade
 	stub: boolean, -- stub svetla u sceni i iznad placa
 	usporeno: number, -- s usporenog trenutka posle pucanja
-	spinova: number, -- koliko puta se karta okrene
 }
 
 local function R(t: Retkost): Retkost
@@ -33,18 +32,19 @@ end
 K.RED = table.freeze({ "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Secret" })
 
 K.RETKOST = table.freeze({
-	Common = R({ nivo = 1, trajanje = 3, otkrivanje = 1.0, mrak = 0, sjaj = 0, udar = 0.18, komada = 16, iskri = 0, blesak = 0.35, zraci = 0, kugle = 0, stub = false, usporeno = 0, spinova = 1 }),
-	Uncommon = R({ nivo = 2, trajanje = 3.5, otkrivanje = 1.1, mrak = 0, sjaj = 0, udar = 0.24, komada = 18, iskri = 24, blesak = 0.42, zraci = 0, kugle = 0, stub = false, usporeno = 0, spinova = 1 }),
-	Rare = R({ nivo = 3, trajanje = 4.5, otkrivanje = 1.3, mrak = 0, sjaj = 0, udar = 0.38, komada = 21, iskri = 36, blesak = 0.6, zraci = 0.35, kugle = 0, stub = false, usporeno = 0, spinova = 1 }),
-	Epic = R({ nivo = 4, trajanje = 5.5, otkrivanje = 1.5, mrak = 0, sjaj = 0, udar = 0.52, komada = 24, iskri = 48, blesak = 0.65, zraci = 0.5, kugle = 6, stub = false, usporeno = 0, spinova = 2 }),
-	Legendary = R({ nivo = 5, trajanje = 7, otkrivanje = 1.9, mrak = 0, sjaj = 0, udar = 0.72, komada = 28, iskri = 70, blesak = 0.7, zraci = 0.75, kugle = 6, stub = true, usporeno = 0, spinova = 2 }),
-	Mythic = R({ nivo = 6, trajanje = 8.5, otkrivanje = 2.4, mrak = 0, sjaj = 0, udar = 0.85, komada = 32, iskri = 80, blesak = 0.5, zraci = 0.85, kugle = 8, stub = true, usporeno = 0.9, spinova = 2 }),
-	Secret = R({ nivo = 7, trajanje = 10, otkrivanje = 2.1, mrak = 1.4, sjaj = 1.0, udar = 1.0, komada = 36, iskri = 90, blesak = 0.6, zraci = 1, kugle = 8, stub = true, usporeno = 0.5, spinova = 3 }),
+	Common = R({ nivo = 1, lestvica = 2, zvona = 3, mrak = 0, sjaj = 0, udar = 0.18, komada = 16, iskri = 26, blesak = 0.35, zraci = 0.4, kugle = 0, stub = false, usporeno = 0 }),
+	Uncommon = R({ nivo = 2, lestvica = 2.4, zvona = 3, mrak = 0, sjaj = 0, udar = 0.24, komada = 18, iskri = 36, blesak = 0.42, zraci = 0.5, kugle = 0, stub = false, usporeno = 0 }),
+	Rare = R({ nivo = 3, lestvica = 3.2, zvona = 4, mrak = 0, sjaj = 0, udar = 0.38, komada = 21, iskri = 46, blesak = 0.6, zraci = 0.6, kugle = 0, stub = false, usporeno = 0 }),
+	Epic = R({ nivo = 4, lestvica = 4, zvona = 4, mrak = 0, sjaj = 0, udar = 0.52, komada = 24, iskri = 58, blesak = 0.65, zraci = 0.7, kugle = 6, stub = false, usporeno = 0 }),
+	Legendary = R({ nivo = 5, lestvica = 5.1, zvona = 5, mrak = 0, sjaj = 0, udar = 0.72, komada = 28, iskri = 80, blesak = 0.7, zraci = 0.85, kugle = 6, stub = true, usporeno = 0 }),
+	Mythic = R({ nivo = 6, lestvica = 6.1, zvona = 6, mrak = 0, sjaj = 0, udar = 0.85, komada = 32, iskri = 90, blesak = 0.5, zraci = 0.9, kugle = 8, stub = true, usporeno = 0.9 }),
+	Secret = R({ nivo = 7, lestvica = 7.9, zvona = 6, mrak = 1.4, sjaj = 1.0, udar = 1.0, komada = 36, iskri = 100, blesak = 0.6, zraci = 1, kugle = 8, stub = true, usporeno = 0.5 }),
 } :: { [string]: Retkost })
 
--- Boje lampica na lestvici (jače od boja na karti, jer svetle). Secret su crne lampice sa belim sjajem.
+-- Boje lampica na lestvici i svetla ispod nagrade (jače od boja u UI-ju, jer svetle). Common je ledeno tirkizna umesto sive
+-- (siva bez sjaja izgleda prljavo). Secret su crne lampice sa belim sjajem.
 K.BOJA_LAMPICE = table.freeze({
-	Common = { 205, 208, 216 },
+	Common = { 165, 236, 232 },
 	Uncommon = { 90, 235, 100 },
 	Rare = { 70, 150, 255 },
 	Epic = { 185, 90, 255 },
@@ -56,11 +56,9 @@ K.BOJA_SECRET_SJAJ = { 240, 242, 255 }
 
 ------------------------------------------------------------------ tapovi
 K.TAPOVA = 3
-K.AUTO_POSLE = 2 -- s bez tapa, pa se jela otvara sama
-K.AUTO_RAZMAK = 0.45 -- s između tapova kad ide sama
-K.BRZO_RAZMAK = 0.26 -- isto to za Open all
+-- Jela se NIKAD ne otvara sama: čeka 3 tapa koliko god treba (Nikola 23.12.).
 K.POSLE_TAPA = 0.4 -- s od 3. tapa do početka lestvice
-K.CEKAJ_SERVER = 10 -- s čekanja na nagradu, pa se predstava otkaže
+K.CEKAJ_SERVER = 10 -- s čekanja na nagradu posle 3. tapa, pa se predstava otkaže
 K.ULAZ = 0.75 -- s: jela sleti na panj
 K.PRELAZ = 0.28 -- s: zatamnjenje pri ulasku i izlasku
 
@@ -69,19 +67,54 @@ K.PRELAZ = 0.28 -- s: zatamnjenje pri ulasku i izlasku
 -- na pravoj boji lestvica ostane do kraja. Nijedna nije kraća od 1/3 s (najviše 3 promene u sekundi).
 K.KORAK = { 0.95, 0.85, 0.78, 0.7, 0.62, 0.55 }
 K.TISINA = 0.3 -- s mira pre pucanja
-K.BRZO = 0.65 -- Open all: kraće, samo ispod Legendary
+K.BRZO = 0.65 -- brzo: kraće, samo ispod Legendary
 K.NAJKRACI_KORAK = 1 / 3
 K.TALAS_LAMPICA = 0.28 -- s da nova boja pređe od dna do vrha
 -- tresenje jele (stepeni) i kamere (studovi) po boji na kojoj je lestvica, ne po ishodu
-K.TRES_JELE = { 1.2, 1.9, 2.8, 3.8, 5.0, 6.4, 8.0 }
-K.TRES_KAMERE = { 0.02, 0.04, 0.065, 0.1, 0.145, 0.195, 0.25 }
+K.TRES_JELE = { 1.5, 2.3, 3.4, 4.6, 6.0, 7.6, 9.4 }
+K.TRES_KAMERE = { 0.025, 0.05, 0.08, 0.12, 0.17, 0.225, 0.29 }
 K.TRES_SKOK = 1.4 -- koliko se tresenje pojača kad se upali nova boja (pa se smiri)
-K.TRES_TAP = { 0.16, 0.27, 0.4 } -- udar kamere na 1., 2. i 3. tap (studovi)
+K.TRES_TAP = { 0.24, 0.38, 0.55 } -- udar kamere na 1., 2. i 3. tap (studovi)
 K.TRES_TAP_GASI = 6.5 -- veće = kraće
-K.TRES_PUCANJE = 0.85 -- studovi × udar retkosti
+K.TRES_PUCANJE = 1.0 -- studovi × udar retkosti
 K.TRES_PUCANJE_GASI = 2.6
+-- Trzaj na svaku notu zvonca: jela se naglo nagne levo pa desno, a kamera se cimne za njom.
+-- jela = stepeni, kamera = studovi; po boji lestvice. miruje = jačina dok se čekaju tapovi (raste sa svakim tapom).
+K.TRZAJ = { jela = { 8, 9.5, 11, 12.5, 14, 15.5, 17 }, kamera = { 0.2, 0.25, 0.3, 0.36, 0.43, 0.5, 0.58 }, miruje = { 0.16, 0.45, 0.7, 0.9 }, skok = 0.2, brzina = 25, gasi = 7.5 }
 K.TRES_PO_NIVOU_JELE = 0.12 -- spojena jela se trese jače od početka
 K.MANJE_TRESENJA = 0.04 -- množilac kad je TD_ManjeTresenja
+
+------------------------------------------------------------------ nagrada: crna silueta, pa otkrivanje
+-- prvo = s od pucanja do prvog zvonca (model izlazi iz panja), razmak = između zvona, tisina = muk pre otkrivanja,
+-- mirno = s od otkrivanja do dugmadi; visina = sredina modela iznad panja; blize = koliko kamera priđe na svako zvonce
+K.CRNO = { prvo = 0.75, razmak = 0.46, tisina = 0.42, mirno = 0.9, visina = 2.3, velicina = 2.9, blize = 0.14, trzaj = 0.3, okret = 13, ljuska = 1.05 }
+-- boja svetlećih delova na modelima nagrada (izvoz/otvaranje_fx/nagrade.json)
+K.NAGRADA_SJAJ = table.freeze({
+	LostPath = { 120, 255, 150 },
+	MinersEar = { 255, 226, 150 },
+	NotMe = { 185, 90, 255 },
+	DeadAir = { 150, 220, 255 },
+	QuickFeet = { 150, 235, 255 },
+	JingleCurse = { 200, 80, 255 },
+	DeafeningBell = { 255, 150, 40 },
+	LightFeet = { 190, 240, 255 },
+	GraveWhisper = { 110, 255, 140 },
+	LastBreath = { 205, 235, 255 },
+	CrowWatch = { 255, 40, 40 },
+	OpenEyes = { 255, 60, 50 },
+	EchoPulse = { 175, 100, 255 },
+	Burrow = { 255, 240, 225 },
+	Rush = { 255, 45, 45 },
+	Scent = { 255, 140, 40 },
+	MurderOfCrows = { 255, 40, 40 },
+	ListenClose = { 255, 70, 60 },
+	GraspingRoots = { 140, 255, 90 },
+	PhantomTwin = { 185, 90, 255 },
+	StarfallSense = { 255, 235, 150 },
+	EchoCrystalSense = { 200, 110, 255 },
+	SawmillSense = { 255, 140, 50 },
+	CandlelightSense = { 255, 200, 100 },
+}) :: { [string]: { number } }
 
 ------------------------------------------------------------------ lampice
 K.LAMPICA_OSNOVNO = 16
@@ -107,6 +140,8 @@ K.UKUS = table.freeze({
 K.BOJA_VRSTE = table.freeze({ Tragac = { 255, 190, 30 }, Cuvar = { 255, 28, 40 }, Skin = { 20, 225, 255 } }) :: { [string]: { number } }
 -- jele v2 po biomu: boja iglica (grančice i komadi kad pukne) i tačka na kojoj stoji vrh (jele_runda.json)
 K.BOJA_IGLICA = table.freeze({ Sever = { 44, 44, 58 }, Istok = { 104, 52, 128 }, Jug = { 158, 78, 34 }, Zapad = { 214, 204, 184 } }) :: { [string]: { number } }
+-- blago svetlo od gore, iza igrača: boja jele, posvetljena da se tamne iglice vide
+K.BOJA_SVETLA = table.freeze({ Sever = { 140, 156, 232 }, Istok = { 190, 120, 245 }, Jug = { 255, 158, 92 }, Zapad = { 246, 234, 208 } }) :: { [string]: { number } }
 K.VRH_TACKA = table.freeze({ Sever = { 0.05, 2.94, 0.005 }, Istok = { 0.06, 2.94, 0.034 }, Jug = { 0.01, 2.94, 0.066 }, Zapad = { -0.041, 2.94, 0.039 } }) :: { [string]: { number } }
 
 ------------------------------------------------------------------ komadi kad jela pukne
@@ -159,9 +194,6 @@ K.TEKSTURE = {
 	Cest_Sjaj = "rbxassetid://71843009079798",
 	Zrak_Stub = "rbxassetid://95968023436654",
 	Zraci = "rbxassetid://88565355894042",
-	Karta_Podloga = "rbxassetid://75496654272451",
-	Karta_Ivica = "rbxassetid://72434166518888",
-	Karta_Ledja = "rbxassetid://124253910780909",
 } :: { [string]: string }
 
 ------------------------------------------------------------------ stub iznad placa

@@ -75,6 +75,7 @@ function Z.kutija(ton: number): Kutija
 end
 
 function Kutija.kreni(self: Kutija, sada: number)
+	self.i = 1
 	self.svira = true
 	self.sledeca = sada
 end
@@ -83,17 +84,25 @@ function Kutija.stani(self: Kutija)
 	self.svira = false
 end
 
--- zove se svaki frejm; visina = koliko polutonova više (raste sa bojom)
-function Kutija.korak(self: Kutija, sada: number, doba: number, visina: number, glasnoca: number)
+-- sledeća nota melodije odmah (udarci dok je nagrada crna)
+function Kutija.udari(self: Kutija, visina: number, glasnoca: number)
+	local ton = T.nota(self.i)
+	self.i += 1
+	Z.pusti("Nota", ton + self.ton + visina, glasnoca)
+end
+
+-- zove se svaki frejm; true = baš sad je zazvonilo (jela i kamera se trgnu). visina = koliko polutonova više (raste sa bojom)
+function Kutija.korak(self: Kutija, sada: number, doba: number, visina: number, glasnoca: number): boolean
 	self.doba = doba
 	if not self.svira or sada < self.sledeca then
-		return
+		return false
 	end
 	local ton, dobe = T.nota(self.i)
 	self.i += 1
 	Z.pusti("Nota", ton + self.ton + visina, glasnoca)
 	-- posle zastoja frejma ne pokušavaj da stigneš propuštene note
 	self.sledeca = math.max(self.sledeca, sada - 0.1) + dobe * doba
+	return true
 end
 
 -- atlas se učita unapred, da se čuje već prvi tap

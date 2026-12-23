@@ -3,7 +3,7 @@
 	TOK FX  (ModuleScript "TokFX" u ReplicatedStorage.TillDawn.OtvaranjeFX) — čista matematika predstave
 
 	Nema Roblox objekata, pa se testira van Studija (python3 testovi/pokreni_otvaranje_fx.py).
-	  T.tok(retkost, brzo)            -> Tok      kad se koja boja upali, kad pukne, kad je karta mirna
+	  T.tok(retkost, brzo)            -> Tok      kad se koja boja upali, kad pukne, kad zvoni, kad se nagrada otkrije
 	  T.boja(tok, t)                  -> number   nivo boje (1..7) u trenutku t od početka lestvice; 0 = mrak
 	  T.brojLampica(nivoJele)         -> number
 	  T.izaberiLampice(ukupno, broj)  -> { number }  ravnomerno raspoređeni indeksi
@@ -25,15 +25,16 @@ export type Tok = {
 	sjajOd: number?, -- Secret: početak crno-belog sjaja
 	tisinaOd: number,
 	pukne: number,
-	karta: number, -- karta mirna, sme dugmad
+	zvona: { number }, -- udarci zvonca dok je nagrada crna
+	otkrij: number, -- nagrada se vidi
+	karta: number, -- nagrada mirna, sme dugmad
 }
 export type Komad = { vx: number, vy: number, vz: number, spin: number, ox: number, oy: number, oz: number, visina: number, r: number }
 
 function T.tok(retkost: string, brzo: boolean?): Tok
 	local r = K.RETKOST[retkost] or K.RETKOST.Common
 	local f = if brzo and r.nivo < 5 then K.BRZO else 1
-	local karta = r.trajanje * f
-	local pukne = karta - r.otkrivanje * f
+	local pukne = r.lestvica * f
 	local tisina = pukne - K.TISINA
 	local sjajOd: number? = if r.sjaj > 0 then tisina - r.sjaj else nil
 	local mrakOd: number? = if r.mrak > 0 then (sjajOd or tisina) - r.mrak else nil
@@ -46,7 +47,18 @@ function T.tok(retkost: string, brzo: boolean?): Tok
 	if sjajOd then
 		table.insert(koraci, { od = sjajOd, nivo = 7 })
 	end
-	return { koraci = koraci, mrakOd = mrakOd, sjajOd = sjajOd, tisinaOd = tisina, pukne = pukne, karta = karta }
+	local C = K.CRNO
+	local zvona: { number } = {}
+	for i = 1, r.zvona do
+		table.insert(zvona, pukne + C.prvo + (i - 1) * C.razmak * f)
+	end
+	local otkrij = zvona[#zvona] + C.tisina
+	return { koraci = koraci, mrakOd = mrakOd, sjajOd = sjajOd, tisinaOd = tisina, pukne = pukne, zvona = zvona, otkrij = otkrij, karta = otkrij + C.mirno }
+end
+
+-- trzaj na zvonce, t = s od udarca: naglo ode u stranu, pa se smiri (-1..1)
+function T.trzaj(t: number): number
+	return if t < 0 then 0 else math.exp(-t * K.TRZAJ.gasi) * math.sin(math.min(t * K.TRZAJ.brzina, math.pi * 5)) * 1.3
 end
 
 function T.boja(tok: Tok, t: number): number

@@ -10,13 +10,13 @@ local function ok(uslov, opis)
 		print("PAO: " .. opis)
 	end
 end
-local PLAN = { Common = 3, Uncommon = 3.5, Rare = 4.5, Epic = 5.5, Legendary = 7, Mythic = 8.5, Secret = 10 }
 local prosli = 0
 for i, r in K.RED do
 	for _, brzo in { false, true } do
 		local t = T.tok(r, brzo)
 		local ime = r .. (if brzo then " brzo" else "")
-		ok(brzo or math.abs(t.karta - PLAN[r]) < 1e-6, ime .. ": trajanje po planu")
+		ok(#t.zvona >= 3 and t.zvona[1] > t.pukne and t.otkrij > t.zvona[#t.zvona] and t.karta > t.otkrij, ime .. ": pukne, zvoni, otkrije se, miruje")
+		for j = 2, #t.zvona do ok(t.zvona[j] - t.zvona[j - 1] >= 0.28, ime .. ": razmak zvona") end
 		ok(t.koraci[#t.koraci].nivo == i, ime .. ": lestvica stane na pravoj boji")
 		for j = 1, #t.koraci do
 			local kraj = if t.koraci[j + 1] then t.koraci[j + 1].od else t.tisinaOd
@@ -63,6 +63,8 @@ for i = 1, 36 do
 	end
 end
 for t = 0, 5, 0.05 do ok(math.abs(T.sum(t, 3)) <= 1.0001, "šum -1..1") end
+for t = -0.1, 4, 0.01 do ok(math.abs(T.trzaj(t)) <= 1.1, "trzaj -1..1") end; ok(T.trzaj(0) == 0 and math.abs(T.trzaj(1.2)) < 0.01, "trzaj se smiri")
+for id in K.NAGRADA_SJAJ do ok(M.KUTIJE["Nag_" .. id] ~= nil and M.KUTIJE["Nag_" .. id .. "_Sjaj"] ~= nil and M.KUTIJE["Nag_" .. id .. "_Obris"] ~= nil, "model nagrade " .. id) end
 local pr = -1
 for t = 0, 4, 0.02 do local v = T.usporeno(t, 0.9); ok(v > pr and v <= t + 1e-9, "usporeno raste"); pr = v end
 for ime, r in K.REGIJE do ok(r[2] > r[1] and r[2] < 31.5, "zvuk " .. ime) end
