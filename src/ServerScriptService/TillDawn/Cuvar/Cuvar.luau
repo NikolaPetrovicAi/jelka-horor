@@ -149,6 +149,39 @@ local function sablon(igrac: Player): Model
 	return zamenskiModel()
 end
 
+-- Van sveta Motor6D ne drži delove, pa mreže u šablonu mogu da stoje daleko od RootPart-a (izmereno 23.12.: ~43 studa).
+-- Zato ih pre merenja stavi tamo gde će ih spojevi držati. Polazi od dela sa kostima; vraća ga.
+local function poravnajSpojeve(model: Model): BasePart?
+	local osnova: BasePart? = nil
+	local spojevi: { JointInstance } = {}
+	for _, d in model:GetDescendants() do
+		if d:IsA("JointInstance") and d.Part0 and d.Part1 then
+			table.insert(spojevi, d)
+		elseif not osnova and d:IsA("BasePart") and d:FindFirstChildWhichIsA("Bone", true) then
+			osnova = d
+		end
+	end
+	if not osnova then
+		return nil
+	end
+	local gotov: { [BasePart]: boolean } = { [osnova] = true }
+	local dalje = true
+	while dalje do
+		dalje = false
+		for _, j in spojevi do
+			local a, b = j.Part0 :: BasePart, j.Part1 :: BasePart
+			if gotov[a] and not gotov[b] then
+				b.CFrame = a.CFrame * j.C0 * j.C1:Inverse()
+				gotov[b], dalje = true, true
+			elseif gotov[b] and not gotov[a] then
+				a.CFrame = b.CFrame * j.C1 * j.C0:Inverse()
+				gotov[a], dalje = true, true
+			end
+		end
+	end
+	return osnova
+end
+
 -- Postavi model tako da mu je dno na tlu ispod lika, okrenut kao koren, i zavari ga za koren.
 local function zavari(model: Model, lik: Model, kor: BasePart, hum: Humanoid)
 	local nogeY = kor.Position.Y - kor.Size.Y / 2 - hum.HipHeight
@@ -156,9 +189,11 @@ local function zavari(model: Model, lik: Model, kor: BasePart, hum: Humanoid)
 	local yaw = math.atan2(-look.X, -look.Z)
 	local cilj = CFrame.new(kor.Position.X, nogeY, kor.Position.Z)
 		* CFrame.Angles(0, yaw + math.rad(K.OKRET_MODELA_STEPENI), 0)
+	local osnova = poravnajSpojeve(model)
 	model:PivotTo(cilj)
 	local cf, vel = model:GetBoundingBox()
-	local dno = cf.Position - Vector3.new(0, vel.Y / 2, 0)
+	local sredina = if osnova then osnova.Position else cf.Position -- plašt i rogovi ne smeju da pomere telo u stranu
+	local dno = Vector3.new(sredina.X, cf.Position.Y - vel.Y / 2, sredina.Z)
 	model:PivotTo(model:GetPivot() + (cilj.Position - dno))
 
 	for _, d in model:GetDescendants() do
@@ -170,8 +205,8 @@ local function zavari(model: Model, lik: Model, kor: BasePart, hum: Humanoid)
 			d.Massless = true
 		end
 	end
-	-- Weld sa zapisanim razmakom, NE WeldConstraint: njegov razmak se računa iz trenutnih položaja, pa kad runda
-	-- prebaci lika (PivotTo) ili igrač hoda dok model stiže, model ostane sa strane (Nikola 23.12.).
+	-- Weld sa zapisanim razmakom, NE WeldConstraint: njegov razmak se računa iz trenutnih položaja,
+	-- pa ne zavisi od nas kad runda prebaci lika (PivotTo) ili igrač hoda dok model stiže.
 	-- Delovi koje već drže spojevi modela (Motor6D) ne dobijaju svoj zavar.
 	local vezan: { [BasePart]: boolean } = {}
 	local susedi: { [BasePart]: { BasePart } } = {}
