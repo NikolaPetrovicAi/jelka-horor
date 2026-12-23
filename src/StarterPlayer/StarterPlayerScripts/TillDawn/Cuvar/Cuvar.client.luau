@@ -201,6 +201,12 @@ local function sakrijSebe(lik: Model): boolean
 					table.insert(mojiDelovi, d)
 				end
 			end
+			-- pri promeni skina model stigne prazan, a delovi tek 0,02-0,05 s kasnije (izmereno 23.12.)
+			m.DescendantAdded:Connect(function(d)
+				if m == mojModel and d:IsA("BasePart") then
+					table.insert(mojiDelovi, d)
+				end
+			end)
 		end
 	end
 	local glava = lik:FindFirstChild("Head") :: BasePart?
