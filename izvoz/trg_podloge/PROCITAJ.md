@@ -1,6 +1,6 @@
 # Podloge trga (23.12.2026): 6 podloga, 8 staza, led, trava, cveće, novi sneg trga
 
-Izvor, skripte i snimci: projektni folder `till_dawn/trg/podloge_v1/`. Sve po delu je u `spisak.json`. Oko 108.000 trouglova ukupno (Lodge i Dawn Bell dvorište oko 23.000 i 21.000).
+Izvor, skripte i snimci: projektni folder `till_dawn/trg/podloge_v1/`. Sve po delu je u `spisak.json`. Oko 104.000 trouglova ukupno (Lodge i Dawn Bell dvorište oko 18.500 i 21.000).
 
 ## Uvoz u Studio (EDIT mod)
 1. Upload 17 FBX-ova odavde kao Model, ubaciti u `ServerStorage.Uvoz_Podloge`, ime = ime FBX-a. Položaj i okret nisu bitni.
