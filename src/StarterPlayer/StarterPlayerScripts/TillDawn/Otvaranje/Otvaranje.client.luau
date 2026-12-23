@@ -22,6 +22,7 @@ local KonfigProfila = require(Osnova:WaitForChild("KonfigProfila"))
 local KO = require(TD:WaitForChild("Otvaranje"):WaitForChild("KonfigOtvaranja"))
 local L = require(TD:WaitForChild("Otvaranje"):WaitForChild("OtvaranjeLogika"))
 local KS = require(TD:WaitForChild("Skinovi"):WaitForChild("KonfigSkinova"))
+local KR = require(TD:WaitForChild("Runda"):WaitForChild("KonfigRunde"))
 local RK = require(TD:WaitForChild("Runda"):WaitForChild("RundaKlijent"))
 local UIDogadjaji = require(TD:WaitForChild("UI"):WaitForChild("UIDogadjaji"))
 local Biomi = require(RS:WaitForChild("Biomi"))
@@ -36,8 +37,10 @@ local PlayerGui = LP:WaitForChild("PlayerGui")
 local otvoriRemote = Remotes.funkcija("Otvaranje_Otvori")
 local vidjenoRemote = Remotes.dogadjaj("Otvaranje_Vidjeno")
 
-local CEKA_KARTU = 45 -- s; posle ovoga se predstava prekida (nešto je puklo)
-local KARTA_U_NIZU = 3 -- s; koliko karta stoji kad se otvaraju 3 zaredom (tap ide odmah dalje)
+local CEKA_KARTU = 45 -- s od trećeg tapa (dok igrač ne tapne, čeka se koliko god treba); posle ovoga se predstava prekida (nešto je puklo)
+local VREME_ZA_JEDNU, VREME_ZA_VISE = 14, 34 -- s do runde ispod kojih se otvaranje ne započinje
+local ODBROJAVANJE = 25 -- s pre runde: natpis na vrhu dok se jele otvaraju
+local KARTA_U_NIZU = 3 -- s; koliko nagrada stoji kad se otvaraju 3 zaredom (tap ide odmah dalje)
 
 local function imeBioma(b: string): string
 	return (Biomi.IMENA_EN :: any)[b] or b
@@ -180,7 +183,19 @@ local otvoriViseDugme = Stil.dugme({
 	Text = "Open 3",
 }, desno)
 
--- ispod karte: pity + Open next / Done (donjih 18% ekrana je slobodno za ovo)
+local rundaNatpis = Stil.tekst({
+	Name = "DoRunde",
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.new(0.5, 0, 0, 10),
+	Size = UDim2.fromOffset(300, 26),
+	FontFace = Stil.FONT_JAK,
+	TextSize = 20,
+	TextStrokeTransparency = 0.4,
+	Text = "",
+	Visible = false,
+}, gui)
+
+-- ispod nagrade: pity + Open next / Done (donjih 18% ekrana je slobodno za ovo)
 local dno = Stil.napravi("Frame", {
 	Name = "Dno",
 	AnchorPoint = Vector2.new(0.5, 1),
@@ -425,6 +440,7 @@ end
 
 local trenutna: any = nil -- predstava koja traje
 local tok = 0 -- broj toka; prekid ga poveća, pa stari tok sam stane
+local naKraju: string? = nil -- poruka koja čeka da se HUD vrati
 local neprikazane: { [string]: L.Rezultat } = {}
 
 local RAZLOZI = {
@@ -452,6 +468,10 @@ local function kraj()
 	trenutna = nil
 	dno.Visible = false
 	zamrzni(false)
+	if naKraju then
+		poruka(naKraju, "Upozorenje")
+		naKraju = nil
+	end
 	javiNeprikazane()
 	osvezi()
 end
@@ -470,7 +490,7 @@ end
 
 -- čeka signal, ali ne duže od max sekundi; false = isteklo, tok je prekinut ili se predstava
 -- sama otkazala (OtvaranjeFX to radi kad server ne odgovori 10 s)
-local function sacekaj(signal: any, krajSignal: any, max: number, moj: number, uradi: () -> ()): boolean
+local function sacekaj(signal: any, krajSignal: any, max: number, moj: number, uradi: () -> (), predstava: any?): boolean
 	local stiglo, ugasena = false, false
 	local veza = signal:Connect(function()
 		stiglo = true
@@ -482,6 +502,9 @@ local function sacekaj(signal: any, krajSignal: any, max: number, moj: number, u
 	local rok = os.clock() + max
 	while not stiglo and not ugasena and os.clock() < rok and tok == moj do
 		task.wait()
+		if predstava and predstava.cekaTap == true then
+			rok = os.clock() + max
+		end
 	end
 	veza:Disconnect()
 	vezaKraj:Disconnect()
@@ -521,6 +544,13 @@ local function trazi(ids: { string }, moj: number): { L.Rezultat }?
 	local ok, odgovor = pcall(function()
 		return otvoriRemote:InvokeServer(ids)
 	end)
+	if ok and odgovor == nil then
+		-- server je odbacio poruku (previše zaredom), ništa nije otvoreno: probaj još jednom
+		task.wait(0.8)
+		ok, odgovor = pcall(function()
+			return otvoriRemote:InvokeServer(ids)
+		end)
+	end
 	local o = if ok then odgovor :: L.Odgovor? else nil
 	if o and o.ok then
 		for _, r in o.rezultati do
@@ -545,8 +575,41 @@ local function kartaVidjena(r: L.Rezultat)
 	vidjenoRemote:FireServer(r.jelaId)
 end
 
+-- s do početka runde (dan na placu + glasanje); nil = ne zna se ili runda ne kreće
+local function doRunde(): number?
+	if (tonumber(workspace:GetAttribute("TD_Runda_FazaKraj")) or 0) <= 0 then
+		return nil
+	end
+	local faza = RK.faza()
+	if faza == "Plac" then
+		return RK.preostalo() + KR.GLASANJE_SEKUNDI
+	elseif faza == "Glasanje" then
+		return RK.preostalo()
+	end
+	return nil
+end
+
+local function premaloVremena(broj: number): boolean
+	local ostalo = doRunde()
+	return ostalo ~= nil and ostalo < (if broj == 1 then VREME_ZA_JEDNU else VREME_ZA_VISE)
+end
+
+local function odlozi()
+	prekini()
+	poruka("The round is about to start. Your trees are safe in your backpack.", "Info")
+end
+
 local function otvori(jele: { Jela })
-	if #jele == 0 or RK.uRundi() then
+	if #jele == 0 then
+		return
+	end
+	if RK.uRundi() then
+		poruka(RAZLOZI.Runda, "Upozorenje")
+		return
+	end
+	-- runda prekida predstavu: ako nema vremena do kraja, jele ostaju u rancu za posle
+	if premaloVremena(#jele) then
+		odlozi()
 		return
 	end
 	prikaziProzor(false)
@@ -557,72 +620,82 @@ local function otvori(jele: { Jela })
 		u_toku = true
 		zamrzni(true)
 	end
-	if #jele == 1 then
-		-- predstava kreće odmah, server odgovara dok igrač tapka
-		local j = jele[1]
-		local p = pusti({ jela = { vrsta = j.vrsta, biom = j.biom, nivo = j.nivo } })
-		trenutna = p
-		local r: L.Rezultat? = nil
-		local odbijeno = false
-		local vidi = sacekaj(p.Karta, p.Kraj, CEKA_KARTU, moj, function()
-			task.spawn(function()
-				local rez = trazi({ j.id }, moj)
-				if rez and tok == moj then
-					r = rez[1]
-					p:postaviNagradu(nagrada(rez[1]))
-				elseif tok == moj then
-					odbijeno = true
-					prekini()
-				end
-			end)
-		end)
-		if odbijeno or tok ~= moj then
-			return
-		end
-		if not vidi or not r then
-			prekini()
-			return
-		end
-		kartaVidjena(r)
-		prikaziDno(r)
-		return
-	end
 
-	-- više jela: prvo rezultati (već poređani, najređa poslednja). Sve stoje jedna pored druge, tapovi tresu sve,
-	-- pa se otvaraju jedna po jedna
-	local ids = {}
-	for _, j in jele do
+	local grupa: { any } = {}
+	local ids: { string } = {}
+	local mesto: { [string]: number } = {}
+	for i, j in jele do
+		table.insert(grupa, { vrsta = j.vrsta, biom = j.biom, nivo = j.nivo })
 		table.insert(ids, j.id)
+		mesto[j.id] = i
 	end
-	local rezultati = trazi(ids, moj)
-	if tok ~= moj then
-		return
-	end
-	if not rezultati then
-		kraj()
-		return
-	end
-	local grupa = {}
-	for _, r in rezultati do
-		table.insert(grupa, r.jela)
-	end
-	for i, r in rezultati do
-		local zadnja = i == #rezultati
-		local p = pusti({ jela = r.jela, grupa = grupa, red = i })
-		trenutna = p
-		local vidi = sacekaj(p.Karta, p.Kraj, CEKA_KARTU, moj, function()
-			p:postaviNagradu(nagrada(r))
-		end)
+	-- Jele stoje jedna pored druge, tapovi tresu sve, pa se otvaraju jedna po jedna. Nagrade se traže od servera tek na
+	-- prvi tap (najređa stigne poslednja): ako igrač ne tapne ili ga prekine runda, jela ostaje u rancu.
+	local p = pusti({ jela = grupa[1], grupa = if #grupa > 1 then grupa else nil, red = 1 })
+	trenutna = p
+	local rezultati: { L.Rezultat }? = nil
+	local trazeno, odbijeno = false, false
+	local function zatrazi()
+		if trazeno or tok ~= moj then
+			return
+		end
+		trazeno = true
+		if premaloVremena(#jele) then -- predugo je stajao pred jelom
+			odbijeno = true
+			odlozi()
+			return
+		end
+		local rez = trazi(ids, moj)
 		if tok ~= moj then
 			return
 		end
-		if not vidi then
+		if rez then
+			rezultati = rez
+			local n = nagrada(rez[1])
+			n.mesto = mesto[rez[1].jelaId]
+			p:postaviNagradu(n)
+		else
+			odbijeno = true
 			prekini()
-			return
+		end
+	end
+	local vidi = sacekaj(p.Karta, p.Kraj, CEKA_KARTU, moj, function()
+		if p.Krenulo then
+			p.Krenulo:Connect(function()
+				task.spawn(zatrazi)
+			end)
+		else
+			task.spawn(zatrazi) -- rezervna predstava nema tapove
+		end
+	end, p)
+	if odbijeno or tok ~= moj then
+		return
+	end
+	if not vidi or not rezultati then
+		prekini()
+		return
+	end
+	for i, r in rezultati do
+		if i > 1 then
+			p = pusti({ jela = r.jela, grupa = grupa, red = i, mesto = mesto[r.jelaId] })
+			trenutna = p
+			vidi = sacekaj(p.Karta, p.Kraj, CEKA_KARTU, moj, function()
+				p:postaviNagradu(nagrada(r))
+			end)
+			if tok ~= moj then
+				return
+			end
+			if not vidi then
+				prekini()
+				return
+			end
 		end
 		kartaVidjena(r)
-		if zadnja then
+		if i == #rezultati then
 			prikaziDno(r)
+			if #rezultati < #jele then
+				naKraju = "Some trees could not be opened. They are still in your backpack."
+			end
 		else
 			if p.Dodir then
 				sacekaj(p.Dodir, p.Kraj, KARTA_U_NIZU, moj, function() end)
@@ -651,6 +724,18 @@ local function zavrsi()
 		kraj()
 	end
 end
+
+-- dok traje otvaranje HUD je sakriven, pa odbrojavanje do runde stoji ovde
+task.spawn(function()
+	while true do
+		task.wait(0.25)
+		local s = if u_toku then doRunde() else nil
+		rundaNatpis.Visible = s ~= nil and s <= ODBROJAVANJE
+		if s then
+			rundaNatpis.Text = ("Round starts in %d"):format(math.ceil(s))
+		end
+	end
+end)
 
 ------------------------------------------------------------------ dugmad
 
@@ -743,6 +828,8 @@ end)
 UIDogadjaji.OtvoriJele:Connect(function(jele: any)
 	if not u_toku then
 		otvori(jele)
+	else
+		poruka("That tree is in your backpack.", "Info")
 	end
 end)
 UIDogadjaji.TraziProzor:Connect(function(ime: any)

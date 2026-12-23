@@ -24,6 +24,7 @@ local MessagingService = game:GetService("MessagingService")
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
 local SSS = game:GetService("ServerScriptService")
 
 local TD = RS:WaitForChild("TillDawn")
@@ -337,11 +338,36 @@ end
 
 ------------------------------------------------------------------ pokretanje
 
+-- Predstava (klijent) prikazuje pravi 3D model skina, a ServerStorage ne vidi: kopija bez skripti ide u ReplicatedStorage.
+local function kopirajSkinove()
+	local td = ServerStorage:FindFirstChild("TillDawn")
+	local izvor = td and td:FindFirstChild("Skinovi")
+	local cilj = TD:WaitForChild("OtvaranjeFX")
+	if not izvor or cilj:FindFirstChild("Skinovi") then
+		return
+	end
+	local f = Instance.new("Folder")
+	f.Name = "Skinovi"
+	for _, d in izvor:GetDescendants() do
+		if d:IsA("Model") and KS.skin(d.Name) and not f:FindFirstChild(d.Name) then
+			local k = d:Clone()
+			for _, x in k:GetDescendants() do
+				if x:IsA("LuaSourceContainer") then
+					x:Destroy()
+				end
+			end
+			k.Parent = f
+		end
+	end
+	f.Parent = cilj
+end
+
 function M.pokreni()
 	if pokrenut then
 		return
 	end
 	pokrenut = true
+	kopirajSkinove()
 	RemotesServer.odgovaraj("Otvaranje_Otvori", M.otvori, { poSekundi = 2, rafal = 4 })
 	RemotesServer.slusaj("Otvaranje_Vidjeno", vidjeno, { poSekundi = 4, rafal = 8 })
 	RemotesServer.slusaj("Otvaranje_ProbaStudio", proba)

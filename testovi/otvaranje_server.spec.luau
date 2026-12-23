@@ -66,6 +66,9 @@ local prazno: any = {}
 prazno.WaitForChild = function()
 	return prazno
 end
+prazno.FindFirstChild = function()
+	return nil -- nema modela skinova
+end
 local game: any = {
 	JobId = "ja",
 	GetService = function(_, ime)
