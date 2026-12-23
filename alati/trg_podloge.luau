@@ -43,7 +43,7 @@ local function delovi(m: Instance): { [string]: MeshPart }
 end
 
 local function zgrada(ime: string): Instance?
-	local d = if ime == "Lodge" then "Gradjevina_Lodge_01__Sneg" elseif ime == "CocoaHut" then "Gradjevina_CocoaHut_01__Metal" else "Trg_Zvonik_Zora_01__Sneg"
+	local d = if ime == "Lodge" then "Gradjevina_Lodge_01__Sneg_1" elseif ime == "CocoaHut" then "Gradjevina_CocoaHut_01__Metal" else "Trg_Zvonik_Zora_01__Sneg"
 	for _, x in baza():GetDescendants() do
 		if x.Name == d and not x:FindFirstAncestor(FOLDER) then
 			return x.Parent
