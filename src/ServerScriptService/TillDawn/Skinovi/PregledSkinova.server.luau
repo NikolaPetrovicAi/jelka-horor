@@ -38,8 +38,11 @@ end
 local td = ServerStorage:FindFirstChild("TillDawn")
 local izvor = td and td:FindFirstChild("Skinovi")
 local nadjeno = 0
+local vecTu = 0 -- npr. otisci koje Skinovi.server već kopira u ReplicatedStorage.TillDawn.Skinovi.Otisci
 for _, skin in K.SKINOVI do
-	if not nadji(folder, skin.id) then
+	if nadji(folder, skin.id) then
+		vecTu += 1
+	else
 		local m = nadji(izvor, skin.id)
 		if m then
 			local ok, kopija = pcall(function()
@@ -54,4 +57,4 @@ for _, skin in K.SKINOVI do
 	end
 end
 pregled.Parent = folder
-print(("[Skinovi] pregled: %d modela iz ServerStorage.TillDawn.Skinovi"):format(nadjeno))
+print(("[Skinovi] pregled: %d modela u igri (%d kopirano iz ServerStorage, %d već u ReplicatedStorage)"):format(nadjeno + vecTu, nadjeno, vecTu))
