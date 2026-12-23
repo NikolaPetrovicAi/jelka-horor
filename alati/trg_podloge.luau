@@ -376,7 +376,7 @@ function T.postavi()
 	end
 	-- dva bureta sa vatrom stoje na terasi
 	for _, c in baza():GetDescendants() do
-		if c:IsA("Model") and c.Name == "Trg_Bure_Vatra_01" then
+		if c:IsA("Model") and (c.Name == "Bure_Levo" or c.Name == "Bure_Desno") then
 			local y = c:GetAttribute(ATR .. "_Y") or c:GetPivot().Position.Y
 			c:SetAttribute(ATR .. "_Y", y)
 			c:PivotTo(c:GetPivot() + V(0, y + okolina.burad.y - c:GetPivot().Position.Y, 0))
