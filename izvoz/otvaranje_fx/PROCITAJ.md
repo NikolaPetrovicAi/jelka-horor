@@ -10,7 +10,7 @@ razmera i pivot nisu bitni (kod postavlja tačnu veličinu i mesto iz `MereFX`).
 | Fajl | SurfaceAppearance |
 |---|---|
 | `Otv_Krhotine`, `Otv_Lampica_Grlo` | atlas `Mladice_Prosto`, već otpremljen: Color 116211232002607, Normal 103551453972381, Roughness 137701466776959, Metalness 94643591743023 |
-| `Otv_Panj` | svoje slike `teksture/Otv_Panj_{ColorMap,NormalMap,RoughnessMap}.png` (NE kopirati sa panja na mapi, UV je drugačiji) |
+| `Otv_Panj` | svoje slike `teksture/Otv_Panj_{ColorMap,NormalMap,RoughnessMap}.png` (NE kopirati sa panja na mapi, UV je drugačiji). Otpremljeno 23.12.: 130992818050107, 136906933096684, 97221201478597 |
 | `Drvo_Silueta_Daleka_01` | ista kao postojeća silueta (`Silueta_Jela_*`), AlphaMode Transparency, DoubleSided |
 | `Otv_Nagrade` (80 delova: `Nag_<id>`, `Nag_<id>_Sjaj`, `Nag_<id>_Obris`) | `Nag_<id>`: atlas `Mladice_Prosto` (kao gore); `_Sjaj` i `_Obris` bez teksture (kod stavlja Neon). `_Obris` je okrenuta ljuska, NE uključivati DoubleSided |
 | `Prsten_Nivo`, `Otv_Lampica_Staklo`, `Otv_Cistina` | bez teksture (kod stavlja Neon / Snow) |
