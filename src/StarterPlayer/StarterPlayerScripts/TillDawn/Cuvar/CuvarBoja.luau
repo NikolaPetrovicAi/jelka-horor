@@ -90,7 +90,7 @@ local function kopiraj(m: Model)
 			n.CFrame = prvi.CFrame:ToObjectSpace(d.CFrame)
 		elseif d:IsA("Bone") and n:IsA("Bone") then
 			table.insert(kosti, { a = d, b = n })
-		elseif n:IsA("LuaSourceContainer") or n:IsA("AnimationController") or n:IsA("WeldConstraint") then
+		elseif n:IsA("LuaSourceContainer") or n:IsA("AnimationController") or n.Name == "TD_CuvarZavar" then
 			table.insert(brisi, n)
 		end
 	end

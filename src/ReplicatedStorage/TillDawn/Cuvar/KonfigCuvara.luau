@@ -15,7 +15,7 @@ K.MODEL = "TheListener" -- ServerStorage.TillDawn.Cuvar.<MODEL>
 -- Množilac brzine (Humanoid atribut BrzinaMnozilac, čita ga KretanjeIgraca: hod 12, trk 20).
 -- Čuvar je slep, pa je malo brži od tragača da bi mogao da stigne onog koga čuje.
 K.BRZINA_MNOZILAC = 1.08
--- Model je ~11,8 studova, lik igrača ~5. Kamera čuvara ide malo više (visok je), ali ne kroz plafon.
+-- Model je ~11,8 studova, lik igrača ~5. U TREĆEM licu kamera ide malo više (visok je), ali ne kroz plafon.
 K.KAMERA_VISE = 2.5
 -- FBX iz Blendera ranije je dolazio okrenut 180° oko Y. Ako Listener u igri hoda unazad, promeni na 180.
 K.OKRET_MODELA_STEPENI = 0
@@ -73,18 +73,33 @@ K.TALAS_SEGMENATA = 18
 K.TALAS_NAJVISE = 10 -- istovremeno
 K.TALAS_BOJA = { 225, 235, 255 }
 
--- Prvo lice: nagli okret glave na kratko iskrivi sliku, pa se ispravi (CuvarOkret). + = okret ulevo.
-K.OKRET = {
-	PRAG = 110, -- stepeni/s: mirnije od ovoga ne krivi ništa
-	PUN = 480, -- stepeni/s: od ovoga najjače
-	UGLADI = 0.04, -- s, da pojedinačni trzaji miša ne tresu sliku
-	OPRUGA = 15, -- brzina opruge (veće = brže se iskrivi i ispravi)
-	PRIGUSENJE = 0.5, -- manje od 1 = pri ispravljanju malo prebaci na drugu stranu
-	NAGIB = 13, -- stepeni nagiba slike
-	UKOSI = 0.09, -- ukošenje slike (0 = isključeno)
-	FOV = 14, -- stepeni šireg ugla
-	MANJE_TRESENJA = 0.2, -- množilac kad igrač uključi manje tresenja
+-- Prvo lice (CuvarKamera). Uživo se menja dugmetom "Listener camera" / tasterom V dok si čuvar (Studio i vlasnik).
+K.KAMERA = {
+	VISINA = 0.3, -- studova iznad kosti glave
+	NAPRED = 0.9, -- studova ispred glave (manje = vidi svoje lice iznutra)
+	FOV = 6, -- stepeni šireg ugla stalno
+	-- okret glave: lagan nagib koji se sam ispravi
+	PRAG = 25, -- stepeni/s: mirnije od ovoga ne naginje
+	PUN = 380, -- stepeni/s: od ovoga pun nagib
+	UGLADI = 0.09, -- s
+	OPRUGA = 8, -- veće = brže se nagne i ispravi
+	PRIGUSENJE = 0.8, -- manje od 1 = malo prebaci pri ispravljanju
+	NAGIB = 5, -- stepeni
+	FOV_OKRET = 3, -- stepeni
+	-- dug vrat: oči pri okretu idu u luku i kasne
+	VRAT = 0.8, -- 0 = kruto
+	VRAT_KASNI = 0.14, -- s
+	GLAVA_LJULJA = 0.6, -- koliko ljuljanja glave iz animacije ide u kameru
+	KORAK = 0.28, -- studova, propadanje pri udarcu stopala
+	KORAK_NAGIB = 0.8, -- stepeni levo-desno uz korak
+	DAH = 0.07, -- studova
+	DAH_NAGIB = 0.5, -- stepeni
+	DAH_BRZINA = 0.22, -- udaha u sekundi
+	TRZAJ = 2.2, -- stepeni, glava se trzne uvom ka zvuku koji čuje
+	MANJE_TRESENJA = 0.25, -- množilac kad igrač uključi manje tresenja
 }
+-- U prvom licu vidi svoje telo i plašt; ostali delovi modela (glava, rogovi, šlem...) su sakriveni.
+K.PRVO_LICE_VIDI = { Listener_Telo = true, Listener_Plast = true }
 -- Treće lice: model čuvara (skin) u boji preko sive slike (CuvarBoja).
 K.SKIN_BOJA = {
 	AMBIJENT = { 125, 128, 140 },

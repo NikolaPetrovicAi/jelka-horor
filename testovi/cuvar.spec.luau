@@ -116,21 +116,32 @@ test("tlo: čvor stalan, u svom polju; ivica nestaje", function()
 	jednako(L.providnostTla(0, 75, K), K.TLO_PROVIDNOST)
 end)
 
-test("okret glave: mirno ne krivi, nagli krivi pa se ispravi", function()
-	local O = K.OKRET
+test("okret glave: mirno ne naginje, okret nagne pa se sam ispravi", function()
+	local O = K.KAMERA
 	jednako(L.okretCilj(O.PRAG, O), 0)
 	jednako(L.okretCilj(O.PUN * 2, O), 1)
 	jednako(L.okretCilj(-O.PUN, O), -1)
 	for _, dt in { 1 / 240, 1 / 60, 1 / 15, 0.1 } do
 		local x, v, naj, najmanje, t = 0, 0, 0, 0, 0
-		while t < 1.5 do
-			x, v = L.opruga(x, v, if t < 0.25 then 1 else 0, O.OPRUGA, O.PRIGUSENJE, dt) -- okret traje 0,25 s
+		while t < 2 do
+			x, v = L.opruga(x, v, if t < 0.3 then 1 else 0, O.OPRUGA, O.PRIGUSENJE, dt)
 			naj, najmanje = math.max(naj, x), math.min(najmanje, x)
 			t += dt
 		end
-		assert(naj > 0.8 and naj < 1.3, "iskrivi se: " .. naj)
-		assert(najmanje < -0.02 and najmanje > -0.4, "malo prebaci: " .. najmanje)
+		assert(naj > 0.5 and naj <= 1.05, "nagne se: " .. naj)
+		assert(najmanje > -0.1, "ne ljulja se nazad: " .. najmanje)
 		assert(math.abs(x) < 0.01, "ispravi se: " .. x)
+	end
+end)
+
+test("korak: propadne i vrati se bez skoka", function()
+	assert(math.abs(L.udarKoraka(0)) < 1e-9 and math.abs(L.udarKoraka(1)) < 1e-9)
+	assert(math.abs(L.udarKoraka(0.12) - 1) < 1e-9)
+	local pre = 0
+	for i = 1, 100 do
+		local u = L.udarKoraka(i / 100)
+		assert(u >= 0 and u <= 1 and math.abs(u - pre) < 0.15)
+		pre = u
 	end
 end)
 

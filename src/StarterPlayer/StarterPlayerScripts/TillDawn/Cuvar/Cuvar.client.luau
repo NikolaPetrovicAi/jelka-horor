@@ -6,7 +6,8 @@
 	  - CuvarSvet: pravi 3D svet, ali crn, sa bledim obrisima po pravom obliku drveća, kamenja i zgrada,
 	  - CuvarTlo: tanka mreža linija po snegu, da se podloga uvek lagano vidi,
 	  - CuvarSkriva: ljudi, fenjeri, otisci i jele se ne vide; tragač koji puzi (TD_Stanje == "Pao") se vidi stalno,
-	  - CuvarOkret: u prvom licu se slika na kratko iskrivi kad naglo okrene glavu,
+	  - CuvarKamera: prvo lice iz glave modela (visina, dug vrat, nagib pri okretu, težak korak);
+	    CuvarKameraPanel = dugme "Listener camera" sa klizačima (samo Studio i vlasnik),
 	  - CuvarBoja: u trećem licu je samo njegov model (skin) u boji, sve ostalo ostaje sivo,
 	  - preko toga 2D linije: talasi zvuka (remote BukaTalas, šalje tema Buka) koji brzo nestanu,
 	  - dugme Grab (E, klik, R2, dugme na telefonu) -> remote Cuvar_Zgrabi. Server odlučuje o svemu.
@@ -29,7 +30,8 @@ local Remotes = require(TD:WaitForChild("Osnova"):WaitForChild("Remotes"))
 local Svet = require(script.Parent:WaitForChild("CuvarSvet"))
 local Skriva = require(script.Parent:WaitForChild("CuvarSkriva"))
 local Tlo = require(script.Parent:WaitForChild("CuvarTlo"))
-local Okret = require(script.Parent:WaitForChild("CuvarOkret"))
+local Kamera = require(script.Parent:WaitForChild("CuvarKamera"))
+local Panel = require(script.Parent:WaitForChild("CuvarKameraPanel"))
 local Boja = require(script.Parent:WaitForChild("CuvarBoja"))
 
 local MAX_LINIJA = 320
@@ -171,7 +173,7 @@ local plafon = RaycastParams.new()
 plafon.FilterType = Enum.RaycastFilterType.Exclude
 plafon.RespectCanCollide = true
 
--- Čuvar je visok: kamera ide KAMERA_VISE gore, osim ako je tu plafon ili grana.
+-- Treće lice: čuvar je visok, kamera ide KAMERA_VISE gore, osim ako je tu plafon ili grana.
 local function podigniKameru(lik: Model)
 	local k = workspace.CurrentCamera
 	plafon.FilterDescendantsInstances = { lik }
@@ -183,7 +185,7 @@ local function podigniKameru(lik: Model)
 	k.CFrame += Vector3.new(0, gore, 0)
 end
 
--- U prvom licu kamera je u telu modela: sakrij ga sebi (TeloPrvoLice ga svaki kadar vraća na 0).
+-- Prvo lice: vidi svoje telo i plašt, a glava i dodaci se kriju (TeloPrvoLice ih svaki kadar vraća na 0).
 local PRVO_LICE_PRAG = 3
 local mojiDelovi: { BasePart } = {}
 local mojModel: Instance? = nil
@@ -213,7 +215,7 @@ local function sakrijSebe(lik: Model): boolean
 	local prvo = glava ~= nil and (workspace.CurrentCamera.CFrame.Position - glava.Position).Magnitude < PRVO_LICE_PRAG
 	if prvo or modelSakriven then
 		for _, d in mojiDelovi do
-			d.LocalTransparencyModifier = if prvo then 1 else 0
+			d.LocalTransparencyModifier = if prvo and not K.PRVO_LICE_VIDI[d.Name] then 1 else 0
 		end
 	end
 	modelSakriven = prvo
@@ -234,6 +236,7 @@ local function dodajTalas(poz: any, jacina: any)
 		table.remove(talasi, 1)
 	end
 	table.insert(talasi, { poz = poz, jacina = jacina, od = os.clock() })
+	Kamera.zvuk(poz, jacina)
 end
 
 task.spawn(function()
@@ -272,6 +275,9 @@ local function zgrabi(_ime: string, stanje: Enum.UserInputState, _ulaz: InputObj
 	if not aktivan then
 		return Enum.ContextActionResult.Pass
 	end
+	if Panel.otvoren() then
+		return Enum.ContextActionResult.Pass
+	end
 	if stojiJos() > 0 then
 		return Enum.ContextActionResult.Sink
 	end
@@ -301,6 +307,7 @@ local function ukljuci()
 	table.clear(talasi)
 	poslednjeOsvezenje = 0
 	gui.Enabled = true
+	Panel.pokazi(true)
 	Svet.ukljuci()
 	Skriva.ukljuci()
 	CAS:BindAction(AKCIJA, zgrabi, true, Enum.KeyCode.E, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
@@ -319,7 +326,8 @@ local function iskljuci()
 	Svet.iskljuci()
 	Skriva.iskljuci()
 	Tlo.iskljuci()
-	Okret.ugasi()
+	Kamera.ugasi()
+	Panel.pokazi(false)
 	Boja.ugasi()
 	mojModel = nil
 	table.clear(mojiDelovi)
@@ -340,8 +348,10 @@ local function kadar(dt: number)
 	local sada = os.clock()
 	dt = math.min(dt, 0.1)
 	local prvo = sakrijSebe(lik)
-	podigniKameru(lik)
-	Okret.kadar(prvo, dt)
+	if not prvo then
+		podigniKameru(lik)
+	end
+	Kamera.kadar(lik, mojModel, prvo, dt)
 	pocniKadar()
 	Boja.kadar(mojModel, lik, not prvo, dt)
 
@@ -405,7 +415,6 @@ local function kadar(dt: number)
 	end
 
 	zavrsiKadar()
-	Okret.razvuci() -- posle svega što čita kameru
 
 	-- poruka + dugme dok stoji
 	local ost = porukaDo - sada
@@ -418,7 +427,7 @@ local function kadar(dt: number)
 end
 
 -- pre KameraLjuljanje (Camera - 1)
-RunService:BindToRenderStep("TD_CuvarOkretPre", Enum.RenderPriority.Camera.Value - 2, Okret.pre)
+RunService:BindToRenderStep("TD_CuvarKameraPre", Enum.RenderPriority.Camera.Value - 2, Kamera.pre)
 RunService:BindToRenderStep("TD_CuvarPogled", Enum.RenderPriority.Camera.Value + 2, kadar)
 
 ------------------------------------------------------------------ praćenje lika

@@ -11,7 +11,7 @@
 	  CuvarLogika.providnostObrisa(daljina, granica, k) -> number
 	  CuvarLogika.uVidnomPolju(dx, dz, pogledX, pogledZ, polaUgla, r) -> boolean
 	  CuvarLogika.cvorTla(ix, iz, korak) -> x, z;  CuvarLogika.providnostTla(daljina, radijus, k) -> number
-	  CuvarLogika.okretCilj(stepeniPoSekundi, k.OKRET) -> -1..1;  CuvarLogika.opruga(x, v, cilj, w, z, dt) -> x, v
+	  CuvarLogika.okretCilj(stepeniPoSekundi, k.KAMERA) -> -1..1;  CuvarLogika.opruga(x, v, cilj, w, z, dt) -> x, v
 	  CuvarLogika.preseciKodKamere(az, bz, blizu) -> t?   za sečenje linije iza kamere
 ]]
 
@@ -148,6 +148,15 @@ function L.okretCilj(brzina: number, o: any): number
 	local t = ogranici((math.abs(brzina) - o.PRAG) / (o.PUN - o.PRAG), 0, 1)
 	t = t * (2 - t)
 	return if brzina < 0 then -t else t
+end
+
+-- Udarac stopala: p = deo koraka (0 = stopalo dodirne tlo). Brzo propadne, polako se vrati; 0 na oba kraja.
+function L.udarKoraka(p: number): number
+	if p < 0.12 then
+		return math.sin(p / 0.12 * math.pi / 2)
+	end
+	local t = (p - 0.12) / 0.88
+	return (1 - t) * (1 - t) * (1 + 2 * t)
 end
 
 -- Prigušena opruga (w = rad/s, z = prigušenje), u malim koracima da bude stabilna i pri niskom FPS.

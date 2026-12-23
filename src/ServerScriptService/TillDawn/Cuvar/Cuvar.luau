@@ -168,10 +168,50 @@ local function zavari(model: Model, lik: Model, kor: BasePart, hum: Humanoid)
 			d.CanQuery = false
 			d.CanTouch = false
 			d.Massless = true
-			local w = Instance.new("WeldConstraint")
-			w.Part0 = kor
-			w.Part1 = d
-			w.Parent = d
+		end
+	end
+	-- Weld sa zapisanim razmakom, NE WeldConstraint: njegov razmak se računa iz trenutnih položaja, pa kad runda
+	-- prebaci lika (PivotTo) ili igrač hoda dok model stiže, model ostane sa strane (Nikola 23.12.).
+	-- Delovi koje već drže spojevi modela (Motor6D) ne dobijaju svoj zavar.
+	local vezan: { [BasePart]: boolean } = {}
+	local susedi: { [BasePart]: { BasePart } } = {}
+	for _, j in model:GetDescendants() do
+		if j:IsA("JointInstance") or j:IsA("WeldConstraint") then
+			local a, b = j.Part0, j.Part1
+			if a and b and a:IsDescendantOf(model) and b:IsDescendantOf(model) then
+				susedi[a] = susedi[a] or {}
+				susedi[b] = susedi[b] or {}
+				table.insert(susedi[a], b)
+				table.insert(susedi[b], a)
+			end
+		end
+	end
+	local function obidji(d: BasePart)
+		vezan[d] = true
+		for _, x in susedi[d] or {} do
+			if not vezan[x] then
+				obidji(x)
+			end
+		end
+	end
+	local function zavariDeo(d: BasePart)
+		local w = Instance.new("Weld")
+		w.Name = "TD_CuvarZavar"
+		w.Part0 = kor
+		w.Part1 = d
+		w.C0 = kor.CFrame:ToObjectSpace(d.CFrame)
+		w.Parent = d
+		obidji(d)
+	end
+	-- prvo deo sa kostima: on nosi ostale
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") and not vezan[d] and d:FindFirstChildWhichIsA("Bone", true) then
+			zavariDeo(d)
+		end
+	end
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") and not vezan[d] then
+			zavariDeo(d)
 		end
 	end
 	model.Parent = lik
