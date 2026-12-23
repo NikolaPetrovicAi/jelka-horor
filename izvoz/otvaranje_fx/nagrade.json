@@ -1,0 +1,238 @@
+{
+ "QuietHands": {
+  "sjaj": null,
+  "tris": 2372,
+  "obris": 1900
+ },
+ "PineconeDecoy": {
+  "sjaj": null,
+  "tris": 996,
+  "obris": 1898
+ },
+ "LostPath": {
+  "sjaj": [
+   120,
+   255,
+   150
+  ],
+  "tris": 978,
+  "obris": 1900
+ },
+ "MinersEar": {
+  "sjaj": [
+   255,
+   226,
+   150
+  ],
+  "tris": 1856,
+  "obris": 1900
+ },
+ "NotMe": {
+  "sjaj": [
+   185,
+   90,
+   255
+  ],
+  "tris": 1780,
+  "obris": 1900
+ },
+ "DeadAir": {
+  "sjaj": [
+   150,
+   220,
+   255
+  ],
+  "tris": 728,
+  "obris": 1900
+ },
+ "QuickFeet": {
+  "sjaj": [
+   150,
+   235,
+   255
+  ],
+  "tris": 1728,
+  "obris": 1892
+ },
+ "JingleCurse": {
+  "sjaj": [
+   200,
+   80,
+   255
+  ],
+  "tris": 2796,
+  "obris": 1898
+ },
+ "DeafeningBell": {
+  "sjaj": [
+   255,
+   150,
+   40
+  ],
+  "tris": 1312,
+  "obris": 1900
+ },
+ "LightFeet": {
+  "sjaj": [
+   190,
+   240,
+   255
+  ],
+  "tris": 1583,
+  "obris": 1896
+ },
+ "GraveWhisper": {
+  "sjaj": [
+   110,
+   255,
+   140
+  ],
+  "tris": 646,
+  "obris": 1900
+ },
+ "LastBreath": {
+  "sjaj": [
+   205,
+   235,
+   255
+  ],
+  "tris": 2073,
+  "obris": 1900
+ },
+ "LongReach": {
+  "sjaj": null,
+  "tris": 1122,
+  "obris": 1900
+ },
+ "CrowWatch": {
+  "sjaj": [
+   255,
+   40,
+   40
+  ],
+  "tris": 1156,
+  "obris": 1898
+ },
+ "OpenEyes": {
+  "sjaj": [
+   255,
+   60,
+   50
+  ],
+  "tris": 3732,
+  "obris": 1900
+ },
+ "Snare": {
+  "sjaj": null,
+  "tris": 2160,
+  "obris": 1888
+ },
+ "EchoPulse": {
+  "sjaj": [
+   175,
+   100,
+   255
+  ],
+  "tris": 1820,
+  "obris": 1900
+ },
+ "Burrow": {
+  "sjaj": [
+   255,
+   240,
+   225
+  ],
+  "tris": 2000,
+  "obris": 1900
+ },
+ "Rush": {
+  "sjaj": [
+   255,
+   45,
+   45
+  ],
+  "tris": 798,
+  "obris": 1900
+ },
+ "Scent": {
+  "sjaj": [
+   255,
+   140,
+   40
+  ],
+  "tris": 1305,
+  "obris": 1900
+ },
+ "MurderOfCrows": {
+  "sjaj": [
+   255,
+   40,
+   40
+  ],
+  "tris": 2994,
+  "obris": 1864
+ },
+ "ListenClose": {
+  "sjaj": [
+   255,
+   70,
+   60
+  ],
+  "tris": 812,
+  "obris": 1900
+ },
+ "GraspingRoots": {
+  "sjaj": [
+   140,
+   255,
+   90
+  ],
+  "tris": 1275,
+  "obris": 1862
+ },
+ "PhantomTwin": {
+  "sjaj": [
+   185,
+   90,
+   255
+  ],
+  "tris": 3112,
+  "obris": 1896
+ },
+ "StarfallSense": {
+  "sjaj": [
+   255,
+   235,
+   150
+  ],
+  "tris": 1846,
+  "obris": 1892
+ },
+ "EchoCrystalSense": {
+  "sjaj": [
+   200,
+   110,
+   255
+  ],
+  "tris": 1658,
+  "obris": 1900
+ },
+ "SawmillSense": {
+  "sjaj": [
+   255,
+   140,
+   50
+  ],
+  "tris": 1858,
+  "obris": 1900
+ },
+ "CandlelightSense": {
+  "sjaj": [
+   255,
+   200,
+   100
+  ],
+  "tris": 2006,
+  "obris": 1898
+ }
+}

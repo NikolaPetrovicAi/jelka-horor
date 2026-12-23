@@ -505,14 +505,17 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   na `ReplicatedStorage.TillDawn` (prvi igrač postaje / prestaje da bude čuvar).
 
 ### OtvaranjeFX – predstava otvaranja jele, samo klijent **(22.12., čeka uvoz modela i probu u Studiju)**
-- Fajlovi: `StarterPlayerScripts/TillDawn/OtvaranjeFX/{OtvaranjeFX, ScenaFX, KartaFX, ZvukFX, StubFX}`, deljeno
+- Fajlovi: `StarterPlayerScripts/TillDawn/OtvaranjeFX/{OtvaranjeFX, ScenaFX, NagradaFX, NatpisFX, ZvukFX, StubFX}`, deljeno
   `ReplicatedStorage/TillDawn/OtvaranjeFX/{KonfigFX, TokFX, MereFX, ModelJele}`. Testovi: `python3 testovi/pokreni_otvaranje_fx.py <luau>`.
   Uvoz modela, slika i zvuka: `izvoz/otvaranje_fx/PROCITAJ.md`. Bez uvoza radi sa prostim delovima i bez zvuka.
 - `OtvaranjeFX.pusti({ jela = {vrsta, biom, nivo}, brzo?, smePreskok? }) -> p` (bez yield-a; sme preko stare predstave, scena ostaje).
   `p:postaviNagradu({ tip, id, retkost, ime, opis, ikona?, nov?, slot?, smePreskok? })` (važi samo prva nagrada),
   `p:zatvori()`, `p:otkazi()` (uvek, više puta), signali `p.Karta`, `p.Kraj("Zatvoreno" | "Otkazano")`.
-  Bez nagrade 10 s posle tapova predstava se sama otkaže.
-- Više jela („Open 3“): `pusti({ jela = jele[i], grupa = jele, red = i })` redom. Red 1: sve stoje jedna pored druge i tapovi tresu sve,
+  Bez nagrade 10 s posle trećeg tapa predstava se sama otkaže. Greška u crtanju je takođe otkazuje (warn u Output).
+  `p.Krenulo` = prvi tap (tek tad klijent traži nagradu od servera), `p.cekaTap` = još čeka igrača; jela se nikad ne otvara sama.
+- Tok (23.12.): 3 tapa -> lestvica boja (jela i kamera se trzaju na svako zvonce) -> pukne -> crn model nagrade sa belim obrisom, `KonfigFX.RETKOST[r].zvona`
+  udaraca zvonca -> otkrije se uz svetlo odozdo u boji retkosti (`p.Karta`). Nagrada je 3D model `Modeli.Nag_<id>` ili kopija skina.
+- Više jela („Open 3“): `pusti({ jela = jele[i], grupa = jele, red = i })` redom. Koja jela puca: `nagrada.mesto` (red 1) / `mesto` u zahtevu (red > 1). Red 1: sve stoje jedna pored druge i tapovi tresu sve,
   pa puca samo prva; red > 1: kamera pređe na sledeću, bez novih tapova. `p.Dodir` = tap dok karta stoji. Svaka ima punu animaciju.
 - `OtvaranjeFX.uToku() -> boolean`, `OtvaranjeFX.stub(centarPlaca, retkost)` (Legendary, Mythic, Secret; ostale ništa).
 - `ModelJele.napravi(biom, vrsta, nivo) -> Model` pravi jelu runde (telo = biom, vrh = vrsta, prstenovi = nivo).
