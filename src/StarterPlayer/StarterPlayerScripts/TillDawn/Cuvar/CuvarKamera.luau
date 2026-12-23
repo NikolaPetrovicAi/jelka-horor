@@ -148,6 +148,8 @@ function S.kadar(lik: Model, model: Instance?, prvo: boolean, dt: number)
 		+ math.sin(faza * 2 * math.pi) * O.KORAK_NAGIB * math.min(hoda, 1)
 		+ math.sin(dah * 2 * math.pi + 1) * O.DAH_NAGIB
 	kam.CFrame = CFrame.new(cilj) * cf.Rotation * CFrame.Angles(0, 0, math.rad(roll * j))
+	-- Roblox u prvom licu okreće lika ka Focus-u: ako ostane iza očiju, telo (i hvatanje) gleda unazad
+	kam.Focus = CFrame.new(cilj + look * 0.5)
 	fovDodat = O.FOV + O.FOV_OKRET * math.min(math.abs(nagib), 1) * j
 	kam.FieldOfView += fovDodat
 end
