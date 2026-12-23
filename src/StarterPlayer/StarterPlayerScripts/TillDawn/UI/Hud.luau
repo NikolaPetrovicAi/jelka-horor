@@ -90,8 +90,13 @@ function M.pokreni(gui: ScreenGui)
 	prikazano = cilj
 	LP:GetAttributeChangedSignal("Pare"):Connect(citajPare)
 
+	-- skrivalica nema zaradu po sekundi (KonfigPlaca.ZARADA_UKLJUCENA), pa nema ni tog reda
+	local imaZaradu = require(RS:WaitForChild("TillDawn"):WaitForChild("Plac"):WaitForChild("KonfigPlaca")).ZARADA_UKLJUCENA
+	if not imaZaradu then
+		pare.Size = UDim2.fromOffset(150, 40)
+	end
 	local function osveziZaradu()
-		local p = Stanje.pregled()
+		local p = if imaZaradu then Stanje.pregled() else nil
 		if not p then
 			poSek.Text = ""
 			return

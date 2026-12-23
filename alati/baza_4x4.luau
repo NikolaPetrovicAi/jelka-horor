@@ -7,11 +7,12 @@
 	  - trg: |x|,|z| <= 66 (kaldrma), lomača u centru
 	  - polja 60×60 sa centrima na ±36 / ±108; 10 placeva (KonfigPlaca.PLACEVI) + 2 slobodna ugla (108,-108), (-108,108)
 	  - ulice široke 12: |x| < 6, 66..78 (isto za z)
-	  - ograda baze na ±138, otvor 14 na kapiji svakog placa, 4 izlaza (0,±138), (±138,0) sa lampionom LAST LIGHT
+	  - ograda baze na ±138, 4 izlaza (0,±138), (±138,0) sa lampionom LAST LIGHT
 	Upotreba:
 	  _G.B4.izvestaj()     -- šta je staro u krugu r420 (ništa ne menja)
 	  _G.B4.skloniStaro()  -- stari blokaut baze (krug) -> ServerStorage.Sklonjeno_Baza_Krug
 	  _G.B4.napravi()      -- (ponovo) napravi Mapa.Baza4x4
+	  _G.B4.zatvoriKapije() -- samo zatvori 10 starih otvora placeva u postojećoj ogradi (folder Ograda.ZatvoreneKapije)
 ]]
 
 local Workspace = game:GetService("Workspace")
@@ -136,6 +137,22 @@ local function ogradaIvica(rod: Instance, osaX: boolean, fiks: number, a: number
 	end
 end
 
+-- 10 starih otvora širine 14 na spoljnoj ivici placeva; sme više puta (folder se pravi iznova)
+function B.zatvoriKapije()
+	local og = Workspace.Mapa.Baza4x4.Ograda
+	local staro = og:FindFirstChild("ZatvoreneKapije")
+	if staro then staro:Destroy() end
+	local f = Instance.new("Folder"); f.Name = "ZatvoreneKapije"; f.Parent = og
+	for _, p in PLACEVI do
+		local x, z, s = p[1], p[2], p[3]
+		local osaX = s == "N" or s == "S"
+		local c = if osaX then x else z
+		ogradaIvica(f, osaX, if s == "N" or s == "W" then -POLA else POLA, c - 7, c + 7, {})
+	end
+	print(("[Baza4x4] zatvoreno 10 otvora, %d delova"):format(#f:GetChildren()))
+	return #f:GetChildren()
+end
+
 local function blok(rod: Instance, ime: string, x: number, z: number, sx: number, sy: number, sz: number, boja: Color3)
 	local y = tlo(x, z)
 	local m = Instance.new("Model"); m.Name = ime; m.Parent = rod
@@ -168,13 +185,9 @@ function B.napravi()
 		pod(podF, "Ulica_ZE" .. s, 78, s * 66, POLA, s * 78, KALDRMA)
 	end
 
-	-- ograda baze: otvor 14 na kapiji svakog placa, otvor 12 na 4 izlaza
+	-- ograda baze: otvor 12 na 4 izlaza (ulazi placeva su od 22.12. sa strane trga)
 	local og = Instance.new("Folder"); og.Name = "Ograda"; og.Parent = baza
 	local otv = { N = {}, S = {}, E = {}, W = {} }
-	for _, p in PLACEVI do
-		local x, z, s = p[1], p[2], p[3]
-		if s == "N" or s == "S" then table.insert(otv[s], { x, 14 }) else table.insert(otv[s], { z, 14 }) end
-	end
 	for _, s in { "N", "S", "E", "W" } do table.insert(otv[s], { 0, 12 }) end
 	ogradaIvica(og, true, -POLA, -POLA, POLA, otv.N)
 	ogradaIvica(og, true, POLA, -POLA, POLA, otv.S)

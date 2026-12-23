@@ -191,7 +191,7 @@ K.DUGMAD_MESTA = table.freeze({
 K.DUGME_DOMET = 12 -- Plac_Kupi preko remote-a: igrač mora biti bliže od ovoga dugmetu
 
 -- Gde se igrač pojavi: na ulazu, licem ka svojim jelama (+Z).
-K.SPAWN = table.freeze({ x = 0, y = 3, z = -25 })
+K.SPAWN = table.freeze({ x = 0, y = 3, z = -16 }) -- dovoljno od ulaza da kamera (12,5 iza lika) ne gleda kroz tablu sa imenom
 
 ------------------------------------------------------------------ zarada i odluke
 K.ISPLATA_SEKUNDI = 2 -- koliko često gaj isplaćuje (igrač ima atribut TD_Zarada = $/s za glatko brojanje)
