@@ -450,7 +450,8 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Čuvar: težina `1 + brojacCuvar` (profil v2), može 2x zaredom. Sa 1 igračem (Studio) nema čuvara.
 - Kraj: Čuvar pobeđuje kad nijedan tragač nije `Aktivan`; kad svane pobeđuju tragači ako bar jedan nije `Ispao` (i onaj koji puzi).
   Čuvar izađe iz igre = tragači pobeđuju. Tragač umre (reset) = ispada.
-- Granice: u rundi sektor ±46° oko ose bioma i r 380–1490 (server vraća na poslednju dobru tačku); van runde igrač ostaje u bazi
+- Granice: u rundi sektor ±46° oko ose bioma i r 380–1490 (server vraća na poslednju dobru tačku).
+  Igrač vidi ledenu barijeru umesto teksta: `Runda/Barijera.client` + `BarijeraLogika`, 4 studa unutar granice, čvrsta samo kod tog igrača; van runde igrač ostaje u bazi
   (kvadrat ±175), inače `Plac.naPlac`. Plac ne vraća na plac lik igrača čija je uloga Tragac/Cuvar (novi lik u rundi).
 - Veze: zove `Cuvar.postavi` na početku i `Cuvar.skini` na kraju; sluša `Skrivanje.Ispao`; svetlo je lično (na placu dan i dok traje runda).
 - Studio: `workspace.TD_Runda_Preskoci = true` (sledeća faza; sa 1 igračem pokreće rundu), `workspace.TD_Runda_Min = n`.
