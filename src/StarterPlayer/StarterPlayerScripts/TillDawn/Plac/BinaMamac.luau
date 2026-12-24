@@ -3,7 +3,7 @@
 	BINA MAMAC  (ModuleScript "BinaMamac" u StarterPlayerScripts.TillDawn.Plac) — klijent
 
 	Jele iz runde čekaju na bini u sredini placa i mame igrača da ih otvori (Nikola izabrao 24.12.: "Nešto je unutra"):
-	padnu na binu jedna po jedna, redom se trzaju dok svetlo curi iz njih, a iznad kruže senke 3 nagrade iz te jele
+	padnu na binu jedna po jedna, redom se trzaju dok svetlo curi iz njih, a oko nje kruže senke 3 nagrade iz te jele
 	(najređa ima zlatan sjaj). Predlog: https://claude.ai/artifact/7wu1gvGeehek8xXE3YwnJp
 
 	  BM.napravi(model, opis, mesto, visina, saPadom) -> Mamac     model je već na svom CFrame-u
@@ -128,7 +128,8 @@ function M.napravi(model: Model, o: L.OpisJele, mesto: number, visina: number, s
 	local zraci = slika(FX.TEKSTURE.Zraci, boja, 1, 2, iza)
 	iza.Parent = model
 
-	local gui = tabla("Senke", koren, 5, 2.4, visina + 1.5, 0)
+	-- ispred jele, ispod znaka na vrhu: iznad jele ih pokriju gornja traka i dugme Skip
+	local gui = tabla("Senke", koren, 5, 2.4, visina * 0.5, 2.5)
 	local senke: { Senka } = {}
 	local slike = M.nagrade(o.vrsta, o.biom)
 	for i, id in slike do
