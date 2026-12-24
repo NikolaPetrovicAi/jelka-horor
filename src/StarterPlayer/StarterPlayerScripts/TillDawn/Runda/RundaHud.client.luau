@@ -8,7 +8,6 @@
 	  - glasanje na placu: dva velika dugmeta sa imenima bioma i brojem glasova (šalje Runda_Glas);
 	  - na početku noći veliki natpis uloge; na kraju ekran pobede;
 	  - dugme "Skip next round" na placu, a u rundi "Leave round" (dva pritiska; na PC-u taster K);
-	  - upozorenje kad se približiš granici bioma (server te vraća ako pređeš);
 	  - zatamnjenje pri prebacivanju u šumu i nazad na plac.
 	Stanje čita iz atributa (ReplicatedStorage.TillDawn.Runda.RundaKlijent).
 ]]
@@ -283,21 +282,6 @@ local velikOpis = Stil.tekst({
 	TextStrokeTransparency = 0.5,
 }, sredina)
 
--- upozorenje na granici
-local upozorenje = Stil.tekst({
-	Name = "Granica",
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.62),
-	Size = UDim2.fromOffset(560, 40),
-	FontFace = Stil.FONT_JAK,
-	TextSize = 22,
-	TextColor3 = B.opasnost,
-	TextStrokeTransparency = 0.3,
-	Text = "Turn back. The woods won't let you leave.",
-	Visible = false,
-}, gui)
-Stil.dodajSkalu(upozorenje, Vector2.new(560, 40))
-
 -- zatamnjenje (preko svega)
 local mrak = Stil.napravi("Frame", {
 	Name = "Zatamnjenje",
@@ -504,16 +488,6 @@ local function osvezi()
 			d.ivica.Thickness = if izabran then 3 else 1.5
 		end
 	end
-
-	-- granica bioma
-	local blizu = false
-	if uRundi and (f == "Noc" or f == "Svitanje") and RK.biom() ~= "" then
-		local p = pozicija()
-		if p then
-			blizu = L.granica(RK.biom(), p.X, p.Z, K) ~= "Unutra"
-		end
-	end
-	upozorenje.Visible = blizu
 end
 
 local akumulirano = 1
