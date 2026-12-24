@@ -9,3 +9,4 @@
 - `UI_Jela_<Biom><Vrsta>` + `UI_Krug_zad_N` / `UI_Krug_pred_N` (N = nivo 2..6, bele, boji ih ImageColor3): isto platno, slažu se jedna preko druge
 - `UI_Pow_<id powerupa>`, `UI_Skin_<id skina>` 256x256
 Izvor i skripte: /mnt/project-files/till_dawn/interfejs/v2 (paket.py pravi ovaj folder)
+- `UI_gl_*` prozor glasanja (tabla, ram, zlatni ram, papir), `UI_Glas_<Biom>` slika bioma; pravi ih glasanje.py iz ekrani_v2
