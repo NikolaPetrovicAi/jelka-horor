@@ -25,8 +25,8 @@ local RK = require(RundaMapa:WaitForChild("RundaKlijent"))
 
 local LP = Players.LocalPlayer
 
-local SLIKA_LED = "rbxassetid://70966506286971"
-local SLIKA_DAH = "rbxassetid://100840290207118"
+local SLIKA_LED = "rbxassetid://103780746813346"
+local SLIKA_DAH = "rbxassetid://130447354691107"
 local UKOPANO = 2 -- donja ivica je ovoliko ispod tla, da se na nagibu ne vidi rupa
 local SIRINA = K.BARIJERA_VISINA + UKOPANO
 local DUZINA_SLIKE = SIRINA * 2 -- slike su 2:1
