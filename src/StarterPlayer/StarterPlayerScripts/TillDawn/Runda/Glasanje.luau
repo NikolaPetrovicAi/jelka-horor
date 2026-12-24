@@ -29,6 +29,7 @@ local glasRemote = Remotes.dogadjaj("Runda_Glas")
 
 local PROZOR = Vector2.new(438, 222)
 local PAPIRIC = Vector2.new(262, 56)
+local DUPLI_KLIK = 0.6 -- s posle skupljanja dok dugme ispod prozora ne prima dodir
 local SKLONI_POSLE = 0.45 -- s od klika do skupljanja, da se vidi zlatni ram
 local OTVORI = TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 local BROJ = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
@@ -56,11 +57,15 @@ local function osobine(a: { [string]: any }, b: { [string]: any }): { [string]: 
 	return t
 end
 
+export type Glasanje = {
+	osvezi: (aktivno: boolean) -> (),
+	tekSkupljeno: () -> boolean, -- kolona se upravo pomerila; dugme ispod tada ne prima dodir (dupli klik na biom)
+}
 type Kartica = { dugme: ImageButton, ram: ImageLabel, ime: TextLabel, glasovi: TextLabel, skala: UIScale, biom: string }
 type Red = { slika: ImageLabel, ime: TextLabel, radnja: TextLabel, id: string? }
 
 -- kolona = Frame sa UIListLayout i Stil.dodajSkalu (RundaHud "Vrh")
-function M.napravi(kolona: Frame, red: number): { osvezi: (aktivno: boolean) -> () }
+function M.napravi(kolona: Frame, red: number): Glasanje
 	local okvir = Stil.napravi("Frame", {
 		Name = "Glasanje",
 		LayoutOrder = red,
@@ -94,9 +99,13 @@ function M.napravi(kolona: Frame, red: number): { osvezi: (aktivno: boolean) -> 
 	local skupljeno = false
 	local kliknut = "" -- biom na koji je upravo kliknuto (dok server ne potvrdi)
 	local klik = 0
+	local skupljenoU = -math.huge
 
 	local function prikazi(skupi: boolean)
 		skupljeno = skupi
+		if skupi then
+			skupljenoU = os.clock()
+		end
 		klik += 1
 		local v = if skupi then PAPIRIC else PROZOR
 		okvir.Size = UDim2.fromOffset(v.X, v.Y)
@@ -260,7 +269,12 @@ function M.napravi(kolona: Frame, red: number): { osvezi: (aktivno: boolean) -> 
 		end
 	end
 
-	return { osvezi = osvezi }
+	return {
+		osvezi = osvezi,
+		tekSkupljeno = function()
+			return radi and os.clock() - skupljenoU < DUPLI_KLIK
+		end,
+	}
 end
 
 return M

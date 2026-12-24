@@ -184,7 +184,6 @@ local function pritisnutPreskok()
 		pitanjeDo = os.clock() + PITANJE_SEKUNDI
 	end
 end
-preskociDugme.Activated:Connect(pritisnutPreskok)
 UIS.InputBegan:Connect(function(ulaz: InputObject, obradjeno: boolean)
 	if not obradjeno and ulaz.KeyCode == Enum.KeyCode.K then
 		pritisnutPreskok()
@@ -208,6 +207,11 @@ end
 
 -- glasanje: prozor u ovoj koloni, između uloge i dugmeta za preskakanje
 local glasanje = Glasanje.napravi(vrh, 3)
+preskociDugme.Activated:Connect(function()
+	if not glasanje.tekSkupljeno() then
+		pritisnutPreskok()
+	end
+end)
 
 -- velik natpis u sredini (uloga na početku noći, pobeda na kraju)
 local sredina = Stil.napravi("Frame", {
