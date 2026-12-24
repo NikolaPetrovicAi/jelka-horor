@@ -63,6 +63,8 @@ K.TRAGAC_R_MAX = 1380
 K.TRAGAC_UGAO = 34 -- najviše stepeni od ose
 K.RAZMAK_OD_CUVARA = 320 -- tragač najmanje ovoliko od čuvara
 K.RAZMAK_TRAGACA = 90 -- tragači međusobno
+K.PRIJATELJ_RAZMAK = { 8, 14 } -- Roblox prijatelji (tragači) se stvore jedan pored drugog, ovoliko studova
+K.PRIJATELJ_POKUSAJA = 120 -- posle ovoga prijatelj dobije običnu tačku
 K.POKUSAJA = 400 -- pokušaja po tački pre popuštanja razmaka
 
 return table.freeze(K)

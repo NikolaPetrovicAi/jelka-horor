@@ -183,6 +183,63 @@ test("barijera: vidljivost", function()
 	tacno(BL.vidljivost(20, K) > BL.vidljivost(30, K))
 end)
 
+-- prijatelji: 1-2, 2-5 (preko zajedničkog), 3-6; 4 je sam
+local function parovi(i: number, j: number): boolean
+	local a, b = math.min(i, j), math.max(i, j)
+	return (a == 1 and b == 2) or (a == 2 and b == 5) or (a == 3 and b == 6)
+end
+
+test("prijatelji: grupe i preko zajedničkog prijatelja", function()
+	local g = L.grupisi(6, parovi)
+	jednako(table.concat(g, ","), "1,1,3,4,1,3")
+	jednako(#L.grupisi(0, parovi), 0)
+end)
+
+test("raspored: prijatelji jedan pored drugog, ostali raštrkani", function()
+	local g = L.grupisi(6, parovi)
+	for _, b in K.BIOMI do
+		for seme = 1, 20 do
+			local c, t = L.rasporedi(b, 6, rndNiz(seme), K, nil, g)
+			jednako(#t, 6)
+			for i, a in t do
+				tacno(L.granica(b, a.x, a.z, K) ~= "Van", b .. " tragač van")
+				tacno(math.sqrt((a.x - c.x) ^ 2 + (a.z - c.z) ^ 2) >= K.RAZMAK_OD_CUVARA, "blizu čuvara")
+				for j = i + 1, 6 do
+					local d = math.sqrt((a.x - t[j].x) ^ 2 + (a.z - t[j].z) ^ 2)
+					if g[i] == g[j] then
+						tacno(d >= K.PRIJATELJ_RAZMAK[1], "prijatelji jedan u drugom " .. d)
+						tacno(d <= 2 * K.PRIJATELJ_RAZMAK[2], "prijatelji daleko " .. d)
+					else
+						tacno(d >= K.RAZMAK_TRAGACA, "stranci blizu " .. d)
+					end
+				end
+			end
+		end
+	end
+end)
+
+test("raspored: svih 9 prijatelja stane zajedno; bez mesta pored druga ide normalno", function()
+	local svi = L.grupisi(9, function()
+		return true
+	end)
+	local _, t = L.rasporedi("Jug", 9, rndNiz(3), K, nil, svi)
+	jednako(#t, 9)
+	for i = 1, 9 do
+		for j = i + 1, 9 do
+			local d = math.sqrt((t[i].x - t[j].x) ^ 2 + (t[i].z - t[j].z) ^ 2)
+			tacno(d >= K.PRIJATELJ_RAZMAK[1], "jedan u drugom " .. d)
+		end
+	end
+	-- dozvoljeno samo prvi put: drugar nema mesto ni daleko, ipak dobije tačku
+	local prvi = true
+	local _, t2 = L.rasporedi("Jug", 2, rndNiz(3), K, function()
+		local da = prvi
+		prvi = false
+		return da
+	end, { 1, 1 })
+	jednako(#t2, 2)
+end)
+
 test("ishod runde", function()
 	jednako(L.ishod({ "Aktivan", "Pao" }, true, false), nil)
 	jednako(L.ishod({ "Aktivan", "Aktivan" }, true, false), nil)

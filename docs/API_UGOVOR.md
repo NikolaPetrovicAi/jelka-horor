@@ -314,10 +314,10 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Čiste funkcije: `ReplicatedStorage.TillDawn.Nosenje.NosenjeLogika`; testovi `python3 testovi/pokreni_nosenje.py <luau>`.
 
 ### JeleSuma – jele u rundi, `ServerScriptService.TillDawn.JeleSuma.JeleSuma` **(23.12., zamenjuje stari T6; čeka probu u Studiju)**
-- Runda.Pocela → 3 talasa u biomu runde: 0:00 (2 po tragaču), 1:00 (1), 2:00 (0,5, samo duboko); 9 tragača = 32 jele, najmanje 8.
+- Runda.Pocela → 4 talasa u biomu runde: 0:00 (3 po tragaču), 0:45 (1,5), 1:30 (1,5), 2:10 (1, samo duboko); 9 tragača = 64 jele, najmanje 20.
   U svitanju nema novih, na kraju runde sve nestanu. Brojke: `KonfigSuma`; čiste funkcije: `Raspored`.
 - U svetu je samo nevidljiv znak: Model `Jela_<n>` (deo `Koren`, pivot na dnu grudve) u `workspace.TillDawn_Jele`, atributi
-  `TD_Vrsta` (`"Tragac"`/`"Cuvar"`/`"Skin"`), `TD_Biom`, `TD_Zona` 1..3, `TD_Talas` 1..3, `TD_Niklo` (server vreme),
+  `TD_Vrsta` (`"Tragac"`/`"Cuvar"`/`"Skin"`), `TD_Biom`, `TD_Zona` 1..3, `TD_Talas` 1..4, `TD_Niklo` (server vreme),
   `TD_Vadi` (UserId onog ko je vadi, nil = niko). Pravi model (`ReplicatedStorage.TillDawn.ModeliJela`) crta svaki klijent blizu
   sebe u `workspace.TillDawn_JeleVid`: tragač u boji vrste, čuvar siv oblik bez vrha.
 - Vađenje: klijent šalje `Jele_Vadi(jela, true/false)`; server meri 3 s, razdaljinu, `TD_Stanje == "Aktivan"` i mesto u torbi. Buka kao hod.
@@ -444,6 +444,8 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Preskakanje (23.12.): dugme pod tajmerom / taster K. Van runde Player atribut `TD_Preskace = true` (važi za jednu rundu, `spremni()` ga izostavi).
   U rundi "Leave round" -> signal `Runda.Preskocio(igrac)` pa `Runda.ispadni(igrac, "Preskocio")`; ta runda se ne broji u statistiku.
   Čuvar ne može da izađe osim u Studiju i vlasnika igre (tada tragači pobeđuju).
+- Prijatelji (24.12.): tragači koji su Roblox prijatelji stvore se jedan pored drugog (`PRIJATELJ_RAZMAK` 8–14 studova; i preko zajedničkog
+  prijatelja, `RundaLogika.grupisi`). Čuvar je uvek sam. Studio: `workspace.TD_Runda_Prijatelji = true` = svi su prijatelji.
 - Remote `Runda_Glas(biom)` KS: samo u fazi Glasanje, samo ponuđen biom.
 - Čuvar: težina `1 + brojacCuvar` (profil v2), može 2x zaredom. Sa 1 igračem (Studio) nema čuvara.
 - Kraj: Čuvar pobeđuje kad nijedan tragač nije `Aktivan`; kad svane pobeđuju tragači ako bar jedan nije `Ispao` (i onaj koji puzi).

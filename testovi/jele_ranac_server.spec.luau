@@ -365,24 +365,26 @@ end
 
 ------------------------------------------------------------------ testovi
 
-test("32 jele u 3 talasa, novi talas pravi buku, u zoru sve nestanu", function()
+test("64 jele u 4 talasa, novi talas pravi buku, u zoru sve nestanu", function()
 	local t = {}
 	for i = 1, 9 do
 		t[i] = igrac()
 	end
 	runda(t, nil)
-	jednako(#JeleSuma.jele(), 18)
-	jednako(#buke, 0) -- prvi talas je tih
-	prodji(50)
-	jednako(#JeleSuma.jele(), 18)
-	prodji(30)
 	jednako(#JeleSuma.jele(), 27)
+	jednako(#buke, 0) -- prvi talas je tih
+	prodji(40)
+	jednako(#JeleSuma.jele(), 27)
+	prodji(30) -- 70 s: drugi je sav nikao
+	jednako(#JeleSuma.jele(), 41)
 	assert(#buke > 0 and buke[1].jacina == KS.NICANJE_BUKA)
-	prodji(55)
-	jednako(#JeleSuma.jele(), 32)
+	prodji(45) -- 115 s
+	jednako(#JeleSuma.jele(), 55)
+	prodji(33) -- 148 s: sve stignu pre svitanja (150 s)
+	jednako(#JeleSuma.jele(), 64)
 	for _, j in JeleSuma.jele() do
 		assert(j.PrimaryPart.CFrame.Position.Z < 0, "sever")
-		if j:GetAttribute("TD_Talas") == 3 then
+		if j:GetAttribute("TD_Talas") == 4 then
 			jednako(j:GetAttribute("TD_Zona"), 3)
 		end
 	end

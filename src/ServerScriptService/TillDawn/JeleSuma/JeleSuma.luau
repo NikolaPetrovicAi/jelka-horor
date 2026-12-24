@@ -2,12 +2,12 @@
 --[[
 	JELE SUMA  (ModuleScript "JeleSuma" u ServerScriptService.TillDawn.JeleSuma) — samo server
 
-	Jele u rundi skrivalice: niču u 3 talasa u biomu runde (KonfigSuma.TALASI), tragač drži dugme 3 s i jela
+	Jele u rundi skrivalice: niču u 4 talasa u biomu runde (KonfigSuma.TALASI), tragač drži dugme 3 s i jela
 	ide u njegovu torbu (tema Ranac). Kad svane, sve nepokupljene nestanu.
 
 	U svetu je jela samo nevidljiv znak: Model "Jela_<id>" u workspace.TillDawn_Jele sa delom "Koren" (pivot = dno
 	grudve). Pravi model crta svaki klijent sam i samo blizu (JeleSumaKlijent), pa server ne šalje 10.000 trouglova.
-	Atributi modela: TD_Vrsta ("Tragac"|"Cuvar"|"Skin"), TD_Biom, TD_Zona (1..3), TD_Talas (1..3),
+	Atributi modela: TD_Vrsta ("Tragac"|"Cuvar"|"Skin"), TD_Biom, TD_Zona (1..3), TD_Talas (1..4),
 	  TD_Niklo (GetServerTimeNow), TD_Vadi (UserId onog ko je vadi, nil = niko).
 
 	API:

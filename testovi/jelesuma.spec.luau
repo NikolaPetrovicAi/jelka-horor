@@ -40,11 +40,14 @@ test("Biomi.samoTest: Luau isto kao Python referenca", function()
 	jednako(tacno, ukupno, "samoTest")
 end)
 
-test("9 tragača = 18 + 9 + 5 = 32 jele; malo igrača = bar 8", function()
+test("9 tragača = 27 + 14 + 14 + 9 = 64 jele; malo igrača = bar 20", function()
 	local t = Raspored.talasi(9)
-	jednako(t[1], 18)
-	jednako(t[2], 9)
-	jednako(t[3], 5)
+	jednako(#t, 4)
+	jednako(t[1], 27)
+	jednako(t[2], 14)
+	jednako(t[3], 14)
+	jednako(t[4], 9)
+	jednako(K.NAJMANJE, 20)
 	for n = 0, 12 do
 		assert(zbir(Raspored.talasi(n)) >= K.NAJMANJE, "najmanje, tragača " .. n)
 	end
@@ -53,7 +56,7 @@ end)
 
 test("mesta: zbir jela tačan, zone po talasu, oko 40 % u paru", function()
 	local rng = noviRng(4)
-	for talas = 1, 3 do
+	for talas = 1, #K.TALASI do
 		for broj = 1, 20 do
 			local po = { 0, 0, 0 }
 			local uParu = 0
@@ -72,7 +75,7 @@ test("mesta: zbir jela tačan, zone po talasu, oko 40 % u paru", function()
 	end
 end)
 
-test("vrste u rundi od 32: oko 40 / 35 / 25, skin češći duboko", function()
+test("vrste u rundi od 64: oko 40 / 35 / 25, skin češći duboko", function()
 	local rng = noviRng(8)
 	local b = { Tragac = 0, Cuvar = 0, Skin = 0 }
 	local n = 0
@@ -112,7 +115,7 @@ test("tačke: u svom prstenu, bar 120 studova od ulaza, većinom u svom biomu", 
 	end
 end)
 
-test("32 mesta staju na razmak od 60 studova", function()
+test("64 jele staju na razmak od 60 studova", function()
 	local rng = noviRng(12)
 	local tacke = {}
 	for talas, broj in Raspored.talasi(9) do

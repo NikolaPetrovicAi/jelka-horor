@@ -11,14 +11,15 @@ local K = {}
 
 ------------------------------------------------------------------ koliko i kad
 -- vreme = s od početka noći; poTragacu = jela po tragaču; zone = udeo Blizu / Sredina / Duboko.
--- 9 tragača: 18 + 9 + 5 = 32 jele. U svitanju nema novih.
+-- 9 tragača: 27 + 14 + 14 + 9 = 64 jele (Nikola 24.12.: više jela tokom runde, pre 32). U svitanju nema novih.
 export type Talas = { vreme: number, poTragacu: number, zone: { number } }
 K.TALASI = {
-	{ vreme = 0, poTragacu = 2, zone = { 0.3, 0.4, 0.3 } },
-	{ vreme = 60, poTragacu = 1, zone = { 0, 0.5, 0.5 } },
-	{ vreme = 120, poTragacu = 0.5, zone = { 0, 0, 1 } },
+	{ vreme = 0, poTragacu = 3, zone = { 0.3, 0.4, 0.3 } },
+	{ vreme = 45, poTragacu = 1.5, zone = { 0.2, 0.4, 0.4 } },
+	{ vreme = 90, poTragacu = 1.5, zone = { 0, 0.5, 0.5 } },
+	{ vreme = 130, poTragacu = 1, zone = { 0, 0, 1 } },
 } :: { Talas }
-K.NAJMANJE = 8 -- jela po rundi i kad je malo tragača (razlika ide u prvi talas)
+K.NAJMANJE = 20 -- jela po rundi i kad je malo tragača (razlika ide u prvi talas)
 K.UDEO_U_PARU = 0.4 -- toliki deo jela nikne po dve zajedno
 
 ------------------------------------------------------------------ vrste (interna imena iz KonfigProfila)
@@ -40,7 +41,7 @@ K.SLOBODNO_VISINA = 140
 K.UPUSTI_U_TLO = 0.25 -- grudva malo ukopana u sneg
 K.POKUSAJA = 40 -- po mestu, pa se razmak prepolovi i proba još jednom
 
------------------------------------------------------------------- nova jela u talasu 2 i 3
+------------------------------------------------------------------ nova jela posle prvog talasa
 K.NICANJE_PAUZA = { 0.4, 1.1 } :: { number } -- s između dva nova mesta, da se zvonca čuju odvojeno
 K.NICANJE_BUKA = 1 -- talas koji čuvar vidi (0..1, domet je KonfigBuke.DOMET_SLUHA * ovo)
 K.NICANJE_TRAJE = 1.2 -- s rasta iz snega (klijent)

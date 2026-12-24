@@ -14,7 +14,8 @@
 	  granica(biom, x, z, K) -> "Unutra" | "Upozorenje" | "Van"
 	  uBazi(x, z, K) -> boolean
 	  tacka(biom, ugaoStepeni, r, K) -> (x, z)
-	  rasporedi(biom, brojTragaca, rnd, K, dozvoljeno?) -> (cuvar {x,z}, tragaci { {x,z} })
+	  grupisi(n, prijatelji: (i, j) -> boolean) -> { broj }   ista vrednost = ista grupa (i preko zajedničkog prijatelja)
+	  rasporedi(biom, brojTragaca, rnd, K, dozvoljeno?, grupe?) -> (cuvar {x,z}, tragaci { {x,z} })
 	  ishod(stanjaTragaca, imaCuvara, svanulo) -> "Tragaci" | "Cuvar" | nil
 	  formatVreme(s) -> "2:31"
 ]]
@@ -34,6 +35,8 @@ export type Konfig = {
 	TRAGAC_UGAO: number,
 	RAZMAK_OD_CUVARA: number,
 	RAZMAK_TRAGACA: number,
+	PRIJATELJ_RAZMAK: { number },
+	PRIJATELJ_POKUSAJA: number,
 	POKUSAJA: number,
 }
 
@@ -155,15 +158,76 @@ local function daljina(a: Tacka, b: Tacka): number
 	return math.sqrt(dx * dx + dz * dz)
 end
 
+-- Grupa = najmanji indeks u njoj. A i B su u istoj grupi i kad se ne znaju, ako obojica imaju prijatelja C.
+function L.grupisi(n: number, prijatelji: (i: number, j: number) -> boolean): { number }
+	local g: { number } = {}
+	for i = 1, n do
+		g[i] = i
+	end
+	for i = 1, n do
+		for j = i + 1, n do
+			local a, b = math.min(g[i], g[j]), math.max(g[i], g[j])
+			if a ~= b and prijatelji(i, j) then
+				for k = 1, n do
+					if g[k] == b then
+						g[k] = a
+					end
+				end
+			end
+		end
+	end
+	return g
+end
+
+-- Tačka pored prvog iz grupe. Prva polovina pokušaja je tik uz njega, posle se krug širi do 2,5 puta.
+-- nil = nema mesta (stene, voda, granica): igrač onda dobije običnu tačku.
+local function poredPrijatelja(
+	biom: string,
+	tragaci: { Tacka },
+	grupe: { number },
+	cuvar: Tacka,
+	rnd: () -> number,
+	k: Konfig,
+	dozvoljeno: ((x: number, z: number) -> boolean)?
+): Tacka?
+	local moja = grupe[#tragaci + 1]
+	local prvi = if moja then table.find(grupe, moja) else nil
+	local uz = if prvi then tragaci[prvi] else nil
+	if not uz then
+		return nil
+	end
+	local od, do_ = k.PRIJATELJ_RAZMAK[1], k.PRIJATELJ_RAZMAK[2]
+	for i = 1, k.PRIJATELJ_POKUSAJA do
+		local sire = 1 + 1.5 * math.max(0, 2 * i / k.PRIJATELJ_POKUSAJA - 1)
+		local a, d = rnd() * 2 * math.pi, od + rnd() * (do_ * sire - od)
+		local t: Tacka = { x = uz.x + math.cos(a) * d, z = uz.z + math.sin(a) * d }
+		local ok = daljina(t, cuvar) >= k.RAZMAK_OD_CUVARA and L.granica(biom, t.x, t.z, k) == "Unutra"
+		if ok then
+			for j, x in tragaci do
+				if daljina(t, x) < (if grupe[j] == moja then od else k.RAZMAK_TRAGACA) then
+					ok = false
+					break
+				end
+			end
+		end
+		if ok and (not dozvoljeno or dozvoljeno(t.x, t.z)) then
+			return t
+		end
+	end
+	return nil
+end
+
 -- Čuvar na sredini bioma, tragači raštrkani (najmanje RAZMAK_OD_CUVARA od čuvara, RAZMAK_TRAGACA međusobno).
 -- rnd() -> [0, 1). dozvoljeno(x, z) (nije obavezno): npr. da li je tačka zaista u biomu i na tlu.
+-- grupe (nije obavezno, iz L.grupisi): tragači iste grupe se stvore jedan pored drugog.
 -- Ako posle POKUSAJA nema mesta, razmak se prepolovi (igra uvek dobije tačke).
 function L.rasporedi(
 	biom: string,
 	brojTragaca: number,
 	rnd: () -> number,
 	k: Konfig,
-	dozvoljeno: ((x: number, z: number) -> boolean)?
+	dozvoljeno: ((x: number, z: number) -> boolean)?,
+	grupe: { number }?
 ): (Tacka, { Tacka })
 	local cx, cz = L.tacka(biom, 0, k.CUVAR_R, k)
 	local cuvar: Tacka = { x = cx, z = cz }
@@ -180,8 +244,11 @@ function L.rasporedi(
 	local tragaci: { Tacka } = {}
 	for _ = 1, brojTragaca do
 		local razmakC, razmakT = k.RAZMAK_OD_CUVARA, k.RAZMAK_TRAGACA
-		local nadjena: Tacka? = nil
+		local nadjena: Tacka? = if grupe then poredPrijatelja(biom, tragaci, grupe, cuvar, rnd, k, dozvoljeno) else nil
 		for krug = 1, 4 do
+			if nadjena then
+				break
+			end
 			for _ = 1, k.POKUSAJA do
 				local ugao = (rnd() * 2 - 1) * k.TRAGAC_UGAO
 				local r = k.TRAGAC_R_MIN + rnd() * (k.TRAGAC_R_MAX - k.TRAGAC_R_MIN)
@@ -200,9 +267,6 @@ function L.rasporedi(
 					nadjena = t
 					break
 				end
-			end
-			if nadjena then
-				break
 			end
 			razmakC, razmakT = razmakC * 0.5, razmakT * 0.5
 		end

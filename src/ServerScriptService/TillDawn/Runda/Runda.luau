@@ -27,6 +27,7 @@
 	Samo Studio: workspace atribut TD_Runda_Preskoci = true -> odmah sledeća faza (Plac kreće i sa 1 igračem;
 	u noći prvo skoči na svitanje, pa na kraj). TD_Runda_Min = broj -> drugi minimum igrača za probu.
 	TD_Runda_Botova = broj botova, TD_Runda_Cuvar = "Bot" | "Igrac".
+	TD_Runda_Prijatelji = true -> svi pravi igrači su prijatelji (test igrači u Studiju nemaju prave naloge).
 	Ili Command Bar (Server): require(game.ServerScriptService.TillDawn.Runda.Runda).preskoci()
 ]]
 
@@ -494,6 +495,50 @@ local function cekaj(kraj: number, uslov: (() -> boolean)?): boolean
 	return false
 end
 
+------------------------------------------------------------------ prijatelji (tragači prijatelji se stvore zajedno)
+
+local prijatelji: { [string]: boolean } = {} -- "manjiUserId_veciUserId" -> jesu prijatelji
+
+local function kljucPara(a: Player, b: Player): string
+	return string.format("%d_%d", math.min(a.UserId, b.UserId), math.max(a.UserId, b.UserId))
+end
+
+-- Pita Roblox za svaki par na serveru. Poziva se na početku glasanja: odgovori stignu do početka noći, a noć nikad
+-- ne čeka na njih. Par za koji pitanje ne uspe zadrži stari odgovor.
+local function osveziPrijatelje()
+	local igraci = Players:GetPlayers()
+	local stari = prijatelji
+	local novi: { [string]: boolean } = {}
+	prijatelji = novi
+	for i, a in igraci do
+		for j = i + 1, #igraci do
+			local b = igraci[j]
+			local k = kljucPara(a, b)
+			novi[k] = stari[k]
+			if a.UserId > 0 and b.UserId > 0 then
+				task.spawn(function()
+					local ok, da = pcall(function()
+						return a:IsFriendsWith(b.UserId)
+					end)
+					if ok then
+						novi[k] = da
+					end
+				end)
+			end
+		end
+	end
+end
+
+local function jesuPrijatelji(a: Player, b: Player): boolean
+	if Ucesnici.jeBot(a) or Ucesnici.jeBot(b) then
+		return false
+	end
+	if RunService:IsStudio() and workspace:GetAttribute("TD_Runda_Prijatelji") == true then
+		return true
+	end
+	return prijatelji[kljucPara(a, b)] == true
+end
+
 ------------------------------------------------------------------ faze
 
 local function fazaPlac()
@@ -533,6 +578,7 @@ local function fazaPlac()
 end
 
 local function fazaGlasanje()
+	osveziPrijatelje()
 	local a, b = L.izaberiOpcije(K.BIOMI, rng:NextNumber(), rng:NextNumber())
 	opcije = { a, b }
 	table.clear(glasovi)
@@ -634,7 +680,9 @@ local function fazaNoc(): boolean
 	end
 	local tc, tt = L.rasporedi(biom, #tragaci, function()
 		return rng:NextNumber()
-	end, K, dozvoljeno)
+	end, K, dozvoljeno, L.grupisi(#tragaci, function(i, j)
+		return jesuPrijatelji(tragaci[i], tragaci[j])
+	end))
 	local function naTlu(t: L.Tacka): Vector3
 		local y = visine[string.format("%.2f,%.2f", t.x, t.z)] or slobodnoTlo(t.x, t.z, tlo, prepreke) or 60
 		return Vector3.new(t.x, y + 3.5, t.z)
