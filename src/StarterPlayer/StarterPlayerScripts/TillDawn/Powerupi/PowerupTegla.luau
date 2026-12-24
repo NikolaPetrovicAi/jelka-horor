@@ -52,6 +52,13 @@ local function bojaRetkosti(r: string): Color3
 	return if r == "Secret" then Color3.fromRGB(205, 195, 230) else KS.BOJA_RETKOSTI[r] or B.fenjer
 end
 
+-- Slovo popuni visinu svog mesta, a smanji se ako je predugačko. (Stil.stani ovde ne valja: UITextSizeConstraint
+-- ne prati UIScale, pa su slova na velikom ekranu premala.)
+local function stani(t: TextLabel): TextLabel
+	t.TextScaled = true
+	return t
+end
+
 function T.napravi(roditelj: Instance, naDodir: boolean, fn: () -> ()): Tegla
 	-- telefon: desno iznad skoka i Run (palac); računar: donji desni ugao
 	local mesto = Stil.napravi("Frame", {
@@ -79,8 +86,8 @@ function T.napravi(roditelj: Instance, naDodir: boolean, fn: () -> ()): Tegla
 	local nivo = Stil.napravi("Frame", {
 		Name = "Svetlo",
 		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.fromOffset(15, SVETLO_VRH + SVETLO_VISINA),
-		Size = UDim2.fromOffset(120, SVETLO_VISINA),
+		Position = UDim2.fromOffset(18, SVETLO_VRH + SVETLO_VISINA),
+		Size = UDim2.fromOffset(114, SVETLO_VISINA),
 		BorderSizePixel = 0,
 		Visible = false,
 	}, g) :: Frame
@@ -89,7 +96,7 @@ function T.napravi(roditelj: Instance, naDodir: boolean, fn: () -> ()): Tegla
 		Rotation = 90,
 		Transparency = NumberSequence.new(0.15, 0.6),
 	}, nivo)
-	local povrsina = Stil.slika("fx_crta", { 0, 0, 120, 8 }, g, { AnchorPoint = Vector2.new(0, 0.5), Visible = false, ZIndex = 2 })
+	local povrsina = Stil.slika("fx_crta", { 0, 0, 114, 8 }, g, { AnchorPoint = Vector2.new(0, 0.5), Visible = false, ZIndex = 2 })
 
 	local tamna = Stil.slika("", IKONA, g, { Name = "Tamna", ScaleType = Enum.ScaleType.Fit, ImageColor3 = TAMNA, ZIndex = 2 })
 	-- svetla ikonica u okviru koji raste odozdo
@@ -107,14 +114,14 @@ function T.napravi(roditelj: Instance, naDodir: boolean, fn: () -> ()): Tegla
 	ikona.Position = UDim2.fromScale(0, 1)
 
 	local staklo = Stil.slika("", { 0, 0, 150, 175 }, g, { Name = "Staklo", ZIndex = 4 })
-	local ime = Stil.stani(Stil.slovo("", { 20, 111, 110, 22 }, 19, g, { ZIndex = 5, TextColor3 = B.mastilo }, false))
-	local dole = Stil.stani(Stil.slovo("", { 20, 131, 110, 23 }, 21, g, { ZIndex = 5, TextColor3 = B.crvenilo }, false))
+	local ime = stani(Stil.slovo("", { 20, 111, 110, 22 }, 19, g, { ZIndex = 5, TextColor3 = B.mastilo }, false))
+	local dole = stani(Stil.slovo("", { 20, 131, 110, 23 }, 21, g, { ZIndex = 5, TextColor3 = B.crvenilo }, false))
 	local broj = Stil.slovo("", { 15, 40, 120, 66 }, 58, g, { Name = "Sekunde", ZIndex = 5, TextColor3 = Color3.fromRGB(255, 250, 240), Visible = false })
 
 	local pecat = Stil.slika("znacka", { 104, -8, 56, 56 }, g, { ZIndex = 6 })
-	local pecatBroj = Stil.stani(Stil.slovo("", { 10, 11, 36, 32 }, 29, pecat))
+	local pecatBroj = stani(Stil.slovo("", { 10, 11, 36, 32 }, 29, pecat))
 	local dirka = Stil.slika("nisa", { -40, 112, 46, 50 }, g, { Name = "Taster", ZIndex = 6, Visible = false })
-	local dirkaTekst = Stil.stani(Stil.slovo("", { 6, 6, 34, 37 }, 28, dirka))
+	local dirkaTekst = stani(Stil.slovo("", { 6, 6, 34, 37 }, 28, dirka))
 
 	-- papir: na telefonu levo od tegle, na računaru iznad nje (levo dole je sveća); dodir ga skloni
 	local list = Stil.napravi("ImageButton", {
@@ -132,8 +139,8 @@ function T.napravi(roditelj: Instance, naDodir: boolean, fn: () -> ()): Tegla
 		Position = UDim2.fromScale(0.5, 0.5),
 		Rotation = 90,
 	})
-	local listIme = Stil.stani(Stil.slovo("", { 16, 14, 222, 30 }, 25, list, { ZIndex = 2, TextColor3 = B.crvenilo }, false))
-	local listOpis = Stil.stani(Stil.slovo("", { 16, 44, 222, 74 }, 20, list, { ZIndex = 2, TextColor3 = B.mastilo, TextWrapped = true }, false))
+	local listIme = Stil.slovo("", { 16, 14, 222, 30 }, 25, list, { ZIndex = 2, TextColor3 = B.crvenilo }, false)
+	local listOpis = Stil.slovo("", { 16, 44, 222, 74 }, 18, list, { ZIndex = 2, TextColor3 = B.mastilo, TextWrapped = true }, false)
 
 	------------------------------------------------------------------ pokreti
 	local vrsta, boja = "", BELA
@@ -221,8 +228,8 @@ function T.napravi(roditelj: Instance, naDodir: boolean, fn: () -> ()): Tegla
 		klip.Size = UDim2.fromOffset(IKONA[3], IKONA[4] * puno)
 		if s.vrsta == "Traje" then
 			local h = SVETLO_VISINA * s.deo
-			nivo.Size = UDim2.fromOffset(120, h)
-			povrsina.Position = UDim2.fromOffset(15, SVETLO_VRH + SVETLO_VISINA - h)
+			nivo.Size = UDim2.fromOffset(114, h)
+			povrsina.Position = UDim2.fromOffset(18, SVETLO_VRH + SVETLO_VISINA - h)
 			dole.Text = if opet then ("Come up  %d"):format(math.ceil(s.sekundi)) else ("%.1f s"):format(s.sekundi)
 		elseif s.vrsta == "Hladi" then
 			broj.Text = tostring(math.ceil(s.sekundi))
