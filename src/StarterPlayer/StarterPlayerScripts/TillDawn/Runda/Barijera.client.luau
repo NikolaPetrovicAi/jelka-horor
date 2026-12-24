@@ -144,7 +144,6 @@ local function postavi(i: number, sredina: Vector3): Komad?
 	k.a1.WorldCFrame = CFrame.fromMatrix(p1 + gore, smer, Vector3.yAxis)
 	-- da se slika nastavlja sa komada na komad: Beam je broji od KRAJA komada, a na nagibu je komad duži
 	k.pomak = (obod[i].s + duz.Magnitude) / DUZINA_SLIKE
-	k.led:SetTextureOffset(k.pomak % 1)
 	local duzina = DUZINA_SLIKE * (p1 - p0).Magnitude / duz.Magnitude
 	k.led.TextureLength, k.dah.TextureLength = duzina, duzina
 	return k
@@ -221,6 +220,8 @@ local function osvezi(): boolean
 			k.dah.Transparency = NumberSequence.new(1 - v0, 1 - v1)
 			k.led.Enabled = ucitano[SLIKA_LED] == true
 			k.dah.Enabled = ucitano[SLIKA_DAH] == true
+			-- pomak zadat pre nego što se Beam upali ne važi, zato svaki put
+			k.led:SetTextureOffset(k.pomak % 1)
 			k.dah:SetTextureOffset((k.pomak + sada) % 1)
 		end
 	end
