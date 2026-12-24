@@ -33,6 +33,12 @@ local SIVO = Color3.fromRGB(140, 145, 155)
 local OBUCENO = Color3.fromRGB(120, 230, 140)
 
 local function nadjiModel(id: string): Instance?
+	-- PregledModeli prvi: tu je model za prikaz, a Skinovi.Otisci.<id> je 9 otisaka u nizu
+	local pregled = folder:FindFirstChild("PregledModeli")
+	local m = pregled and pregled:FindFirstChild(id)
+	if m then
+		return m
+	end
 	for _, d in folder:GetDescendants() do
 		if d.Name == id and (d:IsA("Model") or d:IsA("BasePart") or d:IsA("Accessory")) then
 			return d

@@ -40,10 +40,11 @@ local izvor = td and td:FindFirstChild("Skinovi")
 local nadjeno = 0
 local vecTu = 0 -- npr. otisci koje Skinovi.server već kopira u ReplicatedStorage.TillDawn.Skinovi.Otisci
 for _, skin in K.SKINOVI do
-	if nadji(folder, skin.id) then
+	local prikaz = nadji(izvor, "Prikaz_" .. skin.id) -- otisci: poseban model za prikaz
+	if not prikaz and nadji(folder, skin.id) then
 		vecTu += 1
 	else
-		local m = nadji(izvor, skin.id)
+		local m = prikaz or nadji(izvor, skin.id)
 		if m then
 			local ok, kopija = pcall(function()
 				return m:Clone()

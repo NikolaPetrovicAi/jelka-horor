@@ -350,7 +350,10 @@ local function kopirajSkinove()
 	f.Name = "Skinovi"
 	for _, d in izvor:GetDescendants() do
 		if d:IsA("Model") and KS.skin(d.Name) and not f:FindFirstChild(d.Name) then
-			local k = d:Clone()
+			-- otisci imaju poseban model za prikaz (izvoz/otisci_prikaz); bez njega ide sam skin
+			local prikaz = izvor:FindFirstChild("Prikaz_" .. d.Name, true)
+			local k = (if prikaz and prikaz:IsA("Model") then prikaz else d):Clone()
+			k.Name = d.Name
 			for _, x in k:GetDescendants() do
 				if x:IsA("LuaSourceContainer") then
 					x:Destroy()
