@@ -29,6 +29,7 @@ local gui = Stil.napravi("ScreenGui", {
 	Name = "TillDawn_Powerup",
 	ResetOnSpawn = false,
 	DisplayOrder = 7,
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	Enabled = false,
 }, ja:WaitForChild("PlayerGui")) :: ScreenGui
 
