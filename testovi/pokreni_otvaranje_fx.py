@@ -7,7 +7,7 @@ KOREN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TD = os.path.join(KOREN, "src", "ReplicatedStorage", "TillDawn"); KL = os.path.join(KOREN, "src", "StarterPlayer", "StarterPlayerScripts", "TillDawn")
 MODULI = {**{m: os.path.join(TD, "OtvaranjeFX") for m in ("KonfigFX", "TokFX", "MereFX", "ModelJele")},
           **{m: os.path.join(KL, "OtvaranjeFX") for m in ("OtvaranjeFX", "ScenaFX", "NatpisFX", "NagradaFX", "ZvukFX", "StubFX")},
-          "Signal": os.path.join(TD, "Osnova"), "KonfigSkinova": os.path.join(TD, "Skinovi"), "Stil": os.path.join(KL, "UI")}
+          "Signal": os.path.join(TD, "Osnova"), "KonfigSkinova": os.path.join(TD, "Skinovi"), "Stil": os.path.join(KL, "UI"), "SlikeUI": os.path.join(TD, "UI")}
 luau = sys.argv[1] if len(sys.argv) > 1 else (shutil.which("luau") or "luau")
 with tempfile.TemporaryDirectory() as tmp:
     lazni = open(os.path.join(KOREN, "testovi", "lazni_roblox.luau"), encoding="utf-8").read(); open(os.path.join(tmp, "lazni_roblox.luau"), "w", encoding="utf-8").write(lazni)

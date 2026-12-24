@@ -10,6 +10,7 @@
 ]]
 
 local Players = game:GetService("Players")
+local PPS = game:GetService("ProximityPromptService")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TextChatService = game:GetService("TextChatService")
@@ -405,9 +406,35 @@ end
 -- sakriva se SVE osim predstave i ovog ekrana (runda, stamina, Quiet, probna dugmad...)
 local OSTAJE = { TillDawn_OtvaranjeFX = true, TillDawn_OtvaranjeRezerva = true, [gui.Name] = true, TouchGui = true }
 local sakriveni: { ScreenGui } = {}
-local kontrole: any = nil
+
+-- Uključi/isključi hodanje. Ne sme da čeka: PlayerModule je od nove verzije Robloxa u StarterPlayer, a ne u PlayerScripts,
+-- pa je WaitForChild ovde ranije stajao 5 s posle svakog klika na "Open".
+local function hodanje(da: boolean)
+	local ok, greska = pcall(function()
+		local nov = game:GetService("StarterPlayer"):FindFirstChild("PlayerModule")
+		if nov then
+			(require(nov :: any) :: any).ControlModule.Enabled = da
+			return
+		end
+		local skripte = LP:FindFirstChildOfClass("PlayerScripts")
+		local stari = skripte and skripte:FindFirstChild("PlayerModule")
+		if stari then
+			local k = (require(stari :: any) :: any):GetControls()
+			if da then
+				k:Enable()
+			else
+				k:Disable()
+			end
+		end
+	end)
+	if not ok then
+		warn("[TillDawn] Otvaranje, hodanje: " .. tostring(greska))
+	end
+end
 
 local function zamrzni(da: boolean)
+	-- lik ostaje na placu: bez ovoga "pritisni E" stoji preko jele, a E (tap) bi usput pritisnulo i dugme na placu
+	PPS.Enabled = not da
 	if da then
 		for _, g in PlayerGui:GetChildren() do
 			if g:IsA("ScreenGui") and g.Enabled and not OSTAJE[g.Name] then
@@ -415,24 +442,13 @@ local function zamrzni(da: boolean)
 				table.insert(sakriveni, g)
 			end
 		end
-		if not kontrole then
-			local ok, k = pcall(function()
-				local pm = LP:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 5)
-				return (require(pm :: any) :: any):GetControls()
-			end)
-			kontrole = if ok then k else nil
-		end
-		if kontrole then
-			kontrole:Disable()
-		end
+		hodanje(false)
 	else
 		for _, g in sakriveni do
 			g.Enabled = true
 		end
 		table.clear(sakriveni)
-		if kontrole then
-			kontrole:Enable()
-		end
+		hodanje(true)
 	end
 end
 
