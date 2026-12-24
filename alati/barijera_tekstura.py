@@ -63,6 +63,10 @@ rgb = np.stack([svetlina * 0.86, svetlina * 0.95, np.minimum(1, svetlina * 1.06)
 d = np.clip((sum_(6, 3, 5) - 0.34) * 2.3, 0, 1)
 dah = d * np.clip((0.95 - visina) / 0.8, 0, 1) ** 1.3 * 0.8
 
+# donja ivica je pod zemljom; prazna je da se ne prelije na gornju ivicu Beam-a kao tanka crta
+ukopano = np.clip((H - 12 - Y) / 14, 0, 1)
+a, dah = a * ukopano, dah * ukopano
+
 os.makedirs(IZLAZ, exist_ok=True)
 
 

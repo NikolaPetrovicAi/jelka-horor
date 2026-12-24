@@ -12,6 +12,7 @@
 	Slike: izvoz/barijera (pravi ih alati/barijera_tekstura.py).
 ]]
 
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -24,8 +25,8 @@ local RK = require(RundaMapa:WaitForChild("RundaKlijent"))
 
 local LP = Players.LocalPlayer
 
-local SLIKA_LED = "rbxassetid://121210531385567"
-local SLIKA_DAH = "rbxassetid://72762693026215"
+local SLIKA_LED = "rbxassetid://70966506286971"
+local SLIKA_DAH = "rbxassetid://100840290207118"
 local UKOPANO = 2 -- donja ivica je ovoliko ispod tla, da se na nagibu ne vidi rupa
 local SIRINA = K.BARIJERA_VISINA + UKOPANO
 local DUZINA_SLIKE = SIRINA * 2 -- slike su 2:1
@@ -36,6 +37,23 @@ local PROVERA_DALEKO = 0.25 -- s između provera dok je igrač daleko od granice
 local folder = Instance.new("Folder")
 folder.Name = "TD_Barijera_Lokalno"
 folder.Parent = workspace
+
+-- Beam bez učitane slike je pun beo zid, pa se crta tek kad je slika stigla
+local ucitano: { [string]: boolean } = {}
+for _, slika in { SLIKA_LED, SLIKA_DAH } do
+	task.spawn(function()
+		while not ucitano[slika] do
+			ContentProvider:PreloadAsync({ slika }, function(_, stanje: Enum.AssetFetchStatus)
+				if stanje == Enum.AssetFetchStatus.Success then
+					ucitano[slika] = true
+				end
+			end)
+			if not ucitano[slika] then
+				task.wait(10)
+			end
+		end
+	end)
+end
 
 type Komad = { deo: Part, a0: Attachment, a1: Attachment, led: Beam, dah: Beam }
 
@@ -196,6 +214,8 @@ local function osvezi(): boolean
 			local v0, v1 = vidi(t), vidi(obod[i % #obod + 1])
 			k.led.Transparency = NumberSequence.new(1 - v0, 1 - v1)
 			k.dah.Transparency = NumberSequence.new(1 - v0, 1 - v1)
+			k.led.Enabled = ucitano[SLIKA_LED] == true
+			k.dah.Enabled = ucitano[SLIKA_DAH] == true
 			k.dah:SetTextureOffset((t.s / DUZINA_SLIKE + sada) % 1)
 		end
 	end
