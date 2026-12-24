@@ -143,12 +143,12 @@ function M.napravi(kolona: Frame, red: number): { osvezi: (aktivno: boolean) -> 
 		Stil.uglovi(tama, UDim.new(0, 6))
 		Stil.napravi("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(1, 0.25) }, tama)
 		local ram = Stil.slika("gl_ram", { -6, -6, 202, 106 }, d, { ZIndex = 2 })
-		local ime = Stil.stani(Stil.slovo("", { 8, 44, 142, 43 }, 20, d, osobine(LEVO, {
+		local ime = Stil.slovo("", { 8, 44, 142, 43 }, 20, d, osobine(LEVO, {
 			Name = "Ime",
 			ZIndex = 3,
 			TextWrapped = true,
 			TextYAlignment = Enum.TextYAlignment.Bottom,
-		})))
+		}))
 		local glasovi = Stil.slovo("0", { 152, 56, 30, 32 }, 28, d, { Name = "Glasovi", ZIndex = 3, TextColor3 = B.zlato })
 		k = {
 			dugme = d,
@@ -172,7 +172,7 @@ function M.napravi(kolona: Frame, red: number): { osvezi: (aktivno: boolean) -> 
 		Stil.slovo(kad, { 42, 8, 98, 14 }, 14, d, papir, false)
 		return {
 			slika = Stil.slika("", { 9, 5, 30, 32 }, d, { Name = "Slika", ScaleType = Enum.ScaleType.Fit }),
-			ime = Stil.stani(Stil.slovo("", { 42, 21, 98, 18 }, 17, d, osobine(papir, { Name = "Ime" }), false)),
+			ime = Stil.slovo("", { 42, 21, 100, 18 }, 17, d, osobine(papir, { Name = "Ime" }), false),
 			radnja = Stil.slovo("", { 142, 5, 48, 34 }, 15, d, { Name = "Radnja", TextColor3 = B.crvenilo }, false),
 			id = nil,
 		}
@@ -191,7 +191,7 @@ function M.napravi(kolona: Frame, red: number): { osvezi: (aktivno: boolean) -> 
 	local cipSlika = Stil.slika("", { 14, 8, 66, 38 }, cip, { Name = "Slika" })
 	Stil.uglovi(cipSlika, UDim.new(0, 5))
 	local cipGore = Stil.slovo("", { 88, 7, 106, 16 }, 15, cip, osobine(LEVO, { TextColor3 = B.mastilo }), false)
-	local cipIme = Stil.stani(Stil.slovo("", { 88, 22, 106, 28 }, 20, cip, osobine(LEVO, { TextColor3 = B.mastilo, TextWrapped = true }), false))
+	local cipIme = Stil.slovo("", { 88, 22, 106, 28 }, 20, cip, osobine(LEVO, { TextColor3 = B.mastilo, TextWrapped = true }), false)
 	local cipRadnja = Stil.slovo("", { 196, 7, 52, 40 }, 16, cip, { TextColor3 = B.crvenilo }, false)
 
 	------------------------------------------------------------------ osvežavanje
@@ -246,7 +246,9 @@ function M.napravi(kolona: Frame, red: number): { osvezi: (aktivno: boolean) -> 
 			kliknut = "" -- papirić pokazuje samo glas koji je server primio
 			cipSlika.Image = SlikeUI.id("Glas_" .. (if moj ~= "" then moj else opcije[1] or ""))
 			cipGore.Text = if moj ~= "" then "Your vote" else "Tonight's woods"
-			cipIme.Text = if moj ~= "" then imeBioma(moj) else "No vote yet"
+			local ime = if moj ~= "" then imeBioma(moj) else "No vote yet"
+			cipIme.Text = ime
+			cipIme.TextSize = if #ime > 16 then 14 elseif #ime > 12 then 17 else 20 -- najduže ime ide u dva reda
 			cipRadnja.Text = if moj ~= "" then "Change" else "Vote"
 		else
 			local p = ProfilKlijent.pregled()
