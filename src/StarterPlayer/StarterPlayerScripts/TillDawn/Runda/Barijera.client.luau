@@ -55,7 +55,7 @@ for _, slika in { SLIKA_LED, SLIKA_DAH } do
 	end)
 end
 
-type Komad = { deo: Part, a0: Attachment, a1: Attachment, led: Beam, dah: Beam }
+type Komad = { deo: Part, a0: Attachment, a1: Attachment, led: Beam, dah: Beam, pomak: number }
 
 local obod: { BL.Tacka } = {}
 local obodBiom = ""
@@ -97,6 +97,7 @@ local function noviKomad(): Komad
 		a1 = a1,
 		led = zrak("Led", SLIKA_LED, 0.6, deo, a0, a1),
 		dah = zrak("Dah", SLIKA_DAH, 0.3, deo, a0, a1),
+		pomak = 0,
 	}
 end
 
@@ -141,7 +142,11 @@ local function postavi(i: number, sredina: Vector3): Komad?
 	local gore = Vector3.new(0, SIRINA / 2 - UKOPANO, 0)
 	k.a0.WorldCFrame = CFrame.fromMatrix(p0 + gore, smer, Vector3.yAxis)
 	k.a1.WorldCFrame = CFrame.fromMatrix(p1 + gore, smer, Vector3.yAxis)
-	k.led:SetTextureOffset(obod[i].s / DUZINA_SLIKE % 1)
+	-- da se slika nastavlja sa komada na komad: Beam je broji od KRAJA komada, a na nagibu je komad duži
+	k.pomak = (obod[i].s + duz.Magnitude) / DUZINA_SLIKE
+	k.led:SetTextureOffset(k.pomak % 1)
+	local duzina = DUZINA_SLIKE * (p1 - p0).Magnitude / duz.Magnitude
+	k.led.TextureLength, k.dah.TextureLength = duzina, duzina
 	return k
 end
 
@@ -216,7 +221,7 @@ local function osvezi(): boolean
 			k.dah.Transparency = NumberSequence.new(1 - v0, 1 - v1)
 			k.led.Enabled = ucitano[SLIKA_LED] == true
 			k.dah.Enabled = ucitano[SLIKA_DAH] == true
-			k.dah:SetTextureOffset((t.s / DUZINA_SLIKE + sada) % 1)
+			k.dah:SetTextureOffset((k.pomak + sada) % 1)
 		end
 	end
 	return next(aktivni) ~= nil
