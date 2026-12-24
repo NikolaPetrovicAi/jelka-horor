@@ -442,7 +442,8 @@ local function noviLik(lik: Model?)
 		return
 	end
 	local function proveri()
-		if lik:GetAttribute("TD_Listener") == true then
+		-- dok otvara jele (TD_Otvara), pogled čeka: oba menjaju isto svetlo i kameru
+		if lik:GetAttribute("TD_Listener") == true and igrac:GetAttribute("TD_Otvara") ~= true then
 			ukljuci()
 		else
 			iskljuci()
@@ -453,6 +454,9 @@ local function noviLik(lik: Model?)
 end
 
 igrac.CharacterAdded:Connect(noviLik)
+igrac:GetAttributeChangedSignal("TD_Otvara"):Connect(function()
+	noviLik(igrac.Character)
+end)
 igrac.CharacterRemoving:Connect(function()
 	noviLik(nil)
 end)

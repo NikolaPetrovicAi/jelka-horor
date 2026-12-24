@@ -482,6 +482,9 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   Pity ključevi u profilu: `Powerup_<vrsta>_Rare`, `Powerup_<vrsta>_<biom>_Legendary|Mythic`, `Skin_Legendary`, `Skin_Mythic`.
 - `KonfigPowerupa.POWERUPI` = spisak 24 powerupa (id, ime, opis, strana, biom, retkost, pasivni, upotrebe). Efekti: odeljak "Powerupi u rundi".
 - Predstavu crta tema `OtvaranjeFX` (druga nit). Dok je nema ili ako pukne, radi `RezervnaPredstava` (prosta karta).
+- Početak runde ne prekida otvaranje (24.12.): igrač se normalno prebaci u biom, započete jele otvori do kraja, pa nastavi. Ako još nije
+  tapnuo, nagrada se traži 3 s pre runde (server u rundi odbija `Otvaranje_Otvori`). Prekidaju ga samo smrt i `TD_Stanje == "Pao"`.
+  Dok traje, **lokalni** atribut igrača `TD_Otvara = true` (vidi ga samo njegov klijent): RundaHud i Cuvar čekaju da se završi.
 - Objava: tek kad je karta viđena. Legendary/Mythic ovaj server, Secret svi serveri (MessagingService `TillDawn_RetkoOtvaranje`).
 - Player atributi `TD_ManjeTresenja`, `TD_PreskociAnimaciju` (Settings meni, čuva `PodesavanjaServer`).
   `profil.tutorijal`: `Otvaranje_Prvo`, `Otvaranje_Vidjeno_<retkost>` (Legendary+ se preskače tek kad je jednom viđen).

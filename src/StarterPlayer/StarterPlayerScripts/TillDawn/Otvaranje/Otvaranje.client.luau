@@ -6,7 +6,10 @@
 	pity trakom -> "Open" ili "Open 3". Predstavu crta OtvaranjeFX (nit za animacije); ovde su izbor jele,
 	zahtev serveru, dugmad Open next / Done, pity ispod karte i objave drugih igrača.
 	Server izvlači nagradu; ovde se ništa ne odlučuje. Tekst je engleski.
-	Kad počne runda ili lik umre, predstava se odmah prekida (nagrada je već u profilu, stigne poruka).
+	Početak runde NE prekida otvaranje (Nikola 24.12.): server igrača normalno prebaci u šumu, a on ovde otvori započete jele
+	do kraja, pa nastavi rundu. U rundi nema "Open next", a poslednja karta se sama skloni. Predstavu prekidaju samo
+	smrt i kad Listener obori igrača (nagrada je već u profilu, stigne poruka).
+	Dok predstava traje, lokalni atribut igrača TD_Otvara = true: uloga na HUD-u i pogled Listener-a čekaju da se završi.
 ]]
 
 local Players = game:GetService("Players")
@@ -39,7 +42,8 @@ local otvoriRemote = Remotes.funkcija("Otvaranje_Otvori")
 local vidjenoRemote = Remotes.dogadjaj("Otvaranje_Vidjeno")
 
 local CEKA_KARTU = 45 -- s od trećeg tapa (dok igrač ne tapne, čeka se koliko god treba); posle ovoga se predstava prekida (nešto je puklo)
-local VREME_ZA_JEDNU, VREME_ZA_VISE = 14, 34 -- s do runde ispod kojih se otvaranje ne započinje
+local TRAZI_PRE_RUNDE = 3 -- s pre runde: nagrada se traži i bez tapa, jer server u rundi ne otvara jele
+local KARTA_U_RUNDI = 4 -- s; koliko poslednja nagrada stoji kad je runda već počela, pa se sama skloni
 local ODBROJAVANJE = 25 -- s pre runde: natpis na vrhu dok se jele otvaraju
 local KARTA_U_NIZU = 3 -- s; koliko nagrada stoji kad se otvaraju 3 zaredom (tap ide odmah dalje)
 
@@ -188,7 +192,7 @@ local rundaNatpis = Stil.tekst({
 	Name = "DoRunde",
 	AnchorPoint = Vector2.new(0.5, 0),
 	Position = UDim2.new(0.5, 0, 0, 10),
-	Size = UDim2.fromOffset(300, 26),
+	Size = UDim2.fromOffset(460, 26),
 	FontFace = Stil.FONT_JAK,
 	TextSize = 20,
 	TextStrokeTransparency = 0.4,
@@ -432,7 +436,15 @@ local function hodanje(da: boolean)
 	end
 end
 
+-- runda sme da počne dok otvaranje traje: ekran koji neka tema tada upali sačeka kraj predstave
+local vezeEkrana: { RBXScriptConnection } = {}
+
 local function zamrzni(da: boolean)
+	LP:SetAttribute("TD_Otvara", if da then true else nil) -- lokalno: čitaju RundaHud i Cuvar
+	for _, v in vezeEkrana do
+		v:Disconnect()
+	end
+	table.clear(vezeEkrana)
 	-- lik ostaje na placu: bez ovoga "pritisni E" stoji preko jele, a E (tap) bi usput pritisnulo i dugme na placu
 	PPS.Enabled = not da
 	if da then
@@ -440,6 +452,16 @@ local function zamrzni(da: boolean)
 			if g:IsA("ScreenGui") and g.Enabled and not OSTAJE[g.Name] then
 				g.Enabled = false
 				table.insert(sakriveni, g)
+			end
+			if g:IsA("ScreenGui") and not OSTAJE[g.Name] then
+				table.insert(vezeEkrana, g:GetPropertyChangedSignal("Enabled"):Connect(function()
+					if g.Enabled then
+						g.Enabled = false
+						if not table.find(sakriveni, g) then
+							table.insert(sakriveni, g)
+						end
+					end
+				end))
 			end
 		end
 		hodanje(false)
@@ -478,8 +500,11 @@ local function javiNeprikazane()
 	table.clear(neprikazane)
 end
 
+local zatraziSad: (() -> ())? = nil -- traži nagradu za jelu koja čeka prvi tap
+
 local function kraj()
 	tok += 1
+	zatraziSad = nil
 	u_toku = false
 	trenutna = nil
 	dno.Visible = false
@@ -550,7 +575,7 @@ local function prikaziDno(r: L.Rezultat)
 		trakaPuna.BackgroundColor3 = bojaRetkosti(s.retkost)
 		trakaPuna.Size = UDim2.fromScale(math.clamp((s.prag - s.preostalo) / s.prag, 0, 1), 1)
 	end
-	sledecaDugme.Visible = #ranac() > 0
+	sledecaDugme.Visible = #ranac() > 0 and not RK.uRundi()
 	gotovoDugme.Position = UDim2.fromScale(if sledecaDugme.Visible then 1 else 0.75, 1)
 	dno.Visible = true
 end
@@ -605,27 +630,12 @@ local function doRunde(): number?
 	return nil
 end
 
-local function premaloVremena(broj: number): boolean
-	local ostalo = doRunde()
-	return ostalo ~= nil and ostalo < (if broj == 1 then VREME_ZA_JEDNU else VREME_ZA_VISE)
-end
-
-local function odlozi()
-	prekini()
-	poruka("The round is about to start. Your trees are safe in your backpack.", "Info")
-end
-
 local function otvori(jele: { Jela })
 	if #jele == 0 then
 		return
 	end
 	if RK.uRundi() then
 		poruka(RAZLOZI.Runda, "Upozorenje")
-		return
-	end
-	-- runda prekida predstavu: ako nema vremena do kraja, jele ostaju u rancu za posle
-	if premaloVremena(#jele) then
-		odlozi()
 		return
 	end
 	prikaziProzor(false)
@@ -646,7 +656,8 @@ local function otvori(jele: { Jela })
 		mesto[j.id] = i
 	end
 	-- Jele stoje jedna pored druge, tapovi tresu sve, pa se otvaraju jedna po jedna. Nagrade se traže od servera tek na
-	-- prvi tap (najređa stigne poslednja): ako igrač ne tapne ili ga prekine runda, jela ostaje u rancu.
+	-- prvi tap (najređa stigne poslednja): ako igrač ne tapne, jela ostaje u rancu. Ako pre tapa krene runda, traže se
+	-- TRAZI_PRE_RUNDE s ranije.
 	local p = pusti({ jela = grupa[1], grupa = if #grupa > 1 then grupa else nil, red = 1 })
 	trenutna = p
 	local rezultati: { L.Rezultat }? = nil
@@ -656,11 +667,6 @@ local function otvori(jele: { Jela })
 			return
 		end
 		trazeno = true
-		if premaloVremena(#jele) then -- predugo je stajao pred jelom
-			odbijeno = true
-			odlozi()
-			return
-		end
 		local rez = trazi(ids, moj)
 		if tok ~= moj then
 			return
@@ -675,6 +681,7 @@ local function otvori(jele: { Jela })
 			prekini()
 		end
 	end
+	zatraziSad = zatrazi
 	local vidi = sacekaj(p.Karta, p.Kraj, CEKA_KARTU, moj, function()
 		if p.Krenulo then
 			p.Krenulo:Connect(function()
@@ -743,12 +750,33 @@ end
 
 -- dok traje otvaranje HUD je sakriven, pa odbrojavanje do runde stoji ovde
 task.spawn(function()
+	local kartaOd: number? = nil
 	while true do
 		task.wait(0.25)
 		local s = if u_toku then doRunde() else nil
-		rundaNatpis.Visible = s ~= nil and s <= ODBROJAVANJE
-		if s then
+		local uRundi = u_toku and RK.uRundi()
+		rundaNatpis.Visible = uRundi or (s ~= nil and s <= ODBROJAVANJE)
+		if uRundi then
+			rundaNatpis.Text = "The round has started. You are in the woods."
+		elseif s then
 			rundaNatpis.Text = ("Round starts in %d"):format(math.ceil(s))
+		end
+		if s and s <= TRAZI_PRE_RUNDE and zatraziSad then
+			local f = zatraziSad
+			zatraziSad = nil
+			task.spawn(f)
+		end
+		if uRundi and dno.Visible then
+			sledecaDugme.Visible = false
+			gotovoDugme.Position = UDim2.fromScale(0.75, 1)
+			local od = kartaOd or os.clock()
+			kartaOd = od
+			if os.clock() - od >= KARTA_U_RUNDI then
+				kartaOd = nil
+				zavrsi()
+			end
+		else
+			kartaOd = nil
 		end
 	end
 end)
@@ -856,9 +884,14 @@ end)
 
 LP:GetAttributeChangedSignal("TD_Uloga"):Connect(function()
 	if RK.uRundi() then
-		prekini()
+		prikaziProzor(false) -- izbor jele se zatvori, a započeto otvaranje ide dalje
 	end
 	osvezi()
+end)
+LP:GetAttributeChangedSignal("TD_Stanje"):Connect(function()
+	if LP:GetAttribute("TD_Stanje") == "Pao" then
+		prekini() -- oboren je: mora odmah da vidi da puzi i da mu treba pomoć
+	end
 end)
 LP.CharacterAdded:Connect(prekini)
 

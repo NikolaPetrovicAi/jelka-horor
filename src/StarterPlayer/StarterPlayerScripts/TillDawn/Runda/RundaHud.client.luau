@@ -388,6 +388,9 @@ local function ulogaPromenjena()
 			return p ~= nil and b ~= "" and L.granica(b, p.X, p.Z, K) ~= "Van"
 		end, 5)
 		task.delay(K.PRELAZ_SEKUNDI + 0.6, function()
+			while LP:GetAttribute("TD_Otvara") == true do
+				task.wait(0.2) -- još otvara jele: ulogu vidi kad završi
+			end
 			if RK.uloga() ~= u then
 				return
 			end
