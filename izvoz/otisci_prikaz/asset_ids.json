@@ -1,0 +1,36 @@
+{
+ "modeli": {
+  "SnowshoeTracks": 91348889626275,
+  "HobnailTracks": 79268598139853,
+  "SawdustTracks": 75998957981873,
+  "CrowTracks": 80644830724475
+ },
+ "teksture_Color_Normal_Roughness": {
+  "SnowshoeTracks": [
+   91852321662267,
+   93138436879403,
+   127092386586089
+  ],
+  "HobnailTracks": [
+   79334630949299,
+   75342778130080,
+   127836485721441
+  ],
+  "SawdustTracks": [
+   95296488939025,
+   102393270312686,
+   132761063816436
+  ],
+  "CrowTracks": [
+   79925823689824,
+   116603878474345,
+   101607732174592
+  ]
+ },
+ "ikone": {
+  "SnowshoeTracks": 81962651126469,
+  "HobnailTracks": 79588151678073,
+  "SawdustTracks": 96147119595503,
+  "CrowTracks": 131093774168023
+ }
+}

@@ -10,7 +10,7 @@ Komad snega sa dva traga, stoji uspravno, isti otisak sa obe strane jer se u pre
 | Prikaz_SawdustTracks | 6.824 |
 | Prikaz_CrowTracks | 6.684 |
 
-## Uvoz
+## Uvoz (UVEZENO 24.12., id-jevi u asset_ids.json)
 1. Svaki `Prikaz_<id>.fbx` -> Model `Prikaz_<id>` u `ServerStorage.TillDawn.Skinovi.Prikaz` (Folder; ime Modela mora biti tačno, deo unutra može isto).
 2. SurfaceAppearance: `Prikaz_<id>_ColorMap / NormalMap / RoughnessMap` (1024). DoubleSided ne treba.
 3. Anchored, CanCollide/CanQuery/CanTouch = false. Razmera nije bitna, visina oko 2,5 studa. Gore mora biti gore (prsti gore).
