@@ -17,6 +17,10 @@ local VRH: { [string]: string } = { Tragac = "Seeker", Cuvar = "Listener", Skin 
 local NAJVISE_KRUGOVA = 6 -- nivo 6 i više: 5 krugova
 
 local ID: { [string]: number } = {
+	Glas_Istok = 125695659866186,
+	Glas_Jug = 95471404502199,
+	Glas_Sever = 135356519973829,
+	Glas_Zapad = 102550352820321,
 	Jela_IstokListener = 92801416503694,
 	Jela_IstokSeeker = 133460679877718,
 	Jela_IstokWardrobe = 92642718192752,
@@ -95,6 +99,11 @@ local ID: { [string]: number } = {
 	fx_kvacica = 108317937500926,
 	fx_plamen = 138297226402137,
 	fx_sjaj = 133582656218707,
+	gl_cip = 93725402306217,
+	gl_ram = 75925526953298,
+	gl_ram_zlato = 133452017914936,
+	gl_red = 123599020190666,
+	gl_tabla = 94214639846591,
 	grove = 107252412231430,
 	j_Common = 102677879203542,
 	j_Epic = 123775212229570,

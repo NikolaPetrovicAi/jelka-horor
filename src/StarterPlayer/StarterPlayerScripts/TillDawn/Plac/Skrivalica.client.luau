@@ -36,6 +36,15 @@ PlacSvet.pokreni({
 	bina = function()
 		UIDogadjaji.TraziProzor:Fire("Otvaranje")
 	end,
+	otvori = function(id: string)
+		local p = ProfilKlijent.pregled()
+		for _, j in if p then p.ranac else {} do
+			if j.id == id then
+				UIDogadjaji.OtvoriJele:Fire({ j })
+				return
+			end
+		end
+	end,
 	drug = Prozori.drug,
 })
 

@@ -10,6 +10,7 @@
 	  L.ponude(ranac) -> { Ponuda }                            parovi za izbor: po jedna za svaki mogući biom nove jele
 	  L.sviParovi(ranac, najvise) -> { { a, b } }              "Merge all pairs": najviši nivoi prvi, isti biom sa istim
 	  L.brojMesta(statistika) -> number                        3 + ispunjeni ciljevi redom
+	  L.naBinu(ranac, stoje) -> { [1..3]: id }                 koje jele iz ranca stoje na bini
 	  L.napredak(statistika, mesto) -> (ima, treba)
 	  L.stepen(brojMesta) -> 1..4
 	  L.vreme(sekundi) -> "0:42" | "42:10" | "2:31:07"
@@ -131,6 +132,38 @@ function L.sviParovi(ranac: { Jela }, najvise: number): { { a: string, b: string
 	end
 	while #izlaz > math.max(0, najvise) do
 		table.remove(izlaz)
+	end
+	return izlaz
+end
+
+------------------------------------------------------------------ bina
+
+-- Jela koja već stoji ostaje na svom mestu; prazna mesta (prvo sredina) pune najnovije jele iz ranca.
+local RED_BINE = { 2, 1, 3 }
+function L.naBinu(ranac: { Jela }, stoje: { [number]: string }): { [number]: string }
+	local uRancu: { [string]: boolean } = {}
+	for _, j in ranac do
+		uRancu[j.id] = true
+	end
+	local izlaz: { [number]: string } = {}
+	local zauzete: { [string]: boolean } = {}
+	for _, i in RED_BINE do
+		local id = stoje[i]
+		if id and uRancu[id] and not zauzete[id] then
+			izlaz[i] = id
+			zauzete[id] = true
+		end
+	end
+	local n = #ranac
+	for _, i in RED_BINE do
+		while not izlaz[i] and n > 0 do
+			local id = ranac[n].id
+			n -= 1
+			if not zauzete[id] then
+				izlaz[i] = id
+				zauzete[id] = true
+			end
+		end
 	end
 	return izlaz
 end

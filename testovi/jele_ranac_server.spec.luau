@@ -5,6 +5,7 @@ local KS = require("./KonfigSuma")
 local KR = require("./KonfigRanca")
 local KRunde = require("./KonfigRunde")
 local RANAC_MAX = require("./KonfigProfila").RANAC_MAX
+local poslednjaPoruka: { [any]: string } = {}
 
 ------------------------------------------------------------------ lažno vreme i task
 local vreme = 1000
@@ -238,8 +239,9 @@ local LAZNO: any = {
 			assert(typeof(i) == "Instance", "remote botu")
 			table.insert(poslato, { ime = ime, i = i, ... })
 		end,
-		poruka = function(i)
+		poruka = function(i, tekst)
 			assert(typeof(i) == "Instance", "poruka botu")
+			poslednjaPoruka[i] = tekst
 		end,
 	},
 	Buka = {
@@ -507,6 +509,7 @@ test("skoro pun ranac: može samo koliko stane", function()
 	runda({ a, b }, nil)
 	jednako(a:GetAttribute("TD_RundaMax"), 1)
 	jednako(b:GetAttribute("TD_RundaMax"), 0)
+	assert(string.find(poslednjaPoruka[a], "only 1 more", 1, true), poslednjaPoruka[a]) -- isti broj kao "Trees 0/1"
 	assert(izvadi(a))
 	assert(not izvadi(a))
 	jednako(select(2, Ranac.mozeDaUzme(a)), "RanacPun")

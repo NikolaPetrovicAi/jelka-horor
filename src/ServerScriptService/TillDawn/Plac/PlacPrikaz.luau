@@ -7,14 +7,14 @@
 	  PlacPrikaz.osvezi(plac, ime, profil)       plac ima vlasnika: stepen, mesta, bina, koliba (menja samo razliku)
 	  PlacPrikaz.oslobodi(plac)                  prazna parcela sa tablom "FREE GROVE"
 	  PlacPrikaz.postaviDrug(plac, i, opis?, ime, potvrdio)     i = 1 vlasnik, 2 gost
-	  PlacPrikaz.postaviBinu(plac, { [1..3] = opis })     jele koje se otvaraju (prazno = nema)
+	  PlacPrikaz.postaviBinu(plac, { [1..3] = { id, jela, otvara } })     jele koje čekaju ili se otvaraju
 
 	U plac modelu:
 	  Skriv/Mesto_1..10   Model, PrimaryPart "Sidro" (nevidljiv, tamo gde stoji jela). Atributi:
 	                      TD_Mesto, TD_Stanje "Prazno" | "Raste" | "Zakljucano", TD_Jela (SpajanjeLogika.uTekst),
 	                      TD_Kraj (unix s, kad je gotovo)
 	  Skriv/Drug_1, Drug_2   isto, TD_Jela, TD_Ime, TD_Potvrdio
-	  Skriv/Bina_1..3        "Sidro" sa TD_Jela dok se otvara
+	  Skriv/Bina_1..3        "Sidro" sa TD_Jela i TD_JelaId (jela iz ranca), TD_Otvara = true dok se otvara
 	  Skriv/Ogledalo, Polica, Bina   nevidljiva sidra za dugmad
 	Atribut placa: TD_Stepen (0 = slobodan).
 
@@ -463,7 +463,8 @@ function M.postaviDrug(plac: Model, i: number, opis: L.OpisJele?, ime: string?, 
 	end
 end
 
-function M.postaviBinu(plac: Model, jele: { [number]: L.OpisJele })
+export type NaBini = { id: string, jela: L.OpisJele, otvara: boolean }
+function M.postaviBinu(plac: Model, jele: { [number]: NaBini })
 	local s = stanja[plac]
 	if not s then
 		return
@@ -472,7 +473,9 @@ function M.postaviBinu(plac: Model, jele: { [number]: L.OpisJele })
 		local m = s.folder:FindFirstChild("Bina_" .. i)
 		local j = jele[i]
 		if m then
-			m:SetAttribute("TD_Jela", if j then L.uTekst(j) else nil)
+			m:SetAttribute("TD_Otvara", if j and j.otvara then true else nil)
+			m:SetAttribute("TD_JelaId", if j then j.id else nil)
+			m:SetAttribute("TD_Jela", if j then L.uTekst(j.jela) else nil)
 		end
 	end
 end

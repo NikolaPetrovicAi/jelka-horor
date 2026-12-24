@@ -150,6 +150,7 @@ local LAZNO: any = {
 		end,
 	},
 	Otvaranje = { Otvoreno = signal(), Vidjeno = signal() },
+	Ranac = { Dodeljeno = signal() },
 }
 LAZNO.Provera = (function(): any
 	--@PROVERA@
@@ -371,6 +372,37 @@ test("bina: jedna jela u sredini, tri u redu, skidaju se jedna po jedna", functi
 	LAZNO.Otvaranje.Vidjeno:Fire(a, "t1")
 	assert(not bina[1] and bina[2] and bina[3])
 	a.atributi.TD_Uloga = "Tragac"
+	korak()
+	jednako(next(bina), nil)
+end)
+
+test("bina: jele iz ranca čekaju, otvorena ostaje na svom mestu, pa dođe sledeća", function()
+	local a = igrac(5)
+	LAZNO.Profili.Promenjen:Fire(a)
+	korak()
+	jednako(bina[2].id, id(a, 5)) -- najnovija u sredini
+	jednako(bina[1].id, id(a, 4))
+	jednako(bina[3].id, id(a, 3))
+	jednako(bina[1].otvara, false)
+	-- otvori levu: profil se menja i Otvoreno stiže u istom kadru
+	local leva = id(a, 4)
+	table.remove(profili[a].ranac, 4)
+	LAZNO.Profili.Promenjen:Fire(a)
+	LAZNO.Otvaranje.Otvoreno:Fire(a, { jelaId = leva, jela = { vrsta = "Tragac", biom = "Sever", nivo = 1 } })
+	korak()
+	jednako(bina[1].id, leva)
+	jednako(bina[1].otvara, true)
+	jednako(bina[3].id, id(a, 3))
+	LAZNO.Otvaranje.Vidjeno:Fire(a, leva)
+	jednako(bina[1].id, id(a, 2))
+	jednako(bina[1].otvara, false)
+	-- nove jele iz runde sklanjaju stare
+	assert(Inventar.dodajJelu(profili[a], Inventar.novaJela("nova", "Skin", "Jug", 1) :: any))
+	LAZNO.Ranac.Dodeljeno:Fire(a, { profili[a].ranac[5] }, "Zora")
+	korak()
+	jednako(bina[2].id, "nova")
+	profili[a].ranac = {}
+	LAZNO.Profili.Promenjen:Fire(a)
 	korak()
 	jednako(next(bina), nil)
 end)

@@ -6,7 +6,7 @@
 	Model jele ima oko 10.000 trouglova, zato: samo NAJVISE_PUNIH najbližih su pravi modeli, ostale su od 3 dela,
 	a iza DOMET se ne crta ništa. Tako 100 jela na serveru ne opterećuje telefon.
 
-	  PlacSvet.pokreni(akcije)      akcije.mesto(n) / skinovi() / powerupi() / bina() / drug(vlasnikUserId)
+	  PlacSvet.pokreni(akcije)      akcije.mesto(n) / skinovi() / powerupi() / bina() / otvori(jelaId) / drug(vlasnikUserId)
 	  PlacSvet.dugmad(da)           sakrij dugmad dok je prozor otvoren
 ]]
 
@@ -23,12 +23,14 @@ local FX = require(TD:WaitForChild("OtvaranjeFX"):WaitForChild("KonfigFX"))
 local MJ = require(TD:WaitForChild("OtvaranjeFX"):WaitForChild("ModelJele"))
 local RK = require(TD:WaitForChild("Runda"):WaitForChild("RundaKlijent"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
+local BinaMamac = require(script.Parent:WaitForChild("BinaMamac"))
 
 local DOMET = 170 -- studova od kamere: dalje se ne crta
 local BLIZU = 75 -- do ovde pravi modeli i natpisi
 local STOTINKE_GLATKO = 45 -- do ovde se stotinke menjaju svaki kadar, dalje 8 puta u sekundi
 local NAJVISE_PUNIH = 14
 local NAJVISE_SVETALA = 2 -- gotove jele bacaju svetlo, samo najbliže
+local MAMAC_DOMET = 50 -- do ovde se jele na bini trzaju i senke kruže
 local KORAK = 0.25 -- s između osvežavanja
 
 export type Akcije = {
@@ -36,6 +38,7 @@ export type Akcije = {
 	skinovi: () -> (),
 	powerupi: () -> (),
 	bina: () -> (),
+	otvori: (string) -> (), -- id jele koja stoji na bini
 	drug: (number) -> (),
 }
 
@@ -58,8 +61,10 @@ type Crtez = {
 	kraj: number?, -- tajmer još teče do ovog trenutka
 	ukupno: number, -- koliko traje celo spajanje (za liniju napretka)
 	d: number, -- studova od kamere
+	mamac: BinaMamac.Mamac?, -- jela na bini koja čeka da je vlasnik otvori
 }
-type Tacka = { izvor: Model, sidro: BasePart, jela: string, opis: L.OpisJele, d: number }
+-- ceka = id jele iz ranca koja stoji na bini (ne otvara se); mojPlac = plac ovog igrača
+type Tacka = { izvor: Model, sidro: BasePart, jela: string, opis: L.OpisJele, d: number, ceka: string?, mojPlac: boolean }
 
 local M = {}
 local LP = Players.LocalPlayer
@@ -198,8 +203,11 @@ local function ukloni(izvor: Model)
 	end
 end
 
+-- Bina_N -> id jele koja je tu već pala, da ne pada ponovo kad se model menja (prost -> pun)
+local pale: { [Model]: string } = {}
+
 local function nacrtaj(t: Tacka, pun: boolean)
-	local kljuc = t.jela .. (if pun then "|pun" else "|prost")
+	local kljuc = t.jela .. "|" .. (t.ceka or "") .. (if pun then "|pun" else "|prost")
 	local c = crtezi[t.izvor]
 	if c and c.kljuc == kljuc then
 		return
@@ -214,7 +222,16 @@ local function nacrtaj(t: Tacka, pun: boolean)
 	m:PivotTo(cf)
 	m.Parent = folder
 	local novi: Crtez = { kljuc = kljuc, model = m, cf = cf, ukupno = 1, d = t.d }
-	if pun then
+	if t.ceka then
+		if pun then
+			local pada = t.mojPlac and pale[t.izvor] ~= t.ceka
+			pale[t.izvor] = t.ceka
+			novi.mamac = BinaMamac.napravi(m, o, tonumber(string.sub(t.izvor.Name, 6)) or 1, visina(o), pada)
+		elseif t.mojPlac and pale[t.izvor] ~= t.ceka then
+			-- pravi model stiže za tren i pada odozgo; do tada mesto ostaje prazno
+			m:PivotTo(cf + Vector3.new(0, 200, 0))
+		end
+	elseif pun and not t.izvor:GetAttribute("TD_Otvara") then
 		napraviNatpis(novi, o)
 	end
 	crtezi[t.izvor] = novi
@@ -348,9 +365,25 @@ local function osveziDugmad(plac: Instance, f: Instance, akcije: Akcije)
 			end)
 		end
 	end
+	local naBini = false
+	for i = 1, #K.BINA_JELE do
+		local m = f:FindFirstChild("Bina_" .. i)
+		if m and m:IsA("Model") and m.PrimaryPart then
+			local id = m:GetAttribute("TD_JelaId")
+			local o = if id and not m:GetAttribute("TD_Otvara") then L.izTeksta(m:GetAttribute("TD_Jela")) else nil
+			naBini = naBini or o ~= nil
+			local ime = if o then (KO.IME_JELE[o.vrsta] or "Cursed tree") .. (if o.nivo > 1 then `  Lv {o.nivo}` else "") else ""
+			dugme(m.PrimaryPart :: BasePart, if o then "Open" else nil, ime, function()
+				local sada = m:GetAttribute("TD_JelaId")
+				if type(sada) == "string" then
+					akcije.otvori(sada)
+				end
+			end)
+		end
+	end
 	local bina, ogledalo, polica = deoU(f, "Bina"), deoU(f, "Ogledalo"), deoU(f, "Polica")
 	if bina then
-		dugme(bina, "Open trees", "", akcije.bina)
+		dugme(bina, if naBini then nil else "Open trees", "", akcije.bina)
 	end
 	if ogledalo then
 		dugme(ogledalo, "Skins", "", akcije.skinovi)
@@ -379,6 +412,7 @@ local function skupi(placevi: Instance, kamera: Vector3, akcije: Akcije): { Tack
 			continue
 		end
 		osveziDugmad(plac, f, akcije)
+		local mojPlac = plac:GetAttribute("TD_Vlasnik") == LP.UserId
 		for _, m in f:GetChildren() do
 			local jela = m:GetAttribute("TD_Jela")
 			local sidro = if m:IsA("Model") then m.PrimaryPart else nil
@@ -386,7 +420,9 @@ local function skupi(placevi: Instance, kamera: Vector3, akcije: Akcije): { Tack
 			if m:IsA("Model") and sidro and opis then
 				local d = (sidro.Position - kamera).Magnitude
 				if d <= DOMET then
-					table.insert(tacke, { izvor = m, sidro = sidro, jela = jela :: string, opis = opis, d = d })
+					local id = m:GetAttribute("TD_JelaId")
+					local ceka = if type(id) == "string" and not m:GetAttribute("TD_Otvara") then id else nil
+					table.insert(tacke, { izvor = m, sidro = sidro, jela = jela :: string, opis = opis, d = d, ceka = ceka, mojPlac = mojPlac })
 				end
 			end
 		end
@@ -420,6 +456,7 @@ local function osvezi(akcije: Akcije)
 		end
 		nacrtaj(t, pun)
 		local cc = crtezi[t.izvor]
+		cc.d = t.d
 		osveziNatpis(t, cc)
 		local svetli = pun and svetala < NAJVISE_SVETALA and gotova(t.izvor)
 		if svetli then
@@ -430,6 +467,7 @@ local function osvezi(akcije: Akcije)
 	for izvor in table.clone(crtezi) do
 		if not ostaje[izvor] then
 			ukloni(izvor)
+			pale[izvor] = nil
 		end
 	end
 end
@@ -453,12 +491,20 @@ local function otkucaj()
 	end
 end
 
--- Jele na bini se tresu dok ih vlasnik otvara, sve jače.
+-- Jele na bini: mame dok čekaju, a dok ih vlasnik otvara tresu se sve jače.
 local pocetakTresa: { [Model]: number } = {}
 local function tresi()
 	otkucaj()
 	for izvor, c in crtezi do
-		if string.sub(izvor.Name, 1, 5) ~= "Bina_" then
+		if c.mamac then
+			-- jele padnu tek kad igrač zaista stoji na placu i gleda
+			if not c.mamac.pao and (RK.uRundi() or LP:GetAttribute("TD_Uhvacen") == true) then
+				BinaMamac.odlozi(c.mamac)
+			end
+			BinaMamac.kadar(c.mamac, c.d < MAMAC_DOMET)
+			continue
+		end
+		if string.sub(izvor.Name, 1, 5) ~= "Bina_" or not izvor:GetAttribute("TD_Otvara") then
 			continue
 		end
 		local od = pocetakTresa[c.model]
