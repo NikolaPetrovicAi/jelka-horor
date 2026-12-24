@@ -7,7 +7,7 @@ import os, re, shutil, subprocess, sys, tempfile
 
 KOREN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TD = os.path.join(KOREN, "src", "ReplicatedStorage", "TillDawn")
-MODULI = [("Runda", "KonfigRunde"), ("Runda", "RundaLogika"), ("Ciklus", "SvetloFaze")]
+MODULI = [("Runda", "KonfigRunde"), ("Runda", "RundaLogika"), ("Runda", "BarijeraLogika"), ("Ciklus", "SvetloFaze")]
 
 luau = sys.argv[1] if len(sys.argv) > 1 else (shutil.which("luau") or "luau")
 analyze = os.path.join(os.path.dirname(luau), "luau-analyze")

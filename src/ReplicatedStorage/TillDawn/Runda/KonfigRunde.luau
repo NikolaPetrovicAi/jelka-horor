@@ -42,9 +42,16 @@ K.OSE = {
 K.GRANICA_R_MIN = 380 -- bliže centru = baza (vraća se nazad)
 K.GRANICA_R_MAX = 1490 -- dalje = ivica mape
 K.GRANICA_UGAO = 46 -- stepeni od ose bioma; preko = vraćanje
-K.UPOZORENJE_UGAO = 40 -- klijent pokazuje upozorenje
-K.UPOZORENJE_R = 40 -- upozorenje N studova pre GRANICA_R_MIN/MAX
+K.UPOZORENJE_UGAO = 40 -- od ovog ugla je pojas uz granicu (tu server ne prebacuje igrače)
+K.UPOZORENJE_R = 40 -- isti pojas: N studova pre GRANICA_R_MIN/MAX
 K.GRANICA_PROVERA = 0.4 -- s između provera na serveru
+
+-- Ledena barijera na granici (Nikola 24.12.: bez teksta, pojavi se kad igrač priđe). Crta je klijent (Barijera.client).
+K.BARIJERA_UNUTRA = 4 -- studova unutar granice; igrač stane na njoj pre nego što ga server vrati
+K.BARIJERA_KOMAD = 8 -- dužina jednog komada (prati teren)
+K.BARIJERA_VISINA = 20 -- koliko viri iz tla
+K.BARIJERA_VIDI_OD = 45 -- s ove daljine počinje da se nazire
+K.BARIJERA_PUNA = 12 -- ovde je potpuno vidljiva
 
 -- Baza (igrači koji nisu u rundi ne izlaze iz nje): kvadrat ±BAZA_POLA oko centra.
 K.BAZA_POLA = 175

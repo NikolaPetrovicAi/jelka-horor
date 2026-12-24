@@ -1,6 +1,7 @@
 -- Unit testovi: RundaLogika, SvetloFaze.runda (nit R). Pokreni: python3 testovi/runda.py
 local L = require("./RundaLogika")
 local K = require("./KonfigRunde")
+local BL = require("./BarijeraLogika")
 local SF = require("./SvetloFaze")
 
 local prosli, pali = 0, 0
@@ -155,6 +156,31 @@ test("raspored: poštuje dozvoljeno, a bez mesta ipak vrati tačke", function()
 		return false
 	end)
 	jednako(#t2, 4)
+end)
+
+test("barijera: zatvorena, cela unutar granice, komadi kratki", function()
+	for _, b in K.BIOMI do
+		local t = BL.obod(b, K)
+		for i, a in t do
+			local n = t[i % #t + 1]
+			local d = math.sqrt((n.x - a.x) ^ 2 + (n.z - a.z) ^ 2)
+			tacno(d > 1 and d <= K.BARIJERA_KOMAD * 1.1, b .. " komad " .. i .. " dug " .. d)
+			-- i lik koji stoji uz barijeru spolja (2 studa) još nije "Van": server ga ne vraća
+			local r = math.sqrt(a.x * a.x + a.z * a.z)
+			tacno(L.granica(b, a.x, a.z, K) ~= "Van", b .. " tačka van")
+			local doIvice = r * math.sin(math.rad(K.GRANICA_UGAO - L.ugaoOdOse(b, a.x, a.z, K)))
+			tacno(
+				math.min(doIvice, r - K.GRANICA_R_MIN, K.GRANICA_R_MAX - r) > K.BARIJERA_UNUTRA - 0.1,
+				b .. " preblizu granice"
+			)
+		end
+	end
+end)
+
+test("barijera: vidljivost", function()
+	jednako(BL.vidljivost(K.BARIJERA_VIDI_OD + 1, K), 0)
+	jednako(BL.vidljivost(K.BARIJERA_PUNA - 1, K), 1)
+	tacno(BL.vidljivost(20, K) > BL.vidljivost(30, K))
 end)
 
 test("ishod runde", function()
