@@ -5,7 +5,7 @@
 	Sve što igrač vidi o rundi (sav tekst na engleskom):
 	  - gore u sredini: tajmer faze ("Night falls in 0:21", "Dawn in 2:31", "Dawn is breaking 0:21"),
 	    ispod uloga i koliko tragača je ostalo;
-	  - glasanje na placu: dva velika dugmeta sa imenima bioma i brojem glasova (šalje Runda_Glas);
+	  - glasanje na placu (modul Glasanje pored ove skripte);
 	  - na početku noći veliki natpis uloge; na kraju ekran pobede;
 	  - dugme "Skip next round" na placu, a u rundi "Leave round" (dva pritiska; na PC-u taster K);
 	  - zatamnjenje pri prebacivanju u šumu i nazad na plac.
@@ -26,10 +26,10 @@ local RK = require(RundaMapa:WaitForChild("RundaKlijent"))
 local Remotes = require(TD:WaitForChild("Osnova"):WaitForChild("Remotes"))
 local Biomi = require(RS:WaitForChild("Biomi"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
+local Glasanje = require(script.Parent:WaitForChild("Glasanje"))
 
 local B = Stil.BOJE
 local LP = Players.LocalPlayer
-local glasRemote = Remotes.dogadjaj("Runda_Glas")
 local preskociRemote = Remotes.dogadjaj("Runda_Preskoci")
 
 local function imeBioma(b: string): string
@@ -152,7 +152,7 @@ local podnaslov = Stil.tekst({
 -- preskakanje runde
 local preskociDugme = Stil.dugme({
 	Name = "Preskoci",
-	LayoutOrder = 3,
+	LayoutOrder = 4,
 	Size = UDim2.fromOffset(190, 34),
 	TextSize = 15,
 	Text = "",
@@ -206,56 +206,8 @@ local function osveziPreskok()
 	preskociDugme.TextColor3 = if pita then B.opasnost elseif preskace then B.fenjer else B.tekst
 end
 
--- glasanje
-local glasanje = Stil.ploca({
-	Name = "Glasanje",
-	AnchorPoint = Vector2.new(0.5, 1),
-	Position = UDim2.new(0.5, 0, 1, -110),
-	Size = UDim2.fromOffset(440, 170),
-	Visible = false,
-}, gui)
-Stil.dodajSkalu(glasanje, Vector2.new(440, 170))
-Stil.tekst({
-	Name = "Naslov",
-	Position = UDim2.fromOffset(0, 8),
-	Size = UDim2.new(1, 0, 0, 30),
-	FontFace = Stil.FONT_NASLOV,
-	TextSize = 26,
-	Text = "Where does the night fall?",
-}, glasanje)
-type Dugme = { dugme: TextButton, ime: TextLabel, glasovi: TextLabel, ivica: UIStroke, biom: string }
-local dugmad: { Dugme } = {}
-for i = 1, 2 do
-	local d = Stil.dugme({
-		Name = "Biom" .. i,
-		Position = UDim2.new(if i == 1 then 0 else 0.5, if i == 1 then 14 else 6, 0, 48),
-		Size = UDim2.new(0.5, -20, 0, 106),
-		Text = "",
-		Modal = true, -- u prvom licu oslobodi miš dok traje glasanje
-	}, glasanje)
-	local ime = Stil.tekst({
-		Name = "Ime",
-		Position = UDim2.fromOffset(6, 14),
-		Size = UDim2.new(1, -12, 0, 50),
-		FontFace = Stil.FONT_JAK,
-		TextSize = 22,
-	}, d)
-	local g = Stil.tekst({
-		Name = "Glasovi",
-		Position = UDim2.new(0, 6, 1, -36),
-		Size = UDim2.new(1, -12, 0, 28),
-		TextSize = 17,
-		TextColor3 = B.tekstSlab,
-	}, d)
-	local ivica = d:FindFirstChildOfClass("UIStroke") :: UIStroke
-	local unos: Dugme = { dugme = d, ime = ime, glasovi = g, ivica = ivica, biom = "" }
-	d.Activated:Connect(function()
-		if RK.faza() == "Glasanje" and unos.biom ~= "" then
-			glasRemote:FireServer(unos.biom)
-		end
-	end)
-	dugmad[i] = unos
-end
+-- glasanje: prozor u ovoj koloni, između uloge i dugmeta za preskakanje
+local glasanje = Glasanje.napravi(vrh, 3)
 
 -- velik natpis u sredini (uloga na početku noći, pobeda na kraju)
 local sredina = Stil.napravi("Frame", {
@@ -444,7 +396,7 @@ local function osvezi()
 			postaviTraku(if s <= 10 then "t_sumrak" else "t_dan", "Night falls in", s, f)
 		end
 	elseif f == "Glasanje" then
-		postaviTraku("t_sumrak", "Vote for tonight's woods", RK.preostalo(), f)
+		postaviTraku("t_sumrak", "Vote", RK.preostalo(), f)
 	elseif f == "Noc" then
 		postaviTraku("t_noc", if uRundi then "Dawn in" else "Night in " .. imeBioma(RK.biom()), RK.doZore(), f)
 	elseif f == "Svitanje" then
@@ -472,22 +424,7 @@ local function osvezi()
 	podnaslov.Visible = pod ~= ""
 
 	-- glasanje
-	local opcije = RK.opcije()
-	local glasaj = f == "Glasanje" and #opcije == 2 and LP:GetAttribute("TD_Preskace") ~= true
-	glasanje.Visible = glasaj
-	if glasaj then
-		local glasovi = RK.glasovi()
-		local moj = LP:GetAttribute("TD_Glas")
-		for i, d in dugmad do
-			d.biom = opcije[i]
-			d.ime.Text = imeBioma(opcije[i])
-			local n = glasovi[i] or 0
-			d.glasovi.Text = if n == 1 then "1 vote" else tostring(n) .. " votes"
-			local izabran = moj == opcije[i]
-			d.ivica.Color = if izabran then B.fenjer else B.ivica
-			d.ivica.Thickness = if izabran then 3 else 1.5
-		end
-	end
+	glasanje.osvezi(f == "Glasanje" and #RK.opcije() == 2 and LP:GetAttribute("TD_Preskace") ~= true)
 end
 
 local akumulirano = 1
