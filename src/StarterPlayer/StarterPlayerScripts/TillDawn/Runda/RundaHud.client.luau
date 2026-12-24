@@ -216,13 +216,24 @@ end)
 -- velik natpis u sredini (uloga na početku noći, pobeda na kraju)
 local sredina = Stil.napravi("Frame", {
 	Name = "Sredina",
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.36),
+	AnchorPoint = Vector2.new(0.5, 0),
 	Size = UDim2.fromOffset(620, 150),
 	BackgroundTransparency = 1,
 	Visible = false,
 }, gui) :: Frame
 Stil.dodajSkalu(sredina, Vector2.new(620, 150))
+-- Natpis stoji ispod cele kolone (sat, uloga, "Leave round") i ispod jedne poruke, koja ide odmah posle kolone.
+local MESTO_PORUKE = 46
+local function namestiSredinu()
+	local f = Stil.faktor()
+	local dno = vrh.AbsolutePosition.Y + vrh.AbsoluteSize.Y - gui.AbsolutePosition.Y
+	local zeljeno = gui.AbsoluteSize.Y * 0.36 - 75 * f
+	sredina.Position = UDim2.new(0.5, 0, 0, math.ceil(math.max(zeljeno, dno + MESTO_PORUKE * f)))
+end
+vrh:GetPropertyChangedSignal("AbsoluteSize"):Connect(namestiSredinu)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(namestiSredinu)
+Stil.Promenjeno:Connect(namestiSredinu)
+namestiSredinu()
 local velikNaslov = Stil.tekst({
 	Name = "Naslov",
 	Size = UDim2.new(1, 0, 0, 70),
