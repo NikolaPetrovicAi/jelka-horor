@@ -365,6 +365,55 @@ end
 
 ------------------------------------------------------------------ prikaz placa i bina
 
+-- Bina: na 3 mesta stoje jele iz ranca i čekaju da ih vlasnik otvori (L.naBinu).
+-- Dok se jela otvara (već nije u rancu), prikazuje se na svom mestu umesto one koja je sledeća.
+type NaBini = { [number]: { id: string, jela: L.OpisJele } }
+local naBini: { [Player]: NaBini } = {} -- otvaraju se
+local stoje: { [Player]: { [number]: string } } = {} -- mesto -> id jele iz ranca
+local bileNa: { [Player]: { [string]: number } } = {} -- id -> mesto, i za jelu koja je upravo otišla iz ranca
+
+local function prikaziBinu(igrac: Player)
+	local plac = Plac.placIgraca(igrac)
+	local p = Profili.dohvati(igrac)
+	if not plac or not p then
+		return
+	end
+	local jele: { [number]: Prikaz.NaBini } = {}
+	for i, id in stoje[igrac] or {} do
+		local j = Inventar.nadjiJelu(p, id)
+		if j then
+			jele[i] = { id = id, jela = j, otvara = false }
+		end
+	end
+	for i, x in naBini[igrac] or {} do
+		jele[i] = { id = x.id, jela = x.jela, otvara = true }
+	end
+	Prikaz.postaviBinu(plac, jele)
+end
+
+local function rasporediBinu(igrac: Player, p: Profil)
+	local pre = stoje[igrac] or {}
+	local novo = L.naBinu(p.ranac, pre)
+	local mesta: { [string]: number } = {}
+	for _, t in { pre, novo } do
+		for i, id in t do
+			mesta[id] = i
+		end
+	end
+	stoje[igrac], bileNa[igrac] = novo, mesta
+	prikaziBinu(igrac)
+end
+
+local function skiniSaBine(igrac: Player, id: string)
+	for i, x in naBini[igrac] or {} do
+		if x.id == id then
+			naBini[igrac][i] = nil
+			prikaziBinu(igrac)
+			return
+		end
+	end
+end
+
 local zakazano: { [Player]: boolean } = {}
 local function osvezi(igrac: Player)
 	if zakazano[igrac] then
@@ -377,33 +426,9 @@ local function osvezi(igrac: Player)
 		local p = Profili.dohvati(igrac)
 		if plac and p then
 			Prikaz.osvezi(plac, igrac.DisplayName, p)
+			rasporediBinu(igrac, p)
 		end
 	end)
-end
-
--- jele na bini dok ih vlasnik otvara: mesto na bini (1..3) -> jela
-type NaBini = { [number]: { id: string, jela: L.OpisJele } }
-local naBini: { [Player]: NaBini } = {}
-
-local function prikaziBinu(igrac: Player)
-	local plac = Plac.placIgraca(igrac)
-	if plac then
-		local jele: { [number]: L.OpisJele } = {}
-		for i, x in naBini[igrac] or {} do
-			jele[i] = x.jela
-		end
-		Prikaz.postaviBinu(plac, jele)
-	end
-end
-
-local function skiniSaBine(igrac: Player, id: string)
-	for i, x in naBini[igrac] or {} do
-		if x.id == id then
-			naBini[igrac][i] = nil
-			prikaziBinu(igrac)
-			return
-		end
-	end
 end
 
 local function poveziOtvaranje()
@@ -422,9 +447,24 @@ local function poveziOtvaranje()
 				return
 			end
 			local t: NaBini = {}
-			for i, x in sve do
-				-- jedna jela stoji u sredini
-				t[if #sve == 1 then 2 else i] = { id = x.jelaId, jela = x.jela }
+			local bez: { any } = {}
+			for _, x in sve do
+				local i = (bileNa[igrac] or {})[x.jelaId]
+				if i and not t[i] then
+					t[i] = { id = x.jelaId, jela = x.jela }
+				else
+					table.insert(bez, x) -- otvorena iz prozora, nije stajala na bini
+				end
+			end
+			for _, x in bez do
+				for _, i in if #sve == 1 then { 2, 1, 3 } else { 1, 2, 3 } do
+					if not t[i] then
+						t[i] = { id = x.jelaId, jela = x.jela }
+						break
+					end
+				end
+			end
+			for _, x in sve do
 				task.delay(60, skiniSaBine, igrac, x.jelaId) -- ako klijent ne javi da je karta viđena
 			end
 			naBini[igrac] = t
@@ -493,6 +533,16 @@ function M.pokreni()
 	RemotesServer.slusaj("Plac_Powerup", izaberiPowerup, { poSekundi = 4, rafal = 8 })
 
 	Profili.Promenjen:Connect(osvezi)
+	-- jele iz runde odmah zauzimaju binu, i kad na njoj stoje starije
+	task.spawn(function()
+		local Ranac = require(TDS:WaitForChild("Ranac"):WaitForChild("Ranac")) :: any
+		Ranac.Dodeljeno:Connect(function(igrac: Player, jele: { Jela })
+			if #jele > 0 then
+				stoje[igrac] = nil
+				osvezi(igrac)
+			end
+		end)
+	end)
 	local function dodeljen(igrac: Player)
 		proveriCiljeve(igrac)
 		osvezi(igrac)
@@ -506,7 +556,7 @@ function M.pokreni()
 
 	Players.PlayerRemoving:Connect(function(igrac)
 		ponude[igrac] = nil
-		naBini[igrac] = nil
+		naBini[igrac], stoje[igrac], bileNa[igrac] = nil, nil, nil
 		for vlasnik, t in table.clone(ponude) do
 			if t[2] and t[2].igrac == igrac then
 				promeniPonudu(vlasnik, 2, nil)

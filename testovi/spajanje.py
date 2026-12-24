@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as tmp:
     kod |= subprocess.run([luau, "spajanje.spec.luau"], cwd=tmp).returncode
 
     src = citaj(KOREN, "src", "ServerScriptService", "TillDawn", "Plac", "Spajanje.luau")
-    src = re.sub(r'require\([^\n]*WaitForChild\("(Profili|RemotesServer|Signal|Provera|Plac|PlacPrikaz|Runda|Otvaranje)"\)\)', r"LAZNO.\1", src)
+    src = re.sub(r'require\([^\n]*WaitForChild\("(Profili|RemotesServer|Signal|Provera|Plac|PlacPrikaz|Runda|Otvaranje|Ranac)"\)\)', r"LAZNO.\1", src)
     src = re.sub(r'require\([^\n]*WaitForChild\("(\w+)"\)\)', r'require("./\1")', src)
     spec = citaj(KOREN, "testovi", "spajanje_server.spec.luau")
     spec = spec.replace("--@PROVERA@", citaj(TD, "Osnova", "Provera.luau").replace("--!strict", ""))

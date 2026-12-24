@@ -14,6 +14,4 @@ K.UHVACEN_ZADRZI = 3
 K.CUVAR_JELA = 3 -- čuvar posle runde dobije toliko jela
 K.CUVAR_NIVO = 2 -- već spojene
 
-K.NAGRADA_SEKUNDI = 20 -- koliko dugo prozor nagrade stoji ako ga igrač ne zatvori
-
 return table.freeze(K)

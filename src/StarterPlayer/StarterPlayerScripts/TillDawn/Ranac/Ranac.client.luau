@@ -3,8 +3,7 @@
 	RANAC – KLIJENT  (LocalScript u StarterPlayerScripts.TillDawn.Ranac)
 
 	  - Levo na ekranu dok si tragač u šumi: "Trees 1/3" i po jedno polje za svaku jelu (boja i slovo vrste).
-	  - Posle runde, kad si opet na placu: prozor sa jelama koje si doneo, dugmad "Open" i "Merge".
-	Jele su tad već u rancu (server, tema Ranac); prozor ništa ne dodeljuje, samo pokazuje.
+	  - Posle runde, kad si opet na placu: kratka poruka. Jele su tad već u rancu (server, tema Ranac) i stoje na bini.
 	Podaci: atributi igrača TD_RundaJele, TD_RundaMax i remote Ranac_Nagrada(jele, razlog, nijeStalo).
 ]]
 
@@ -16,18 +15,14 @@ local Remotes = require(TD:WaitForChild("Osnova"):WaitForChild("Remotes"))
 local Tipovi = require(TD:WaitForChild("Osnova"):WaitForChild("Tipovi"))
 local K = require(TD:WaitForChild("Ranac"):WaitForChild("KonfigRanca"))
 local KO = require(TD:WaitForChild("Otvaranje"):WaitForChild("KonfigOtvaranja"))
-local ModelJele = require(TD:WaitForChild("OtvaranjeFX"):WaitForChild("ModelJele"))
 local RK = require(TD:WaitForChild("Runda"):WaitForChild("RundaKlijent"))
 local UIDogadjaji = require(TD:WaitForChild("UI"):WaitForChild("UIDogadjaji"))
-local Biomi = require(RS:WaitForChild("Biomi"))
 local Skripte = script.Parent.Parent
 local Stil = require(Skripte:WaitForChild("UI"):WaitForChild("Stil"))
 local Hud = require(Skripte:WaitForChild("UI"):WaitForChild("Hud"))
-local Prozori = require(Skripte:WaitForChild("Plac"):WaitForChild("PlacProzori"))
 
 local B = Stil.BOJE
 local LP = Players.LocalPlayer
-local IME = "Ranac" -- UIDogadjaji.OtvorenProzor
 local SLOVO = { Tragac = "S", Cuvar = "L", Skin = "W" } :: { [string]: string } -- prvo slovo engleskog imena jele
 
 ------------------------------------------------------------------ levo: "Trees 1/3"
@@ -83,163 +78,22 @@ local function osveziTorbu()
 	end
 end
 
------------------------------------------------------------------- prozor posle runde
-local SIRINA, VISINA = 470, 290
-local gui = Stil.napravi("ScreenGui", {
-	Name = "TillDawn_Ranac",
-	DisplayOrder = 38,
-	IgnoreGuiInset = true,
-	ResetOnSpawn = false,
-	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-}, LP:WaitForChild("PlayerGui")) :: ScreenGui
-local prozor = Stil.ploca({
-	Name = "Nagrada",
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromOffset(SIRINA, VISINA),
-	BackgroundTransparency = 0.06,
-	Active = true,
-	Visible = false,
-}, gui)
-Stil.dodajSkalu(prozor, Vector2.new(SIRINA, VISINA))
-local naslov = Stil.tekst({
-	Position = UDim2.fromOffset(50, 8),
-	Size = UDim2.new(1, -100, 0, 34),
-	FontFace = Stil.FONT_NASLOV,
-	TextSize = 26,
-	TextWrapped = false,
-}, prozor)
-local podnaslov = Stil.tekst({
-	Position = UDim2.fromOffset(16, 42),
-	Size = UDim2.new(1, -32, 0, 22),
-	TextSize = 16,
-	TextColor3 = B.tekstSlab,
-}, prozor)
-local zatvoriDugme = Stil.dugme({
-	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.new(1, -10, 0, 8),
-	Size = UDim2.fromOffset(40, 36),
-	Text = "X",
-}, prozor)
-local red = Stil.napravi("Frame", {
-	Position = UDim2.fromOffset(12, 70),
-	Size = UDim2.new(1, -24, 0, 152),
-	BackgroundTransparency = 1,
-}, prozor) :: Frame
-Stil.napravi("UIListLayout", {
-	FillDirection = Enum.FillDirection.Horizontal,
-	HorizontalAlignment = Enum.HorizontalAlignment.Center,
-	Padding = UDim.new(0, 8),
-	SortOrder = Enum.SortOrder.LayoutOrder,
-}, red)
-local otvoriDugme = Stil.dugme({
-	AnchorPoint = Vector2.new(1, 1),
-	Position = UDim2.new(0.5, -5, 1, -12),
-	Size = UDim2.fromOffset(170, 44),
-	BackgroundColor3 = Color3.fromRGB(46, 92, 62),
-	Text = "Open",
-}, prozor)
-local spojiDugme = Stil.dugme({
-	AnchorPoint = Vector2.new(0, 1),
-	Position = UDim2.new(0.5, 5, 1, -12),
-	Size = UDim2.fromOffset(170, 44),
-	Text = "Merge",
-}, prozor)
-
-local prikaz = 0 -- redni broj otvaranja, da stari tajmer ne zatvori novi prozor
-local function zatvori(javi: boolean)
-	if not prozor.Visible then
-		return
-	end
-	prozor.Visible = false
-	prikaz += 1
-	for _, d in red:GetChildren() do
-		if d:IsA("GuiObject") then
-			d:Destroy()
-		end
-	end
-	if javi then
-		UIDogadjaji.OtvorenProzor:Fire(nil)
-	end
-end
-
-local function kartica(i: number, jela: Tipovi.Jela)
-	local f = Stil.ploca({ LayoutOrder = i, Size = UDim2.fromOffset(140, 150), BackgroundTransparency = 0.5 }, red)
-	local vp = Stil.napravi("ViewportFrame", {
-		Position = UDim2.fromOffset(4, 4),
-		Size = UDim2.new(1, -8, 1, -52),
-		BackgroundTransparency = 1,
-		Ambient = Color3.fromRGB(150, 150, 165),
-		LightColor = Color3.fromRGB(255, 244, 225),
-		LightDirection = Vector3.new(-0.5, -1, -0.6),
-	}, f) :: ViewportFrame
-	local m = ModelJele.napravi(jela.biom, jela.vrsta, jela.nivo)
-	m.Parent = vp
-	local cf, vel = m:GetBoundingBox()
-	local kamera = Instance.new("Camera")
-	kamera.FieldOfView = 35
-	kamera.CFrame = CFrame.lookAt(cf.Position + Vector3.new(0.35, 0.18, -1).Unit * math.max(vel.X, vel.Y, vel.Z) * 1.9, cf.Position)
-	kamera.Parent = vp
-	vp.CurrentCamera = kamera
-	Stil.tekst({
-		Position = UDim2.new(0, 4, 1, -46),
-		Size = UDim2.new(1, -8, 0, 22),
-		FontFace = Stil.FONT_JAK,
-		TextSize = 16,
-		TextWrapped = false,
-		TextColor3 = KO.BOJA_JELE[jela.vrsta] or B.tekst,
-		Text = KO.IME_JELE[jela.vrsta] or "Cursed tree",
-	}, f)
-	Stil.tekst({
-		Position = UDim2.new(0, 4, 1, -25),
-		Size = UDim2.new(1, -8, 0, 18),
-		TextSize = 14,
-		TextWrapped = false,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		TextColor3 = B.tekstSlab,
-		Text = ("Lv %d  %s"):format(jela.nivo, (Biomi.IMENA_EN :: any)[jela.biom] or jela.biom),
-	}, f)
-end
-
-local NASLOVI = { Zora = "You made it till dawn", Ispao = "You kept your trees", Cuvar = "The Listener's share" } :: { [string]: string }
+------------------------------------------------------------------ posle runde
+-- Prozora više nema: jele padnu na binu u sredini placa i tu se otvaraju (Nikola 24.12.; PlacSvet, BinaMamac).
+local TEKST = {
+	Zora = "You made it till dawn! Your trees are on your stage.",
+	Ispao = "You kept your trees. They are on your stage.",
+	Cuvar = "The Listener's share is on your stage.",
+} :: { [string]: string }
 
 local function pokazi(jele: { Tipovi.Jela }, razlog: string, nijeStalo: number)
-	zatvori(false)
-	naslov.Text = NASLOVI[razlog] or "Your trees"
-	podnaslov.Text = if nijeStalo > 0
-		then ("Your backpack is full. %d left behind."):format(nijeStalo)
-		else "They are in your backpack."
-	podnaslov.TextColor3 = if nijeStalo > 0 then B.fenjer else B.tekstSlab
-	for i, j in jele do
-		kartica(i, j)
+	if #jele > 0 then
+		UIDogadjaji.Poruka:Fire(TEKST[razlog] or "Your trees are on your stage.", "Nagrada", 5)
 	end
-	prozor.Visible = true
-	prikaz += 1
-	local moj = prikaz
-	UIDogadjaji.OtvorenProzor:Fire(IME)
-	task.delay(K.NAGRADA_SEKUNDI, function()
-		if moj == prikaz then
-			zatvori(true)
-		end
-	end)
+	if nijeStalo > 0 then
+		UIDogadjaji.Poruka:Fire(("Your backpack is full. %d left behind."):format(nijeStalo), "Upozorenje", 6)
+	end
 end
-
-zatvoriDugme.Activated:Connect(function()
-	zatvori(true)
-end)
-otvoriDugme.Activated:Connect(function()
-	zatvori(true)
-	UIDogadjaji.TraziProzor:Fire("Otvaranje")
-end)
-spojiDugme.Activated:Connect(function()
-	zatvori(true)
-	Prozori.gaj(nil)
-end)
-UIDogadjaji.OtvorenProzor:Connect(function(ime: any)
-	if ime ~= nil and ime ~= IME then
-		zatvori(false)
-	end
-end)
 
 local ceka = 0
 Remotes.dogadjaj("Ranac_Nagrada").OnClientEvent:Connect(function(jele: any, razlog: any, nijeStalo: any)
@@ -261,9 +115,6 @@ end)
 ------------------------------------------------------------------ veze
 local function promena()
 	osveziTorbu()
-	if RK.uRundi() then
-		zatvori(true)
-	end
 end
 for _, ime in { "TD_RundaJele", "TD_RundaMax", "TD_Uloga" } do
 	LP:GetAttributeChangedSignal(ime):Connect(promena)
