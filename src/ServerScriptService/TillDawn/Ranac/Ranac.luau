@@ -147,8 +147,12 @@ local function poveziRundu()
 			if typeof(p) == "Instance" and p.Parent and Runda.uloga(p) == "Tragac" then
 				torbe[p] = {}
 				upisiAtribute(p)
-				if p:GetAttribute("TD_RundaMax") == 0 then
+				local max = p:GetAttribute("TD_RundaMax")
+				if max == 0 then
 					RemotesServer.poruka(p, "Your backpack is full. Open or merge trees at your grove.", "Upozorenje", 7)
+				elseif type(max) == "number" and max < K.PO_RUNDI then
+					-- skoro pun ranac: isti broj kao u torbi levo ("Trees 0/1")
+					RemotesServer.poruka(p, ("Your backpack is almost full. It fits only %d more."):format(max), "Upozorenje", 7)
 				else
 					RemotesServer.poruka(p, ("Find the cursed trees. You can carry %d."):format(K.PO_RUNDI), "Info", 7)
 				end
