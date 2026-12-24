@@ -1,6 +1,7 @@
-"""Slike ledene barijere na granici bioma: izvoz/barijera/led.png i dah.png (1024x512, spajaju se levo-desno).
+"""Slike ledene barijere na granici bioma: izvoz/barijera/led.png i dah.png (512x1024, spajaju se gore-dole).
 
 Pokretanje:  python3 alati/barijera_tekstura.py
+Beam vodi sliku tako da joj VISINA ide duž zida, a širina uvis, zato se na kraju okreće za 90 stepeni.
 led = tanke pukotine i inje, guste pri tlu, nazubljen vrh; dah = mek veo magle koji se polako kreće.
 """
 import os
@@ -67,7 +68,7 @@ os.makedirs(IZLAZ, exist_ok=True)
 
 def snimi(ime, boja, alfa):
     slika = np.concatenate([boja, alfa[..., None]], -1)
-    Image.fromarray((slika * 255 + 0.5).astype(np.uint8), "RGBA").save(os.path.join(IZLAZ, ime))
+    Image.fromarray((slika * 255 + 0.5).astype(np.uint8), "RGBA").transpose(Image.Transpose.ROTATE_90).save(os.path.join(IZLAZ, ime))
 
 
 snimi("led.png", rgb, a)

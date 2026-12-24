@@ -119,10 +119,10 @@ local function postavi(i: number, sredina: Vector3): Komad?
 	k.deo.Size = Vector3.new(duz.Magnitude + ZID_DEBLJINA, ZID_VISINA, ZID_DEBLJINA)
 	k.deo.CFrame = CFrame.fromMatrix((p0 + p1) / 2 + napolje * (ZID_DEBLJINA / 2), smer, Vector3.yAxis)
 	k.deo.Parent = folder
-	-- širina Beam-a ide po Z osi attachment-a, pa je Z uspravno
+	-- širina Beam-a ide po Y osi attachment-a
 	local gore = Vector3.new(0, SIRINA / 2 - UKOPANO, 0)
-	k.a0.WorldCFrame = CFrame.fromMatrix(p0 + gore, smer, Vector3.yAxis:Cross(smer), Vector3.yAxis)
-	k.a1.WorldCFrame = CFrame.fromMatrix(p1 + gore, smer, Vector3.yAxis:Cross(smer), Vector3.yAxis)
+	k.a0.WorldCFrame = CFrame.fromMatrix(p0 + gore, smer, Vector3.yAxis)
+	k.a1.WorldCFrame = CFrame.fromMatrix(p1 + gore, smer, Vector3.yAxis)
 	k.led:SetTextureOffset(obod[i].s / DUZINA_SLIKE % 1)
 	return k
 end
