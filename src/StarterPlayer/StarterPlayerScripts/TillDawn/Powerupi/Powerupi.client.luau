@@ -4,7 +4,8 @@
 
 	Dugme za powerup koji nosim u rundi (Q, L1, dodir) i prijem efekata (crta ih VizEfekti).
 	Dugme samo šalje Powerup_Upotrebi(smer kamere); server odlučuje. Stanje čita iz atributa TD_PU*.
-	Izgled je privremeno jednostavan; šareni izgled dolazi sa ostalim interfejsom.
+	Izgled (tegla iz kolibe) crta PowerupTegla. Papir sa opisom se pokaže sam na početku runde, kad nestane natpis uloge.
+	Pritisak na pasivni ili potrošeni powerup ponovo pokaže papir.
 ]]
 
 local Players = game:GetService("Players")
@@ -14,7 +15,10 @@ local UIS = game:GetService("UserInputService")
 local TD = RS:WaitForChild("TillDawn")
 local Remotes = require(TD:WaitForChild("Osnova"):WaitForChild("Remotes"))
 local KP = require(TD:WaitForChild("Powerupi"):WaitForChild("KonfigPowerupa"))
+local KE = require(TD:WaitForChild("Powerupi"):WaitForChild("KonfigEfekata"))
+local L = require(TD:WaitForChild("Powerupi"):WaitForChild("PowerupLogika"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
+local Tegla = require(script.Parent:WaitForChild("PowerupTegla"))
 local Viz = require(script.Parent:WaitForChild("VizEfekti"))
 
 local ja = Players.LocalPlayer
@@ -27,26 +31,6 @@ local gui = Stil.napravi("ScreenGui", {
 	DisplayOrder = 7,
 	Enabled = false,
 }, ja:WaitForChild("PlayerGui")) :: ScreenGui
-
-local dugme = Stil.dugme({
-	Name = "Upotrebi",
-	AnchorPoint = Vector2.new(1, 0.5),
-	Position = UDim2.new(1, -14, 0.42, 0),
-	Size = UDim2.fromOffset(128, 58),
-	Text = "",
-	ClipsDescendants = true,
-}, gui)
-Stil.dodajSkalu(dugme)
-local traka = Stil.napravi("Frame", {
-	Name = "Traka",
-	AnchorPoint = Vector2.new(0, 1),
-	Position = UDim2.fromScale(0, 1),
-	Size = UDim2.new(0, 0, 0, 5),
-	BorderSizePixel = 0,
-	BackgroundColor3 = Stil.BOJE.fenjer,
-}, dugme) :: Frame
-local ime = Stil.tekst({ Position = UDim2.fromOffset(4, 6), Size = UDim2.new(1, -8, 0, 24), TextSize = 17, FontFace = Stil.FONT_JAK }, dugme)
-local ispod = Stil.tekst({ Position = UDim2.fromOffset(4, 30), Size = UDim2.new(1, -8, 0, 18), TextSize = 14, TextColor3 = Stil.BOJE.tekstSlab }, dugme)
 
 local function broj(ime_: string): number
 	local v = ja:GetAttribute(ime_)
@@ -61,14 +45,56 @@ local function mojPowerup(): KP.Powerup?
 	return KP.powerup(ja:GetAttribute("TD_PU"))
 end
 
+local PAPIR_POSLE, PAPIR_TRAJE = 7, 7 -- s; natpis uloge (RundaHud) stoji do ~6,8 s
+local tegla: Tegla.Tegla
+local papirBroj = 0
+local function pokaziPapir(posle: number)
+	papirBroj += 1
+	local moj = papirBroj
+	task.delay(posle, function()
+		if moj == papirBroj then
+			tegla.papir(true)
+		end
+	end)
+	task.delay(posle + PAPIR_TRAJE, function()
+		if moj == papirBroj then
+			tegla.papir(false)
+		end
+	end)
+end
+local function skloniPapir()
+	papirBroj += 1
+	tegla.papir(false)
+end
+
+local function prikaz(p: KP.Powerup): L.Prikaz
+	local e = KE.EFEKTI[p.id] or {}
+	return L.prikaz({
+		id = p.id,
+		pasivni = p.pasivni,
+		ostalo = broj("TD_PU_Ostalo"),
+		do_ = broj("TD_PU_Do"),
+		spreman = broj("TD_PU_Spreman"),
+	}, sada(), e.traje or 0, e.hladjenje or KE.HLADJENJE, p.id == "LongReach" and ja:GetAttribute("TD_CuvarDomet") ~= nil)
+end
+
 local function upotrebi()
 	local p = mojPowerup()
 	local kam = workspace.CurrentCamera
-	if p and not p.pasivni and gui.Enabled and kam then
+	if not p or not gui.Enabled or not kam then
+		return
+	end
+	local v = prikaz(p).vrsta
+	if v == "Spreman" or (v == "Traje" and p.id == "Burrow") then
+		skloniPapir()
 		rUpotrebi:FireServer(kam.CFrame.LookVector)
+	elseif v == "Stalno" or v == "Prazno" then
+		pokaziPapir(0)
+	else
+		tegla.odbij()
 	end
 end
-dugme.Activated:Connect(upotrebi)
+tegla = Tegla.napravi(gui, UIS.TouchEnabled and not UIS.KeyboardEnabled, upotrebi)
 UIS.InputBegan:Connect(function(ulaz, zauzet)
 	if zauzet then
 		return
@@ -83,40 +109,24 @@ local function taster(): string
 	if t == Enum.UserInputType.Touch then
 		return ""
 	end
-	return if string.sub(t.Name, 1, 7) == "Gamepad" then "[L1] " else "[Q] "
+	return if string.sub(t.Name, 1, 7) == "Gamepad" then "L1" else "Q"
 end
 
-local pocetak, kraj = 0, 0 -- trenutni efekat, za traku
+local prikazan: string? = nil -- id powerupa koji je u tegli
 local function osvezi()
 	local p = mojPowerup()
+	if (p and p.id) ~= prikazan then
+		prikazan = p and p.id
+		skloniPapir()
+		if p then
+			tegla.postavi(p)
+			pokaziPapir(PAPIR_POSLE)
+		end
+	end
 	gui.Enabled = p ~= nil and ja:GetAttribute("TD_Stanje") ~= "Pao" and ja:GetAttribute("TD_Stanje") ~= "Ispao"
-	if not p or not gui.Enabled then
-		return
+	if p and gui.Enabled then
+		tegla.crtaj(prikaz(p), broj("TD_PU_Ostalo"), taster())
 	end
-	ime.Text = p.ime
-	local t = sada()
-	local ostalo, do_, spreman = broj("TD_PU_Ostalo"), broj("TD_PU_Do"), broj("TD_PU_Spreman")
-	if do_ ~= kraj then
-		pocetak, kraj = t, do_
-	end
-	local moze = false
-	if p.pasivni then
-		ispod.Text = if ostalo > 0 then "Always on" else "Used up"
-	elseif t < do_ then
-		ispod.Text = if p.id == "Burrow" then taster() .. "Come up" else "Active"
-		moze = p.id == "Burrow"
-	elseif ostalo <= 0 then
-		ispod.Text = "Used up"
-	elseif p.id == "LongReach" and ja:GetAttribute("TD_CuvarDomet") ~= nil then
-		ispod.Text = "Next grab"
-	elseif t < spreman then
-		ispod.Text = ("Ready in %d"):format(math.ceil(spreman - t))
-	else
-		ispod.Text = ("%sx%d"):format(taster(), ostalo)
-		moze = true
-	end
-	ime.TextTransparency = if moze or t < do_ or (p.pasivni and ostalo > 0) then 0 else 0.5
-	traka.Size = UDim2.new(if t < do_ and do_ > pocetak then (do_ - t) / (do_ - pocetak) else 0, 0, 0, 5)
 end
 
 ------------------------------------------------------------------ efekti

@@ -830,6 +830,28 @@ test("Phantom Twin: juri najbliži zvuk, nestane posle 10 s", function()
 	jednako(cuvari[c], true)
 end)
 
+test("Prikaz dugmeta: spreman, traje, hladi, prazno, pasivni, Long Reach", function()
+	local function s(ostalo: number, do_: number, spreman: number, pasivni: boolean?): any
+		return { id = "x", pasivni = pasivni == true, ostalo = ostalo, do_ = do_, spreman = spreman }
+	end
+	jednako(L.prikaz(s(2, 0, 0), 100, 8, 10, false).vrsta, "Spreman")
+	local p = L.prikaz(s(1, 104, 114), 100, 8, 10, false)
+	jednako(p.vrsta, "Traje")
+	jednako(p.deo, 0.5)
+	jednako(p.sekundi, 4)
+	-- poslednji pritisak: dok efekat traje nije prazno, posle jeste
+	jednako(L.prikaz(s(0, 104, 114), 100, 8, 10, false).vrsta, "Traje")
+	jednako(L.prikaz(s(0, 104, 114), 105, 8, 10, false).vrsta, "Prazno")
+	p = L.prikaz(s(1, 104, 114), 106.5, 8, 10, false)
+	jednako(p.vrsta, "Hladi")
+	jednako(p.deo, 0.25)
+	jednako(p.sekundi, 7.5)
+	jednako(L.prikaz(s(1, 104, 114), 114, 8, 10, false).vrsta, "Spreman")
+	jednako(L.prikaz(s(1, 0, 0, true), 100, 0, 3, false).vrsta, "Stalno")
+	jednako(L.prikaz(s(0, 0, 0, true), 100, 0, 3, false).vrsta, "Prazno")
+	jednako(L.prikaz(s(0, 100, 102), 101, 0, 2, true).vrsta, "Ceka")
+end)
+
 print(("Powerupi: %d prošlo, %d palo"):format(prosli, pali))
 if pali > 0 then
 	error("testovi pali")

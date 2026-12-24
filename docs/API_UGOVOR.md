@@ -486,7 +486,8 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 
 ### Powerupi u rundi – `ServerScriptService.TillDawn.Powerupi.Powerupi` **(23.12., čeka probu u Studiju)**
 - Fajlovi: server `Powerupi/{Powerupi, EfektiTragaca, EfektiCuvara, Radnje}.luau`, deljeno `ReplicatedStorage/TillDawn/Powerupi/{KonfigPowerupa
-  (spisak), KonfigEfekata (sve brojke), PowerupLogika}`, klijent `StarterPlayerScripts/TillDawn/Powerupi/{Powerupi.client (dugme), VizEfekti (crtanje, zvuk)}`.
+  (spisak), KonfigEfekata (sve brojke), PowerupLogika}`, klijent `StarterPlayerScripts/TillDawn/Powerupi/{Powerupi.client (dugme), PowerupTegla (izgled dugmeta), VizEfekti (crtanje, zvuk)}`.
+  Dugme je tegla iz kolibe: spreman svetli, efekat = svetlo koje curi, hlađenje = ikonica se puni odozdo, pečat = preostali pritisci. Stanje računa `PowerupLogika.prikaz`.
   Test: `python3 testovi/pokreni_powerupi.py <luau>`.
 - Svako nosi izbor iz kolibe za svoju ulogu (`izabraniPowerup` / `izabraniCuvar`), jedan komad po rundi. Pritisak (Q, L1, dodir) troši upotrebu tek kad
   efekat uspe. Pasivni troši jednu upotrebu kad se runda završi za tog igrača. Botovi ih nemaju. Oboren: njegovi efekti prestaju.

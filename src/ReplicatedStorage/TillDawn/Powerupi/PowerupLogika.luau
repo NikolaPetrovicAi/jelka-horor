@@ -6,6 +6,7 @@
 
 	  smer(x, z, rezX, rezZ) -> x, z              vodoravan jedinični smer (loš ulaz = rezervni smer)
 	  razlog(stanje, sada) -> string?             zašto ne može sad (nil = može)
+	  prikaz(stanje, sada, hladjenje, ceka) -> Prikaz   šta dugme u rundi pokazuje (teglu crta PowerupTegla)
 	  jacina(vrsta, jacina, m, KB) -> number?     buka posle powerupa onog ko je pravi (nil = tišina)
 	  krug(n, r, okret) -> { {x, z} }             n tačaka na krugu
 	  izaberi(broj, rnd) -> number                1..broj
@@ -50,6 +51,27 @@ function L.razlog(s: Stanje, sada: number): string?
 		return "Hladjenje"
 	end
 	return nil
+end
+
+-- Spreman = može da se pritisne; Traje = efekat radi; Hladi = čeka; Ceka = Long Reach čeka hvatanje;
+-- Stalno = pasivni radi; Prazno = nema više pritisaka u ovoj rundi.
+-- deo: Traje 1 -> 0 (koliko je efekta ostalo), Hladi 0 -> 1 (koliko se napunilo). sekundi: do kraja tog stanja.
+export type Prikaz = { vrsta: string, deo: number, sekundi: number }
+function L.prikaz(s: Stanje, sada: number, traje: number, hladjenje: number, ceka: boolean): Prikaz
+	if s.pasivni then
+		return { vrsta = if s.ostalo > 0 then "Stalno" else "Prazno", deo = 1, sekundi = 0 }
+	elseif sada < s.do_ then
+		local o = s.do_ - sada
+		return { vrsta = "Traje", deo = math.clamp(o / math.max(traje, 0.01), 0, 1), sekundi = o }
+	elseif ceka then
+		return { vrsta = "Ceka", deo = 1, sekundi = 0 }
+	elseif s.ostalo <= 0 then
+		return { vrsta = "Prazno", deo = 0, sekundi = 0 }
+	elseif sada < s.spreman then
+		local o = s.spreman - sada
+		return { vrsta = "Hladi", deo = math.clamp(1 - o / math.max(hladjenje, 0.01), 0, 1), sekundi = o }
+	end
+	return { vrsta = "Spreman", deo = 1, sekundi = 0 }
 end
 
 -- vrsta: "Korak" | "Granje" | "Doskok" | "Vadjenje" | nil. m: šta trenutno važi za onog ko pravi zvuk.
