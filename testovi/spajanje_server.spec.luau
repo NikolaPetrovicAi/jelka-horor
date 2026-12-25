@@ -244,6 +244,29 @@ test("spajanje: prvo 30 s, sledeće 10 min, pokupi se tek kad je gotovo", functi
 	jednako(select(2, handleri.Plac_Uzmi(a, 1, false)), "NijeGotovo")
 end)
 
+test("ubrzavanje: plati tačno koliko fali, bez dovoljno potroši sve i skrati", function()
+	local a = igrac(4)
+	assert(handleri.Plac_Spoji(a, 1, id(a, 1), id(a, 2)))
+	jednako(select(2, handleri.Plac_Ubrzaj(a, 1)), "NemaNovcica")
+	profili[a].novcici = 5
+	assert(handleri.Plac_Ubrzaj(a, 1))
+	jednako(profili[a].novcici, 0)
+	jednako(profili[a].mesta["1"].kraj - vreme, 600 - 150 - 1)
+	profili[a].novcici = 100
+	assert(handleri.Plac_Ubrzaj(a, 1))
+	jednako(profili[a].novcici, 85) -- 448 s = 15 novčića
+	jednako(profili[a].mesta["1"].kraj, vreme)
+	jednako(handleri.Plac_Ubrzaj(a, 1), false) -- dupli klik ne naplaćuje
+	jednako(handleri.Plac_Ubrzaj(a, 2), false) -- prazno mesto
+	jednako(profili[a].novcici, 85)
+	assert(handleri.Plac_Uzmi(a, 1, false))
+	a.atributi.TD_Uloga = "Tragac"
+	jednako(select(2, handleri.Plac_Ubrzaj(a, 1)), "Runda")
+	for _, x in { 0, 11, 1.5, "1", {}, 0 / 0 } :: any do
+		jednako(handleri.Plac_Ubrzaj(a, x), false)
+	end
+end)
+
 test("loši zahtevi ne menjaju ništa", function()
 	local a = igrac(2)
 	for _, x in { { 4, id(a, 1), id(a, 2) }, { 1, id(a, 1), id(a, 1) }, { 1, "x", id(a, 2) }, { 0 / 0, id(a, 1), id(a, 2) }, { 1, {}, 5 }, { 1.5, id(a, 1), id(a, 2) } } :: any do

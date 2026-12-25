@@ -7,6 +7,7 @@
 	  UIFormat.vreme(sekundi) -> "1:05"
 	  UIFormat.faza(faza, preostalo, sumrakSekundi, zoraSekundi) -> (tekst, stanje)
 	      stanje: "Dan" | "Sumrak" | "Noc" | "PredZoru"
+	  UIFormat.novcici(1250) -> "1,250"
 	  UIFormat.poSekundi(iznos) -> "+$12/s"
 ]]
 
@@ -38,6 +39,12 @@ end
 -- formatPara dolazi iz Osnova.Ekonomija (da format para bude isti svuda).
 function F.poSekundi(iznos: number, formatPara: (number) -> string): string
 	return "+" .. formatPara(iznos) .. "/s"
+end
+
+function F.novcici(n: number): string
+	local t = string.format("%d", math.max(0, math.floor(n)))
+	local s = string.gsub(string.reverse(t), "(%d%d%d)", "%1,")
+	return (string.gsub(string.reverse(s), "^,", ""))
 end
 
 return table.freeze(F)

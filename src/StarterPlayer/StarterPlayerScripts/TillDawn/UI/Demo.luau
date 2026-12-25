@@ -58,8 +58,8 @@ local function lazniProfil()
 		statistika = { noci = 3, uhvacen = 1, odbranjeno = 0, prodato = 2 },
 		tutorijal = {},
 	} :: any)
-	local p = LP:GetAttribute("Pare")
-	LP:SetAttribute("Pare", (if type(p) == "number" then p else 0) + 12345)
+	local p = LP:GetAttribute("Novcici")
+	LP:SetAttribute("Novcici", (if type(p) == "number" then p else 0) + 25)
 end
 
 local demoCiklus = false

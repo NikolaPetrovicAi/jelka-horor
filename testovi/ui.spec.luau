@@ -60,6 +60,13 @@ test("normalizacija i opis smera", function()
 end)
 
 ------------------------------------------------------------ UIFormat
+test("novčići sa zarezima", function()
+	jednako(UIFormat.novcici(0), "0")
+	jednako(UIFormat.novcici(960), "960")
+	jednako(UIFormat.novcici(1250.7), "1,250")
+	jednako(UIFormat.novcici(1234567), "1,234,567")
+end)
+
 test("vreme", function()
 	jednako(UIFormat.vreme(0), "0:00")
 	jednako(UIFormat.vreme(5), "0:05")

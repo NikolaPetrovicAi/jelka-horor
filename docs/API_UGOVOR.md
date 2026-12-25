@@ -197,7 +197,9 @@ Ako menjaš značenje postojećeg polja: `ProfilSema.VERZIJA += 1` i korak migra
 | Gde | Atribut | Tip | Ko piše |
 | --- | --- | --- | --- |
 | Player | `TD_Ucitan` | bool | T1 |
-| Player | `Pare` | number | T1 (i `leaderstats.Money`) |
+| Player | `Novcici` | number (valuta skrivalice, `profil.novcici`) | T1 (i `leaderstats.Coins`) |
+| Player | `TD_RundaNovcici` | number? (nađeni u ovoj rundi, još nisu u profilu) | Novcici |
+| Player | `Pare` | number (nasleđeno, tycoon) | T1 |
 | Player | `TD_Plac` | number 1..10 | T7 |
 | Player | `TD_Zarada` | number ($/s gaja sada) | T7 |
 | Player | `TD_Oprema_<Mesto>` | string? (id opreme; Noge/Jela/Fenjer/Sanke) | T7 |
@@ -351,6 +353,17 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Bina (24.12.): jele iz ranca čekaju na 3 mesta (`SpajanjeLogika.naBinu`; jele iz runde odmah zauzmu sva mesta), E otvara baš tu jelu,
   na prazno mesto dođe sledeća. Pad, trzanje i senke nagrada crta `Plac/BinaMamac`. Prozor posle runde je izbačen (samo poruka).
 - `UIDogadjaji.OtvoriJele:Fire(jele)` pušta otvaranje (1 do 3 jele), `UIDogadjaji.TraziProzor:Fire("Otvaranje")` otvara prozor.
+
+### Novčići (25.12.) – valuta koja ubrzava spajanje **(kod gotov; čeka probu u Studiju)**
+- Nikola izabrao: sa poda u šumi + nagrada za rundu; na placu platiš vreme koje je ostalo (1 novčić = 30 s).
+- Fajlovi: deljeno `Novcici/{KonfigNovcica (brojke), NovciciLogika}`, server `Novcici/{Novcici, Pokreni.server}`, klijent `Novcici/Novcici.client`.
+  Test: `python3 testovi/pokreni_novcici.py <luau>`; ubrzavanje je u `testovi/spajanje.py`.
+- `profil.novcici` (kreće od 0; stare `pare` se ne prenose). Menja se samo kroz `Profili.izmeni`. HUD gore levo = `Novcici` + `TD_RundaNovcici`.
+- Runda: server rasporedi grupe po biomu i pošalje spisak tragačima (`Novcici_Mesta`), sam meri dodir i javi `Novcici_Uzet`. Nema delova u svetu.
+  Nađeno ide u profil kad igrač izađe iz runde. Botovi ne skupljaju, Listener ih ne vidi.
+- Nagrada: svako 10, preživeo +15, Listener do +40 po udelu uhvaćenih i +15 za sve. Ko sam izađe dobija samo nađeno.
+- `Plac_Ubrzaj(mesto) -> (ok, razlog?)`; cena `SpajanjeLogika.cena(ostalo)`, `KonfigSpajanja.SEKUNDI_PO_NOVCICU`. Nema dovoljno = potroši sve i skrati.
+- Slika samo novčića: `SlikeUI.novcic(roditelj)`; broj sa zarezima: `UIFormat.novcici(n)`.
 
 ### T7 Plac – `ServerScriptService.TillDawn.Plac.Plac` **(T7, gotovo)**
 - Fajlovi: server `ServerScriptService/TillDawn/Plac/{Plac.luau, Pokreni.server.luau}`, deljeno

@@ -15,6 +15,9 @@ K.TRAJANJE_VISE = 8 * 3600 -- Lv 5 i više
 K.TRAJANJE_PRVO = 30 -- prvo spajanje u životu, da igrač odmah shvati igru
 K.KLJUC_PRVO = "PrvoSpajanje" -- profil.tutorijal
 
+------------------------------------------------------------------ ubrzavanje novčićima (Nikola 25.12.: platiš vreme koje je ostalo)
+K.SEKUNDI_PO_NOVCICU = 30 -- Lv 2 = 20 novčića, Lv 3 = 120, Lv 4 = 360, Lv 5 = 960
+
 ------------------------------------------------------------------ spajanje sa drugom
 -- Bonus sreće nove jele, u nivoima, samo za šanse (0,5 = oko 1,7 puta veća šansa za najređe). Ne sabira se.
 K.SRECA_DRUG = 0.5

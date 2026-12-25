@@ -43,6 +43,7 @@ local LISTA: { [string]: Opis } = {
 	Plac_Spoji = { vrsta = "RF", smer = "KS", vlasnik = "Spajanje", argumenti = "(mesto: number, idA: string, idB: string) -> (ok: boolean, razlog: string?)" },
 	Plac_SpojiSve = { vrsta = "RF", smer = "KS", vlasnik = "Spajanje", argumenti = "() -> (koliko: number, razlog: string?)" },
 	Plac_Uzmi = { vrsta = "RF", smer = "KS", vlasnik = "Spajanje", argumenti = "(mesto: number, otvori: boolean) -> (jela: Tipovi.Jela?, razlog: string?)" },
+	Plac_Ubrzaj = { vrsta = "RF", smer = "KS", vlasnik = "Spajanje", argumenti = "(mesto: number) -> (ok: boolean, razlog: string?)" },
 	Plac_DrugStavi = { vrsta = "RE", smer = "KS", vlasnik = "Spajanje", argumenti = "(vlasnikUserId: number, jelaId: string) \"\" = skini" },
 	Plac_DrugPotvrdi = { vrsta = "RE", smer = "KS", vlasnik = "Spajanje", argumenti = "(vlasnikUserId: number, potvrda: boolean)" },
 	Plac_Powerup = { vrsta = "RE", smer = "KS", vlasnik = "Spajanje", argumenti = "(strana: \"Tragac\" | \"Cuvar\", id: string) \"\" = nijedan" },
@@ -62,6 +63,10 @@ local LISTA: { [string]: Opis } = {
 	-------------------------------------------------- Skrivalica: jele u rundi i ranac
 	Jele_Vadi = { vrsta = "RE", smer = "KS", vlasnik = "JeleSuma", argumenti = "(jela: Model, drzi: boolean)" },
 	Ranac_Nagrada = { vrsta = "RE", smer = "SK", vlasnik = "Ranac", argumenti = "(jele: { Tipovi.Jela }, razlog: \"Zora\" | \"Ispao\" | \"Cuvar\", nijeStalo: number)" },
+
+	-------------------------------------------------- Skrivalica: novčići
+	Novcici_Mesta = { vrsta = "RE", smer = "SK", vlasnik = "Novcici", argumenti = "(mesta: { Vector3 }) {} = nema ih" },
+	Novcici_Uzet = { vrsta = "RE", smer = "SK", vlasnik = "Novcici", argumenti = "(redniBroj: number, userId: number)" },
 
 	-------------------------------------------------- Skrivalica: powerupi u rundi
 	Powerup_Upotrebi = { vrsta = "RE", smer = "KS", vlasnik = "Powerupi", argumenti = "(smerKamere: Vector3)" },

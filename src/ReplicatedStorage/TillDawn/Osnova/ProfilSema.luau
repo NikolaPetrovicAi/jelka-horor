@@ -16,7 +16,7 @@
 	Verzije:
 	  1  Till Dawn tycoon (14.12.): pare, gaj, kolekcija, kupljeno, oprema...
 	  2  skrivalica (21.12.): ranac, mesta za spajanje, powerupi, izabrani powerup, pity, skinovi,
-	     brojacCuvar, statistika runde/pobede/uhvatio. Polja iz v1 ostaju (NASLEĐENO), ništa se ne briše.
+	     brojacCuvar, statistika runde/pobede/uhvatio, novcici (25.12., kreću od 0). Polja iz v1 ostaju (NASLEĐENO), ništa se ne briše.
 ]]
 
 local Tipovi = require(script.Parent.Tipovi)
@@ -42,6 +42,7 @@ function S.novi(sada: number): Profil
 		izabraniCuvar = nil,
 		pity = {},
 		skinovi = { posedovani = {}, obuceni = {} },
+		novcici = 0,
 		brojacCuvar = 0,
 		pare = C.POCETNE_PARE,
 		ukupnoZaradjeno = 0,
@@ -115,6 +116,7 @@ end
 -- (igrač ne može da doda novu dok ne napravi mesta), pa ništa ne nestaje.
 local function popraviSkrivalicu(p: Profil, d: any)
 	p.brojMesta = math.floor(broj(d.brojMesta, K.MESTA_POCETNO, K.MESTA_POCETNO, K.MESTA_MAX))
+	p.novcici = math.floor(broj(d.novcici, 0, 0, K.NOVCICA_MAX))
 	p.brojacCuvar = math.floor(broj(d.brojacCuvar, 0, 0, 1e6))
 
 	local videniId: { [string]: boolean } = {}
@@ -332,6 +334,7 @@ function S.pregled(p: Profil): Tipovi.ProfilPregled
 		izabraniCuvar = p.izabraniCuvar,
 		pity = p.pity,
 		skinovi = p.skinovi,
+		novcici = p.novcici,
 		pare = p.pare,
 		brojSlotova = p.brojSlotova,
 		gaj = p.gaj,

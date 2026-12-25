@@ -23,8 +23,8 @@
 	  Signali: Profili.Ucitan(igrac, profil), Profili.Promenjen(igrac, profil),
 	           Profili.PareSePromenile(igrac, nove, razlika, razlog)
 
-	Igrač (atributi, server ih postavlja): TD_Ucitan = true kad je profil spreman, Pare = broj.
-	leaderstats.Money = pare (zaokruženo).
+	Igrač (atributi, server ih postavlja): TD_Ucitan = true kad je profil spreman, Novcici = broj
+	(valuta skrivalice), Pare = broj (nasleđeno). leaderstats.Coins = novcici.
 
 	U Studiju: bez "Enable Studio Access to API Services" radi sa privremenim profilom (ne čuva se).
 	Isto kad je workspace atribut TD_BezCuvanja = true (samo Studio).
@@ -81,10 +81,11 @@ end
 
 local function osveziPrikaz(igrac: Player, p: Profil)
 	igrac:SetAttribute("Pare", p.pare)
+	igrac:SetAttribute("Novcici", p.novcici)
 	local ls = igrac:FindFirstChild("leaderstats")
-	local money = ls and ls:FindFirstChild("Money") :: NumberValue?
-	if money then
-		money.Value = math.floor(p.pare)
+	local coins = ls and ls:FindFirstChild("Coins") :: NumberValue?
+	if coins then
+		coins.Value = p.novcici
 	end
 end
 
@@ -196,9 +197,9 @@ local function napraviLeaderstats(igrac: Player)
 	end
 	local ls = Instance.new("Folder")
 	ls.Name = "leaderstats"
-	local money = Instance.new("NumberValue")
-	money.Name = "Money"
-	money.Parent = ls
+	local coins = Instance.new("NumberValue")
+	coins.Name = "Coins"
+	coins.Parent = ls
 	ls.Parent = igrac
 end
 

@@ -82,6 +82,7 @@ export type Profil = {
 	izabraniCuvar: string?, -- 1 powerup koji nosi kad je čuvar (uloga se zna tek kad runda krene)
 	pity: { [string]: number }, -- ključ (npr. "Powerup_Legendary", "Skin_Mythic") -> otvaranja bez pogotka
 	skinovi: Skinovi,
+	novcici: number, -- valuta skrivalice (25.12.): nađeni u šumi + nagrada za rundu; ubrzavaju spajanje
 	brojacCuvar: number, -- runde zaredom bez uloge čuvara (Runda računa šansu)
 	-- NASLEĐENO (Till Dawn tycoon)
 	pare: number,
@@ -110,6 +111,7 @@ export type ProfilPregled = {
 	izabraniCuvar: string?,
 	pity: { [string]: number },
 	skinovi: Skinovi,
+	novcici: number,
 	pare: number,
 	brojSlotova: number,
 	gaj: { [string]: JelaUGaju },

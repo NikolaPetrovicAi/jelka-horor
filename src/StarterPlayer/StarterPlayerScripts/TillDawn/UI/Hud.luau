@@ -2,7 +2,7 @@
 --[[
 	HUD  (ModuleScript u StarterPlayerScripts.TillDawn.UI)
 
-	Gore levo: pare (atribut igrača "Pare", lagano odbrojavanje) + zarada gaja "+$12/s" (iz pregleda profila).
+	Gore levo: novčići (atribut igrača "Novcici" + "TD_RundaNovcici" nađeni u ovoj rundi, lagano odbrojavanje) + zarada gaja "+$12/s" (iz pregleda profila).
 	Gore u sredini: "Night falls in 1:23" / "Dawn in 4:10" + "Night 3" (atributi Faza, FazaKraj, BrojNoci
 	na ReplicatedStorage.TillDawn, piše T4). U sumraku tekst postaje narandžast i pulsira.
 	Dok T4 ne postoji (nema FazaKraj), tajmer je sakriven (Demo ga u Studiju puni lažnim vremenom).
@@ -64,7 +64,7 @@ function M.pokreni(gui: ScreenGui)
 	}, levo) :: Frame
 	Stil.napravi("UIScale", { Scale = 0.82 }, pare)
 	Stil.slika("novac", { 0, 0, 225, 90 }, pare)
-	local iznos = Stil.slovo("$0", { 94, 19, 118, 32 }, 30, pare, { Name = "Iznos", TextXAlignment = Enum.TextXAlignment.Left })
+	local iznos = Stil.slovo("0", { 94, 19, 118, 32 }, 30, pare, { Name = "Iznos", TextXAlignment = Enum.TextXAlignment.Left })
 	local poSek = Stil.slovo("", { 94, 48, 118, 18 }, 15, pare, {
 		Name = "PoSekundi",
 		TextColor3 = B.zlato,
@@ -74,12 +74,13 @@ function M.pokreni(gui: ScreenGui)
 	local prikazano = 0
 	local cilj = 0
 	local function citajPare()
-		local p = LP:GetAttribute("Pare")
-		cilj = if type(p) == "number" then p else 0
+		local p, r = LP:GetAttribute("Novcici"), LP:GetAttribute("TD_RundaNovcici")
+		cilj = (if type(p) == "number" then p else 0) + (if type(r) == "number" then r else 0)
 	end
 	citajPare()
 	prikazano = cilj
-	LP:GetAttributeChangedSignal("Pare"):Connect(citajPare)
+	LP:GetAttributeChangedSignal("Novcici"):Connect(citajPare)
+	LP:GetAttributeChangedSignal("TD_RundaNovcici"):Connect(citajPare)
 
 	-- skrivalica nema zaradu po sekundi (KonfigPlaca.ZARADA_UKLJUCENA), pa nema ni tog reda
 	local imaZaradu = require(RS:WaitForChild("TillDawn"):WaitForChild("Plac"):WaitForChild("KonfigPlaca")).ZARADA_UKLJUCENA
@@ -134,7 +135,7 @@ function M.pokreni(gui: ScreenGui)
 			else
 				prikazano += razlika * math.min(1, dt * 8)
 			end
-			local t = Ekonomija.formatPara(prikazano)
+			local t = UIFormat.novcici(prikazano)
 			if t ~= zadnjiTekstPara then
 				zadnjiTekstPara = t
 				iznos.Text = t

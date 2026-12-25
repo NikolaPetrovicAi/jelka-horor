@@ -26,6 +26,9 @@ K.BIOMI = table.freeze({ "Sever", "Istok", "Jug", "Zapad" })
 K.POWERUP_MAX_STAK = 999 -- najviše komada istog powerupa
 K.POWERUP_MAX_UPOTREBA = 99 -- zaštita; prave brojke (1..5 po retkosti) daje konfig powerupa (talas 2)
 
+------------------------------------------------------------------ novčići
+K.NOVCICA_MAX = 1e9 -- zaštita od loših podataka
+
 ------------------------------------------------------------------ skinovi (predlog 26, odobren 21.12.)
 -- Mesta na koja se skin oblači. Čuvar: ListenerCulo (talasi/obris), ListenerTelo.
 K.SKIN_SLOTOVI = table.freeze({ "Otisci", "Ranac", "Fenjer", "ListenerCulo", "ListenerTelo" })

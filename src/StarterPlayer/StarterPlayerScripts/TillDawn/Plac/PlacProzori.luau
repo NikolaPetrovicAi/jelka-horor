@@ -4,7 +4,7 @@
 
 	Prozori placa, svi rade i preko dugmadi levo na ekranu (na telefonu ne mora da se hoda):
 	  gaj(n?)      "Your grove": svih 10 mesta, tajmeri, "Merge all pairs"; sa n = odmah izbor para za prazno mesto n
-	  uzmi(n)      gotova jela: "Open now" / "To backpack"
+	  uzmi(n)      gotova jela: "Open now" / "To backpack"; jela koja još raste: ubrzavanje novčićima
 	  koliba(tab)  "Powerups" (po jedan za skrivanje i za Listener-a) i "Skins"
 	  drug(id)     spajanje sa drugom na placu vlasnika id
 	Izgled je sa odobrene skice (23.12.): Grove je kameni ram sa nišama, Cabin je ormar sa teglama. Sve mere su
@@ -31,6 +31,7 @@ local RK = require(TD:WaitForChild("Runda"):WaitForChild("RundaKlijent"))
 local UIDogadjaji = require(TD:WaitForChild("UI"):WaitForChild("UIDogadjaji"))
 local Biomi = require(RS:WaitForChild("Biomi"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
+local UIFormat = require(TD:WaitForChild("UI"):WaitForChild("UIFormat"))
 local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
 local PlacSvet = require(script.Parent:WaitForChild("PlacSvet"))
 
@@ -89,7 +90,13 @@ zatvoriDugme.ZIndex = 20
 zatvoriDugme.Modal = true -- u prvom licu oslobodi miš dok je prozor otvoren
 
 type Prikaz = () -> () -- puni prozor iz poslednjeg profila
-type Odbrojavanje = { natpis: TextLabel, linija: Frame, pocetak: number, kraj: number }
+type Odbrojavanje = {
+	natpis: TextLabel,
+	linija: Frame,
+	pocetak: number,
+	kraj: number,
+	cena: ((number) -> boolean)?, -- (ostalo) osveži cenu; true = prozor treba ponovo nacrtati
+}
 local prikaz: Prikaz? = nil
 local tajmeri: { Odbrojavanje } = {}
 local klizaci: { [string]: ScrollingFrame } = {}
@@ -198,6 +205,7 @@ local RAZLOZI = {
 	NemaJele = "That fir is no longer in your backpack.",
 	NajviseNivo = "This fir is already at the highest level.",
 	NijeGotovo = "It's still growing.",
+	NemaNovcica = "You have no coins. Find some in the snow at night.",
 } :: { [string]: string }
 
 local function zovi(ime: string, ...: any): (any, string?)
@@ -240,6 +248,32 @@ local function uzmi(n: number, odmahOtvori: boolean)
 end
 
 ------------------------------------------------------------------ gaj
+
+-- Novčić i broj u jednom redu, zajedno u sredini pravougaonika m.
+local function cenaRed(n: number, m: { number }, velicina: number, roditelj: Instance): TextLabel
+	local f = grupa(m, roditelj)
+	f.ZIndex = 3
+	Stil.napravi("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, math.floor(velicina * 0.25)),
+	}, f)
+	local ikona = Stil.napravi("Frame", { BackgroundTransparency = 1, LayoutOrder = 1, Size = UDim2.fromOffset(m[4], m[4]) }, f)
+	SlikeUI.novcic(ikona, 3)
+	return Stil.slovo(UIFormat.novcici(n), { 0, 0, 0, m[4] }, velicina, f, {
+		LayoutOrder = 2,
+		AutomaticSize = Enum.AutomaticSize.X,
+		ZIndex = 3,
+	})
+end
+
+local function ubrzaj(n: number)
+	if zovi("Plac_Ubrzaj", n) == true then
+		osvezi()
+	end
+end
 
 local function sada(): number
 	return workspace:GetServerTimeNow()
@@ -335,13 +369,23 @@ local function kartica(n: number, p: Tipovi.ProfilPregled, roditelj: Instance)
 		end)
 		return
 	end
-	Stil.slika("nisa", { 0, 0, CW, CH }, k)
-	Stil.sjaj({ 10, 14, CW - 20, 150 }, boja, 0.55, k)
-	jelaSlika(nova, { 14, 32, CW - 28, 118 }, k)
+	-- raste: dodir otvara veliki prikaz sa ubrzavanjem (tamo se plaća, ne ovde slučajnim dodirom)
+	Stil.dugmeSlika("nisa", { 0, 0, CW, CH }, "", 1, k, function()
+		M.uzmi(n)
+	end)
+	Stil.sjaj({ 10, 14, CW - 20, 130 }, boja, 0.55, k)
+	jelaSlika(nova, { 24, 30, CW - 48, 88 }, k)
 	Stil.slovo(nivo, { 0, 12, CW, 24 }, 20, k, { TextColor3 = boja })
+	local cena = L.cena(m.kraj - sada())
+	Stil.slika("d_drvo", { 24, 147, CW - 48, 44 }, k, { ZIndex = 2 })
+	local cenaNatpis = cenaRed(cena, { 24, 153, CW - 48, 31 }, 24, k)
 	table.insert(tajmeri, {
-		natpis = Stil.slovo(L.vreme(m.kraj - sada()), { 0, 147, CW, 30 }, 27, k),
-		linija = Stil.linija({ 31, 179, 120, 5 }, 1 - (m.kraj - sada()) / math.max(1, m.kraj - m.pocetak), boja, k),
+		cena = function(ostalo: number): boolean
+			cenaNatpis.Text = UIFormat.novcici(L.cena(ostalo))
+			return false
+		end,
+		natpis = Stil.slovo(L.vreme(m.kraj - sada()), { 0, 112, CW, 28 }, 26, k),
+		linija = Stil.linija({ 31, 141, 120, 5 }, 1 - (m.kraj - sada()) / math.max(1, m.kraj - m.pocetak), boja, k),
 		pocetak = m.pocetak,
 		kraj = m.kraj,
 	})
@@ -370,12 +414,63 @@ function M.gaj(mesto: number?)
 	end
 end
 
+-- Jela koja još raste: koliko fali i dugme koje to plaća. Dovoljno novčića = gotova odmah, inače sve što ima skrati čekanje.
+local function prikaziRast(n: number, p: Tipovi.ProfilPregled, m: Tipovi.Mesto)
+	okvirGaja("Your fir is growing")
+	local nova = L.nova(m.jele, m.drug)
+	local boja = KO.BOJA_JELE[nova.vrsta] or B.zlato
+	local ostalo = m.kraj - sada()
+	Stil.slika("nisa", { 150, 145, 430, 470 }, sadrzaj)
+	Stil.sjaj({ 165, 170, 400, 420 }, boja, 0.5, sadrzaj)
+	jelaSlika(nova, { 195, 190, 340, 380 }, sadrzaj)
+	Stil.slovo(KO.IME_JELE[nova.vrsta] or nova.vrsta, { 600, 150, 400, 52 }, 46, sadrzaj, { TextColor3 = boja })
+	Stil.slovo("Level " .. nova.nivo .. (if nova.sreca then ", lucky" else ""), { 600, 202, 400, 38 }, 32, sadrzaj)
+	local natpis = Stil.slovo(L.vreme(ostalo), { 600, 246, 400, 66 }, 62, sadrzaj)
+	local linija = Stil.linija({ 660, 318, 280, 8 }, 1 - ostalo / math.max(1, m.kraj - m.pocetak), boja, sadrzaj)
+
+	local imam = p.novcici
+	local dovoljno = imam >= L.cena(ostalo)
+	local cenaNatpis: TextLabel? = nil
+	if imam < 1 then
+		Stil.slovo("Speed it up with coins", { 600, 372, 400, 40 }, 33, sadrzaj)
+		Stil.stani(Stil.slovo("Find them in the snow at night, or survive until dawn.", { 620, 414, 360, 64 }, 25, sadrzaj, { TextColor3 = B.zlato, TextWrapped = true }))
+	else
+		local d = Stil.dugmeSlika(if dovoljno then "d_zeleno" else "d_jantar", { 630, 344, 340, 140 }, "", 1, sadrzaj, function()
+			ubrzaj(n)
+		end)
+		Stil.slovo(if dovoljno then "Finish now" else "Speed up", { 0, 24, 340, 50 }, 44, d, { ZIndex = 3 })
+		cenaNatpis = cenaRed(if dovoljno then L.cena(ostalo) else imam, { 0, 74, 340, 44 }, 38, d)
+		if not dovoljno then
+			Stil.slovo(("Cuts %s off the wait"):format(L.vreme(imam * KSp.SEKUNDI_PO_NOVCICU)), { 600, 488, 400, 32 }, 26, sadrzaj, { TextColor3 = B.zlato })
+		end
+	end
+	Stil.slovo("You have", { 640, 536, 150, 38 }, 28, sadrzaj, { TextXAlignment = Enum.TextXAlignment.Right })
+	cenaRed(imam, { 796, 536, 130, 38 }, 30, sadrzaj)
+	table.insert(tajmeri, {
+		natpis = natpis,
+		linija = linija,
+		pocetak = m.pocetak,
+		kraj = m.kraj,
+		cena = function(sad: number): boolean
+			local cena = L.cena(sad)
+			if dovoljno and cenaNatpis then
+				cenaNatpis.Text = UIFormat.novcici(cena)
+			end
+			return not dovoljno and imam >= cena and imam > 0 -- čekanje se skratilo dovoljno: sad može da završi
+		end,
+	})
+end
+
 function M.uzmi(n: number)
 	otvori(function()
 		local p = ProfilKlijent.pregled()
 		local m = p and p.mesta[tostring(n)]
 		if not m then
 			zatvori()
+			return
+		end
+		if sada() < m.kraj then
+			prikaziRast(n, p :: Tipovi.ProfilPregled, m)
 			return
 		end
 		okvirGaja("Your fir is ready")
@@ -785,7 +880,7 @@ task.spawn(function()
 			local ostalo = t.kraj - sada()
 			t.natpis.Text = L.vreme(ostalo)
 			t.linija.Size = UDim2.fromScale(math.clamp(1 - ostalo / math.max(1, t.kraj - t.pocetak), 0, 1), 1)
-			gotovo = gotovo or ostalo <= 0
+			gotovo = gotovo or ostalo <= 0 or (t.cena ~= nil and t.cena(ostalo))
 		end
 		if gotovo then
 			osvezi()

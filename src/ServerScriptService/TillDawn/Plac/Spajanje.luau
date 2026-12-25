@@ -5,6 +5,7 @@
 	Sve što igrač radi na svom placu između rundi. Klijent šalje zahtev, server proverava i menja profil:
 	  Plac_Spoji(mesto, idA, idB)      2 jele iz ranca na slobodno mesto; tajmer je kraj = os.time() + trajanje (radi i offline)
 	  Plac_SpojiSve()                  popuni sva slobodna mesta parovima iz ranca
+	  Plac_Ubrzaj(mesto)               novčići skidaju čekanje; ako nema dovoljno, potroši sve što ima
 	  Plac_Uzmi(mesto, otvori)         gotova jela u ranac; otvori = true sme i kad je ranac pun (klijent je odmah otvara)
 	  Plac_DrugStavi / Plac_DrugPotvrdi   spajanje sa drugom na panjevima kod ulaza
 	  Plac_Powerup(strana, id | "")    powerup za sledeću rundu, posebno za tragača i za čuvara
@@ -136,6 +137,34 @@ function M.spojiSve(igrac: Player): (number, string?)
 		end
 	end)
 	return koliko, nil
+end
+
+function M.ubrzaj(igrac: Player, mesto: any): (boolean, string?)
+	local n = Provera.ceoBroj(mesto, 1, KonfigProfila.MESTA_MAX)
+	if not n then
+		return false, "Zahtev"
+	end
+	if uRundi(igrac) then
+		return false, "Runda"
+	end
+	local ok, razlog = false, nil :: string?
+	Profili.izmeni(igrac, function(p)
+		local m = p.mesta[tostring(n)]
+		local sada = os.time()
+		if not m or m.kraj <= sada then
+			return -- već gotova (dupli klik): ništa se ne naplaćuje
+		end
+		if p.novcici < 1 then
+			razlog = "NemaNovcica"
+			return
+		end
+		-- os.time() je zaokružen naniže: sekunda manje, da cena nikad ne bude veća od one na dugmetu
+		local plati, ostalo = L.ubrzaj(math.max(1, m.kraj - sada - 1), p.novcici)
+		p.novcici -= plati
+		m.kraj = sada + math.ceil(ostalo)
+		ok = true
+	end)
+	return ok, razlog
 end
 
 function M.uzmi(igrac: Player, mesto: any, otvori: any): (Jela?, string?)
@@ -527,6 +556,7 @@ function M.pokreni()
 
 	RemotesServer.odgovaraj("Plac_Spoji", M.spoji, { poSekundi = 4, rafal = 8 })
 	RemotesServer.odgovaraj("Plac_SpojiSve", M.spojiSve, { poSekundi = 1, rafal = 3 })
+	RemotesServer.odgovaraj("Plac_Ubrzaj", M.ubrzaj, { poSekundi = 3, rafal = 6 })
 	RemotesServer.odgovaraj("Plac_Uzmi", M.uzmi, { poSekundi = 4, rafal = 10 })
 	RemotesServer.slusaj("Plac_DrugStavi", drugStavi, { poSekundi = 3, rafal = 6 })
 	RemotesServer.slusaj("Plac_DrugPotvrdi", drugPotvrdi, { poSekundi = 3, rafal = 6 })

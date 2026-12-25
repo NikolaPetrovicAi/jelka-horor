@@ -189,4 +189,21 @@ function S.jela(roditelj: GuiObject, biom: string, vrsta: string, nivo: number, 
 	end
 end
 
+-- Samo novčić sa slike "novac" (tabla sa ploštom 500x200), isečen u krug. Popuni roditelja.
+function S.novcic(roditelj: Instance, red: number?): ImageLabel
+	local i = Instance.new("ImageLabel")
+	i.Name = "novcic"
+	i.BackgroundTransparency = 1
+	i.Size = UDim2.fromScale(1, 1)
+	i.Image = S.id("novac")
+	i.ImageRectOffset = Vector2.new(13, 16)
+	i.ImageRectSize = Vector2.new(167, 167)
+	i.ZIndex = red or 1
+	local u = Instance.new("UICorner")
+	u.CornerRadius = UDim.new(0.5, 0)
+	u.Parent = i
+	i.Parent = roditelj
+	return i
+end
+
 return table.freeze(S)

@@ -355,12 +355,18 @@ local function osveziDugmad(plac: Instance, f: Instance, akcije: Akcije)
 		if m and m:IsA("Model") and m.PrimaryPart then
 			local stanje = m:GetAttribute("TD_Stanje")
 			local akcija: string? = nil
+			local predmet = "Your fir"
 			if stanje == "Prazno" then
-				akcija = "Merge"
+				akcija, predmet = "Merge", "Empty stump"
 			elseif gotova(m) then
 				akcija = "Take"
+			elseif stanje == "Raste" then
+				akcija = "Speed up"
+				local kraj = m:GetAttribute("TD_Kraj")
+				local cena = if type(kraj) == "number" then L.cena(kraj - workspace:GetServerTimeNow()) else 0
+				predmet = if cena == 1 then "1 coin" else cena .. " coins"
 			end
-			dugme(m.PrimaryPart :: BasePart, akcija, if akcija == "Merge" then "Empty stump" else "Your fir", function()
+			dugme(m.PrimaryPart :: BasePart, akcija, predmet, function()
 				akcije.mesto(n)
 			end)
 		end

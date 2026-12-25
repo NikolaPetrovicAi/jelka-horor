@@ -140,6 +140,28 @@ test("spajanje sa drugom i nova polja prežive čuvanje", function()
 	jednako(q.statistika.spojenoDrug, 2)
 end)
 
+test("novčići: cena ubrzavanja i čuvanje", function()
+	jednako(L.cena(600), 20)
+	jednako(L.cena(8 * 3600), 960)
+	jednako(L.cena(0.5), 1)
+	jednako(L.cena(-3), 0)
+	local plati, ostalo = L.ubrzaj(600, 20)
+	jednako(plati, 20)
+	jednako(ostalo, 0)
+	plati, ostalo = L.ubrzaj(600, 7)
+	jednako(plati, 7)
+	jednako(ostalo, 390)
+	local p = S.novi(1)
+	jednako(p.novcici, 0)
+	p.novcici = 48
+	jednako(S.migriraj(p, 2).novcici, 48)
+	jednako(S.pregled(p).novcici, 48)
+	for _, lose in { -5, 0 / 0, "x" } :: { any } do
+		p.novcici = lose
+		jednako(S.migriraj(p, 2).novcici, 0)
+	end
+end)
+
 test("izbor powerupa posebno za tragača i čuvara", function()
 	local p = S.novi(1)
 	assert(I.dodajPowerup(p, "A", 1))
