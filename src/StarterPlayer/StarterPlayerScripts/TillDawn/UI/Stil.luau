@@ -225,6 +225,20 @@ local REZ: { [string]: { number } } = {
 	pl_papir = { 40, 40, 435, 111, 151 },
 }
 
+-- ploče se učitaju odmah, da prvo dugme ne bude tekst bez pozadine (proba 25.12.)
+task.spawn(function()
+	local slike = {}
+	for ime in REZ do
+		table.insert(slike, SlikeUI.id(ime))
+	end
+	for _, ime in { "pl_tabla", "pl_dugme", "natpis", "nisa", "pecat" } do
+		table.insert(slike, SlikeUI.id(ime))
+	end
+	pcall(function()
+		game:GetService("ContentProvider"):PreloadAsync(slike)
+	end)
+end)
+
 -- Stavi ploču na sliku ili dugme. visina = visina elementa pre skaliranja (po njoj idu debljina okvira i uglovi).
 function S.obuci(o: any, ime: string, visina: number)
 	local r = REZ[ime]

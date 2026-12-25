@@ -41,7 +41,7 @@ local function napravi(p: ProximityPrompt, unos: Enum.ProximityPromptInputType):
 		Active = true,
 		ResetOnSpawn = false,
 	}, nil) :: BillboardGui
-	-- Frame, ne CanvasGroup: CanvasGroup se u BillboardGui uopšte ne crta (proba 25.12.)
+	-- (snimak iz Studija ne hvata AlwaysOnTop; za proveru ga privremeno ugasi)
 	local grupa = Stil.napravi("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
