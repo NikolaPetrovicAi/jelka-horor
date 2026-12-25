@@ -133,7 +133,7 @@ end)
 local gui = Instance.new("ScreenGui")
 gui.Name = "TillDawn_Skrivanje"
 gui.ResetOnSpawn = false
-gui.IgnoreGuiInset = true
+gui.ScreenInsets = Enum.ScreenInsets.None -- i pored izreza na telefonu, da tamne ivice idu do kraja
 gui.DisplayOrder = 20
 gui.Enabled = false
 gui.Parent = ja:WaitForChild("PlayerGui")

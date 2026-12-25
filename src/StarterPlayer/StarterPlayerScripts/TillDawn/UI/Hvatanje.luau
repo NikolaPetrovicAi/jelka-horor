@@ -80,7 +80,7 @@ function M.pokreni(gui: ScreenGui)
 	local g = Stil.napravi("ScreenGui", {
 		Name = "TillDawn_Hvatanje",
 		ResetOnSpawn = false,
-		IgnoreGuiInset = true,
+		ScreenInsets = Enum.ScreenInsets.None, -- crno ide preko celog ekrana, i pored izreza na telefonu
 		DisplayOrder = 100,
 	}, gui.Parent) :: ScreenGui
 	local c = Stil.napravi("Frame", {

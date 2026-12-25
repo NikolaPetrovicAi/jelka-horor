@@ -43,6 +43,14 @@ local okvir = Stil.plocaSlika("pl_tamna", 40, {
 	Position = MESTO,
 	Size = VELICINA,
 }, gui)
+-- na telefonu manji, da ne pokriva lik i ploču "Pull out"
+local skalaMeraca = Instance.new("UIScale")
+skalaMeraca.Parent = okvir
+local function namestiSkalu()
+	skalaMeraca.Scale = math.min(1, Stil.faktor())
+end
+namestiSkalu()
+Stil.Promenjeno:Connect(namestiSkalu)
 task.spawn(function()
 	local hud = ja:WaitForChild("PlayerGui"):WaitForChild("Kretanje_HUD") -- KretanjeIgraca
 	local sveca = hud:WaitForChild("Stamina") :: GuiObject
@@ -170,7 +178,7 @@ end)
 local prikaz = 0
 RunService.RenderStepped:Connect(function(dt)
 	local stanje = ja:GetAttribute("TD_Stanje")
-	local vidljiv = not samCuvar() and stanje ~= "Ispao"
+	local vidljiv = ja:GetAttribute("TD_Uloga") == "Tragac" and not samCuvar() and stanje ~= "Ispao" -- na placu niko ne sluša
 	okvir.Visible = vidljiv
 	if not vidljiv then
 		return

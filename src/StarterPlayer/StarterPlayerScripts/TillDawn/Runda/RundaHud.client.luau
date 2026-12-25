@@ -40,7 +40,7 @@ end
 local gui = Stil.napravi("ScreenGui", {
 	Name = "TillDawn_Runda",
 	DisplayOrder = 12,
-	IgnoreGuiInset = true,
+	ScreenInsets = Enum.ScreenInsets.None, -- crno ide preko celog ekrana, i pored izreza na telefonu
 	ResetOnSpawn = false,
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 }, LP:WaitForChild("PlayerGui")) :: ScreenGui
