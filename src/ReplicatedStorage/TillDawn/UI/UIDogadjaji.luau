@@ -12,6 +12,9 @@
 	  Crouch   C      / ButtonB     Crouch(cuci: boolean)        željeno stanje (suprotno od TD_Cucanj)
 	  Lantern  F      / ButtonY     Lantern(upaljen: boolean)    željeno stanje (suprotno od TD_Fenjer)
 
+	  Run      samo dugme na telefonu: uključi/isključi trčanje (KretanjeIgraca)
+	  Zgrabi   samo dugme na telefonu: čuvar zamahne (Cuvar.client)
+
 	  local UIDogadjaji = require(RS.TillDawn.UI.UIDogadjaji)
 	  UIDogadjaji.Grab:Connect(function(jela: Model?) ... end)
 
@@ -29,6 +32,8 @@ local M = {
 	Grab = Signal.novi(),
 	Crouch = Signal.novi(),
 	Lantern = Signal.novi(),
+	Run = Signal.novi(),
+	Zgrabi = Signal.novi(),
 	OtvorenProzor = Signal.novi(),
 	Poruka = Signal.novi(),
 	OtvoriJele = Signal.novi(),

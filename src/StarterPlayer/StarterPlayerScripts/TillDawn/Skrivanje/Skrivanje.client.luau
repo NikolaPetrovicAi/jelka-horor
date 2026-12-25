@@ -24,8 +24,7 @@ local ja = Players.LocalPlayer
 local rPomoc = Remotes.dogadjaj("Skrivanje_Pomoc")
 local rad = math.rad
 
-local FONT = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Bold)
-local FONT_NASLOV = Font.new("rbxasset://fonts/families/Fondamento.json", Enum.FontWeight.Regular)
+local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
 
 local function pao(p: Player): boolean
 	return p:GetAttribute("TD_Stanje") == "Pao"
@@ -160,56 +159,19 @@ ivica("Dole", UDim2.fromScale(1, 0.3), UDim2.fromScale(0, 0.7), -90)
 ivica("Levo", UDim2.fromScale(0.22, 1), UDim2.fromScale(0, 0), 0)
 ivica("Desno", UDim2.fromScale(0.22, 1), UDim2.fromScale(0.78, 0), 180)
 
--- tekst je ispod sredine ekrana: gore su HUD runde i poruke (proba 22.12.: preklapalo se)
-local naslov = Instance.new("TextLabel")
-naslov.Name = "Naslov"
-naslov.BackgroundTransparency = 1
-naslov.AnchorPoint = Vector2.new(0.5, 0)
-naslov.Position = UDim2.fromScale(0.5, 0.56)
-naslov.Size = UDim2.fromScale(0.8, 0.09)
-naslov.FontFace = FONT_NASLOV
-naslov.TextScaled = true
-naslov.TextColor3 = Color3.fromRGB(232, 228, 218)
-naslov.TextStrokeTransparency = 0.4
-naslov.Text = "You're down"
-naslov.Parent = gui
-
-local podnaslov = naslov:Clone()
-podnaslov.Name = "Podnaslov"
-podnaslov.FontFace = FONT
-podnaslov.Position = UDim2.fromScale(0.5, 0.65)
-podnaslov.Size = UDim2.fromScale(0.8, 0.05)
-podnaslov.TextColor3 = Color3.fromRGB(200, 200, 200)
-podnaslov.Text = "Crawl to a friend. They can help you up."
-podnaslov.Parent = gui
-
-local traka = Instance.new("Frame")
-traka.Name = "Traka"
-traka.AnchorPoint = Vector2.new(0.5, 0)
-traka.Position = UDim2.fromScale(0.5, 0.715)
-traka.Size = UDim2.fromScale(0.32, 0.018)
-traka.BackgroundColor3 = Color3.fromRGB(24, 27, 34)
-traka.BackgroundTransparency = 0.2
-traka.BorderSizePixel = 0
-traka.Parent = gui
-local puno = Instance.new("Frame")
-puno.Name = "Puno"
-puno.Size = UDim2.fromScale(1, 1)
-puno.BackgroundColor3 = Color3.fromRGB(255, 120, 70)
-puno.BorderSizePixel = 0
-puno.Parent = traka
-for _, f in { traka, puno } do
-	local u = Instance.new("UICorner")
-	u.CornerRadius = UDim.new(1, 0)
-	u.Parent = f
-end
-
-local vreme = podnaslov:Clone()
-vreme.Name = "Vreme"
-vreme.Position = UDim2.fromScale(0.5, 0.74)
-vreme.Size = UDim2.fromScale(0.4, 0.045)
-vreme.TextColor3 = Color3.fromRGB(255, 180, 90)
-vreme.Parent = gui
+-- tabla je ispod sredine ekrana, iznad merača buke: gore su HUD runde i poruke (proba 22.12.: preklapalo se)
+local TABLA = Vector2.new(440, 116)
+local tabla = Stil.plocaSlika("pl_tamna", 90, {
+	Name = "Tabla",
+	AnchorPoint = Vector2.new(0.5, 1),
+	Position = UDim2.new(0.5, 0, 1, -58),
+	Size = UDim2.fromOffset(TABLA.X, TABLA.Y),
+}, gui)
+Stil.dodajSkalu(tabla, TABLA)
+Stil.slovo("You're down", { 20, 8, 400, 36 }, 32, tabla, { Name = "Naslov", TextColor3 = Color3.fromRGB(255, 122, 100) })
+local podnaslov = Stil.slovo("", { 20, 44, 400, 22 }, 19, tabla, { Name = "Podnaslov" })
+local puno = Stil.linija({ 40, 71, 360, 9 }, 1, Color3.fromRGB(255, 120, 70), tabla)
+local vreme = Stil.slovo("", { 20, 82, 400, 24 }, 20, tabla, { Name = "Vreme", TextColor3 = Stil.BOJE.zlato })
 
 local poslednjiSpust: number? = nil
 local poslednjiDizanje = false
@@ -277,6 +239,7 @@ local function dodajOznaku(p: Player)
 	end
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "TD_HelpUp"
+	prompt.Style = Enum.ProximityPromptStyle.Custom -- izgled: UI/Prompti
 	prompt.ActionText = "Help up"
 	prompt.ObjectText = p.DisplayName
 	prompt.HoldDuration = K.PODIZANJE_SEKUNDI + 0.2 -- server završava; prompt je samo dugme
@@ -288,22 +251,15 @@ local function dodajOznaku(p: Player)
 
 	local bb = Instance.new("BillboardGui")
 	bb.Name = "TD_HelpOznaka"
-	bb.Size = UDim2.fromOffset(160, 56)
+	bb.Size = UDim2.fromOffset(136, 44)
 	bb.StudsOffset = Vector3.new(0, 2.5, 0)
 	bb.AlwaysOnTop = true
 	bb.MaxDistance = 160
 	bb.LightInfluence = 0
 	bb.Adornee = hrp
 	bb.Parent = gui.Parent
-	local t = Instance.new("TextLabel")
-	t.BackgroundTransparency = 1
-	t.Size = UDim2.fromScale(1, 1)
-	t.FontFace = FONT
-	t.TextScaled = true
-	t.TextColor3 = Color3.fromRGB(255, 180, 90)
-	t.TextStrokeTransparency = 0.3
-	t.Text = "Help!"
-	t.Parent = bb
+	local ploca = Stil.plocaSlika("pl_crvena", 44, { Size = UDim2.fromScale(1, 1) }, bb)
+	local t = Stil.slovo("Help!", { 0, 0, 0, 0 }, 22, ploca, { Size = UDim2.new(1, 0, 1, -1) })
 
 	local o: Oznaka = { prompt = prompt, bb = bb, tekst = t, drzim = false }
 	oznake[p] = o

@@ -22,6 +22,7 @@ local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local CAS = game:GetService("ContextActionService")
+local UIS = game:GetService("UserInputService")
 local Debris = game:GetService("Debris")
 
 local igrac = Players.LocalPlayer
@@ -32,6 +33,8 @@ local L = require(Deljeno:WaitForChild("CuvarLogika"))
 local KonfigBuke = require(TD:WaitForChild("Buka"):WaitForChild("KonfigBuke"))
 local KonfigSuma = require(TD:WaitForChild("JeleSuma"):WaitForChild("KonfigSuma"))
 local Remotes = require(TD:WaitForChild("Osnova"):WaitForChild("Remotes"))
+local UIDogadjaji = require(TD:WaitForChild("UI"):WaitForChild("UIDogadjaji"))
+local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
 local Svet = require(script.Parent:WaitForChild("CuvarSvet"))
 local Skriva = require(script.Parent:WaitForChild("CuvarSkriva"))
 local Tlo = require(script.Parent:WaitForChild("CuvarTlo"))
@@ -73,29 +76,33 @@ for i = 1, MAX_LINIJA do
 	linije[i] = f
 end
 
-local poruka = Instance.new("TextLabel")
-poruka.Name = "Poruka"
-poruka.BackgroundTransparency = 1
-poruka.AnchorPoint = Vector2.new(0.5, 1)
-poruka.Position = UDim2.new(0.5, 0, 0.82, 0)
-poruka.Size = UDim2.new(0.8, 0, 0, 60)
-poruka.Font = Enum.Font.GothamMedium
-poruka.TextScaled = true
-poruka.TextColor3 = Color3.fromRGB(200, 210, 225)
-poruka.TextTransparency = 1
-poruka.TextWrapped = true
-poruka.ZIndex = 5
-poruka.Parent = gui
+-- poruke: tamna ploča sa tekstom, bledi preko GroupTransparency
+local function tabla(ime: string, sirina_: number, visina_: number, velicina: number): (CanvasGroup, TextLabel)
+	local g = Stil.napravi("CanvasGroup", {
+		Name = ime,
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.fromScale(0.5, 0.82),
+		Size = UDim2.fromOffset(sirina_, visina_),
+		BackgroundTransparency = 1,
+		GroupTransparency = 1,
+		ZIndex = 5,
+	}, gui) :: CanvasGroup
+	Stil.dodajSkalu(g, Vector2.new(sirina_, visina_))
+	Stil.plocaSlika("pl_tamna", math.min(visina_, 60), { Size = UDim2.fromScale(1, 1) }, g)
+	local t = Stil.slovo("", { 22, 6, sirina_ - 44, visina_ - 13 }, velicina, g, {
+		TextWrapped = true,
+		TextColor3 = Color3.fromRGB(214, 222, 236),
+		ZIndex = 2,
+	})
+	return g, t
+end
+local poruka, porukaTekst = tabla("Poruka", 560, 86, 20)
+local slusaNatpis, slusaTekst = tabla("Slusa", 170, 38, 20)
+slusaTekst.Text = "Listening..."
 local porukaDo = 0
 
-local slusaNatpis = poruka:Clone()
-slusaNatpis.Name = "Slusa"
-slusaNatpis.Text = "Listening..."
-slusaNatpis.Size = UDim2.new(0.5, 0, 0, 26)
-slusaNatpis.Parent = gui
-
 local function pokaziPoruku(tekst: string, sekundi: number)
-	poruka.Text = tekst
+	porukaTekst.Text = tekst
 	porukaDo = os.clock() + sekundi
 end
 
@@ -356,7 +363,7 @@ local function stojiJos(): number
 	return math.max(0, d - workspace:GetServerTimeNow())
 end
 
-local function zgrabi(_ime: string, stanje: Enum.UserInputState, _ulaz: InputObject): Enum.ContextActionResult
+local function zgrabi(_ime: string, stanje: Enum.UserInputState, _ulaz: InputObject?): Enum.ContextActionResult
 	if stanje ~= Enum.UserInputState.Begin then
 		return Enum.ContextActionResult.Pass
 	end
@@ -379,6 +386,9 @@ local function zgrabi(_ime: string, stanje: Enum.UserInputState, _ulaz: InputObj
 end
 
 local AKCIJA = "TD_CuvarZgrabi"
+UIDogadjaji.Zgrabi:Connect(function() -- dugme na telefonu
+	zgrabi(AKCIJA, Enum.UserInputState.Begin, nil)
+end)
 
 ------------------------------------------------------------------ uključi / isključi
 local stojiPrikazan = false
@@ -399,10 +409,9 @@ local function ukljuci()
 	Panel.pokazi(true)
 	Svet.ukljuci()
 	Skriva.ukljuci()
-	CAS:BindAction(AKCIJA, zgrabi, true, Enum.KeyCode.E, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
-	CAS:SetTitle(AKCIJA, "Grab")
-	CAS:SetPosition(AKCIJA, UDim2.new(1, -150, 1, -150))
-	pokaziPoruku("You are " .. K.IME .. ". You see the forest, but not the people. Follow the sounds.\nStand still to hear farther. Grab: E / Click", 7)
+	CAS:BindAction(AKCIJA, zgrabi, false, Enum.KeyCode.E, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
+	igrac:SetAttribute("TD_CuvarLovi", true)
+	pokaziPoruku("You are " .. K.IME .. ". You see the forest, but not the people. Follow the sounds.\nStand still to hear farther. " .. (if UIS.TouchEnabled and not UIS.KeyboardEnabled then "Tap Grab to catch them." else "Grab: E / Click"), 7)
 end
 
 local function iskljuci()
@@ -410,6 +419,7 @@ local function iskljuci()
 		return
 	end
 	aktivan = false
+	igrac:SetAttribute("TD_CuvarLovi", nil)
 	gui.Enabled = false
 	CAS:UnbindAction(AKCIJA)
 	Svet.iskljuci()
@@ -520,12 +530,12 @@ local function kadar(dt: number)
 
 	-- poruka + dugme dok stoji
 	local ost = porukaDo - sada
-	poruka.TextTransparency = if ost > 0 then math.clamp(1 - ost, 0, 1) else 1
-	slusaNatpis.TextTransparency = if ost <= 0 and igrac:GetAttribute("TD_Slusa") == true then 0.25 else 1
+	poruka.GroupTransparency = if ost > 0 then math.clamp(1 - ost, 0, 1) else 1
+	slusaNatpis.GroupTransparency = if ost <= 0 and igrac:GetAttribute("TD_Slusa") == true then 0.15 else 1
 	local stoji = stojiJos() > 0
 	if stoji ~= stojiPrikazan then
 		stojiPrikazan = stoji
-		CAS:SetTitle(AKCIJA, if stoji then "..." else "Grab")
+		igrac:SetAttribute("TD_CuvarStoji", stoji) -- dugme na telefonu (UI/Dugmad)
 	end
 end
 

@@ -98,60 +98,39 @@ local gui = Stil.napravi("ScreenGui", {
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 }, PlayerGui) :: ScreenGui
 
-local rundaNatpis = Stil.tekst({
+local rundaNatpis = Stil.plocaSlika("pl_tamna", 40, {
 	Name = "DoRunde",
 	AnchorPoint = Vector2.new(0.5, 0),
 	Position = UDim2.new(0.5, 0, 0, 10),
-	Size = UDim2.fromOffset(460, 26),
-	FontFace = Stil.FONT_JAK,
-	TextSize = 20,
-	TextStrokeTransparency = 0.4,
-	Text = "",
+	Size = UDim2.fromOffset(430, 40),
 	Visible = false,
 }, gui)
+Stil.dodajSkalu(rundaNatpis, Vector2.new(430, 40))
+local rundaTekst = Stil.slovo("", { 0, 0, 430, 39 }, 21, rundaNatpis)
 
 -- ispod nagrade: pity + Open next / Done (donjih 18% ekrana je slobodno za ovo)
 local dno = Stil.napravi("Frame", {
 	Name = "Dno",
 	AnchorPoint = Vector2.new(0.5, 1),
-	Position = UDim2.new(0.5, 0, 1, -10),
-	Size = UDim2.fromOffset(380, 82),
+	Position = UDim2.new(0.5, 0, 1, -8),
+	Size = UDim2.fromOffset(400, 92),
 	BackgroundTransparency = 1,
 	Visible = false,
 }, gui) :: Frame
-Stil.dodajSkalu(dno, Vector2.new(380, 82))
-local dnoPity = Stil.tekst({
-	Size = UDim2.new(1, 0, 0, 20),
-	TextSize = 15,
-	TextStrokeTransparency = 0.5,
-	Text = "",
-}, dno)
-local traka = Stil.napravi("Frame", {
-	Position = UDim2.fromOffset(40, 22),
-	Size = UDim2.new(1, -80, 0, 6),
-	BackgroundColor3 = B.pozadina2,
-	BorderSizePixel = 0,
-}, dno) :: Frame
-Stil.uglovi(traka, UDim.new(1, 0))
-local trakaPuna = Stil.napravi("Frame", {
-	Size = UDim2.fromScale(0, 1),
-	BackgroundColor3 = B.fenjer,
-	BorderSizePixel = 0,
-}, traka) :: Frame
-Stil.uglovi(trakaPuna, UDim.new(1, 0))
-local sledecaDugme = Stil.dugme({
+Stil.dodajSkalu(dno, Vector2.new(400, 92))
+local traka = Stil.plocaSlika("pl_tamna", 38, { Name = "Pity", Size = UDim2.fromOffset(400, 38) }, dno)
+local dnoPity = Stil.slovo("", { 16, 4, 368, 20 }, 17, traka)
+local trakaPuna = Stil.linija({ 24, 26, 352, 5 }, 0, B.fenjer, traka)
+local sledecaDugme = Stil.dugmePloca("pl_zelena", 50, {
 	AnchorPoint = Vector2.new(0, 1),
 	Position = UDim2.fromScale(0, 1),
-	Size = UDim2.new(0.5, -5, 0, 46),
-	BackgroundColor3 = Color3.fromRGB(46, 92, 62),
-	Text = "Open next",
-}, dno)
-local gotovoDugme = Stil.dugme({
+	Size = UDim2.fromOffset(196, 50),
+}, "Open next", 24, dno)
+local gotovoDugme = Stil.dugmePloca("pl_koza", 50, {
 	AnchorPoint = Vector2.new(1, 1),
 	Position = UDim2.fromScale(1, 1),
-	Size = UDim2.new(0.5, -5, 0, 46),
-	Text = "Done",
-}, dno)
+	Size = UDim2.fromOffset(196, 50),
+}, "Done", 24, dno)
 
 ------------------------------------------------------------------ jele iz ranca, grupisane
 
@@ -447,7 +426,6 @@ end
 
 local function prikaziDno(r: L.Rezultat)
 	local s = r.pity[1]
-	dnoPity.Visible = s ~= nil
 	traka.Visible = s ~= nil
 	if s then
 		dnoPity.Text = if r.pityPogodak then "Lucky streak paid off! " .. pityRed(s) else pityRed(s)
@@ -455,7 +433,7 @@ local function prikaziDno(r: L.Rezultat)
 		trakaPuna.Size = UDim2.fromScale(math.clamp((s.prag - s.preostalo) / s.prag, 0, 1), 1)
 	end
 	sledecaDugme.Visible = #ranac() > 0 and not RK.uRundi()
-	gotovoDugme.Position = UDim2.fromScale(if sledecaDugme.Visible then 1 else 0.75, 1)
+	gotovoDugme.Position = UDim2.fromScale(if sledecaDugme.Visible then 1 else 0.745, 1)
 	dno.Visible = true
 end
 
@@ -636,9 +614,9 @@ task.spawn(function()
 		local uRundi = u_toku and RK.uRundi()
 		rundaNatpis.Visible = uRundi or (s ~= nil and s <= ODBROJAVANJE)
 		if uRundi then
-			rundaNatpis.Text = "The round has started. You are in the woods."
+			rundaTekst.Text = "The round has started. You are in the woods."
 		elseif s then
-			rundaNatpis.Text = ("Round starts in %d"):format(math.ceil(s))
+			rundaTekst.Text = ("Round starts in %d"):format(math.ceil(s))
 		end
 		if s and s <= TRAZI_PRE_RUNDE and zatraziSad then
 			local f = zatraziSad
@@ -647,7 +625,7 @@ task.spawn(function()
 		end
 		if uRundi and dno.Visible then
 			sledecaDugme.Visible = false
-			gotovoDugme.Position = UDim2.fromScale(0.75, 1)
+			gotovoDugme.Position = UDim2.fromScale(0.745, 1)
 			local od = kartaOd or os.clock()
 			kartaOd = od
 			if os.clock() - od >= KARTA_U_RUNDI then

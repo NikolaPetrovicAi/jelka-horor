@@ -214,6 +214,79 @@ function S.dugmeSlika(ime: string, m: Mere, tekst: string, velicina: number, rod
 	return d
 end
 
+-- Ploče koje se rastežu na bilo koju meru, a uglovi ostaju pravi (9-slice). { levo, gore, desno, dole, visina slike }
+local REZ: { [string]: { number } } = {
+	pl_koza = { 52, 52, 388, 100, 152 },
+	pl_tamna = { 52, 52, 388, 100, 152 },
+	pl_crvena = { 52, 52, 388, 100, 152 },
+	pl_plava = { 52, 52, 388, 100, 152 },
+	pl_zelena = { 52, 52, 388, 100, 152 },
+	pl_zlatna = { 52, 52, 388, 100, 152 },
+	pl_papir = { 40, 40, 435, 111, 151 },
+}
+
+-- Stavi ploču na sliku ili dugme. visina = visina elementa pre skaliranja (po njoj idu debljina okvira i uglovi).
+function S.obuci(o: any, ime: string, visina: number)
+	local r = REZ[ime]
+	o.Image = SlikeUI.id(ime)
+	o.ScaleType = Enum.ScaleType.Slice
+	o.SliceCenter = Rect.new(r[1], r[2], r[3], r[4])
+	o.SliceScale = visina / r[5] * 0.7 -- UIScale ne smanjuje uglove, pa ostane rezerve i na telefonu
+end
+
+function S.plocaSlika(ime: string, visina: number, osobine: { [string]: any }, roditelj: Instance?): ImageLabel
+	local i = S.napravi("ImageLabel", { BackgroundTransparency = 1 }, nil) :: ImageLabel
+	S.obuci(i, ime, visina)
+	for k, v in osobine do
+		(i :: any)[k] = v
+	end
+	i.Parent = roditelj
+	return i
+end
+
+-- Dugme na ploči: isto ponašanje kao dugmeSlika, natpis je dete "Natpis".
+function S.dugmePloca(ime: string, visina: number, osobine: { [string]: any }, tekst: string, velicina: number, roditelj: Instance?, fn: (() -> ())?): ImageButton
+	local d = S.dugmeSlika(ime, { 0, 0, 0, visina }, tekst, velicina, nil, fn)
+	S.obuci(d, ime, visina)
+	for k, v in osobine do
+		(d :: any)[k] = v
+	end
+	d.Parent = roditelj
+	return d
+end
+
+function S.natpisDugmeta(d: Instance): TextLabel
+	return (d :: any).Natpis :: TextLabel
+end
+
+-- Veliki natpis: drvena tabla sa naslovom i papir sa objašnjenjem (uloga, kraj runde, uhvaćen). Bledi preko GroupTransparency.
+S.VELIKI_NATPIS = Vector2.new(620, 190)
+export type VelikiNatpis = { okvir: CanvasGroup, papir: ImageLabel, postavi: (naslov: string, opis: string, boja: Color3) -> () }
+function S.velikiNatpis(osobine: { [string]: any }, roditelj: Instance?): VelikiNatpis
+	local okvir = S.napravi("CanvasGroup", {
+		BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(S.VELIKI_NATPIS.X, S.VELIKI_NATPIS.Y),
+	}, nil) :: CanvasGroup
+	for k, v in osobine do
+		(okvir :: any)[k] = v
+	end
+	local papir = S.plocaSlika("pl_papir", 74, { Position = UDim2.fromOffset(50, 108), Size = UDim2.fromOffset(520, 74) }, okvir)
+	local opis = S.slovo("", { 26, 14, 468, 50 }, 21, papir, { TextColor3 = S.BOJE.mastilo, TextWrapped = true }, false)
+	S.slika("natpis", { 50, 0, 520, 128 }, okvir, { ZIndex = 2 })
+	local naslov = S.slovo("", { 106, 50, 408, 48 }, 46, okvir, { ZIndex = 3, TextScaled = true })
+	okvir.Parent = roditelj
+	return {
+		okvir = okvir,
+		papir = papir,
+		postavi = function(n: string, o: string, boja: Color3)
+			naslov.Text = n
+			naslov.TextColor3 = boja
+			opis.Text = o
+			papir.Visible = o ~= ""
+		end,
+	}
+end
+
 -- Meki krug svetla u datoj boji (iza jele, tegle, plamena).
 function S.sjaj(m: Mere, boja: Color3, providnost: number, roditelj: Instance?): ImageLabel
 	return S.slika("fx_sjaj", m, roditelj, { ImageColor3 = boja, ImageTransparency = providnost })

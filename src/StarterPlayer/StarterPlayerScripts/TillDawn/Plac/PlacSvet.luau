@@ -311,6 +311,7 @@ local function dugme(sidro: BasePart, akcija: string?, predmet: string, fn: () -
 	if not p then
 		local novi = Instance.new("ProximityPrompt")
 		novi.Name = "TD_PlacDugme"
+		novi.Style = Enum.ProximityPromptStyle.Custom -- izgled: UI/Prompti
 		novi.HoldDuration = 0
 		novi.RequiresLineOfSight = false
 		novi.MaxActivationDistance = 9

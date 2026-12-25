@@ -22,8 +22,7 @@ local Prikaz = require(RS:WaitForChild("TillDawn"):WaitForChild("UI"):WaitForChi
 local LP = Players.LocalPlayer
 
 local BOJA_POZ = Color3.fromRGB(18, 22, 26)
-local BOJA_TEKST = Color3.fromRGB(228, 232, 236)
-local BOJA_AKCENT = Color3.fromRGB(205, 220, 230)
+local Stil = require(script.Parent:WaitForChild("TillDawn"):WaitForChild("UI"):WaitForChild("Stil"))
 
 ------------------------------------------------------------------ čuvanje
 local sacuvaj = nil
@@ -71,67 +70,47 @@ local function ugao(o, r)
 end
 
 local function tekst(roditelj, t, velicina)
-	return napravi("TextLabel", {
-		BackgroundTransparency = 1,
-		Text = t,
-		Font = Enum.Font.GothamMedium,
-		TextSize = velicina or 16,
-		TextColor3 = BOJA_TEKST,
-		TextXAlignment = Enum.TextXAlignment.Left,
-	}, roditelj)
+	return Stil.slovo(t, { 0, 0, 0, 0 }, velicina or 21, roditelj, { TextXAlignment = Enum.TextXAlignment.Left })
 end
 
-local function dugme(roditelj, t)
-	local b = napravi("TextButton", {
-		BackgroundColor3 = Color3.fromRGB(40, 46, 52),
-		BackgroundTransparency = 0.1,
-		Text = t,
-		Font = Enum.Font.GothamBold,
-		TextSize = 16,
-		TextColor3 = BOJA_TEKST,
-		AutoButtonColor = true,
-	}, roditelj)
-	ugao(b, 8)
-	return b
+local function dugme(roditelj, t, ploca, visina)
+	return Stil.dugmePloca(ploca or "pl_koza", visina or 40, {}, t, 21, roditelj)
 end
 
 -- klizač: vraća okvir; naPromenu(v) zove se sa vrednošću u [min,max]
 local function klizac(roditelj, naziv, min, max, pocetna, korak, format, naPromenu)
-	local red = napravi("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 52) }, roditelj)
-	local lbl = tekst(red, naziv, 15)
-	lbl.Size = UDim2.new(0.7, 0, 0, 20)
-	local vr = tekst(red, "", 15)
-	vr.Size = UDim2.new(0.3, 0, 0, 20)
+	local red = napravi("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 58) }, roditelj)
+	local lbl = tekst(red, naziv)
+	lbl.Size = UDim2.new(0.7, 0, 0, 26)
+	local vr = tekst(red, "")
+	vr.Size = UDim2.new(0.3, 0, 0, 26)
 	vr.Position = UDim2.new(0.7, 0, 0, 0)
 	vr.TextXAlignment = Enum.TextXAlignment.Right
-	local traka = napravi("Frame", {
-		BackgroundColor3 = Color3.fromRGB(55, 62, 70),
-		BorderSizePixel = 0,
-		Position = UDim2.new(0, 0, 0, 30),
-		Size = UDim2.new(1, 0, 0, 10),
+	vr.TextColor3 = Stil.BOJE.zlato
+	local traka = Stil.plocaSlika("pl_tamna", 20, {
+		Position = UDim2.new(0, 0, 0, 32),
+		Size = UDim2.new(1, 0, 0, 20),
 	}, red)
-	ugao(traka, 5)
-	local puno = napravi("Frame", { BackgroundColor3 = BOJA_AKCENT, BorderSizePixel = 0 }, traka)
-	ugao(puno, 5)
-	local rucka = napravi("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		BackgroundColor3 = Color3.new(1, 1, 1),
-		Size = UDim2.new(0, 22, 0, 22),
-		Position = UDim2.new(0, 0, 0.5, 0),
+	local puno = napravi("Frame", {
+		BackgroundColor3 = Stil.BOJE.fenjer,
+		BorderSizePixel = 0,
+		Position = UDim2.new(0, 6, 0.5, -3),
 	}, traka)
-	ugao(rucka, 11)
+	ugao(puno, 3)
+	local rucka = Stil.slika("pl_dugme", { 0, 0, 34, 34 }, traka, { AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 2 })
 	-- veća nevidljiva površina za prst
 	local hvat = napravi("TextButton", {
 		BackgroundTransparency = 1,
 		Text = "",
 		Size = UDim2.new(1, 0, 0, 36),
-		Position = UDim2.new(0, 0, 0, 18),
+		Position = UDim2.new(0, 0, 0, 24),
+		ZIndex = 3,
 	}, red)
 
 	local vrednost = pocetna
 	local function prikazi()
 		local a = (vrednost - min) / (max - min)
-		puno.Size = UDim2.new(a, 0, 1, 0)
+		puno.Size = UDim2.new(a, -12 * a, 0, 6)
 		rucka.Position = UDim2.new(a, 0, 0.5, 0)
 		vr.Text = string.format(format, vrednost)
 	end
@@ -169,32 +148,39 @@ end
 ------------------------------------------------------------------ meni za igrače
 local gui = napravi("ScreenGui", { Name = "MeniPodesavanja", ResetOnSpawn = false, DisplayOrder = 20 }, nil)
 
-local otvori = dugme(gui, "Settings")
+local otvori = dugme(gui, "Settings", "pl_koza", 42)
 otvori.AnchorPoint = Vector2.new(1, 0)
-otvori.Position = UDim2.new(1, -12, 0, 12)
-otvori.Size = UDim2.new(0, 110, 0, 40)
+otvori.Position = UDim2.new(1, -12, 0, 10)
+otvori.Size = UDim2.new(0, 116, 0, 42)
+Stil.dodajSkalu(otvori)
 
-local panel = napravi("Frame", {
+-- drvena tabla sa okovanim uglovima, naslov na dasci iznad, zatvaranje = crveni pečat
+local PROZOR = Vector2.new(620, 440)
+local prozor = napravi("Frame", {
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.new(0.5, 0, 0.5, 0),
-	Size = UDim2.new(0, 360, 0, 0),
-	AutomaticSize = Enum.AutomaticSize.Y,
-	BackgroundColor3 = BOJA_POZ,
-	BackgroundTransparency = 0.08,
+	Size = UDim2.fromOffset(PROZOR.X, PROZOR.Y),
+	BackgroundTransparency = 1,
+	Active = true,
 	Visible = false,
 }, gui)
-ugao(panel, 12)
-napravi("UIPadding", {
-	PaddingLeft = UDim.new(0, 18),
-	PaddingRight = UDim.new(0, 18),
-	PaddingTop = UDim.new(0, 14),
-	PaddingBottom = UDim.new(0, 14),
-}, panel)
-napravi("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, panel)
-local naslov = tekst(panel, "Settings", 20)
-naslov.Font = Enum.Font.GothamBold
-naslov.Size = UDim2.new(1, 0, 0, 26)
-naslov.LayoutOrder = 1
+Stil.dodajSkalu(prozor, PROZOR)
+Stil.slika("pl_tabla", { 0, 50, 620, 390 }, prozor, { Active = true })
+Stil.slika("natpis", { 160, 0, 300, 78 }, prozor, { ZIndex = 2 })
+Stil.slovo("Settings", { 180, 27, 260, 38 }, 32, prozor, { ZIndex = 3 })
+local panel = napravi("ScrollingFrame", {
+	Position = UDim2.fromOffset(58, 96),
+	Size = UDim2.fromOffset(504, 304),
+	BackgroundTransparency = 1,
+	BorderSizePixel = 0,
+	ScrollBarThickness = 6,
+	AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	CanvasSize = UDim2.new(),
+	ScrollingDirection = Enum.ScrollingDirection.Y,
+	ZIndex = 2,
+}, prozor)
+napravi("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 20), PaddingTop = UDim.new(0, 4) }, panel)
+napravi("UIListLayout", { Padding = UDim.new(0, 14), SortOrder = Enum.SortOrder.LayoutOrder }, panel)
 
 local vbRed = klizac(panel, "View Bobbing", 0, 100, LP:GetAttribute("ViewBobbing") or 70, 5, "%d%%", function(v)
 	LP:SetAttribute("ViewBobbing", v)
@@ -205,14 +191,14 @@ vbRed.Visible = Prikaz.PODESAVANJE_KAMERE
 
 -- red "naziv + On/Off"; vrednost živi u atributu igrača
 local function prekidac(naziv, atribut, podrazumevano, red)
-	local r = napravi("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 40), LayoutOrder = red }, panel)
+	local r = napravi("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 44), LayoutOrder = red }, panel)
 	r.Visible = atribut ~= "CameraEffects" or Prikaz.PODESAVANJE_KAMERE
-	local lbl = tekst(r, naziv, 15)
+	local lbl = tekst(r, naziv)
 	lbl.Size = UDim2.new(0.7, 0, 1, 0)
 	local d = dugme(r, "")
 	d.AnchorPoint = Vector2.new(1, 0.5)
 	d.Position = UDim2.new(1, 0, 0.5, 0)
-	d.Size = UDim2.new(0, 90, 0, 36)
+	d.Size = UDim2.new(0, 100, 0, 40)
 	local function ukljuceno()
 		local v = LP:GetAttribute(atribut)
 		if v == nil then
@@ -221,7 +207,8 @@ local function prekidac(naziv, atribut, podrazumevano, red)
 		return v == true
 	end
 	local function prikazi()
-		d.Text = ukljuceno() and "On" or "Off"
+		Stil.natpisDugmeta(d).Text = ukljuceno() and "On" or "Off"
+		Stil.obuci(d, ukljuceno() and "pl_zelena" or "pl_koza", 40)
 	end
 	prikazi()
 	LP:GetAttributeChangedSignal(atribut):Connect(prikazi)
@@ -232,7 +219,7 @@ local function prekidac(naziv, atribut, podrazumevano, red)
 end
 prekidac("Camera Effects", "CameraEffects", true, 3)
 prekidac("Reduce Screen Shake", "TD_ManjeTresenja", false, 5)
-prekidac("Skip Animation (tree opening)", "TD_PreskociAnimaciju", false, 6)
+prekidac("Skip tree opening animation", "TD_PreskociAnimaciju", false, 6)
 
 -- glasnoća (primenjuje je TillDawn/Zvuk); bez atributa = 100%
 local function glasnoca(naziv, atribut, red)
@@ -250,7 +237,7 @@ local function glasnoca(naziv, atribut, red)
 	napraviKlizac()
 	-- server je učitao sačuvano
 	LP:GetAttributeChangedSignal(atribut):Connect(function()
-		if not panel.Visible then
+		if not prozor.Visible then
 			napraviKlizac()
 		end
 	end)
@@ -258,28 +245,27 @@ end
 glasnoca("Music", "TD_GlasMuzike", 7)
 glasnoca("Sounds", "TD_GlasZvuka", 8)
 
-local opis = tekst(panel, "Run field of view and landing shake.", 13)
+local opis = tekst(panel, "Run field of view and landing shake.", 16)
 opis.Size = UDim2.new(1, 0, 0, 16)
 opis.TextColor3 = Color3.fromRGB(160, 168, 176)
 opis.LayoutOrder = 4
 opis.Visible = Prikaz.PODESAVANJE_KAMERE
 
-local zatvori = dugme(panel, "Close")
-zatvori.Size = UDim2.new(1, 0, 0, 40)
-zatvori.LayoutOrder = 9
+local zatvori = Stil.dugmeSlika("pecat", { 566, 34, 62, 62 }, "", 1, prozor)
+zatvori.ZIndex = 4
 zatvori.Modal = true -- u prvom licu oslobodi miš dok je prozor otvoren
 
 otvori.Activated:Connect(function()
-	panel.Visible = not panel.Visible
+	prozor.Visible = not prozor.Visible
 end)
 zatvori.Activated:Connect(function()
-	panel.Visible = false
+	prozor.Visible = false
 end)
 
 -- server je učitao sačuvano: osveži prikaz klizača
 LP:GetAttributeChangedSignal("ViewBobbing"):Connect(function()
 	local v = LP:GetAttribute("ViewBobbing")
-	if typeof(v) == "number" and not panel.Visible and vbRed.Parent then
+	if typeof(v) == "number" and not prozor.Visible and vbRed.Parent then
 		local stari = vbRed.LayoutOrder
 		vbRed:Destroy()
 		vbRed = klizac(panel, "View Bobbing", 0, 100, v, 5, "%d%%", function(nv)
@@ -349,8 +335,7 @@ napravi("UIPadding", {
 	PaddingBottom = UDim.new(0, 10),
 }, tPanel)
 napravi("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, tPanel)
-local tNaslov = tekst(tPanel, "Tuning (Studio only)", 17)
-tNaslov.Font = Enum.Font.GothamBold
+local tNaslov = tekst(tPanel, "Tuning (Studio only)")
 tNaslov.Size = UDim2.new(1, 0, 0, 24)
 
 for i, s in ipairs(STAVKE) do

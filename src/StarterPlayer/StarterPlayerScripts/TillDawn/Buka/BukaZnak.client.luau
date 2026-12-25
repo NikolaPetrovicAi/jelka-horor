@@ -26,7 +26,7 @@ local K = require(Deljeno:WaitForChild("KonfigBuke"))
 local L = require(Deljeno:WaitForChild("BukaLogika"))
 
 local ja = Players.LocalPlayer
-local FONT = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Bold)
+local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "TillDawn_Buka"
@@ -35,25 +35,25 @@ gui.DisplayOrder = 8
 gui.Parent = ja:WaitForChild("PlayerGui")
 
 local MESTO = UDim2.new(0.5, 0, 1, -60) -- ispod se računa: uvek iznad sveće izdržljivosti
-local VELICINA = UDim2.fromOffset(200, 34)
+local VELICINA = UDim2.fromOffset(220, 40)
 
-local okvir = Instance.new("Frame")
-okvir.Name = "Merac"
-okvir.AnchorPoint = Vector2.new(0.5, 1)
-okvir.Position = MESTO
-okvir.Size = VELICINA
-okvir.BackgroundColor3 = Color3.fromRGB(12, 14, 18)
-okvir.BackgroundTransparency = 0.35
-okvir.BorderSizePixel = 0
-okvir.Parent = gui
+local okvir = Stil.plocaSlika("pl_tamna", 40, {
+	Name = "Merac",
+	AnchorPoint = Vector2.new(0.5, 1),
+	Position = MESTO,
+	Size = VELICINA,
+}, gui)
 task.spawn(function()
 	local hud = ja:WaitForChild("PlayerGui"):WaitForChild("Kretanje_HUD") -- KretanjeIgraca
 	local sveca = hud:WaitForChild("Stamina") :: GuiObject
 	local function namesti()
-		MESTO = UDim2.new(0.5, 0, 1, -math.max(60, sveca.AbsoluteSize.Y + 6))
+		-- oboren ne trči: sveće nema, pa merač siđe i ostavi mesto tabli "You're down" (Skrivanje)
+		local pao = ja:GetAttribute("TD_Stanje") == "Pao"
+		MESTO = UDim2.new(0.5, 0, 1, if pao then -10 else -math.max(60, sveca.AbsoluteSize.Y + 6))
 		okvir.Position = MESTO
 	end
 	namesti()
+	ja:GetAttributeChangedSignal("TD_Stanje"):Connect(namesti)
 	sveca:GetPropertyChangedSignal("AbsoluteSize"):Connect(namesti)
 end)
 local uk = Instance.new("UICorner")
@@ -66,32 +66,8 @@ zar.Transparency = 1
 zar.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 zar.Parent = okvir
 
-local natpis = Instance.new("TextLabel")
-natpis.BackgroundTransparency = 1
-natpis.Position = UDim2.fromOffset(8, 0)
-natpis.Size = UDim2.new(0, 64, 1, 0)
-natpis.FontFace = FONT
-natpis.TextSize = 18
-natpis.TextXAlignment = Enum.TextXAlignment.Left
-natpis.TextColor3 = Color3.fromRGB(232, 228, 218)
-natpis.Text = "Noise"
-natpis.Parent = okvir
-
-local traka = Instance.new("Frame")
-traka.Position = UDim2.new(0, 70, 0.5, -6)
-traka.Size = UDim2.new(1, -80, 0, 12)
-traka.BackgroundColor3 = Color3.fromRGB(40, 44, 52)
-traka.BorderSizePixel = 0
-traka.Parent = okvir
-local puno = Instance.new("Frame")
-puno.Size = UDim2.fromScale(0, 1)
-puno.BorderSizePixel = 0
-puno.Parent = traka
-for _, f in { traka, puno } do
-	local u = Instance.new("UICorner")
-	u.CornerRadius = UDim.new(1, 0)
-	u.Parent = f
-end
+local natpis = Stil.slovo("Noise", { 16, 0, 60, 39 }, 20, okvir, { TextXAlignment = Enum.TextXAlignment.Left })
+local puno = Stil.linija({ 78, 14, 124, 12 }, 0, Color3.new(1, 1, 1), okvir)
 
 local function boja(j: number): Color3
 	if j < 0.1 then
@@ -224,7 +200,7 @@ RunService.RenderStepped:Connect(function(dt)
 	puno.Size = UDim2.fromScale(math.max(prikaz, 0.02), 1)
 	puno.BackgroundColor3 = boja(prikaz)
 	natpis.Text = if prikaz < 0.1 then "Quiet" else "Noise"
-	natpis.TextColor3 = if bljesak > 0.05 then boja(math.max(bljesak, 0.3)) else Color3.fromRGB(232, 228, 218)
+	natpis.TextColor3 = if bljesak > 0.05 then boja(math.max(bljesak, 0.3)) else Stil.BOJE.slonovaca
 	-- kratko tresenje okvira posle granja
 	local sada = os.clock()
 	if sada < tresenjeDo then

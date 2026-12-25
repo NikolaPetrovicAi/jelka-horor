@@ -19,7 +19,6 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UIS = game:GetService("UserInputService")
-local CAS = game:GetService("ContextActionService")
 local RS = game:GetService("ReplicatedStorage")
 
 local Kretanje = RS:WaitForChild("Kretanje")
@@ -52,9 +51,10 @@ local function akcijaTrk(_, stanje)
 	end
 	return Enum.ContextActionResult.Sink
 end
-CAS:BindAction("JelkaRun", akcijaTrk, true)
-CAS:SetTitle("JelkaRun", "Run")
-CAS:SetPosition("JelkaRun", UDim2.new(1, -220, 1, -150)) -- levo od dugmeta za skok, da ga ne pokriva
+-- dugme na telefonu je u TillDawn/UI/Dugmad (isti izgled kao ostala)
+require(RS:WaitForChild("TillDawn"):WaitForChild("UI"):WaitForChild("UIDogadjaji")).Run:Connect(function()
+	akcijaTrk(nil, Enum.UserInputState.Begin)
+end)
 
 ------------------------------------------------------------------ smetovi: brza mreža pravougaonika
 local CELIJA = 64
@@ -400,7 +400,7 @@ RunService.Heartbeat:Connect(function(dt)
 	local listener = LP.Character ~= nil and LP.Character:GetAttribute("TD_Listener") == true
 	crtajLiniju(izdrz / P.IzdrzljivostMax, listener and (trci or izdrz < P.IzdrzljivostMax), iscrpljen, dt)
 	if not listener then
-		grupa.Visible = grupa.GroupTransparency < 0.98 or izdrz < P.IzdrzljivostMax
+		grupa.Visible = LP:GetAttribute("TD_Stanje") ~= "Pao" and (grupa.GroupTransparency < 0.98 or izdrz < P.IzdrzljivostMax)
 	else
 		grupa.Visible = false
 	end

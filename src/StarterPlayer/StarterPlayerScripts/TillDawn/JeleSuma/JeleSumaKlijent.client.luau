@@ -35,7 +35,7 @@ local vidovi = Instance.new("Folder")
 vidovi.Name = "TillDawn_JeleVid"
 vidovi.Parent = workspace
 
-local FONT = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Bold)
+local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
 local VISINA = 4.6 * K.VELICINA -- koliko je duboko pod snegom dok ne nikne
 local DUGME_VISINA = 2.6 -- dugme i natpis su u visini grana, ne u snegu
 local DUGME_DALJINA = 30 -- dugme postoji tek blizu
@@ -225,6 +225,7 @@ local function dodajDugme(info: Info): ProximityPrompt
 	a.Parent = info.koren
 	local p = Instance.new("ProximityPrompt")
 	p.Name = "TD_PullOut"
+	p.Style = Enum.ProximityPromptStyle.Custom -- izgled: UI/Prompti
 	p.ActionText = "Pull out"
 	p.ObjectText = (KonfigOtvaranja.IME_JELE :: any)[info.vrsta] or "Cursed tree"
 	p.HoldDuration = K.VADJENJE_SEKUNDI + 0.6 -- završava server; ovo je samo dugme
@@ -257,20 +258,13 @@ local function postaviNatpis(info: Info, tekst: string?)
 	if not bb then
 		local novi = Instance.new("BillboardGui")
 		novi.Name = "TD_JelaNatpis"
-		novi.Size = UDim2.fromOffset(200, 32)
+		novi.Size = UDim2.fromOffset(230, 38)
 		novi.StudsOffsetWorldSpace = Vector3.new(0, DUGME_VISINA + 1, 0)
 		novi.AlwaysOnTop = true
 		novi.LightInfluence = 0
 		novi.Adornee = info.koren
-		local t = Instance.new("TextLabel")
-		t.Name = "Tekst"
-		t.BackgroundTransparency = 1
-		t.Size = UDim2.fromScale(1, 1)
-		t.FontFace = FONT
-		t.TextSize = 20
-		t.TextColor3 = Color3.fromRGB(232, 228, 218)
-		t.TextStrokeTransparency = 0.3
-		t.Parent = novi
+		Stil.plocaSlika("pl_tamna", 38, { Size = UDim2.fromScale(1, 1) }, novi)
+		Stil.slovo("", { 0, 0, 0, 0 }, 19, novi, { Name = "Tekst", Size = UDim2.new(1, 0, 1, -1), ZIndex = 2 })
 		novi.Parent = playerGui
 		info.natpis = novi
 		bb = novi

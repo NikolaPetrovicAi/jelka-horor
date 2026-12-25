@@ -138,26 +138,25 @@ RunService.RenderStepped:Connect(function()
 	tajmer.Rotation = if t < 1 then math.sin(t * math.pi * 4) * 1.6 * (1 - t) else 0
 end)
 
-local podnaslov = Stil.tekst({
+local podnaslov = Stil.plocaSlika("pl_tamna", 30, {
 	Name = "Uloga",
 	LayoutOrder = 2,
-	Size = UDim2.new(),
-	AutomaticSize = Enum.AutomaticSize.XY,
-	TextWrapped = false,
-	TextSize = 16,
-	TextColor3 = B.tekstSlab,
-	TextStrokeTransparency = 0.5,
-}, vrh)
-
--- preskakanje runde
-local preskociDugme = Stil.dugme({
-	Name = "Preskoci",
-	LayoutOrder = 4,
-	Size = UDim2.fromOffset(190, 34),
-	TextSize = 15,
-	Text = "",
+	Size = UDim2.fromOffset(0, 30),
+	AutomaticSize = Enum.AutomaticSize.X,
 	Visible = false,
 }, vrh)
+Stil.napravi("UIPadding", { PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16) }, podnaslov)
+local podnaslovTekst = Stil.slovo("", { 0, 0, 0, 30 }, 17, podnaslov, { AutomaticSize = Enum.AutomaticSize.X })
+
+-- preskakanje runde
+local preskociDugme = Stil.dugmePloca("pl_koza", 38, {
+	Name = "Preskoci",
+	LayoutOrder = 4,
+	Size = UDim2.fromOffset(204, 38),
+	Visible = false,
+}, "", 18, vrh)
+local preskociTekst = Stil.natpisDugmeta(preskociDugme)
+local preskociPloca = "pl_koza"
 local PITANJE_SEKUNDI = 3 -- "Leave round" traži drugi pritisak u ovom roku
 local pitanjeDo = 0
 -- Isto pravilo kao na serveru: čuvar ne može da izađe, osim u Studiju i vlasnika igre.
@@ -197,12 +196,16 @@ local function osveziPreskok()
 	local pita = false
 	if RK.uRundi() then
 		pita = os.clock() < pitanjeDo
-		preskociDugme.Text = (if pita then "Leave? Press again" else "Leave round") .. taster
+		preskociTekst.Text = (if pita then "Leave? Press again" else "Leave round") .. taster
 	else
 		pitanjeDo = 0
-		preskociDugme.Text = (if preskace then "Join next round" else "Skip next round") .. taster
+		preskociTekst.Text = (if preskace then "Join next round" else "Skip next round") .. taster
 	end
-	preskociDugme.TextColor3 = if pita then B.opasnost elseif preskace then B.fenjer else B.tekst
+	local ploca = if pita then "pl_crvena" elseif preskace then "pl_zlatna" else "pl_koza"
+	if ploca ~= preskociPloca then
+		preskociPloca = ploca
+		Stil.obuci(preskociDugme, ploca, 38)
+	end
 end
 
 -- glasanje: prozor u ovoj koloni, između uloge i dugmeta za preskakanje
@@ -214,40 +217,25 @@ preskociDugme.Activated:Connect(function()
 end)
 
 -- velik natpis u sredini (uloga na početku noći, pobeda na kraju)
-local sredina = Stil.napravi("Frame", {
+local veliki = Stil.velikiNatpis({
 	Name = "Sredina",
 	AnchorPoint = Vector2.new(0.5, 0),
-	Size = UDim2.fromOffset(620, 150),
-	BackgroundTransparency = 1,
 	Visible = false,
-}, gui) :: Frame
-Stil.dodajSkalu(sredina, Vector2.new(620, 150))
+}, gui)
+local sredina = veliki.okvir
+Stil.dodajSkalu(sredina, Stil.VELIKI_NATPIS)
 -- Natpis stoji ispod cele kolone (sat, uloga, "Leave round") i ispod jedne poruke, koja ide odmah posle kolone.
 local MESTO_PORUKE = 46
 local function namestiSredinu()
 	local f = Stil.faktor()
 	local dno = vrh.AbsolutePosition.Y + vrh.AbsoluteSize.Y - gui.AbsolutePosition.Y
-	local zeljeno = gui.AbsoluteSize.Y * 0.36 - 75 * f
+	local zeljeno = gui.AbsoluteSize.Y * 0.36 - 95 * f
 	sredina.Position = UDim2.new(0.5, 0, 0, math.ceil(math.max(zeljeno, dno + MESTO_PORUKE * f)))
 end
 vrh:GetPropertyChangedSignal("AbsoluteSize"):Connect(namestiSredinu)
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(namestiSredinu)
 Stil.Promenjeno:Connect(namestiSredinu)
 namestiSredinu()
-local velikNaslov = Stil.tekst({
-	Name = "Naslov",
-	Size = UDim2.new(1, 0, 0, 70),
-	FontFace = Stil.FONT_NASLOV,
-	TextSize = 50,
-	TextStrokeTransparency = 0.4,
-}, sredina)
-local velikOpis = Stil.tekst({
-	Name = "Opis",
-	Position = UDim2.fromOffset(0, 74),
-	Size = UDim2.new(1, 0, 0, 70),
-	TextSize = 21,
-	TextStrokeTransparency = 0.5,
-}, sredina)
 
 -- zatamnjenje (preko svega)
 local mrak = Stil.napravi("Frame", {
@@ -289,26 +277,22 @@ local function pozicija(): Vector3?
 end
 
 ------------------------------------------------------------------ natpisi
+local CRVENA = Color3.fromRGB(255, 122, 100) -- čitljiva na drvetu
 local natpisBroj = 0
 local function natpis(naslov: string, opis: string, boja: Color3, trajanje: number?)
 	natpisBroj += 1
 	local moj = natpisBroj
-	velikNaslov.Text = naslov
-	velikNaslov.TextColor3 = boja
-	velikOpis.Text = opis
+	veliki.postavi(naslov, opis, boja)
 	sredina.Visible = true
-	velikNaslov.TextTransparency = 1
-	velikOpis.TextTransparency = 1
+	sredina.GroupTransparency = 1
 	local info = TweenInfo.new(0.6)
-	TweenService:Create(velikNaslov, info, { TextTransparency = 0 }):Play()
-	TweenService:Create(velikOpis, info, { TextTransparency = 0 }):Play()
+	TweenService:Create(sredina, info, { GroupTransparency = 0 }):Play()
 	if trajanje then
 		task.delay(trajanje, function()
 			if moj ~= natpisBroj then
 				return
 			end
-			TweenService:Create(velikNaslov, info, { TextTransparency = 1 }):Play()
-			TweenService:Create(velikOpis, info, { TextTransparency = 1 }):Play()
+			TweenService:Create(sredina, info, { GroupTransparency = 1 }):Play()
 			task.wait(0.6)
 			if moj == natpisBroj then
 				sredina.Visible = false
@@ -346,7 +330,7 @@ local function ulogaPromenjena()
 				return
 			end
 			if u == "Cuvar" then
-				natpis("You are The Listener", "You are blind. Hunt them by sound until dawn.", B.opasnost, 5)
+				natpis("You are The Listener", "You are blind. Hunt them by sound until dawn.", CRVENA, 5)
 			else
 				natpis("Hide", "The Listener hunts by sound. Stay quiet and survive until dawn.", B.fenjer, 5)
 			end
@@ -380,7 +364,7 @@ local function fazaPromenjena()
 		if p == "Tragaci" then
 			natpis("Dawn breaks", opis, B.pare, K.KRAJ_SEKUNDI + 1)
 		else
-			natpis("The Listener wins", opis, B.opasnost, K.KRAJ_SEKUNDI + 1)
+			natpis("The Listener wins", opis, CRVENA, K.KRAJ_SEKUNDI + 1)
 		end
 	elseif f == "Svitanje" and RK.uRundi() then
 		natpis("Dawn is coming", "Hold on for 30 more seconds.", B.dan, 3)
@@ -435,7 +419,7 @@ local function osvezi()
 			pod = "Waiting at camp for the next night  ·  " .. tragaci
 		end
 	end
-	podnaslov.Text = pod
+	podnaslovTekst.Text = pod
 	podnaslov.Visible = pod ~= ""
 
 	-- glasanje

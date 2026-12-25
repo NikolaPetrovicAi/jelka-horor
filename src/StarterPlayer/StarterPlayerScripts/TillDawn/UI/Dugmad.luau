@@ -1,9 +1,9 @@
 --!strict
 --[[
-	DUGMAD  (ModuleScript u StarterPlayerScripts.TillDawn.UI) — Grab / Crouch / Lantern NA TELEFONU
+	DUGMAD  (ModuleScript u StarterPlayerScripts.TillDawn.UI) — Run / Grab / Crouch / Lantern NA TELEFONU
 
-	Tri dugmeta-pilule levo i iznad dugmeta za skok (Roblox JumpButton), tako da ne pokrivaju
-	dugme "Run" (KretanjeIgraca). Raspored se računa iz STVARNOG položaja tih dugmadi.
+	Dugmad na pločama levo i iznad dugmeta za skok (Roblox JumpButton); raspored se računa iz njegovog
+	STVARNOG položaja. "Run" sluša KretanjeIgraca, crveno "Grab" (samo The Listener) sluša Cuvar.client.
 	Dugmad samo okidaju UIDogadjaji signale; T5 Nosenje (klijent) ih sluša i šalje remote serveru.
 	Tastatura i gamepad (E/G/C/F, X/B/R3/Y) i ProximityPrompt "Pick up" su T5-ovi, ovde se NE vezuju.
 
@@ -121,35 +121,33 @@ end
 ------------------------------------------------------------------
 function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
 	-- dugmad na dodir ("pilule"): poseban ScreenGui BEZ UIScale (pozicije su pravi pikseli, kao JumpButton)
-	local function okruglo(ime: string, tekst: string): TextButton
-		local b = Stil.dugme({
+	local ploce: { [ImageButton]: string } = {}
+	local function okruglo(ime: string, tekst: string, fn: () -> ()): ImageButton
+		local b = Stil.dugmePloca("pl_koza", 50, {
 			Name = ime,
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Text = tekst,
-			TextSize = 16,
 			Visible = false,
-			BackgroundColor3 = B.pozadina,
-			BackgroundTransparency = 0.35,
-		}, guiDugmad)
-		Stil.napravi("UITextSizeConstraint", { MaxTextSize = 32 }, b)
-		Stil.napravi("UIPadding", {
-			PaddingLeft = UDim.new(0.08, 0),
-			PaddingRight = UDim.new(0.08, 0),
-			PaddingTop = UDim.new(0.2, 0),
-			PaddingBottom = UDim.new(0.2, 0),
-		}, b)
-		local uc = b:FindFirstChildOfClass("UICorner")
-		if uc then
-			uc.CornerRadius = UDim.new(1, 0)
-		end
+		}, tekst, 16, guiDugmad, fn)
+		ploce[b] = "pl_koza"
 		return b
 	end
-	local dGrab = okruglo("Grab", "Grab")
-	local dCrouch = okruglo("Crouch", "Crouch")
-	local dLantern = okruglo("Lantern", "Lantern")
-	dGrab.Activated:Connect(akcijaGrab)
-	dCrouch.Activated:Connect(akcijaCrouch)
-	dLantern.Activated:Connect(akcijaLantern)
+	-- uključeno = zlatna ploča (Run, Lantern, Crouch)
+	local function oboji(d: ImageButton, ploca: string)
+		if ploce[d] ~= ploca then
+			ploce[d] = ploca
+			Stil.obuci(d, ploca, math.max(d.Size.Y.Offset, 30))
+		end
+	end
+	local dRun = okruglo("Run", "Run", function()
+		UIDogadjaji.Run:Fire()
+	end)
+	local dZgrabi = okruglo("Zgrabi", "Grab", function()
+		UIDogadjaji.Zgrabi:Fire()
+	end)
+	ploce[dZgrabi] = "pl_crvena"
+	local dGrab = okruglo("Grab", "Drop", akcijaGrab)
+	local dCrouch = okruglo("Crouch", "Crouch", akcijaCrouch)
+	local dLantern = okruglo("Lantern", "Lantern", akcijaLantern)
 
 	local function rasporedi()
 		local centar, j = dugmeSkoka()
@@ -165,10 +163,13 @@ function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
 			Vector2.new(-1.55, -2.05), Vector2.new(-0.45, -2.15), Vector2.new(-3.0, 0),
 			Vector2.new(-3.0, -1.05), Vector2.new(-3.0, -2.05), Vector2.new(-1.55, 1.0),
 		}
-		local dugmad = { dGrab, dCrouch, dLantern }
+		local dugmad = { dRun, dZgrabi, dGrab, dCrouch, dLantern }
 		local iskorisceno: { [number]: boolean } = {}
 		local w, h = math.floor(j * W), math.floor(j * H)
 		for _, d in dugmad do
+			if not d.Visible then
+				continue -- mesto ostaje sledećem
+			end
 			local izabran: Vector2? = nil
 			for i, k in kandidati do
 				if not iskorisceno[i] then
@@ -194,28 +195,26 @@ function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
 			local p = izabran or (centar + Vector2.new(-1.55, 0) * j)
 			d.Size = UDim2.fromOffset(w, h)
 			d.Position = UDim2.fromOffset(p.X, p.Y)
-			d.TextScaled = true
-			local ogr = d:FindFirstChildOfClass("UITextSizeConstraint")
-			if ogr then
-				-- prva verzija (j * 0.78 * 0.24) puta uvećanje, ali reč mora da stane u dugme
-				ogr.MaxTextSize = math.clamp(math.floor(j * 0.78 * 0.24 * Stil.uvecanje()), 9, 60)
-			end
+			Stil.obuci(d, ploce[d], h)
+			-- prva verzija (j * 0.78 * 0.24) puta uvećanje, ali reč mora da stane u dugme
+			Stil.natpisDugmeta(d).TextSize = math.clamp(math.floor(j * 0.78 * 0.33 * Stil.uvecanje()), 12, math.floor(h * 0.62))
 		end
 	end
 
 	------------------------------------------------------------------ "Carrying ..." dole u sredini
-	local nosiTraka = Stil.ploca({
+	local nosiTraka = Stil.plocaSlika("pl_tamna", 34, {
 		Name = "Nosi",
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -62),
-		Size = UDim2.fromOffset(260, 30),
+		Size = UDim2.fromOffset(300, 34),
 		Visible = false,
 	}, gui)
 	Stil.dodajSkalu(nosiTraka)
-	local nosiTekst = Stil.tekst({ Size = UDim2.fromScale(1, 1), TextSize = 16 }, nosiTraka)
+	local nosiTekst = Stil.slovo("", { 0, 0, 300, 33 }, 17, nosiTraka)
 
 	------------------------------------------------------------------ osvežavanje
 	local function osvezi()
+		local bilo = { dRun.Visible, dZgrabi.Visible, dGrab.Visible }
 		local n = nosi()
 		-- traka "Carrying"
 		if n then
@@ -229,16 +228,17 @@ function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
 		end
 		-- dugmad na dodir
 		dGrab.Visible = dodir and n ~= nil
-		dGrab.Text = if LP:GetAttribute("TD_Pomaze") == true then "Let go" else "Drop"
+		Stil.natpisDugmeta(dGrab).Text = if LP:GetAttribute("TD_Pomaze") == true then "Let go" else "Drop"
 		dCrouch.Visible = dodir
-		dCrouch.Text = if cuci() then "Stand" else "Crouch"
+		Stil.natpisDugmeta(dCrouch).Text = if cuci() then "Stand" else "Crouch"
+		oboji(dCrouch, if cuci() then "pl_zlatna" else "pl_koza")
 		dLantern.Visible = dodir
-		local f = fenjer()
-		dLantern.Text = "Lantern"
-		dLantern.TextColor3 = if f then B.fenjer else B.tekstSlab
-		local iv = dLantern:FindFirstChildOfClass("UIStroke")
-		if iv then
-			iv.Color = if f then B.fenjer else B.ivica
+		oboji(dLantern, if fenjer() then "pl_zlatna" else "pl_koza")
+		dRun.Visible = dodir
+		dZgrabi.Visible = dodir and LP:GetAttribute("TD_CuvarLovi") == true
+		Stil.natpisDugmeta(dZgrabi).Text = if LP:GetAttribute("TD_CuvarStoji") == true then "..." else "Grab"
+		if bilo[1] ~= dRun.Visible or bilo[2] ~= dZgrabi.Visible or bilo[3] ~= dGrab.Visible then
+			rasporedi()
 		end
 	end
 
@@ -254,12 +254,17 @@ function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
 		tipUnosa(t)
 		osvezi()
 	end)
-	for _, ime in { "TD_Nosi", "TD_Pomaze", "TD_Cucanj", "TD_Fenjer" } do
+	for _, ime in { "TD_Nosi", "TD_Pomaze", "TD_Cucanj", "TD_Fenjer", "TD_CuvarLovi", "TD_CuvarStoji" } do
 		LP:GetAttributeChangedSignal(ime):Connect(osvezi)
 	end
 
 	local tRaspored = 0
 	RunService.Heartbeat:Connect(function(dt)
+		if dodir then
+			local lik = LP.Character
+			local hum = lik and lik:FindFirstChildOfClass("Humanoid")
+			oboji(dRun, if hum and hum:GetAttribute("Trci") == true then "pl_zlatna" else "pl_koza")
+		end
 		tRaspored += dt
 		if dodir and tRaspored >= 1 then
 			tRaspored = 0
