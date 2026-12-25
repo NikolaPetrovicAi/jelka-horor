@@ -2,7 +2,7 @@
 	SLIM šuma (nit "Ubrzaj igru na telefonu", 25.12.2026)
 	Jednokratni alat za Command Bar / execute_luau u EDIT modu. NIJE skripta igre.
 
-	Drveće se grupiše u kvadrate od 128 studova: Mapa.Objekti.<Biom>.<Priroda...>.Slim_<x>_<z> (Model,
+	Drveće se grupiše u kvadrate od 192 studa: Mapa.Objekti.<Biom>.<Priroda...>.Slim_<x>_<z> (Model,
 	LevelOfDetail = SLIM). Roblox od svakog kvadrata sam napravi laganu sliku, koju telefon crta u daljini
 	umesto pojedinačnih stabala. Zato StreamingTargetRadius može da bude manji a da se šuma i dalje vidi.
 	Drveće se ne pomera, samo menja roditelja. Atribut "Vrsta" ostaje, pa ga IndeksPrirode i Buka nalaze.
@@ -10,13 +10,16 @@
 	Mlada i Obična idu u posebne kvadrate (SlimM_...), jer ih GranjeSavija blizu igrača sakriva i menja
 	kopijom, a SLIM ne voli modele koji se menjaju u igri. Mogu se isključiti: grupisi({ mlade = false }).
 
+	Stanje 25.12.: pokrenuto na mestu (v312): 508 kvadrata šume, 144 terena, krug 320 (pre 512).
+
 	  _G.SLIM.grupisi()                    -- napravi kvadrate (ponovo pokretanje je bezbedno)
+	  _G.SLIM.teren()                      -- vidljivi teren (Teren_X_Y_...) po komadima mreže u SLIM modele
 	  _G.SLIM.vrati()                      -- vrati sve kako je bilo (rastavi kvadrate, stari LevelOfDetail)
 	  _G.SLIM.krug(320)                    -- StreamingTargetRadius
 	  _G.SLIM.izvestaj()
 ]]
 
-local CELIJA = 128
+local CELIJA = 192 -- SLIM voli manje, a krupnijih modela (Roblox: ne na hiljade)
 local STABLA = { Velika = true, Div1 = true, Div2 = true, Breza1 = true, Breza2 = true, Suva = true, Silueta = true }
 local MLADE = { Mlada = true, Obicna = true }
 -- Priroda_DoBaze nema atribut "Vrsta" (GranjeSavija ih ne vidi i ne menja), pa sve ide u običan kvadrat
@@ -27,6 +30,13 @@ local PO_IMENU = {
 local LOD = Enum.ModelLevelOfDetail
 
 local S = {}
+
+-- Pivot u sredinu: prazan Model ima pivot u (0,0,0), a po njemu se računa daljina
+local function dovrsi(k: Model)
+	local cf = k:GetBoundingBox()
+	k.WorldPivot = CFrame.new(cf.Position)
+	k.LevelOfDetail = LOD.SLIM
+end
 
 local function kvadrat(m: Instance): boolean
 	return m:IsA("Model") and m:GetAttribute("SlimKvadrat") == true
@@ -76,7 +86,7 @@ function S.grupisi(opcije: { mlade: boolean? }?)
 				m.Parent = k
 				stabala += 1
 			end
-			k.LevelOfDetail = LOD.SLIM
+			dovrsi(k)
 			i += 1
 			if i % 10 == 0 then
 				task.wait()
@@ -86,8 +96,45 @@ function S.grupisi(opcije: { mlade: boolean? }?)
 	return ("stabala %d u %d novih kvadrata"):format(stabala, kvadrata)
 end
 
+-- Staze i Kolizija ostaju kako jesu; skripte traže tlo sa IsDescendantOf(Mapa.Teren), pa im ne smeta
+function S.teren()
+	local T = workspace.Mapa.Teren
+	local n, dirnuti = 0, {}
+	for _, d in T:GetChildren() do
+		local x, y = string.match(d.Name, "^Teren_X(%d+)_Y(%d+)")
+		if x and d:IsA("MeshPart") then
+			local ime = ("SlimT_%s_%s"):format(x, y)
+			local k = T:FindFirstChild(ime)
+			if not k then
+				k = Instance.new("Model")
+				k.Name = ime
+				k:SetAttribute("SlimKvadrat", true)
+				k.Parent = T
+			end
+			d.Parent = k
+			dirnuti[k] = true
+			n += 1
+		end
+	end
+	local kv = 0
+	for k in dirnuti do
+		dovrsi(k)
+		kv += 1
+	end
+	return ("terena %d u %d kvadrata"):format(n, kv)
+end
+
 function S.vrati()
 	local n = 0
+	local T = workspace.Mapa.Teren
+	for _, k in T:GetChildren() do
+		if kvadrat(k) then
+			for _, d in k:GetChildren() do
+				d.Parent = T
+			end
+			k:Destroy()
+		end
+	end
 	for _, f in folderi() do
 		for _, k in f:GetChildren() do
 			if kvadrat(k) then
