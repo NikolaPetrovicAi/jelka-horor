@@ -81,7 +81,7 @@ local function tabla(ime: string, sirina_: number, visina_: number, velicina: nu
 	local g = Stil.napravi("CanvasGroup", {
 		Name = ime,
 		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.fromScale(0.5, 0.82),
+		Position = UDim2.new(0.5, 0, 1, -56), -- ispod velikog natpisa uloge, iznad izdržljivosti
 		Size = UDim2.fromOffset(sirina_, visina_),
 		BackgroundTransparency = 1,
 		GroupTransparency = 1,

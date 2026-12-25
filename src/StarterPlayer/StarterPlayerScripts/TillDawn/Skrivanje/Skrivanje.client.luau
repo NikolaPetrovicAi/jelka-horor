@@ -168,7 +168,7 @@ local tabla = Stil.plocaSlika("pl_tamna", 90, {
 	Size = UDim2.fromOffset(TABLA.X, TABLA.Y),
 }, gui)
 Stil.dodajSkalu(tabla, TABLA)
-Stil.slovo("You're down", { 20, 8, 400, 36 }, 32, tabla, { Name = "Naslov", TextColor3 = Color3.fromRGB(255, 122, 100) })
+Stil.slovo("You're down", { 20, 11, 400, 34 }, 32, tabla, { Name = "Naslov", TextColor3 = Color3.fromRGB(255, 122, 100) })
 local podnaslov = Stil.slovo("", { 20, 44, 400, 22 }, 19, tabla, { Name = "Podnaslov" })
 local puno = Stil.linija({ 40, 71, 360, 9 }, 1, Color3.fromRGB(255, 120, 70), tabla)
 local vreme = Stil.slovo("", { 20, 82, 400, 24 }, 20, tabla, { Name = "Vreme", TextColor3 = Stil.BOJE.zlato })

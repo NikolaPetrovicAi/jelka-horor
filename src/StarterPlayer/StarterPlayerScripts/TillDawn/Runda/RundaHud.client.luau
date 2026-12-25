@@ -226,12 +226,30 @@ local sredina = veliki.okvir
 Stil.dodajSkalu(sredina, Stil.VELIKI_NATPIS)
 -- Natpis stoji ispod cele kolone (sat, uloga, "Leave round") i ispod jedne poruke, koja ide odmah posle kolone.
 local MESTO_PORUKE = 46
+local poruke: GuiObject? = nil -- kolona poruka (UI/Poruke); natpis se spusti kad ih ima više
 local function namestiSredinu()
 	local f = Stil.faktor()
 	local dno = vrh.AbsolutePosition.Y + vrh.AbsoluteSize.Y - gui.AbsolutePosition.Y
 	local zeljeno = gui.AbsoluteSize.Y * 0.36 - 95 * f
-	sredina.Position = UDim2.new(0.5, 0, 0, math.ceil(math.max(zeljeno, dno + MESTO_PORUKE * f)))
+	local y = math.max(zeljeno, dno + MESTO_PORUKE * f)
+	if poruke and poruke.AbsoluteSize.Y > 0 then
+		y = math.max(y, poruke.AbsolutePosition.Y + poruke.AbsoluteSize.Y - gui.AbsolutePosition.Y)
+	end
+	y = math.min(y, gui.AbsoluteSize.Y - Stil.VELIKI_NATPIS.Y * f - 4)
+	sredina.Position = UDim2.new(0.5, 0, 0, math.ceil(y))
 end
+task.spawn(function()
+	local ui = LP:WaitForChild("PlayerGui"):WaitForChild("TillDawn_UI")
+	local p = ui:FindFirstChild("Poruke", true)
+	while not p do
+		task.wait(0.5)
+		p = ui:FindFirstChild("Poruke", true)
+	end
+	poruke = p :: GuiObject
+	p:GetPropertyChangedSignal("AbsoluteSize"):Connect(namestiSredinu)
+	p:GetPropertyChangedSignal("AbsolutePosition"):Connect(namestiSredinu)
+	namestiSredinu()
+end)
 vrh:GetPropertyChangedSignal("AbsoluteSize"):Connect(namestiSredinu)
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(namestiSredinu)
 Stil.Promenjeno:Connect(namestiSredinu)

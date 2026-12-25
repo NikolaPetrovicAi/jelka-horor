@@ -56,9 +56,6 @@ task.spawn(function()
 	ja:GetAttributeChangedSignal("TD_Stanje"):Connect(namesti)
 	sveca:GetPropertyChangedSignal("AbsoluteSize"):Connect(namesti)
 end)
-local uk = Instance.new("UICorner")
-uk.CornerRadius = UDim.new(0, 8)
-uk.Parent = okvir
 local zar = Instance.new("UIStroke")
 zar.Color = Color3.fromRGB(255, 170, 80)
 zar.Thickness = 3
