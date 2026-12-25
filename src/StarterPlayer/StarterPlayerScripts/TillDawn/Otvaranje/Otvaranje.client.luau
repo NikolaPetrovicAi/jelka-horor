@@ -720,8 +720,8 @@ task.spawn(function()
 	while not Hud.levo do
 		task.wait(0.2)
 	end
-	-- ista veličina kao Grove i Cabin; broj na pečatu = koliko jela čeka
-	local d = Stil.dugmeSlika("d_drvo", { 0, 0, 184, 72 }, "", 1, Hud.levo, function()
+	-- niže od Grove i Cabin, da na telefonu cela kolona stane; broj na pečatu = koliko jela čeka
+	local d = Stil.dugmeSlika("d_drvo", { 0, 0, 184, 58 }, "", 1, Hud.levo, function()
 		prikaziProzor(not ranacProzor.vidljiv())
 	end)
 	d.Name = "OtvaranjeDugme"
@@ -730,12 +730,12 @@ task.spawn(function()
 	Stil.napravi("UIScale", { Scale = 0.86 }, d)
 	local jela = Stil.napravi("Frame", {
 		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(14, 5),
-		Size = UDim2.fromOffset(46, 60),
+		Position = UDim2.fromOffset(16, 0),
+		Size = UDim2.fromOffset(42, 55),
 	}, d) :: Frame
 	SlikeUI.jela(jela, "Zapad", "Skin", 1, B.zlato)
-	Stil.slovo("Backpack", { 58, 16, 104, 38 }, 23, d)
-	local znacka = Stil.slika("znacka", { 152, -4, 36, 36 }, d, { ZIndex = 5 })
+	Stil.slovo("Backpack", { 58, 9, 104, 38 }, 23, d)
+	local znacka = Stil.slika("znacka", { 152, -8, 36, 36 }, d, { ZIndex = 5 })
 	levoBroj = Stil.slovo("", { 0, 0, 36, 35 }, 18, znacka, { ZIndex = 6 })
 	levoDugme = d
 	osvezi()
