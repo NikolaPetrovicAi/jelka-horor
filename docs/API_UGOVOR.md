@@ -335,6 +335,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   tragač (`TD_Uloga`: ispao, umro, sam izašao) ili kad napusti igru. Odatle ih uzimaju Otvaranje i Spajanje.
 - Uhvaćen zadržava `KonfigRanca.UHVACEN_ZADRZI` jela (sada 3 = sve što je imao). Čuvar posle runde dobija 3 jele nivoa 2.
 - Atributi igrača u rundi: `TD_RundaJele` = `"Tragac,Skin"`, `TD_RundaMax` = koliko najviše može ove runde (manje kad je ranac skoro pun).
+- Prozor ranca (klijent): `Ranac/RanacProzor` crta polja (`SlikeJela`: pozadina, sjaj, jela) i papir; puni ga `Otvaranje.client.luau`. Spolja: `UIDogadjaji.TraziProzor:Fire("Otvaranje")`; dugme Merge šalje `TraziProzor:Fire("Spajanje")` (sluša `PlacProzori`).
 - `Ranac_Nagrada(jele: {Jela}, razlog "Zora"/"Ispao"/"Cuvar", nijeStalo)`: šta je stvarno upisano u ranac; stiže dok je igrač još u šumi.
 - API: `mozeDaUzme(igrac) -> (bool, "Pune"/"RanacPun"?)`, `dodaj(igrac, { vrsta, biom }) -> bool`, `torba(igrac)`; signal `Dodeljeno(igrac, jele, razlog)`.
 

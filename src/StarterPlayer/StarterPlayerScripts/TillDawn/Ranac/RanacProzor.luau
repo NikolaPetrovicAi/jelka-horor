@@ -1,0 +1,264 @@
+--!strict
+--[[
+	RANAC PROZOR  (ModuleScript "RanacProzor" u StarterPlayerScripts.TillDawn.Ranac) — klijent, samo izgled
+
+	Prozor "Backpack": levo polja sa jelama (pozadina bioma, sjaj nivoa, jela; slike iz SlikeJela), desno papir sa izabranom
+	jelom, šansama i dugmadima Open / Merge / Open 3. Raspored je sa skice ekrana, ram i dugmad su isti kao Grove i Cabin.
+	Šta je u rancu i šta dugmad rade odlučuje Otvaranje.client.luau (on ga pravi i puni).
+
+	  local r = RanacProzor.napravi(gui, { izaberi, otvori, otvoriVise, spoji, zatvori })
+	  r.vidljiv() ; r.pokazi(da) ; r.napuni(podaci)
+]]
+
+local RS = game:GetService("ReplicatedStorage")
+local TD = RS:WaitForChild("TillDawn")
+local SlikeJela = require(TD:WaitForChild("Ranac"):WaitForChild("SlikeJela"))
+local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
+local KO = require(TD:WaitForChild("Otvaranje"):WaitForChild("KonfigOtvaranja"))
+local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
+
+local B = Stil.BOJE
+
+export type Polje = { kljuc: string, vrsta: string, biom: string, imeBioma: string, nivo: number, sreca: boolean, broj: number }
+export type Red = { tekst: string, retkost: string, sansa: string }
+export type Podaci = {
+	polja: { Polje },
+	izabrana: string?,
+	broj: number, -- jela ukupno
+	najvise: number, -- koliko staje u ranac
+	sanse: { Red },
+	pity: { string },
+	vise: number, -- koliko jela otvara drugo dugme; ispod 2 dugmeta nema
+	spajanje: boolean, -- izabrana jela ima par
+}
+export type Akcije = {
+	izaberi: (kljuc: string) -> (),
+	otvori: () -> (),
+	otvoriVise: () -> (),
+	spoji: () -> (),
+	zatvori: () -> (),
+}
+export type Prozor = {
+	vidljiv: () -> boolean,
+	pokazi: (da: boolean) -> (),
+	napuni: (p: Podaci) -> (),
+}
+
+local SIRINA, VISINA = 1140, 690 -- pikseli skice, kao PlacProzori
+local POLJE, RAZMAK, KOLONA = 138, 6, 4
+local NAJMANJE_POLJA = 12 -- prazna polja do 3 reda, da se vidi da je ranac
+
+-- Boje retkosti za tekst na papiru (iste kao u PlacProzori).
+local BOJA_NA_PAPIRU = {
+	Common = Color3.fromRGB(92, 102, 112),
+	Uncommon = Color3.fromRGB(47, 122, 60),
+	Rare = Color3.fromRGB(42, 90, 168),
+	Epic = Color3.fromRGB(109, 59, 176),
+	Legendary = Color3.fromRGB(160, 92, 8),
+	Mythic = Color3.fromRGB(165, 30, 34),
+	Secret = Color3.fromRGB(30, 28, 38),
+} :: { [string]: Color3 }
+local LEVO = { TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = B.mastilo }
+
+local M = {}
+
+-- Pozadina, sjaj nivoa i jela u ramu; popuni celog roditelja.
+local function slikaJele(roditelj: GuiObject, x: Polje, zlatni: boolean): ImageLabel
+	local function sloj(slika: string, red: number)
+		if slika ~= "" then
+			Stil.napravi("ImageLabel", {
+				BackgroundTransparency = 1,
+				Position = UDim2.fromOffset(4, 4),
+				Size = UDim2.new(1, -8, 1, -8),
+				Image = slika,
+				ZIndex = red,
+			}, roditelj)
+		end
+	end
+	sloj(SlikeJela.pozadina(x.biom, x.vrsta), 1)
+	sloj(SlikeJela.sjaj(x.nivo), 2)
+	sloj(SlikeJela.jela(x.biom, x.vrsta), 3)
+	-- ram je slika 606x318, pa se rasteže samo sredina ivica, a uglovi ostaju isti
+	return Stil.napravi("ImageLabel", {
+		Name = "Ram",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		Image = SlikeUI.id(if zlatni then "gl_ram_zlato" else "gl_ram"),
+		ScaleType = Enum.ScaleType.Slice,
+		SliceCenter = Rect.new(60, 60, 546, 258),
+		SliceScale = 1 / 3,
+		ZIndex = 4,
+	}, roditelj)
+end
+
+function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
+	local senka = Stil.napravi("Frame", { -- na telefonu hvata i promašen dodir
+		Name = "Senka",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.fromRGB(9, 8, 16),
+		BackgroundTransparency = 0.45,
+		BorderSizePixel = 0,
+		Active = true,
+		Visible = false,
+	}, gui) :: Frame
+	local prozor = Stil.napravi("Frame", {
+		Name = "Prozor",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(SIRINA, VISINA),
+		BackgroundTransparency = 1,
+		Visible = false,
+		ZIndex = 2,
+	}, gui) :: Frame
+	Stil.skalaProzora(prozor, Vector2.new(SIRINA, VISINA))
+	Stil.slika("grove", { 20, 10, 1100, 670 }, prozor)
+	local naslov = Stil.slovo("Backpack", { 320, 60, 500, 52 }, 44, prozor)
+	local pecat = Stil.dugmeSlika("pecat", { 1032, 52, 84, 84 }, "", 1, prozor, akcije.zatvori)
+	pecat.ZIndex = 20
+	pecat.Modal = true -- u prvom licu oslobodi miš dok je prozor otvoren
+
+	local lista = Stil.napravi("ScrollingFrame", {
+		Name = "Jele",
+		Position = UDim2.fromOffset(104, 138),
+		Size = UDim2.fromOffset(KOLONA * (POLJE + RAZMAK) + 10, 478),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 8,
+		ScrollBarImageColor3 = B.zlato,
+		CanvasSize = UDim2.new(),
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+	}, prozor) :: ScrollingFrame
+	Stil.napravi("UIGridLayout", {
+		CellSize = UDim2.fromOffset(POLJE, POLJE),
+		CellPadding = UDim2.fromOffset(RAZMAK, RAZMAK),
+		FillDirectionMaxCells = KOLONA,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	}, lista)
+
+	local desno = Stil.napravi("Frame", {
+		Name = "Izabrana",
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(700, 130),
+		Size = UDim2.fromOffset(346, 492),
+	}, prozor) :: Frame
+
+	local function polje(i: number, x: Polje, izabrano: boolean)
+		local d = Stil.napravi("ImageButton", {
+			Name = "Jela",
+			LayoutOrder = i,
+			BackgroundTransparency = 1,
+			AutoButtonColor = false,
+		}, lista) :: ImageButton
+		local ram = slikaJele(d, x, izabrano)
+		local mirna = Color3.fromRGB(215, 215, 215)
+		ram.ImageColor3 = mirna
+		Stil.slovo("Lv " .. x.nivo, { 0, POLJE - 40, POLJE - 13, 30 }, 27, d, { ZIndex = 5, TextXAlignment = Enum.TextXAlignment.Right })
+		if x.broj > 1 then
+			Stil.slovo("x" .. x.broj, { 13, 9, 60, 30 }, 27, d, { ZIndex = 5, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = B.zlato })
+		end
+		if x.sreca then
+			Stil.slovo("Lucky", { 13, POLJE - 36, 60, 26 }, 20, d, { ZIndex = 5, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = B.keep })
+		end
+		d.MouseEnter:Connect(function()
+			ram.ImageColor3 = Color3.new(1, 1, 1)
+		end)
+		d.MouseLeave:Connect(function()
+			ram.ImageColor3 = mirna
+		end)
+		d.Activated:Connect(function()
+			akcije.izaberi(x.kljuc)
+		end)
+	end
+
+	local function papir(x: Polje, p: Podaci)
+		Stil.slika("papir", { 0, 0, 346, 492 }, desno)
+		local s = Stil.napravi("Frame", {
+			BackgroundTransparency = 1,
+			Position = UDim2.fromOffset(20, 32),
+			Size = UDim2.fromOffset(128, 128),
+		}, desno) :: Frame
+		slikaJele(s, x, true)
+		Stil.stani(Stil.slovo(KO.IME_JELE[x.vrsta] or x.vrsta, { 156, 34, 172, 34 }, 29, desno, LEVO, false))
+		Stil.slovo("Level " .. x.nivo .. (if x.sreca then ", lucky" else ""), { 156, 68, 172, 28 }, 24, desno, {
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextColor3 = B.crvenilo,
+		}, false)
+		Stil.stani(Stil.slovo(x.imeBioma, { 156, 98, 172, 56 }, 22, desno, {
+			TextXAlignment = Enum.TextXAlignment.Left,
+			TextYAlignment = Enum.TextYAlignment.Top,
+			TextColor3 = B.mastilo,
+			TextWrapped = true,
+		}, false))
+
+		local y = 166
+		Stil.slovo("What can be inside", { 24, y, 300, 26 }, 24, desno, LEVO, false)
+		y += 27
+		for _, r in p.sanse do
+			local boja = BOJA_NA_PAPIRU[r.retkost] or B.mastilo
+			Stil.stani(Stil.slovo(r.tekst, { 24, y, 214, 24 }, 22, desno, { TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = boja }, false))
+			Stil.slovo(r.sansa, { 242, y, 82, 24 }, 22, desno, { TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = boja }, false)
+			y += 24
+		end
+		y += 3
+		for _, t in p.pity do
+			Stil.stani(Stil.slovo(t, { 24, y, 300, 20 }, 19, desno, LEVO, false))
+			y += 20
+		end
+
+		if p.spajanje then
+			Stil.dugmeSlika("d_zeleno", { 16, 376, 158, 62 }, "Open", 30, desno, akcije.otvori)
+			Stil.dugmeSlika("d_drvo", { 172, 376, 158, 62 }, "Merge", 30, desno, akcije.spoji)
+		else
+			Stil.dugmeSlika("d_zeleno", { 63, 376, 220, 62 }, "Open", 30, desno, akcije.otvori)
+		end
+		if p.vise >= 2 then
+			Stil.dugmeSlika("d_jantar", { 63, 434, 220, 48 }, ("Open %d newest"):format(p.vise), 23, desno, akcije.otvoriVise)
+		end
+	end
+
+	local function napuni(p: Podaci)
+		naslov.Text = ("Backpack  %d/%d"):format(p.broj, p.najvise)
+		for _, d in lista:GetChildren() do
+			if d:IsA("GuiObject") then
+				d:Destroy()
+			end
+		end
+		desno:ClearAllChildren()
+		local prva: Polje? = nil
+		for i, x in p.polja do
+			local da = x.kljuc == p.izabrana
+			if da then
+				prva = x
+			end
+			polje(i, x, da)
+		end
+		for i = #p.polja + 1, math.max(NAJMANJE_POLJA, math.ceil(#p.polja / KOLONA) * KOLONA) do
+			Stil.slika("nisa", { 0, 0, POLJE, POLJE }, lista, { Name = "Prazno", LayoutOrder = i, ImageTransparency = 0.45 })
+		end
+		local redova = math.max(NAJMANJE_POLJA / KOLONA, math.ceil(#p.polja / KOLONA))
+		lista.CanvasSize = UDim2.fromOffset(0, redova * (POLJE + RAZMAK))
+		if prva then
+			papir(prva, p)
+		else
+			Stil.slika("panj", { 63, 120, 220, 168 }, desno)
+			Stil.slovo("No firs yet", { 0, 296, 346, 44 }, 36, desno)
+			Stil.stani(Stil.slovo("Bring some back from the woods.", { 23, 342, 300, 60 }, 25, desno, { TextColor3 = B.zlato, TextWrapped = true }))
+		end
+	end
+
+	return {
+		vidljiv = function(): boolean
+			return prozor.Visible
+		end,
+		pokazi = function(da: boolean)
+			prozor.Visible = da
+			senka.Visible = da
+			if da then
+				lista.CanvasPosition = Vector2.zero
+			end
+		end,
+		napuni = napuni,
+	}
+end
+
+return M

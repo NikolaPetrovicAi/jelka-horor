@@ -414,6 +414,19 @@ function M.gaj(mesto: number?)
 	end
 end
 
+-- Ranac "Merge": izbor para za prvo slobodno mesto; kad su sva zauzeta, ceo Grove (tu se vidi šta raste)
+function M.spoji()
+	local p = ProfilKlijent.pregled()
+	for n = 1, if p then p.brojMesta else 0 do
+		if p and p.mesta[tostring(n)] == nil then
+			otvori(prikaziParove(n))
+			return
+		end
+	end
+	poruka("All your stumps are taken.", "Info")
+	otvori(prikaziGaj)
+end
+
 -- Jela koja još raste: koliko fali i dugme koje to plaća. Dovoljno novčića = gotova odmah, inače sve što ima skrati čekanje.
 local function prikaziRast(n: number, p: Tipovi.ProfilPregled, m: Tipovi.Mesto)
 	okvirGaja("Your fir is growing")
@@ -846,6 +859,11 @@ UIDogadjaji.OtvorenProzor:Connect(function(ime: any)
 		senka.Visible = false
 		prikaz = nil
 		PlacSvet.dugmad(true)
+	end
+end)
+UIDogadjaji.TraziProzor:Connect(function(ime: any)
+	if ime == "Spajanje" then
+		M.spoji()
 	end
 end)
 LP:GetAttributeChangedSignal("TD_Uloga"):Connect(function()
