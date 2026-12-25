@@ -161,7 +161,9 @@ function M.ubrzaj(igrac: Player, mesto: any): (boolean, string?)
 		-- os.time() je zaokružen naniže: sekunda manje, da cena nikad ne bude veća od one na dugmetu
 		local plati, ostalo = L.ubrzaj(math.max(1, m.kraj - sada - 1), p.novcici)
 		p.novcici -= plati
-		m.kraj = sada + math.ceil(ostalo)
+		local noviKraj = sada + math.ceil(ostalo)
+		m.pocetak = math.max(0, m.pocetak - (m.kraj - noviKraj)) -- da i traka u prozoru skoči napred
+		m.kraj = noviKraj
 		ok = true
 	end)
 	return ok, razlog

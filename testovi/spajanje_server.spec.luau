@@ -252,6 +252,7 @@ test("ubrzavanje: plati tačno koliko fali, bez dovoljno potroši sve i skrati",
 	assert(handleri.Plac_Ubrzaj(a, 1))
 	jednako(profili[a].novcici, 0)
 	jednako(profili[a].mesta["1"].kraj - vreme, 600 - 150 - 1)
+	jednako(profili[a].mesta["1"].kraj - profili[a].mesta["1"].pocetak, 600) -- traka napreduje za ono što je plaćeno
 	profili[a].novcici = 100
 	assert(handleri.Plac_Ubrzaj(a, 1))
 	jednako(profili[a].novcici, 85) -- 448 s = 15 novčića

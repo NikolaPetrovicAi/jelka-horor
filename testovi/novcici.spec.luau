@@ -270,7 +270,7 @@ test("kraj: preživeo, ispao i Listener; ništa se ne plati dva puta", function(
 	jednako(profili[a].novcici, na + 25)
 	jednako(profili[b].novcici, nb + 10)
 	jednako(profili[c].novcici, 10 + 20)
-	assert(string.find(poruke[a], "you survived"))
+	assert(string.find(poruke[a], "for surviving"))
 	assert(string.find(poruke[c], "1 of 2 caught"))
 	uloga(a, "Plac")
 	uloga(c, "Plac")
