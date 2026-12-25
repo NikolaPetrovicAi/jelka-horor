@@ -55,7 +55,7 @@ local function ucitan(igrac: Player)
 	if not p or p.tutorijal[K.POKLON] or p.tutorijal[K.KRAJ] then
 		return
 	end
-	local nov = L.jeNov(p)
+	local nov = L.jeNov(p :: any)
 	Profili.izmeni(igrac, function(q)
 		if nov then
 			q.tutorijal[K.POKLON] = true
@@ -77,7 +77,7 @@ local function prvaRundaGotova(igrac: Player)
 		if q.tutorijal[KSp.KLJUC_PRVO] then
 			return
 		end
-		for _, o in L.poklonZaPar(q.ranac) do
+		for _, o in L.poklonZaPar(q.ranac :: any) do
 			if dodaj(q, o) then
 				poklona += 1
 			end
