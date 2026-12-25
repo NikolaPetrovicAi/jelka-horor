@@ -68,8 +68,8 @@ local function slikaJele(roditelj: GuiObject, x: Polje, zlatni: boolean): ImageL
 		if slika ~= "" then
 			Stil.napravi("ImageLabel", {
 				BackgroundTransparency = 1,
-				Position = UDim2.fromOffset(4, 4),
-				Size = UDim2.new(1, -8, 1, -8),
+				Position = UDim2.fromOffset(8, 8), -- ram ima providnu ivicu, slika ne sme da viri ispod njega
+				Size = UDim2.new(1, -16, 1, -16),
 				Image = slika,
 				ZIndex = red,
 			}, roditelj)
@@ -78,6 +78,16 @@ local function slikaJele(roditelj: GuiObject, x: Polje, zlatni: boolean): ImageL
 	sloj(SlikeJela.pozadina(x.biom, x.vrsta), 1)
 	sloj(SlikeJela.sjaj(x.nivo), 2)
 	sloj(SlikeJela.jela(x.biom, x.vrsta), 3)
+	local tama = Stil.napravi("Frame", { -- da se nivo čita i preko svetle jele
+		Name = "Tama",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -8),
+		Size = UDim2.new(1, -16, 0.34, 0),
+		BackgroundColor3 = Color3.fromRGB(8, 7, 10),
+		BorderSizePixel = 0,
+		ZIndex = 3,
+	}, roditelj)
+	Stil.napravi("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(1, 0.15) }, tama)
 	-- ram je slika 606x318, pa se rasteže samo sredina ivica, a uglovi ostaju isti
 	return Stil.napravi("ImageLabel", {
 		Name = "Ram",
@@ -171,7 +181,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 	end
 
 	local function papir(x: Polje, p: Podaci)
-		Stil.slika("papir", { 0, 0, 346, 492 }, desno)
+		Stil.slika("papir", { -15, 0, 380, 492 }, desno)
 		local s = Stil.napravi("Frame", {
 			BackgroundTransparency = 1,
 			Position = UDim2.fromOffset(20, 32),
