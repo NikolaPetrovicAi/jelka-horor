@@ -20,11 +20,10 @@ local K = require(Deljeno:WaitForChild("KonfigBota"))
 local L = require(Deljeno:WaitForChild("BotLogika"))
 local Ucesnici = require(Deljeno:WaitForChild("Ucesnici"))
 local KR = require(TD:WaitForChild("Runda"):WaitForChild("KonfigRunde"))
-local KB = require(TD:WaitForChild("Buka"):WaitForChild("KonfigBuke"))
-local BL = require(TD:WaitForChild("Buka"):WaitForChild("BukaLogika"))
 local BotKretanje = require(script.Parent:WaitForChild("BotKretanje"))
 local SSS_TD = SSS:WaitForChild("TillDawn")
 local Buka = require(SSS_TD:WaitForChild("Buka"):WaitForChild("Buka"))
+local PomocCuvara = require(SSS_TD:WaitForChild("Cuvar"):WaitForChild("PomocCuvara"))
 local Cuvar = require(SSS_TD:WaitForChild("Cuvar"):WaitForChild("Cuvar"))
 
 local C = K.CUVAR
@@ -33,12 +32,17 @@ local function rnd(): number
 	return rng:NextNumber()
 end
 
-type Trag = { poz: Vector3, jacina: number, kad: number }
+type Trag = { poz: Vector3, jacina: number, kad: number, pamti: number }
 
 local M = {}
 
 local function daljina(a: Vector3, b: Vector3): number
 	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
+end
+
+-- dalek zvuk (slušanje, pucanje jele, trag) pamti dok ne stigne do njega
+local function pamtiZa(d: number): number
+	return math.max(C.PAMTI, d / C.PAMTI_BRZINA)
 end
 
 function M.novi(bot: Player, kretac: BotKretanje.Kretac, biom: string): ((dt: number) -> (), () -> ())
@@ -68,11 +72,7 @@ function M.novi(bot: Player, kretac: BotKretanje.Kretac, biom: string): ((dt: nu
 				return
 			end
 			local ja = koren.Position
-			if domet then
-				if (poz - ja).Magnitude > domet then
-					return
-				end
-			elseif not BL.cuje(poz.X, poz.Y, poz.Z, ja.X, ja.Y, ja.Z, jacina, KB) then
+			if not Buka.cuje(bot, ja, poz, jacina, domet) then
 				return
 			end
 			local d = daljina(ja, poz)
@@ -81,7 +81,18 @@ function M.novi(bot: Player, kretac: BotKretanje.Kretac, biom: string): ((dt: nu
 				return
 			end
 			local gx, gz = L.greska(d, rnd, C)
-			trag = { poz = poz + Vector3.new(gx, 0, gz), jacina = jacina, kad = sada }
+			trag = { poz = poz + Vector3.new(gx, 0, gz), jacina = jacina, kad = sada, pamti = pamtiZa(d) }
+			slusaDo = 0
+		end)
+	)
+	table.insert(
+		veze,
+		PomocCuvara.Trag:Connect(function(cuvar: Player, poz: Vector3)
+			if cuvar ~= bot or trag or not koren.Parent then
+				return
+			end
+			local ja = koren.Position
+			trag = { poz = BotKretanje.naTlu(poz.X, poz.Z, ja.Y), jacina = C.TRCI_OD_JACINE, kad = os.clock(), pamti = pamtiZa(daljina(ja, poz)) }
 			slusaDo = 0
 		end)
 	)
@@ -148,7 +159,7 @@ function M.novi(bot: Player, kretac: BotKretanje.Kretac, biom: string): ((dt: nu
 		end
 
 		local tr = trag
-		if tr and sada - tr.kad >= C.PAMTI then
+		if tr and sada - tr.kad >= tr.pamti then
 			trag, tr = nil, nil
 		end
 		if tr then

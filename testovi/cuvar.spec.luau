@@ -158,6 +158,48 @@ test("sečenje kod kamere", function()
 	jednako(u2, 1)
 end)
 
+test("slušanje: tek posle 2 s mira, prestaje čim krene ili je ometen", function()
+	local p = L.pomocNova(0)
+	jednako((L.pomocKorak(p, 0, false, 0, K)), false)
+	jednako((L.pomocKorak(p, 0.3, false, K.SLUSA_POSLE - 0.1, K)), false)
+	jednako((L.pomocKorak(p, 0, false, K.SLUSA_POSLE, K)), true)
+	jednako((L.pomocKorak(p, 12, false, K.SLUSA_POSLE + 0.1, K)), false)
+	jednako((L.pomocKorak(p, 0, false, 5, K)), false)
+	jednako((L.pomocKorak(p, 0, true, 8, K)), false)
+	jednako((L.pomocKorak(p, 0, false, 9, K)), false)
+	jednako((L.pomocKorak(p, 0, false, 9 + K.SLUSA_POSLE, K)), true)
+end)
+
+test("trag: posle 30 s tišine, zvuk vraća brojanje", function()
+	local p = L.pomocNova(0)
+	local _, t1 = L.pomocKorak(p, 12, false, K.TRAG_POSLE - 0.1, K)
+	jednako(t1, false)
+	local _, t2 = L.pomocKorak(p, 12, false, K.TRAG_POSLE, K)
+	jednako(t2, true)
+	p.tisinaOd = 20
+	local _, t3 = L.pomocKorak(p, 12, false, K.TRAG_POSLE + 5, K)
+	jednako(t3, false)
+end)
+
+test("trag nikad nije tačno na tragaču", function()
+	for _ = 1, 200 do
+		local x, z = L.tragOko(100, -50, math.random, K)
+		local d = math.sqrt((x - 100) ^ 2 + (z + 50) ^ 2)
+		assert(d >= K.TRAG_MIN - 1e-6 and d <= K.TRAG_MAX + 1e-6, "daljina " .. d)
+	end
+end)
+
+test("znak van vidnog polja stoji uz ivicu", function()
+	local x, y = L.uzIvicu(500, 300, false, 1000, 600, 70)
+	assert(x == 500 and y == 300)
+	x, y = L.uzIvicu(9000, 300, false, 1000, 600, 70)
+	assert(math.abs(x - 930) < 1e-6 and math.abs(y - 300) < 1e-6)
+	x, y = L.uzIvicu(450, 300, true, 1000, 600, 70) -- iza, malo levo
+	assert(math.abs(x - 70) < 1e-6, "levo " .. x)
+	x, y = L.uzIvicu(500, 300, true, 1000, 600, 70) -- tačno iza
+	assert(y == 530, "dole " .. y)
+end)
+
 print(("Cuvar: %d prošlo, %d palo"):format(prosli, pali))
 if pali > 0 then
 	error("testovi pali")

@@ -74,10 +74,10 @@ function L.prikaz(s: Stanje, sada: number, traje: number, hladjenje: number, cek
 	return { vrsta = "Spreman", deo = 1, sekundi = 0 }
 end
 
--- vrsta: "Korak" | "Granje" | "Doskok" | "Vadjenje" | nil. m: šta trenutno važi za onog ko pravi zvuk.
+-- vrsta: "Korak" | "Granje" | "Doskok" | "Vadjenje" | "Pucanje" | "Trag" | nil. m: šta trenutno važi za onog ko pravi zvuk.
 export type Modifikatori = { tiheRuke: boolean?, lakeNoge: boolean?, brzeNoge: boolean?, zvecka: number? }
 function L.jacina(vrsta: string?, jacina: number, m: Modifikatori, KB: any): number?
-	if vrsta == "Vadjenje" and m.tiheRuke then
+	if (vrsta == "Vadjenje" or vrsta == "Pucanje") and m.tiheRuke then
 		return nil
 	end
 	if vrsta == "Granje" and m.lakeNoge then

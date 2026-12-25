@@ -370,6 +370,7 @@ local function zavrsi(ko: any, m: Model, st: Stanje)
 		prekini(m)
 		return
 	end
+	Buka.prijavi(st.poz, 1, if jeBot(ko) then nil else ko, "Pucanje", K.PUCANJE_DOMET)
 	skloni(m)
 	M.Izvadjena:Fire(ko, st.opis)
 end

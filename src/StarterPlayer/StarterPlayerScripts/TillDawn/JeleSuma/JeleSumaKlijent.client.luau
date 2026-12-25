@@ -332,6 +332,12 @@ folder.ChildAdded:Connect(function(z)
 	end)
 end)
 
+-- Quiet Hands (tema Powerupi): ovaj igrač vadi bez zvuka
+local function tihoVadi(userId: any): boolean
+	local p = if type(userId) == "number" and userId > 0 then Players:GetPlayerByUserId(userId) else nil
+	return p ~= nil and p:GetAttribute("TD_TiheRuke") == true
+end
+
 folder.ChildRemoved:Connect(function(z)
 	local info = jele[z :: Model]
 	if not info then
@@ -339,7 +345,13 @@ folder.ChildRemoved:Connect(function(z)
 	end
 	jele[info.znak] = nil
 	info.drzim = false -- jele više nema, nema šta da se pusti
-	local izvadjena = info.znak:GetAttribute("TD_Vadi") ~= nil
+	local ko = info.znak:GetAttribute("TD_Vadi")
+	local izvadjena = ko ~= nil
+	-- pucanje korena; Listener ga čuje uz svoj znak (Cuvar.client), da powerupi važe i za zvuk
+	if izvadjena and not cuvarMod and not tihoVadi(ko) then
+		local r = KonfigBuke.GRANJE_ZVUK_REGIJE.Trk
+		zvukNaMestu(KonfigBuke.GRANJE_ZVUK_ID, r[rnd:NextInteger(1, #r)], info.koren.Position, K.PUCANJE_GLASNOCA, K.PUCANJE_ZVUK_DOMET, 0.6)
+	end
 	local vid = info.vid
 	info.vid = nil
 	skiniVid(info)
@@ -406,12 +418,6 @@ local function granje(info: Info, t: number)
 		local r = KonfigBuke.GRANJE_ZVUK_REGIJE.Hod
 		zvuk(KonfigBuke.GRANJE_ZVUK_ID, r[rnd:NextInteger(1, #r)], info.koren, KonfigBuke.GRANJE_ZVUK_GLASNOCA, KonfigBuke.GRANJE_ZVUK_DOMET, rnd:NextNumber(0.85, 1.05))
 	end
-end
-
--- Quiet Hands (tema Powerupi): ovaj igrač vadi bez zvuka
-local function tihoVadi(userId: any): boolean
-	local p = if type(userId) == "number" and userId > 0 then Players:GetPlayerByUserId(userId) else nil
-	return p ~= nil and p:GetAttribute("TD_TiheRuke") == true
 end
 
 local function osvezi()

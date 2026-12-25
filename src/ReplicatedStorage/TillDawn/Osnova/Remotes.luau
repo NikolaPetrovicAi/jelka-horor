@@ -51,6 +51,7 @@ local LISTA: { [string]: Opis } = {
 
 	-------------------------------------------------- Skrivalica nit B: Buka i Skrivanje
 	BukaTalas = { vrsta = "URE", smer = "SK", vlasnik = "L", argumenti = "(pozicija: Vector3, jacina: number)" },
+	Cuvar_Znak = { vrsta = "RE", smer = "SK", vlasnik = "L", argumenti = "(vrsta: \"Pucanje\" | \"Trag\", pozicija: Vector3) samo čuvaru" },
 	Buka_Granje = { vrsta = "URE", smer = "SK", vlasnik = "B", argumenti = "(jacina: number, pozicija: Vector3, izvorUserId: number)" },
 	Skrivanje_Pomoc = { vrsta = "RE", smer = "KS", vlasnik = "B", argumenti = "(oboren: Player, drzi: boolean)" },
 

@@ -252,6 +252,7 @@ KS = klijent → server (server proverava sve), SK = server → klijent. URE = U
 | `Cuvar_ProbaStudio` | RE | KS | `("Listener" \| "Biom")` samo Studio: taster L = postani čuvar / nazad, N = sledeći biom (atribut igrača `TD_Proba`) | L |
 | `Napetost_Nivo` | URE | SK | `(nivo: 0..1)` | klijent: T12 |
 | `BukaTalas` | URE | SK | `(pozicija: Vector3, jacina: 0..1)` samo klijentima čuvara u dometu | klijent: nit L (šalje nit B) |
+| `Cuvar_Znak` | RE | SK | `(vrsta: "Pucanje" \| "Trag", pozicija: Vector3)` samo čuvaru | klijent: nit L (šalju Buka i PomocCuvara) |
 | `Buka_Granje` | URE | SK | `(jacina: 0..1, pozicija: Vector3, izvorUserId)` tragaču koji je prošao kroz granje i drugim tragačima do 60 studova | klijent: nit B (zvuk šuškanja, skok merača buke) |
 | `Skrivanje_Pomoc` | RE | KS | `(oboren: Player, drzi: boolean)` drži/pusti "Help up" | nit B |
 | `Runda_Preskoci` | RE | KS | `(da: boolean)` na placu: preskoči / ne preskoči sledeću rundu; u rundi `true` = izađi na plac | R |
@@ -535,6 +536,13 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   `CuvarKamera` = prvo lice iz kosti Glava (`KonfigCuvara.KAMERA`; poštuje `CameraEffects` i `TD_ManjeTresenja`), nikad ne menja LookVector.
   Drži FOV samo od `Camera + 2` do `Camera - 2` sledećeg kadra. `CuvarKameraPanel` = dugme/taster V sa klizačima (Studio i vlasnik). `CuvarBoja` = treće lice: kopija modela u ViewportFrame-u, da skin bude
   u boji dok je sve ostalo sivo (`SKIN_BOJA`).
+- **Pomoć bez powerupa** (`PomocCuvara`, Nikola 25.12.; važi i za bot čuvara; brojke `KonfigCuvara.SLUSA_*`, `TRAG_*`, `ZNAK_*`):
+  - Slušanje: stoji 2 s -> `Buka.sluh` = 2,5x domet (trk ~300, hod ~120, čučanj ~14), dok ne krene. Player atribut `TD_Slusa`.
+    Ne važi dok stoji posle hvatanja/promašaja ni pod zemljom; zvuk sa zadatim dometom se ne množi.
+  - Pucanje jele: `JeleSuma` prijavi `Buka.prijavi(poz, 1, ko, "Pucanje", KonfigSuma.PUCANJE_DOMET)` (350) kad jela izađe. Quiet Hands ga utiša.
+  - Trag: 30 s bez ijednog zvuka (samo Noc i Svitanje) -> `Cuvar_Znak("Trag")` 20–40 studova od najbližeg tragača na nogama;
+    ide kroz `Buka.filter` (Dead Air, Not Me). Signal `PomocCuvara.Trag(cuvar, pozicija)` za bota.
+  - Ko računa šta čuvar čuje zove `Buka.cuje(cuvar, pozCuvara, pozicija, jacina, domet?)`, ne `BukaLogika.cuje`.
 - Samo Studio: `Cuvar.proba(igrac?)`, `Cuvar.probaTalas(pozicija, jacina)`, atribut `Cuvar_Proba = true/false`
   na `ReplicatedStorage.TillDawn` (prvi igrač postaje / prestaje da bude čuvar).
 

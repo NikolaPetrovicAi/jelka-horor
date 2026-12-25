@@ -109,6 +109,20 @@ K.SKIN_BOJA = {
 	TACKE = { -3, 0, 3 }, -- visine (od sredine modela) na kojima se proverava da li je zaklonjen
 }
 
+------------------------------------------------------------------ pomoć bez powerupa (PomocCuvara, Nikola 25.12.)
+K.SLUSA_POSLE = 2 -- s mirnog stajanja do pojačanog sluha
+K.SLUSA_MNOZILAC = 2.5 -- trk ~300 studova, hod ~120, čučanj ~14
+K.SLUSA_BRZINA = 1.5 -- studova/s: sporije od ovoga = stoji
+K.TRAG_POSLE = 30 -- s bez ijednog zvuka, pa jedan znak
+K.TRAG_MIN = 20 -- studova od tragača (nikad tačno na njemu)
+K.TRAG_MAX = 40
+-- Znak (pucanje jele, trag): krug na ekranu koji se vidi i izdaleka; ako je iza leđa, stoji uz ivicu ekrana.
+K.ZNAK_TRAJANJE = { Pucanje = 2, Trag = 3 } :: { [string]: number }
+K.ZNAK_POLUPRECNIK = { Pucanje = 14, Trag = 40 } :: { [string]: number } -- studova; Trag = koliko je nesiguran
+K.ZNAK_PIKSELA = 26 -- najmanji poluprečnik na ekranu
+K.ZNAK_IVICA = 70 -- piksela od ivice ekrana
+K.TALAS_PIKSELA = 8 -- običan talas izdaleka nije manji od ovoga
+
 K.PAO_BOJA = { 255, 190, 150 } -- tragač koji puzi (čuvar ga stalno vidi)
 
 ------------------------------------------------------------------ animacije

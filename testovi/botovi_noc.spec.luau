@@ -7,6 +7,7 @@ local KS = require("./KonfigSkrivanja")
 local KBot = require("./KonfigBota")
 local LBot = require("./BotLogika")
 local KRunde = require("./KonfigRunde")
+local KSuma = require("./KonfigSuma")
 
 local sat = 0
 local V = {}
@@ -61,7 +62,7 @@ end
 local igraci: { any } = {}
 local jeleSveta: { any } = {}
 local vadi: { [any]: any } = {}
-local stat = { oboreno = 0, dignuto = 0, promasaj = 0, izvadjeno = 0, kretanje = {} :: any }
+local stat = { oboreno = 0, dignuto = 0, promasaj = 0, izvadjeno = 0, trag = 0, kretanje = {} :: any }
 
 local JeleSuma = {
 	slobodne = function()
@@ -103,7 +104,42 @@ end }
 LAZNO.BotKretanje = { naTlu = function(x, z, y)
 	return v3(x, 0, z)
 end }
+-- pomoć čuvaru: ista pravila kao PomocCuvara (CuvarLogika), bez Roblox-a
+local BEZ_POMOCI = false
+local pomoc = CL.pomocNova(0)
+LAZNO.PomocCuvara = { Trag = signal() }
 LAZNO.Buka = { Zvuk = signal() }
+function LAZNO.Buka.cuje(_, ja, poz, jacina, domet)
+	local d = v3(ja.X - poz.X, 0, ja.Z - poz.Z).Magnitude
+	return d <= (domet or BL.domet(jacina, KB) * (if pomoc.slusa and not BEZ_POMOCI then KC.SLUSA_MNOZILAC else 1))
+end
+LAZNO.Buka.Zvuk:Connect(function(poz, jacina, _, domet)
+	local c = igraci[1]
+	if LAZNO.Buka.cuje(c, c.koren.Position, poz, jacina, domet) then
+		pomoc.tisinaOd = sat
+	end
+end)
+local function korakPomoci(c)
+	local _, trag = CL.pomocKorak(pomoc, c.brz, c.koren.Anchored, sat, KC)
+	if not trag or BEZ_POMOCI then
+		return
+	end
+	local naj, nd = nil, math.huge
+	for _, p in igraci do
+		if p.a.TD_Uloga == "Tragac" and p.a.TD_Stanje == "Aktivan" then
+			local d = v3(p.koren.Position.X - c.koren.Position.X, 0, p.koren.Position.Z - c.koren.Position.Z).Magnitude
+			if d < nd then
+				naj, nd = p, d
+			end
+		end
+	end
+	if naj then
+		local x, z = CL.tragOko(naj.koren.Position.X, naj.koren.Position.Z, math.random, KC)
+		pomoc.tisinaOd = sat
+		stat.trag += 1
+		LAZNO.PomocCuvara.Trag:Fire(c, v3(x, 0, z))
+	end
+end
 LAZNO.Skrivanje = { pomozi = function(pomagac, o, da)
 	if da and o.a.TD_Stanje == "Pao" and o.a.TD_Dize == nil then
 		o.a.TD_Dize = pomagac.UserId
@@ -232,12 +268,14 @@ local function noc(biom, tragaca, seme)
 		local k = noviKretac(p)
 		table.insert(mozgovi, { p = p, k = k, m = BotTragac.novi(p, k, biom) })
 	end
+	pomoc = CL.pomocNova(0)
 	local pobednik = "Tragaci"
 	while sat < KRunde.NOC_SEKUNDI do
 		sat += DT
 		if c.stojiDo and sat >= c.stojiDo then
 			c.koren.Anchored, c.stojiDo = false, nil
 		end
+		korakPomoci(c)
 		local aktivnih = 0
 		for _, b in mozgovi do
 			local p = b.p
@@ -268,6 +306,9 @@ local function noc(biom, tragaca, seme)
 				table.remove(jeleSveta, table.find(jeleSveta, v.jela) :: number)
 				p.jela = (p.jela or 0) + 1
 				stat.izvadjeno += 1
+				if not BEZ_POMOCI then
+					LAZNO.Buka.Zvuk:Fire(p.koren.Position, 1, nil, KSuma.PUCANJE_DOMET)
+				end
 				assert(p.jela <= 3, "bot ima više od 3 jele")
 			end
 			-- pad i dizanje
@@ -291,12 +332,15 @@ local function noc(biom, tragaca, seme)
 		end
 	end
 	krajC()
-	assert(LAZNO.Buka.Zvuk.broj() == 0 and LAZNO.Cuvar.Zgrabio.broj() == 0, "bot čuvar je ostavio veze")
+	assert(LAZNO.Buka.Zvuk.broj() == 1 and LAZNO.PomocCuvara.Trag.broj() == 0 and LAZNO.Cuvar.Zgrabio.broj() == 0, "bot čuvar je ostavio veze")
 	return pobednik, sat
 end
 
+for _, bez in { true, false } do
+BEZ_POMOCI = bez
+print(if bez then "-- bez pomoći čuvaru" else "-- sa pomoći čuvaru")
 for _, n in { 2, 5, 9 } do
-	stat = { oboreno = 0, dignuto = 0, promasaj = 0, izvadjeno = 0 } :: any
+	stat = { oboreno = 0, dignuto = 0, promasaj = 0, izvadjeno = 0, trag = 0 } :: any
 	local cuvar, trajanje = 0, 0
 	local N = 80
 	for i = 1, N do
@@ -304,9 +348,10 @@ for _, n in { 2, 5, 9 } do
 		cuvar += if pob == "Cuvar" then 1 else 0
 		trajanje += t
 	end
-	print(string.format("%d bot tragača: bot čuvar pobedi %d%%, noć %.0f s, oboreno %.1f, dignuto %.1f, promašaja %.1f, jela %.1f",
-		n, cuvar / N * 100, trajanje / N, stat.oboreno / N, stat.dignuto / N, stat.promasaj / N, stat.izvadjeno / N))
+	print(string.format("%d bot tragača: bot čuvar pobedi %d%%, noć %.0f s, oboreno %.1f, dignuto %.1f, promašaja %.1f, jela %.1f, tragova %.1f",
+		n, cuvar / N * 100, trajanje / N, stat.oboreno / N, stat.dignuto / N, stat.promasaj / N, stat.izvadjeno / N, stat.trag / N))
 	assert(stat.oboreno > 0 and stat.promasaj > 0 and stat.izvadjeno > 0, "botovi ne rade ništa")
+end
 end
 assert(stat.dignuto > 0, "niko nikog nije digao")
 print("Botovi noć: prošlo")

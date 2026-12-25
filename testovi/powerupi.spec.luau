@@ -605,6 +605,8 @@ test("Quiet Hands i Light Feet: samo svoj zvuk nestane", function()
 	local prijavi = LAZNO.Buka.prijavi
 	jednako(prijavi(vec(0, 0, 0), 0.3, a, "Vadjenje"), false)
 	jednako(prijavi(vec(0, 0, 0), 0.3, b, "Vadjenje"), true)
+	jednako(prijavi(vec(0, 0, 0), 1, a, "Pucanje"), false)
+	jednako(prijavi(vec(0, 0, 0), 1, b, "Pucanje"), true)
 	jednako(prijavi(vec(0, 0, 0), 0.3, a, "Granje"), true)
 	jednako(prijavi(vec(0, 0, 0), 0.3, b, "Granje"), false)
 	jednako(prijavi(vec(0, 0, 0), 0.3, b, "Korak"), true)

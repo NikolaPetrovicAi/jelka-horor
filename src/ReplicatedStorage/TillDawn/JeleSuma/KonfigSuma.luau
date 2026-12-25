@@ -52,6 +52,9 @@ K.ZVONO_GLASNOCA = 0.8
 K.VADJENJE_SEKUNDI = 3
 K.VADJENJE_BUKA = 0.35 -- kao hod (KonfigBuke.BUKA_HOD)
 K.VADJENJE_BUKA_NA = 0.5 -- s između dva zvuka
+K.PUCANJE_DOMET = 350 -- studova: jela glasno pukne kad izađe iz zemlje, čuvar vidi znak (Nikola 25.12.)
+K.PUCANJE_ZVUK_DOMET = 160 -- dokle pucanje čuju drugi tragači
+K.PUCANJE_GLASNOCA = 1.6
 K.DOMET_PROMPTA = 8 -- klijent
 K.DOMET_VADJENJA = 11 -- server (malo šire zbog kašnjenja)
 

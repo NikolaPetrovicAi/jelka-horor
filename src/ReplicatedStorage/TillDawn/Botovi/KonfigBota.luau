@@ -73,6 +73,7 @@ K.CUVAR = {
 	GRESKA_MIN = 1,
 	GRESKA_MAX = 10,
 	PAMTI = 8, -- s pamti zvuk
+	PAMTI_BRZINA = 12, -- studova/s: dalek zvuk pamti duže, dok ne stigne
 	TRCI_OD_JACINE = 0.5, -- glasan zvuk: trči ka njemu
 	TRCI_BLIZU = 45, -- i svaki zvuk bliži od ovoga
 	STIGAO = 4,

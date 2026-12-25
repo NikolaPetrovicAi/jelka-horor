@@ -245,9 +245,9 @@ local LAZNO: any = {
 		end,
 	},
 	Buka = {
-		prijavi = function(poz, jacina, izvor)
+		prijavi = function(poz, jacina, izvor, vrsta, domet)
 			assert(izvor == nil or typeof(izvor) == "Instance", "bot kao izvor buke")
-			table.insert(buke, { poz = poz, jacina = jacina, izvor = izvor })
+			table.insert(buke, { poz = poz, jacina = jacina, izvor = izvor, vrsta = vrsta, domet = domet })
 		end,
 	},
 	Runda = {
@@ -455,10 +455,15 @@ test("vađenje traje 3 s i pravi buku; pušteno ili daleko = ništa", function()
 	a:SetAttribute("TD_Stanje", "Pao")
 	prodji(3)
 	jednako(#izvadjene, 0)
+	for _, b in buke do
+		assert(b.vrsta ~= "Pucanje", "puklo a nije izvađena")
+	end
 	a:SetAttribute("TD_Stanje", "Aktivan")
 	handleri.Jele_Vadi(a, j, true)
 	prodji(3.3)
 	jednako(#izvadjene, 1)
+	local puklo = buke[#buke]
+	assert(puklo.vrsta == "Pucanje" and puklo.domet == KS.PUCANJE_DOMET and puklo.izvor == a, "jela nije pukla")
 	jednako(a:GetAttribute("TD_RundaJele"), izvadjene[1].opis.vrsta)
 	jednako(j.Parent, nil)
 	jednako(#profili[a].ranac, 0) -- tek posle runde

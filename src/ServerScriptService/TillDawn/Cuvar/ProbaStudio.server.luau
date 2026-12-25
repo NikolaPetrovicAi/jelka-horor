@@ -77,13 +77,19 @@ Players.PlayerRemoving:Connect(function(p)
 end)
 
 local rnd = Random.new()
+local krug = 0
 while true do
 	task.wait(2)
+	krug += 1
 	for _, p in Cuvar.cuvari() do
 		local kor = p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if kor and p:GetAttribute("TD_Proba") == true then
 			local u, r = rnd:NextNumber(0, math.pi * 2), rnd:NextNumber(20, 45)
 			Cuvar.probaTalas(kor.Position + Vector3.new(math.cos(u) * r, -2, math.sin(u) * r), rnd:NextNumber(0.2, 1))
+			if krug % 4 == 0 then -- svakih 8 s: naizmenično pucanje jele i trag, izdaleka
+				local u2, r2 = rnd:NextNumber(0, math.pi * 2), rnd:NextNumber(150, 300)
+				RemotesServer.posalji("Cuvar_Znak", p, if krug % 8 == 0 then "Trag" else "Pucanje", kor.Position + Vector3.new(math.cos(u2) * r2, 0, math.sin(u2) * r2))
+			end
 		end
 	end
 end

@@ -9,7 +9,7 @@ KOREN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TD = os.path.join(KOREN, "src", "ReplicatedStorage", "TillDawn")
 SS = os.path.join(KOREN, "src", "ServerScriptService", "TillDawn", "Botovi")
 CISTI = [("Botovi", "KonfigBota"), ("Botovi", "BotLogika"), ("Runda", "KonfigRunde"), ("Buka", "KonfigBuke"),
-         ("Buka", "BukaLogika"), ("Cuvar", "KonfigCuvara"), ("Cuvar", "CuvarLogika"), ("Skrivanje", "KonfigSkrivanja")]
+         ("Buka", "BukaLogika"), ("Cuvar", "KonfigCuvara"), ("Cuvar", "CuvarLogika"), ("Skrivanje", "KonfigSkrivanja"), ("JeleSuma", "KonfigSuma")]
 
 luau = sys.argv[1] if len(sys.argv) > 1 else (shutil.which("luau") or "luau")
 analyze = os.path.join(os.path.dirname(luau), "luau-analyze")
@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     def mozak(ime):
         src = citaj(SS, ime + ".luau").replace("--!strict", "")
-        src = re.sub(r'require\([^\n]*WaitForChild\("(Ucesnici|BotKretanje|Skrivanje|Buka|Cuvar)"\)\)', r"LAZNO.\1", src)
+        src = re.sub(r'require\([^\n]*WaitForChild\("(Ucesnici|BotKretanje|Skrivanje|Buka|PomocCuvara|Cuvar)"\)\)', r"LAZNO.\1", src)
         src = re.sub(r'require\([^\n]*WaitForChild\("(\w+)"\)\)', r'require("./\1")', src)
         return src.replace("BotKretanje.Kretac", "any")
 

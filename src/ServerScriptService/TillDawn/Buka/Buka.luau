@@ -12,15 +12,17 @@
 	API:
 	  Buka.pokreni()
 	  Buka.prijavi(pozicija: Vector3, jacina: number 0..1, izvor: Player?, vrsta: string?, domet: number?) -> boolean
-	      -- bilo koji zvuk. vrsta: "Korak" | "Granje" | "Doskok" | "Vadjenje" | "Powerup" | nil; domet = studova umesto po jačini;
+	      -- bilo koji zvuk. vrsta: "Korak" | "Granje" | "Doskok" | "Vadjenje" | "Pucanje" | "Powerup" | nil; domet = studova umesto po jačini;
 	      -- false = zvuka nema (utišao ga powerup)
 	  Buka.filter = fn(pozicija, jacina, izvor, vrsta) -> (pozicija?, jacina, izvor)   -- postavlja tema Powerupi; nil = tišina
+	  Buka.sluh = fn(cuvar) -> number          -- množilac dometa sluha, postavlja PomocCuvara (slušanje u mestu)
+	  Buka.cuje(cuvar, pozCuvara, pozicija, jacina, domet?) -> boolean   -- jedino pravilo ko šta čuje (i bot čuvar)
 	  Buka.poslednja(igrac) -> number          -- jačina poslednjeg koraka tog igrača (0 = tih)
 	  Buka.brzina(igrac) -> number             -- horizontalna brzina koju server meri (studova/s)
 	Signal (Osnova.Signal):
 	  Buka.Zvuk(pozicija, jacina, izvor: Player?, domet: number?)
 	Remote BukaTalas (URE) ide SAMO klijentima čuvara (TD_Uloga == "Cuvar") koji su u dometu:
-	  (pozicija: Vector3, jacina: number). Zvuk samog čuvara se ne šalje.
+	  (pozicija: Vector3, jacina: number); "Pucanje" umesto toga ide kao Cuvar_Znak. Zvuk samog čuvara se ne šalje.
 
 	Ko pravi buku: igrači i botovi (Ucesnici.svi) sa TD_Uloga == "Tragac" i TD_Stanje "Aktivan" (oboren "Pao" puzi tiho).
 	Dok runda ne postoji (workspace atribut TD_Runda_Faza == nil): svi koji nisu čuvar (proba u Studiju).
@@ -47,6 +49,7 @@ local RemotesServer = require(OsnovaServer:WaitForChild("RemotesServer"))
 local Buka = {}
 Buka.Zvuk = Signal.novi()
 Buka.filter = nil :: ((Vector3, number, Player?, string?) -> (Vector3?, number, Player?))?
+Buka.sluh = nil :: ((Player) -> number)?
 
 ------------------------------------------------------------------ uloge
 local function cuvari(): { Player }
@@ -103,6 +106,12 @@ local function kuglaProbe(pozicija: Vector3, jacina: number)
 end
 
 ------------------------------------------------------------------ prijava zvuka
+function Buka.cuje(cuvar: Player, ja: Vector3, pozicija: Vector3, jacina: number, domet: number?): boolean
+	local sluh = Buka.sluh
+	local d = domet or L.domet(jacina, K) * (if sluh then sluh(cuvar) else 1)
+	return (ja - pozicija).Magnitude <= d
+end
+
 function Buka.prijavi(pozicija: Vector3, jacina: number, izvor: Player?, vrsta: string?, domet: number?): boolean
 	if typeof(pozicija) ~= "Vector3" or type(jacina) ~= "number" or jacina ~= jacina then
 		return false
@@ -127,12 +136,12 @@ function Buka.prijavi(pozicija: Vector3, jacina: number, izvor: Player?, vrsta: 
 		local lik = c.Character
 		local hrp = lik and lik:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if hrp then
-			local cp = hrp.Position
-			local cuje = if domet
-				then (cp - pozicija).Magnitude <= domet
-				else L.cuje(pozicija.X, pozicija.Y, pozicija.Z, cp.X, cp.Y, cp.Z, jacina, K)
-			if cuje then
-				RemotesServer.posalji("BukaTalas", c, pozicija, jacina)
+			if Buka.cuje(c, hrp.Position, pozicija, jacina, domet) then
+				if vrsta == "Pucanje" then
+					RemotesServer.posalji("Cuvar_Znak", c, vrsta, pozicija)
+				else
+					RemotesServer.posalji("BukaTalas", c, pozicija, jacina)
+				end
 			end
 		end
 	end

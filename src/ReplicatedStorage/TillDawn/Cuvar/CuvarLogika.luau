@@ -7,6 +7,9 @@
 	  CuvarLogika.izaberiMetu(cuvar, kandidati, k) -> indeks?   koga zgrabi (najbliži ispred, u dometu)
 	  CuvarLogika.animacija(brzina, cuci, k) -> (ime, brzinaPustanja)
 	  CuvarLogika.talasPoluprecnik(jacina, starost, k) -> poluprecnik?, providnost?   (nil = talas je gotov)
+	  CuvarLogika.pomocNova(sada) -> Pomoc;  CuvarLogika.pomocKorak(pomoc, brzina, ometen, sada, k) -> slusa, vremeZaTrag
+	  CuvarLogika.tragOko(x, z, rnd, k) -> x, z   mesto blizu tragača (TRAG_MIN..TRAG_MAX)
+	  CuvarLogika.uzIvicu(x, y, iza, sirina, visina, ivica) -> x, y   tačka na ekranu, ili uz ivicu ako se ne vidi
 	  CuvarLogika.izaberiObrise(kandidati, najvise, radijus) -> granica   (sortira i skrati listu)
 	  CuvarLogika.providnostObrisa(daljina, granica, k) -> number
 	  CuvarLogika.uVidnomPolju(dx, dz, pogledX, pogledZ, polaUgla, r) -> boolean
@@ -80,6 +83,44 @@ function L.talasPoluprecnik(jacina: number, starost: number, k: any): (number?, 
 	local osnova = 0.55 - 0.5 * j -- 0.55 (tih) .. 0.05 (glasan)
 	local p = osnova + (1 - osnova) * (starost / k.TALAS_TRAJANJE)
 	return math.max(r, 0.2), ogranici(p, 0, 1)
+end
+
+-- Slušanje i tišina jednog čuvara. tisinaOd pomera onaj ko javi da je nešto čuo ili dobio trag.
+export type Pomoc = { stojiOd: number?, tisinaOd: number, slusa: boolean }
+
+function L.pomocNova(sada: number): Pomoc
+	return { stojiOd = nil, tisinaOd = sada, slusa = false }
+end
+
+function L.pomocKorak(p: Pomoc, brzina: number, ometen: boolean, sada: number, k: any): (boolean, boolean)
+	if ometen or brzina >= k.SLUSA_BRZINA then
+		p.stojiOd = nil
+	elseif not p.stojiOd then
+		p.stojiOd = sada
+	end
+	local od = p.stojiOd
+	p.slusa = od ~= nil and sada - od >= k.SLUSA_POSLE
+	return p.slusa, sada - p.tisinaOd >= k.TRAG_POSLE
+end
+
+function L.tragOko(x: number, z: number, rnd: () -> number, k: any): (number, number)
+	local r = k.TRAG_MIN + (k.TRAG_MAX - k.TRAG_MIN) * rnd()
+	local a = rnd() * math.pi * 2
+	return x + math.cos(a) * r, z + math.sin(a) * r
+end
+
+-- iza = tačka je iza kamere (x, y su tada već okrenuti na pravu stranu).
+function L.uzIvicu(x: number, y: number, iza: boolean, sirina: number, visina: number, ivica: number): (number, number)
+	local dx, dy = x - sirina / 2, y - visina / 2
+	local px, py = math.max(sirina / 2 - ivica, 1), math.max(visina / 2 - ivica, 1)
+	local m = math.max(math.abs(dx) / px, math.abs(dy) / py)
+	if m < 1e-6 then
+		return x, if iza then visina - ivica else y
+	end
+	if iza or m > 1 then
+		return sirina / 2 + dx / m, visina / 2 + dy / m
+	end
+	return x, y
 end
 
 -- Najbližih `najvise` u radijusu, ostali se izbace. Vraća granicu: daljina na kojoj obris potpuno nestane.

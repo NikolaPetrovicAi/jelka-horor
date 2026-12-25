@@ -10,6 +10,8 @@
 	    CuvarKameraPanel = dugme "Listener camera" sa klizačima (samo Studio i vlasnik),
 	  - CuvarBoja: u trećem licu je samo njegov model (skin) u boji, sve ostalo ostaje sivo,
 	  - preko toga 2D linije: talasi zvuka (remote BukaTalas, šalje tema Buka) koji brzo nestanu,
+	  - znaci (remote Cuvar_Znak): pucanje jele i trag posle tišine, krug koji se vidi i izdaleka i uz ivicu ekrana,
+	  - "Listening" dok stoji i čuje dalje (atribut TD_Slusa, server PomocCuvara),
 	  - dugme Grab (E, klik, R2, dugme na telefonu) -> remote Cuvar_Zgrabi. Server odlučuje o svemu.
 
 	Linije su 2D Frame-ovi (pul do MAX_LINIJA), projekcija se računa ručno iz prostora kamere
@@ -20,12 +22,15 @@ local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local CAS = game:GetService("ContextActionService")
+local Debris = game:GetService("Debris")
 
 local igrac = Players.LocalPlayer
 local TD = RS:WaitForChild("TillDawn")
 local Deljeno = TD:WaitForChild("Cuvar")
 local K = require(Deljeno:WaitForChild("KonfigCuvara"))
 local L = require(Deljeno:WaitForChild("CuvarLogika"))
+local KonfigBuke = require(TD:WaitForChild("Buka"):WaitForChild("KonfigBuke"))
+local KonfigSuma = require(TD:WaitForChild("JeleSuma"):WaitForChild("KonfigSuma"))
 local Remotes = require(TD:WaitForChild("Osnova"):WaitForChild("Remotes"))
 local Svet = require(script.Parent:WaitForChild("CuvarSvet"))
 local Skriva = require(script.Parent:WaitForChild("CuvarSkriva"))
@@ -82,6 +87,12 @@ poruka.TextWrapped = true
 poruka.ZIndex = 5
 poruka.Parent = gui
 local porukaDo = 0
+
+local slusaNatpis = poruka:Clone()
+slusaNatpis.Name = "Slusa"
+slusaNatpis.Text = "Listening..."
+slusaNatpis.Size = UDim2.new(0.5, 0, 0, 26)
+slusaNatpis.Parent = gui
 
 local function pokaziPoruku(tekst: string, sekundi: number)
 	poruka.Text = tekst
@@ -252,6 +263,83 @@ task.spawn(function()
 	end
 end)
 
+------------------------------------------------------------------ znaci: pucanje jele, trag posle tišine
+type Znak = { vrsta: string, poz: Vector3, od: number }
+local znaci: { Znak } = {}
+
+local function pustiPucanje(poz: Vector3)
+	local r = KonfigBuke.GRANJE_ZVUK_REGIJE.Trk
+	local regija = r[math.random(#r)]
+	local mesto = Instance.new("Attachment")
+	mesto.WorldPosition = poz
+	mesto.Parent = workspace.Terrain
+	local s = Instance.new("Sound")
+	s.SoundId = KonfigBuke.GRANJE_ZVUK_ID
+	s.PlaybackRegionsEnabled = true
+	s.PlaybackRegion = NumberRange.new(regija[1], regija[2])
+	s.PlaybackSpeed = 0.6
+	s.Volume = KonfigSuma.PUCANJE_GLASNOCA
+	s.RollOffMode = Enum.RollOffMode.Linear
+	s.RollOffMinDistance = 20
+	s.RollOffMaxDistance = KonfigSuma.PUCANJE_DOMET * 1.3 -- na samoj granici se još malo čuje
+	s.Parent = mesto
+	s:Play()
+	Debris:AddItem(mesto, 4)
+end
+
+task.spawn(function()
+	Remotes.dogadjaj("Cuvar_Znak").OnClientEvent:Connect(function(vrsta: any, poz: any)
+		if not aktivan or typeof(poz) ~= "Vector3" or not K.ZNAK_TRAJANJE[vrsta] then
+			return
+		end
+		table.insert(znaci, { vrsta = vrsta, poz = poz, od = os.clock() })
+		Kamera.zvuk(poz, 1)
+		if vrsta == "Pucanje" then
+			pustiPucanje(poz)
+		else
+			pokaziPoruku("You sense someone out there.", 3)
+		end
+	end)
+end)
+
+local function linijaE(x1: number, y1: number, x2: number, y2: number, providnost: number, debljina: number)
+	if brojLinija >= MAX_LINIJA then
+		return
+	end
+	brojLinija += 1
+	local dx, dy = x2 - x1, y2 - y1
+	local f = linije[brojLinija]
+	f.Position = UDim2.fromOffset((x1 + x2) / 2, (y1 + y2) / 2)
+	f.Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy) + 1, debljina)
+	f.Rotation = math.deg(math.atan2(dy, dx))
+	f.BackgroundColor3 = BOJA_TALAS
+	f.BackgroundTransparency = providnost
+	f.Visible = true
+end
+
+-- Krugovi na ekranu koji se šire iz mesta; van vidnog polja stoje uz ivicu sa te strane.
+local function crtajZnak(z: Znak, starost: number)
+	local trajanje = K.ZNAK_TRAJANJE[z.vrsta]
+	local p = kamCF:PointToObjectSpace(z.poz)
+	local iza = p.Z > -1
+	local dub = math.max(math.abs(p.Z), 1)
+	local x, y = L.uzIvicu(sirina / 2 + p.X / dub * fokus, visina / 2 - p.Y / dub * fokus, iza, sirina, visina, K.ZNAK_IVICA)
+	local pun = K.ZNAK_PIKSELA
+	if not iza then
+		pun = math.clamp(K.ZNAK_POLUPRECNIK[z.vrsta] / dub * fokus, pun, visina * 0.3)
+	end
+	local bledi = math.clamp(starost / trajanje, 0, 1) ^ 2
+	for i = 0, 1 do
+		local faza = (starost * 0.9 + i * 0.5) % 1
+		local r = pun * (0.3 + 0.7 * faza)
+		local prov = 1 - (1 - faza) * (1 - bledi)
+		for j = 1, 16 do
+			local a, b = (j - 1) / 8 * math.pi, j / 8 * math.pi
+			linijaE(x + math.cos(a) * r, y + math.sin(a) * r, x + math.cos(b) * r, y + math.sin(b) * r, prov, 3)
+		end
+	end
+end
+
 ------------------------------------------------------------------ zgrabi
 local zgrabiRemote: RemoteEvent? = nil
 task.spawn(function()
@@ -305,6 +393,7 @@ local function ukljuci()
 	end
 	aktivan = true
 	table.clear(talasi)
+	table.clear(znaci)
 	poslednjeOsvezenje = 0
 	gui.Enabled = true
 	Panel.pokazi(true)
@@ -313,7 +402,7 @@ local function ukljuci()
 	CAS:BindAction(AKCIJA, zgrabi, true, Enum.KeyCode.E, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
 	CAS:SetTitle(AKCIJA, "Grab")
 	CAS:SetPosition(AKCIJA, UDim2.new(1, -150, 1, -150))
-	pokaziPoruku("You are " .. K.IME .. ". You see the forest, but not the people. Follow the sounds.\nGrab: E / Click", 6)
+	pokaziPoruku("You are " .. K.IME .. ". You see the forest, but not the people. Follow the sounds.\nStand still to hear farther. Grab: E / Click", 7)
 end
 
 local function iskljuci()
@@ -333,6 +422,7 @@ local function iskljuci()
 	table.clear(mojiDelovi)
 	modelSakriven = false
 	table.clear(talasi)
+	table.clear(znaci)
 end
 
 ------------------------------------------------------------------ kadar
@@ -398,6 +488,17 @@ local function kadar(dt: number)
 		end
 	end
 
+	-- znaci prvi, da im talasi ne potroše linije
+	for j = #znaci, 1, -1 do
+		local z = znaci[j]
+		local starost = sada - z.od
+		if starost >= K.ZNAK_TRAJANJE[z.vrsta] then
+			table.remove(znaci, j)
+		else
+			crtajZnak(z, starost)
+		end
+	end
+
 	-- 2) talasi zvuka
 	local i = 1
 	while i <= #talasi do
@@ -406,6 +507,7 @@ local function kadar(dt: number)
 		if r == nil or prov == nil then
 			table.remove(talasi, i)
 		else
+			r = math.max(r, K.TALAS_PIKSELA * (t.poz - kamCF.Position).Magnitude / fokus) -- dalek zvuk (slušanje) se još vidi
 			krug(t.poz, r, K.TALAS_SEGMENATA, BOJA_TALAS, prov, 2)
 			if r > 3 then
 				krug(t.poz, r * 0.55, 12, BOJA_TALAS, math.min(1, prov + 0.25), 1)
@@ -419,6 +521,7 @@ local function kadar(dt: number)
 	-- poruka + dugme dok stoji
 	local ost = porukaDo - sada
 	poruka.TextTransparency = if ost > 0 then math.clamp(1 - ost, 0, 1) else 1
+	slusaNatpis.TextTransparency = if ost <= 0 and igrac:GetAttribute("TD_Slusa") == true then 0.25 else 1
 	local stoji = stojiJos() > 0
 	if stoji ~= stojiPrikazan then
 		stojiPrikazan = stoji
