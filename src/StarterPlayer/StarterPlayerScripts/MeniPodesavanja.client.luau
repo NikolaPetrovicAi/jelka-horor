@@ -165,6 +165,15 @@ local prozor = napravi("Frame", {
 	Visible = false,
 }, gui)
 Stil.dodajSkalu(prozor, PROZOR)
+-- na niskom ekranu (telefon) prozor ide preko cele visine, i ispod gornje Roblox trake, da se ne odseče dole
+local function namestiVisinu()
+	local traka = game:GetService("GuiService"):GetGuiInset().Y
+	local nizak = prozor.AbsoluteSize.Y > gui.AbsoluteSize.Y - 8
+	prozor.Position = UDim2.new(0.5, 0, 0.5, if nizak then -math.floor(traka / 2) else 0)
+end
+prozor:GetPropertyChangedSignal("AbsoluteSize"):Connect(namestiVisinu)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(namestiVisinu)
+namestiVisinu()
 Stil.slika("pl_tabla", { 0, 50, 620, 390 }, prozor, { Active = true })
 Stil.slika("natpis", { 160, 0, 300, 78 }, prozor, { ZIndex = 2 })
 Stil.slovo("Settings", { 180, 27, 260, 38 }, 32, prozor, { ZIndex = 3 })

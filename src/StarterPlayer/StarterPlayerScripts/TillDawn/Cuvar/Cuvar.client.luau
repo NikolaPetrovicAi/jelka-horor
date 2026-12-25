@@ -101,6 +101,13 @@ local slusaNatpis, slusaTekst = tabla("Slusa", 170, 38, 20)
 slusaTekst.Text = "Listening..."
 local porukaDo = 0
 
+local rundaGui: Instance? = nil
+local function velikiNatpis(): boolean -- veliki natpis iz RundaHud je na ekranu
+	rundaGui = rundaGui or (igrac:WaitForChild("PlayerGui") :: Instance):FindFirstChild("TillDawn_Runda")
+	local s = rundaGui and rundaGui:FindFirstChild("Sredina") :: GuiObject?
+	return s ~= nil and s.Visible
+end
+
 local function pokaziPoruku(tekst: string, sekundi: number)
 	porukaTekst.Text = tekst
 	porukaDo = os.clock() + sekundi
@@ -529,11 +536,15 @@ local function kadar(dt: number)
 	zavrsiKadar()
 
 	-- poruka + dugme dok stoji
+	local veliki = velikiNatpis()
+	if veliki then
+		porukaDo += dt -- čeka da se skloni "You are The Listener" (na telefonu bi se preklopili)
+	end
 	local ost = porukaDo - sada
 	-- Visible obavezno: CanvasGroup sa GroupTransparency 1 ume da ostane nacrtan (proba 25.12.)
-	poruka.Visible = ost > 0
+	poruka.Visible = ost > 0 and not veliki
 	poruka.GroupTransparency = math.clamp(1 - ost, 0, 1)
-	slusaNatpis.Visible = ost <= 0 and igrac:GetAttribute("TD_Slusa") == true
+	slusaNatpis.Visible = ost <= 0 and not veliki and igrac:GetAttribute("TD_Slusa") == true
 	slusaNatpis.GroupTransparency = 0.15
 	local stoji = stojiJos() > 0
 	if stoji ~= stojiPrikazan then
