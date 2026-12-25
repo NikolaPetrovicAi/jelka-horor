@@ -232,7 +232,7 @@ function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
 		dCrouch.Visible = dodir
 		Stil.natpisDugmeta(dCrouch).Text = if cuci() then "Stand" else "Crouch"
 		oboji(dCrouch, if cuci() then "pl_zlatna" else "pl_koza")
-		dLantern.Visible = dodir
+		dLantern.Visible = dodir and LP:GetAttribute("TD_CuvarLovi") ~= true -- Listener nema fenjer
 		oboji(dLantern, if fenjer() then "pl_zlatna" else "pl_koza")
 		dRun.Visible = dodir
 		dZgrabi.Visible = dodir and LP:GetAttribute("TD_CuvarLovi") == true
