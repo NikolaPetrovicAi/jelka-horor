@@ -8,9 +8,12 @@
 	  SlikeJela.pozadina(biom, vrsta) -> string     biom i vrsta kao u profilu ("Sever", "Tragac")
 	  SlikeJela.jela(biom, vrsta)     -> string
 	  SlikeJela.sjaj(nivo)            -> string     "" ispod nivoa 3
+	  SlikeJela.pripremi()                          učitaj sve unapred, da se ranac otvori ceo
 
 	Vraća "" dok slika nije uvezena (id = 0). Izvor slika: izvoz/pozadine_jela.
 ]]
+
+local ContentProvider = game:GetService("ContentProvider")
 
 local VRH: { [string]: string } = { Tragac = "Seeker", Cuvar = "Listener", Skin = "Wardrobe" }
 
@@ -71,6 +74,16 @@ function S.sjaj(nivo: number): string
 		return slika("Nivo_1")
 	end
 	return ""
+end
+
+function S.pripremi()
+	local slike: { string } = {}
+	for ime in ID do
+		table.insert(slike, slika(ime))
+	end
+	task.spawn(function()
+		pcall(ContentProvider.PreloadAsync, ContentProvider, slike :: any)
+	end)
 end
 
 return table.freeze(S)
