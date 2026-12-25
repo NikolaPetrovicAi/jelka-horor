@@ -41,12 +41,12 @@ local function napravi(p: ProximityPrompt, unos: Enum.ProximityPromptInputType):
 		Active = true,
 		ResetOnSpawn = false,
 	}, nil) :: BillboardGui
-	local grupa = Stil.napravi("CanvasGroup", {
+	-- Frame, ne CanvasGroup: CanvasGroup se u BillboardGui uopšte ne crta (proba 25.12.)
+	local grupa = Stil.napravi("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		BackgroundTransparency = 1,
-		GroupTransparency = 1,
-	}, bb) :: CanvasGroup
+	}, bb) :: Frame
 	local skala = Stil.napravi("UIScale", {}, grupa) :: UIScale
 
 	local ploca = Stil.plocaSlika("pl_koza", VISINA, { Position = UDim2.fromOffset(TASTER / 2, 3) }, grupa)
@@ -141,18 +141,14 @@ local function napravi(p: ProximityPrompt, unos: Enum.ProximityPromptInputType):
 
 	bb.Parent = gui
 	local puna = skala.Scale
-	skala.Scale = puna * 0.85
+	skala.Scale = puna * 0.6
 	TweenService:Create(skala, POJAVI, { Scale = puna }):Play()
-	TweenService:Create(grupa, SKLONI, { GroupTransparency = 0 }):Play()
 
 	return function()
 		for _, v in veze do
 			v:Disconnect()
 		end
-		TweenService:Create(grupa, SKLONI, { GroupTransparency = 1 }):Play()
-		task.delay(0.15, function()
-			bb:Destroy()
-		end)
+		bb:Destroy()
 	end
 end
 

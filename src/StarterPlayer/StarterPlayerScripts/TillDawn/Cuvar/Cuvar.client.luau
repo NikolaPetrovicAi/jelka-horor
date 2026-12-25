@@ -530,8 +530,11 @@ local function kadar(dt: number)
 
 	-- poruka + dugme dok stoji
 	local ost = porukaDo - sada
-	poruka.GroupTransparency = if ost > 0 then math.clamp(1 - ost, 0, 1) else 1
-	slusaNatpis.GroupTransparency = if ost <= 0 and igrac:GetAttribute("TD_Slusa") == true then 0.15 else 1
+	-- Visible obavezno: CanvasGroup sa GroupTransparency 1 ume da ostane nacrtan (proba 25.12.)
+	poruka.Visible = ost > 0
+	poruka.GroupTransparency = math.clamp(1 - ost, 0, 1)
+	slusaNatpis.Visible = ost <= 0 and igrac:GetAttribute("TD_Slusa") == true
+	slusaNatpis.GroupTransparency = 0.15
 	local stoji = stojiJos() > 0
 	if stoji ~= stojiPrikazan then
 		stojiPrikazan = stoji
