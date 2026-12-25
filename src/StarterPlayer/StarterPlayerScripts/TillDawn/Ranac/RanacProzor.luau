@@ -130,7 +130,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 	local lista = Stil.napravi("ScrollingFrame", {
 		Name = "Jele",
 		Position = UDim2.fromOffset(104, 138),
-		Size = UDim2.fromOffset(KOLONA * (POLJE + RAZMAK) + 10, 478),
+		Size = UDim2.fromOffset(KOLONA * (POLJE + RAZMAK) + 10, 464),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 8,
@@ -184,35 +184,35 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 		Stil.slika("papir", { -15, 0, 380, 492 }, desno)
 		local s = Stil.napravi("Frame", {
 			BackgroundTransparency = 1,
-			Position = UDim2.fromOffset(20, 32),
-			Size = UDim2.fromOffset(128, 128),
+			Position = UDim2.fromOffset(20, 28),
+			Size = UDim2.fromOffset(116, 116),
 		}, desno) :: Frame
 		slikaJele(s, x, true)
-		Stil.stani(Stil.slovo(KO.IME_JELE[x.vrsta] or x.vrsta, { 156, 34, 172, 34 }, 29, desno, LEVO, false))
-		Stil.slovo("Level " .. x.nivo .. (if x.sreca then ", lucky" else ""), { 156, 68, 172, 28 }, 24, desno, {
+		Stil.stani(Stil.slovo(KO.IME_JELE[x.vrsta] or x.vrsta, { 144, 30, 184, 34 }, 29, desno, LEVO, false))
+		Stil.slovo("Level " .. x.nivo .. (if x.sreca then ", lucky" else ""), { 144, 62, 184, 28 }, 24, desno, {
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = B.crvenilo,
 		}, false)
-		Stil.stani(Stil.slovo(x.imeBioma, { 156, 98, 172, 56 }, 22, desno, {
+		Stil.stani(Stil.slovo(x.imeBioma, { 144, 90, 184, 52 }, 22, desno, {
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextYAlignment = Enum.TextYAlignment.Top,
 			TextColor3 = B.mastilo,
 			TextWrapped = true,
 		}, false))
 
-		local y = 166
-		Stil.slovo("What can be inside", { 24, y, 300, 26 }, 24, desno, LEVO, false)
-		y += 27
+		local y = 145 -- Wardrobe jela ima 7 redova, pa sve mora da stane iznad dugmadi (376)
+		Stil.slovo("What can be inside", { 24, y, 300, 26 }, 23, desno, LEVO, false)
+		y += 26
 		for _, r in p.sanse do
 			local boja = BOJA_NA_PAPIRU[r.retkost] or B.mastilo
-			Stil.stani(Stil.slovo(r.tekst, { 24, y, 214, 24 }, 22, desno, { TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = boja }, false))
-			Stil.slovo(r.sansa, { 242, y, 82, 24 }, 22, desno, { TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = boja }, false)
-			y += 24
+			Stil.stani(Stil.slovo(r.tekst, { 24, y, 214, 23 }, 21, desno, { TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = boja }, false))
+			Stil.slovo(r.sansa, { 242, y, 82, 23 }, 21, desno, { TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = boja }, false)
+			y += 23
 		end
-		y += 3
+		y += 2
 		for _, t in p.pity do
-			Stil.stani(Stil.slovo(t, { 24, y, 300, 20 }, 19, desno, LEVO, false))
-			y += 20
+			Stil.stani(Stil.slovo(t, { 24, y, 300, 20 }, 18, desno, LEVO, false))
+			y += 19
 		end
 
 		if p.spajanje then

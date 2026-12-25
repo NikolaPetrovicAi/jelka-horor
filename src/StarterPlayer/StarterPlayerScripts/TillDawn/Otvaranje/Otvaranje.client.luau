@@ -734,7 +734,7 @@ task.spawn(function()
 		Size = UDim2.fromOffset(46, 60),
 	}, d) :: Frame
 	SlikeUI.jela(jela, "Zapad", "Skin", 1, B.zlato)
-	Stil.slovo("Backpack", { 60, 16, 108, 38 }, 25, d)
+	Stil.slovo("Backpack", { 58, 16, 104, 38 }, 23, d)
 	local znacka = Stil.slika("znacka", { 152, -4, 36, 36 }, d, { ZIndex = 5 })
 	levoBroj = Stil.slovo("", { 0, 0, 36, 35 }, 18, znacka, { ZIndex = 6 })
 	levoDugme = d
