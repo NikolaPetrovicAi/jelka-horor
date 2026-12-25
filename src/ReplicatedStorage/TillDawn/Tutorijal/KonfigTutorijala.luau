@@ -1,0 +1,50 @@
+--!strict
+--[[
+	KONFIG TUTORIJALA  (ModuleScript "KonfigTutorijala" u ReplicatedStorage.TillDawn.Tutorijal)
+
+	Tekstovi koje nov igrač vidi (engleski) i brojke. Redosled koraka je u TutorijalLogika.
+	{taster} se menja prema uređaju: tastatura / dodir / gamepad (TASTERI).
+]]
+
+local K = {}
+
+K.NAGRADA_NOVCICA = 20 -- na kraju; tačno za jedno spajanje do Lv 2
+K.BLIZU_JELE = 16 -- studova: odavde kartica kaže "Pull it out"
+K.CUVAR_OD = 7 -- s posle početka runde (natpis uloge stoji do ~6,8 s)
+K.CUVAR_SAVET = 9 -- s po jednom savetu za Listener-a
+K.KVACICA = 0.9 -- s koliko stoji kvačica kad je korak gotov
+K.GOTOVO = 9 -- s koliko stoji poslednja kartica
+
+-- Ključevi u profil.tutorijal
+K.POKLON = "Tut_Poklon" -- dobio prvu jelu (nov igrač, tutorijal traje)
+K.RUNDA = "Tut_Runda" -- odigrao prvu rundu kao tragač
+K.CUVAR = "Tut_Cuvar" -- bio Listener bar jednom
+K.KRAJ = "Tut_Kraj" -- tutorijal gotov ili preskočen
+K.PRVO_OTVARANJE = "Otvaranje_Prvo" -- piše Otvaranje
+
+export type Tekst = { naslov: string, opis: string }
+K.TEKST = table.freeze({
+	Otvori = { naslov = "Open your first fir", opis = "Follow the arrow. {otvori}" },
+	Powerup = { naslov = "Pick a powerup", opis = "It waits on the shelf in your cabin." },
+	Glasaj = { naslov = "Vote for the woods", opis = "The night falls where most vote." },
+	Cekaj = { naslov = "Get ready", opis = "The night starts when the clock hits zero." },
+	CekaNoc = { naslov = "A night is on", opis = "You join the next one." },
+	Nadji = { naslov = "Find a cursed fir", opis = "Follow the arrow. They glow." },
+	Izvadi = { naslov = "Pull it out", opis = "{drzi}" },
+	Cucni = { naslov = "Crouch to stay quiet", opis = "{cucni} Running is loud." },
+	Prezivi = { naslov = "Stay alive until dawn", opis = "You can carry 3 firs. Stay quiet." },
+	Spoji = { naslov = "Merge 2 firs", opis = "Put a pair on an empty stump. It grows stronger." },
+	Gotovo = { naslov = "You know the woods now", opis = "+20 coins. Coins make firs grow faster." },
+	CuvarSlusaj = { naslov = "Stand still and listen", opis = "You hear farther when you don't move." },
+	CuvarTalasi = { naslov = "Rings are sounds", opis = "Louder hiders make bigger rings." },
+	CuvarZgrabi = { naslov = "Grab them up close", opis = "{zgrabi} If you miss, you freeze for 2 seconds." },
+}) :: { [string]: Tekst }
+
+type Uredjaj = "Tastatura" | "Dodir" | "Gamepad"
+K.TASTERI = table.freeze({
+	Tastatura = { otvori = "Press E.", drzi = "Hold E for 3 seconds.", cucni = "Press C.", zgrabi = "Click or press E." },
+	Dodir = { otvori = "Tap Open.", drzi = "Hold the button for 3 seconds.", cucni = "Tap Crouch.", zgrabi = "Tap Grab." },
+	Gamepad = { otvori = "Press X.", drzi = "Hold X for 3 seconds.", cucni = "Press the right stick.", zgrabi = "Pull the right trigger." },
+}) :: { [Uredjaj]: { [string]: string } }
+
+return table.freeze(K)

@@ -44,6 +44,7 @@ local RundaMapa = TD:WaitForChild("Runda")
 local K = require(RundaMapa:WaitForChild("KonfigRunde"))
 local L = require(RundaMapa:WaitForChild("RundaLogika"))
 local Biomi = require(RS:WaitForChild("Biomi"))
+local TutorijalLogika = require(TD:WaitForChild("Tutorijal"):WaitForChild("TutorijalLogika"))
 local BotoviMapa = TD:WaitForChild("Botovi")
 local Ucesnici = require(BotoviMapa:WaitForChild("Ucesnici"))
 local BotLogika = require(BotoviMapa:WaitForChild("BotLogika"))
@@ -624,7 +625,10 @@ local function fazaNoc(): boolean
 	if #lista >= 2 then
 		local tezine = {}
 		for i, p in lista do
-			tezine[i] = L.tezinaCuvara(brojacZa(p), K)
+			-- prva runda u životu: uvek tragač (tutorijal); samo ako su svi novi, bira se bilo ko
+			local prof = Profili.dohvati(p)
+			local nov = prof ~= nil and TutorijalLogika.prvaRunda(prof.tutorijal)
+			tezine[i] = if nov then 0 else L.tezinaCuvara(brojacZa(p), K)
 		end
 		local i = L.izaberiCuvara(tezine, rng:NextNumber())
 		cuvar = probaCuvar(lista) or lista[i]

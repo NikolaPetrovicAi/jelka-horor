@@ -365,6 +365,15 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - `Plac_Ubrzaj(mesto) -> (ok, razlog?)`; cena `SpajanjeLogika.cena(ostalo)`, `KonfigSpajanja.SEKUNDI_PO_NOVCICU`. Nema dovoljno = potroši sve i skrati.
 - Slika samo novčića: `SlikeUI.novcic(roditelj)`; broj sa zarezima: `UIFormat.novcici(n)`.
 
+### Tutorijal (25.12.) – nov igrač uči dok igra **(čeka probu u Studiju)**
+- Fajlovi: deljeno `Tutorijal/{KonfigTutorijala (tekstovi, brojke), TutorijalLogika (redosled koraka)}`, server `Tutorijal/{Tutorijal, Pokreni.server}`,
+  klijent `Tutorijal/{Tutorijal.client, Kartica (papirić u Hud.levo), Strelica}`. Test: `python3 testovi/pokreni_tutorijal.py <luau>`.
+- `profil.tutorijal`: `Tut_Poklon` (nov igrač, dobio prvu jelu), `Tut_Runda` (prva runda kao tragač), `Tut_Cuvar` (bio Listener), `Tut_Kraj`.
+  Ko je igrao pre tutorijala dobije sve odmah i ne vidi ništa.
+- Runda: `TutorijalLogika.prvaRunda(tutorijal)` = težina za čuvara 0 (Listener može da bude samo ako su svi u rundi novi).
+- Posle prve runde server dopuni ranac do jednog para; prvo spajanje (`PrvoSpajanje`) = 20 novčića i kraj. `Tutorijal_Preskoci()` = kraj bez nagrade.
+- Proba u Studiju: `workspace.TD_BezCuvanja = true` pre Play-a (svaki put nov profil).
+
 ### T7 Plac – `ServerScriptService.TillDawn.Plac.Plac` **(T7, gotovo)**
 - Fajlovi: server `ServerScriptService/TillDawn/Plac/{Plac.luau, Pokreni.server.luau}`, deljeno
   `ReplicatedStorage/TillDawn/Plac/{KonfigPlaca, PlacLogika, PlacKlijent}`, klijent `StarterPlayerScripts/TillDawn/Plac/Plac.client.luau`.

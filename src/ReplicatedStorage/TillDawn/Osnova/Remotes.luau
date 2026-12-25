@@ -68,6 +68,9 @@ local LISTA: { [string]: Opis } = {
 	Novcici_Mesta = { vrsta = "RE", smer = "SK", vlasnik = "Novcici", argumenti = "(mesta: { Vector3 }) {} = nema ih" },
 	Novcici_Uzet = { vrsta = "RE", smer = "SK", vlasnik = "Novcici", argumenti = "(redniBroj: number, userId: number)" },
 
+	-------------------------------------------------- Skrivalica: tutorijal
+	Tutorijal_Preskoci = { vrsta = "RE", smer = "KS", vlasnik = "Tutorijal", argumenti = "()" },
+
 	-------------------------------------------------- Skrivalica: powerupi u rundi
 	Powerup_Upotrebi = { vrsta = "RE", smer = "KS", vlasnik = "Powerupi", argumenti = "(smerKamere: Vector3)" },
 	Powerup_Efekat = { vrsta = "RE", smer = "SK", vlasnik = "Powerupi", argumenti = "(efekat: string, podaci: { [string]: any })" },
