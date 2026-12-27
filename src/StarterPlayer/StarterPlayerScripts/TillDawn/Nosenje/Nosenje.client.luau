@@ -260,6 +260,7 @@ local function dodajJelu(m: Model)
 	local v = KonfigJela.vrsta(id)
 	local p = Instance.new("ProximityPrompt")
 	p.Name = "TD_Podigni"
+	p.Style = Enum.ProximityPromptStyle.Custom -- izgled: UI/Prompti
 	p.ObjectText = if v then v.ime else ""
 	p.MaxActivationDistance = K.DOMET_PROMPTA
 	p.RequiresLineOfSight = false

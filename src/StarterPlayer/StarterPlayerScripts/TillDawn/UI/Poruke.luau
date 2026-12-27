@@ -15,6 +15,8 @@ local M = {}
 
 local MAX = 3
 local PODRAZUMEVANO_TRAJANJE = 4
+-- Info je papir, ostalo su ploče u boji (crveno = pažnja, plavo = server, zlatno = nagrada)
+local PLOCA: { [string]: string } = { Info = "pl_papir", Upozorenje = "pl_crvena", Server = "pl_plava", Nagrada = "pl_zlatna" }
 
 local lista: Frame? = nil
 local redni = 0
@@ -43,7 +45,6 @@ function M.prikazi(tekst: string, vrsta: string?, trajanje: number?)
 	tekst = string.sub(tekst, 1, 200)
 	local v = if type(vrsta) == "string" and Stil.BOJA_PORUKE[vrsta] then vrsta else "Info"
 	local t = if type(trajanje) == "number" and trajanje == trajanje then math.clamp(trajanje, 1.5, 15) else PODRAZUMEVANO_TRAJANJE
-	local boja = Stil.BOJA_PORUKE[v]
 
 	redni += 1
 	local okvir = Stil.napravi("Frame", {
@@ -54,34 +55,27 @@ function M.prikazi(tekst: string, vrsta: string?, trajanje: number?)
 		LayoutOrder = -redni, -- najnovija gore
 	}, roditelj) :: Frame
 	local grupa = Stil.napravi("CanvasGroup", {
-		BackgroundColor3 = Stil.BOJE.pozadina,
-		BackgroundTransparency = 0.2,
+		BackgroundTransparency = 1,
 		GroupTransparency = 1,
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 	}, okvir) :: CanvasGroup
-	Stil.uglovi(grupa, UDim.new(0, 8))
-	Stil.napravi("UIPadding", {
-		PaddingLeft = UDim.new(0, 14),
-		PaddingRight = UDim.new(0, 10),
-		PaddingTop = UDim.new(0, 6),
-		PaddingBottom = UDim.new(0, 6),
-	}, grupa)
-	-- traka u boji vrste levo
-	Stil.napravi("Frame", {
-		BackgroundColor3 = boja,
-		BorderSizePixel = 0,
-		Position = UDim2.new(0, -14, 0, -6),
-		Size = UDim2.new(0, 4, 1, 12),
-	}, grupa)
-	Stil.tekst({
+	local ploca = Stil.plocaSlika(PLOCA[v], 40, {
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
-		Text = tekst,
-		TextSize = 16,
-		FontFace = if v == "Nagrada" or v == "Upozorenje" then Stil.FONT_JAK else Stil.FONT,
-		TextColor3 = if v == "Info" then Stil.BOJE.tekst else boja,
 	}, grupa)
+	Stil.napravi("UIPadding", {
+		PaddingLeft = UDim.new(0, 18),
+		PaddingRight = UDim.new(0, 18),
+		PaddingTop = UDim.new(0, 10),
+		PaddingBottom = UDim.new(0, 11),
+	}, ploca)
+	Stil.slovo(tekst, { 0, 0, 0, 0 }, 18, ploca, {
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		TextWrapped = true,
+		TextColor3 = if v == "Info" then Stil.BOJE.mastilo else Color3.fromRGB(255, 246, 228),
+	}, v ~= "Info")
 
 	table.insert(aktivne, okvir)
 	while #aktivne > MAX do
@@ -113,7 +107,7 @@ function M.pokreni(gui: ScreenGui, roditelj: Frame?)
 		Name = "Poruke",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 72),
-		Size = UDim2.fromOffset(240, 0),
+		Size = UDim2.fromOffset(310, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		LayoutOrder = 2,

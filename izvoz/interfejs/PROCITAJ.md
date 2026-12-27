@@ -10,3 +10,4 @@
 - `UI_Pow_<id powerupa>`, `UI_Skin_<id skina>` 256x256
 Izvor i skripte: /mnt/project-files/till_dawn/interfejs/v2 (paket.py pravi ovaj folder)
 - `UI_gl_*` prozor glasanja (tabla, ram, zlatni ram, papir), `UI_Glas_<Biom>` slika bioma; pravi ih glasanje.py iz ekrani_v2
+- `UI_pl_*` ploče koje se rastežu (9-slice, `Stil.obuci` / `plocaSlika` / `dugmePloca`), `UI_pl_tabla` tabla prozora Settings, `UI_pl_dugme` ručka klizača; izvor ekrani_v2/slike_3d/png

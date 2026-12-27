@@ -2,7 +2,7 @@
 --[[
 	RANAC – KLIJENT  (LocalScript u StarterPlayerScripts.TillDawn.Ranac)
 
-	  - Levo na ekranu dok si tragač u šumi: "Trees 1/3" i po jedno polje za svaku jelu (boja i slovo vrste).
+	  - Levo na ekranu dok si tragač u šumi: "Trees 1/3" i po jedno polje sa slikom za svaku jelu.
 	  - Posle runde, kad si opet na placu: kratka poruka. Jele su tad već u rancu (server, tema Ranac) i stoje na bini.
 	Podaci: atributi igrača TD_RundaJele, TD_RundaMax i remote Ranac_Nagrada(jele, razlog, nijeStalo).
 ]]
@@ -17,43 +17,37 @@ local K = require(TD:WaitForChild("Ranac"):WaitForChild("KonfigRanca"))
 local KO = require(TD:WaitForChild("Otvaranje"):WaitForChild("KonfigOtvaranja"))
 local RK = require(TD:WaitForChild("Runda"):WaitForChild("RundaKlijent"))
 local UIDogadjaji = require(TD:WaitForChild("UI"):WaitForChild("UIDogadjaji"))
+local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
 local Skripte = script.Parent.Parent
 local Stil = require(Skripte:WaitForChild("UI"):WaitForChild("Stil"))
 local Hud = require(Skripte:WaitForChild("UI"):WaitForChild("Hud"))
 
 local B = Stil.BOJE
 local LP = Players.LocalPlayer
-local SLOVO = { Tragac = "S", Cuvar = "L", Skin = "W" } :: { [string]: string } -- prvo slovo engleskog imena jele
 
 ------------------------------------------------------------------ levo: "Trees 1/3"
 while not Hud.levo do
 	task.wait(0.2)
 end
-local panel = Stil.ploca({
+local panel = Stil.napravi("Frame", {
 	Name = "Torba",
 	LayoutOrder = 6,
-	Size = UDim2.fromOffset(150, 74),
+	Size = UDim2.fromOffset(186, 98),
+	BackgroundTransparency = 1,
 	Visible = false,
-}, Hud.levo)
-local broj = Stil.tekst({
-	Position = UDim2.fromOffset(12, 4),
-	Size = UDim2.new(1, -20, 0, 24),
-	FontFace = Stil.FONT_JAK,
-	TextXAlignment = Enum.TextXAlignment.Left,
-}, panel)
-local polja: { TextLabel } = {}
+}, Hud.levo) :: Frame
+local naslov = Stil.plocaSlika("pl_koza", 34, { Size = UDim2.fromOffset(150, 34) }, panel)
+local broj = Stil.slovo("", { 0, 0, 0, 0 }, 19, naslov, { Size = UDim2.new(1, 0, 1, -1) })
+type Polje = { okvir: ImageLabel, jela: Frame, vrsta: string }
+local polja: { Polje } = {}
 for i = 1, K.PO_RUNDI do
-	local p = Stil.tekst({
-		Position = UDim2.fromOffset(12 + (i - 1) * 42, 32),
-		Size = UDim2.fromOffset(36, 34),
-		BackgroundTransparency = 0.4,
-		BackgroundColor3 = B.pozadina2,
-		FontFace = Stil.FONT_JAK,
-		TextSize = 20,
-	}, panel)
-	Stil.uglovi(p, UDim.new(0, 6))
-	Stil.ivica(p)
-	polja[i] = p
+	local okvir = Stil.slika("nisa", { (i - 1) * 58, 36, 55, 60 }, panel)
+	local jela = Stil.napravi("Frame", {
+		Position = UDim2.fromOffset(4, 4),
+		Size = UDim2.new(1, -8, 1, -8),
+		BackgroundTransparency = 1,
+	}, okvir) :: Frame
+	polja[i] = { okvir = okvir, jela = jela, vrsta = "" }
 end
 
 local function osveziTorbu()
@@ -67,14 +61,19 @@ local function osveziTorbu()
 	local max = LP:GetAttribute("TD_RundaMax")
 	local m = if type(max) == "number" then max else K.PO_RUNDI
 	broj.Text = if m == 0 then "Backpack full" else ("Trees %d/%d"):format(#vrste, m)
-	broj.TextColor3 = if #vrste >= m then B.fenjer else B.tekst
+	broj.TextColor3 = if #vrste >= m then B.zlato else B.slonovaca
 	for i, p in polja do
-		local v = vrste[i]
-		p.Visible = i <= m
-		p.Text = if v then SLOVO[v] or "?" else ""
-		p.BackgroundColor3 = if v then KO.BOJA_JELE[v] or B.fenjer else B.pozadina2
-		p.BackgroundTransparency = if v then 0 else 0.4
-		p.TextColor3 = B.pozadina
+		local v = vrste[i] or ""
+		p.okvir.Visible = i <= m
+		p.okvir.Image = SlikeUI.id(if v ~= "" then "nisa_zlato" else "nisa")
+		local kljuc = if v ~= "" then v .. RK.biom() else ""
+		if kljuc ~= p.vrsta then
+			p.vrsta = kljuc
+			p.jela:ClearAllChildren()
+			if v ~= "" then
+				SlikeUI.jela(p.jela, RK.biom(), v, 1, KO.BOJA_JELE[v] or B.fenjer)
+			end
+		end
 	end
 end
 

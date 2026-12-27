@@ -237,7 +237,7 @@ local function kraj(pobednik: string?, uloga: ((Player) -> string)?)
 				-- ko je ispao više nema ulogu
 				local preziveo = pobednik == "Tragaci" and uloga(igrac) == "Tragac" and igrac:GetAttribute("TD_Stanje") ~= "Ispao"
 				iznos = L.nagradaTragaca(preziveo)
-				zasto = if preziveo then "you survived" else "for the night"
+				zasto = if preziveo then "for surviving" else "for the night"
 			end
 			upisi(igrac, n + iznos)
 			RemotesServer.posalji("Novcici_Mesta", igrac, {})
