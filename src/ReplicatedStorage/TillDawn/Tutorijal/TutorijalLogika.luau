@@ -54,6 +54,9 @@ local function tragac(s: Stanje): string?
 	if s.uTorbi == 0 and s.moze then
 		return if s.bliziJele then "Izvadi" else "Nadji"
 	end
+	if s.uTorbi == 0 and s.uUlozi < K.POSLE_ULOGE then
+		return nil -- jele iz prvog talasa se još stvaraju
+	end
 	return if s.cucao then "Prezivi" else "Cucni"
 end
 
@@ -63,11 +66,14 @@ local function plac(s: Stanje): string?
 		-- posle prve runde: prvo spajanje, dok par još nije otvoren
 		return if s.imaPar then "Spoji" else nil
 	end
+	if s.uUlozi < K.POSLE_ULOGE then
+		return nil -- tek se vratio iz runde: server još upisuje da je prva runda gotova
+	end
 	if not t[K.PRVO_OTVARANJE] and s.jelaURancu then
 		return "Otvori"
 	end
-	if s.preskace or s.uUlozi < K.POSLE_ULOGE then
-		return nil -- tek se vratio iz runde: server još upisuje da je prva runda gotova
+	if s.preskace then
+		return nil
 	end
 	if s.faza == "Glasanje" and not s.glasao then
 		return "Glasaj"

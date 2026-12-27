@@ -12,7 +12,7 @@ K.NAGRADA_NOVCICA = 20 -- na kraju; dovoljno za jedno spajanje do Lv 2 (12)
 K.BLIZU_JELE = 16 -- studova: odavde kartica kaže "Pull it out"
 K.CUVAR_OD = 14 -- s posle početka runde (natpis uloge do ~6,8 s, pa uputstvo iz Cuvar.client još 7 s)
 K.CUVAR_SAVET = 9 -- s po jednom savetu za Listener-a
-K.POSLE_ULOGE = 4 -- s posle povratka na plac bez kartice (dok stigne poklon i kartica za spajanje)
+K.POSLE_ULOGE = 4 -- s posle promene uloge dok server ne upiše stanje (poklon, jele u šumi)
 K.KVACICA = 0.9 -- s koliko stoji kvačica kad je korak gotov
 K.GOTOVO = 9 -- s koliko stoji poslednja kartica
 
