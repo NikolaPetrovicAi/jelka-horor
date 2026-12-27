@@ -92,13 +92,13 @@ Stil.dodajSkalu(dugme)
 
 local prozor = Stil.napravi("Frame", {
 	Name = "Prozor",
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.5),
+	AnchorPoint = Vector2.new(0.5, 1), -- uz dno: sat runde gore mora da se vidi i dok je mapa otvorena
+	Position = UDim2.new(0.5, 0, 1, -6),
 	Size = UDim2.fromOffset(PROZOR.X, PROZOR.Y),
 	BackgroundTransparency = 1,
 	Visible = false,
 }, gui) :: Frame
-Stil.skalaProzora(prozor, PROZOR)
+Stil.skalaProzora(prozor, PROZOR + Vector2.new(0, 50)) -- 50: mesto za sat
 
 local naslov = Stil.plocaSlika("pl_tamna", 48, {
 	AnchorPoint = Vector2.new(0.5, 0),

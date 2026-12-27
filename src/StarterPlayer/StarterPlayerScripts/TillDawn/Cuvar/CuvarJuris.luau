@@ -26,10 +26,12 @@ local J = K.JURI
 local OKRET = 0.45 -- s da se pogled okrene ka putu
 local NAJDUZE_CEKA = 1.5 -- s: ako lik ne stigne za kamerom, kamera se ipak vrati igraču
 local CRTA = 26
+local NAGIB = 0.3 -- najviše gore/dole (tangens): strma brda ne smeju da bace pogled u zemlju ili nebo
+local PRATI = 5 -- koliko brzo pogled prati put (1/s); manje = mirnije
 
 local S = {}
 
-type Voznja = { put: { Vector3 }, od: number, trajanje: number, primljen: number, pocetniPogled: CFrame, zvuk: Sound? }
+type Voznja = { put: { Vector3 }, od: number, trajanje: number, primljen: number, pocetniPogled: CFrame, smer: Vector3?, zvuk: Sound? }
 local voznja: Voznja? = nil
 local fovDodat = 0
 
@@ -97,7 +99,7 @@ local function naPutu(put: { Vector3 }, deo: number): Vector3
 	return put[a + 1]:Lerp(put[a + 2], i - a)
 end
 
-function S.kadar(_dt: number, crta: (number, number, number, number, number, number) -> ()): boolean
+function S.kadar(dt: number, crta: (number, number, number, number, number, number) -> ()): boolean
 	local v = voznja
 	local lik = igrac.Character
 	if not v or not lik then
@@ -120,6 +122,10 @@ function S.kadar(_dt: number, crta: (number, number, number, number, number, num
 	if Vector3.new(smer.X, 0, smer.Z).Magnitude < J.KORAK then
 		smer = vodoravno.Unit
 	end
+	local ravno = Vector3.new(smer.X, 0, smer.Z)
+	smer = (ravno.Unit + Vector3.new(0, math.clamp(smer.Y / ravno.Magnitude, -NAGIB, NAGIB), 0)).Unit
+	smer = if v.smer then v.smer:Lerp(smer, 1 - math.exp(-PRATI * dt)).Unit else smer
+	v.smer = smer
 	local kam = workspace.CurrentCamera
 	local okrenut = math.clamp(proslo / OKRET, 0, 1)
 	okrenut = okrenut * okrenut * (3 - 2 * okrenut)
