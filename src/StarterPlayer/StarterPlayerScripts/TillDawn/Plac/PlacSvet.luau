@@ -127,7 +127,7 @@ local function napraviNatpis(c: Crtez, o: L.OpisJele)
 	local g = Instance.new("BillboardGui")
 	g.Name = "Tajmer"
 	g.Size = UDim2.fromScale(NATPIS, NATPIS)
-	g.StudsOffsetWorldSpace = Vector3.new(0, visina(o) + 0.5 + NATPIS * MESEC / 2, 0)
+	g.StudsOffsetWorldSpace = Vector3.new(0, visina(o) - 0.3 + NATPIS * MESEC / 2, 0)
 	g.MaxDistance = BLIZU
 	g.LightInfluence = 0
 	g.Adornee = c.model.PrimaryPart :: BasePart
@@ -156,13 +156,21 @@ local function napraviNatpis(c: Crtez, o: L.OpisJele)
 		polje(i, 0)
 	end
 	local function red(y: number, h: number, b: Color3, roditelj: Instance): TextLabel
-		return Stil.slovo("", { 0, 0, 0, 0 }, 30, roditelj, {
+		local t = Stil.slovo("", { 0, 0, 0, 0 }, 30, roditelj, {
 			Position = UDim2.fromScale(0, y),
 			Size = UDim2.fromScale(1, h),
-			TextScaled = true,
 			TextColor3 = b,
 			ZIndex = 6,
 		})
+		t.TextScaled = true -- tek sada: TextSize ga inače vrati na false
+		local ivica = t:FindFirstChildOfClass("UIStroke")
+		if ivica then
+			-- debljina prati veličinu slova, da se čita i na belom mesecu
+			ivica.StrokeSizingMode = Enum.StrokeSizingMode.ScaledSize
+			ivica.Thickness = 0.07
+			ivica.Transparency = 0.1
+		end
+		return t
 	end
 	local sat = Stil.napravi("Frame", {
 		BackgroundTransparency = 1,
@@ -180,7 +188,7 @@ local function napraviNatpis(c: Crtez, o: L.OpisJele)
 		sat = sat,
 		vreme = vreme,
 		stotinke = stotinke,
-		nivo = red(0.575, 0.09, bojaVrste, g),
+		nivo = red(0.575, 0.1, bojaVrste, g),
 		sjaj = sjaj,
 		zraci = zraci,
 		mesec = mesec,
@@ -221,8 +229,8 @@ local function crtajMesec(n: Natpis, dt: number)
 	n.mesec.Size = UDim2.fromScale(vel, vel)
 	n.sledeci.Size = n.mesec.Size
 	n.sjaj.ImageColor3 = Color3.fromRGB(170, 200, 255):Lerp(Color3.fromRGB(255, 165, 60), s)
-	n.sjaj.ImageTransparency = 0.88 - 0.35 * p * (1 - s) - 0.6 * s
-	n.zraci.ImageTransparency = 1 - 0.75 * s
+	n.sjaj.ImageTransparency = 0.88 - 0.35 * p * (1 - s) - 0.75 * s
+	n.zraci.ImageTransparency = 1 - s
 end
 
 -- Glavni broj i stotinke su odvojeni i imaju stalno mesto, da se ništa ne pomera dok stotinke lete.
