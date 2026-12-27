@@ -128,7 +128,7 @@ local function ciljKoraka(korak: string?): Vector3?
 		poz, iznad = najblizi(naPlacu("Mesto_", function(m)
 			return m:GetAttribute("TD_Stanje") == "Prazno"
 		end)), 3
-	elseif korak == "Nadji" or korak == "Izvadi" then
+	elseif korak == "Nadji" then
 		poz, iznad = najblizi(slobodneJele()), 8
 	end
 	return if poz then poz + Vector3.new(0, iznad, 0) else nil

@@ -66,8 +66,8 @@ local function plac(s: Stanje): string?
 	if not t[K.PRVO_OTVARANJE] and s.jelaURancu then
 		return "Otvori"
 	end
-	if s.preskace then
-		return nil
+	if s.preskace or s.uUlozi < K.POSLE_ULOGE then
+		return nil -- tek se vratio iz runde: server još upisuje da je prva runda gotova
 	end
 	if s.faza == "Glasanje" and not s.glasao then
 		return "Glasaj"

@@ -43,11 +43,17 @@ function M.napravi(kolona: Frame, preskoci: () -> ()): Kartica
 	local gui = kolona.Parent :: ScreenGui
 	local papir = Stil.slika("gl_red", { 0, 0, 300, 78 }, okvir)
 	local levo = { ZIndex = 2, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true }
-	local naslov = Stil.cist("", { 18, 9, 246, 26 }, 22, okvir, levo)
-	local opis = Stil.cist("", { 18, 34, 262, 36 }, 16, okvir, levo)
+	local naslov = Stil.cist("", { 18, 13, 246, 26 }, 22, okvir, levo)
+	local opis = Stil.cist("", { 18, 38, 262, 34 }, 16, okvir, levo)
 	local kvacica = Stil.slika("fx_kvacica", { 256, 8, 32, 32 }, okvir, { ZIndex = 3, Visible = false, ImageColor3 = B.crvenilo })
 
+	local pecat: ImageButton
 	local function izgled(cist: boolean)
+		-- bez papira pečat stoji levo uz tekst, inače visi sam usred ekrana
+		local x = if cist then 38 else 18
+		naslov.Position = UDim2.fromOffset(x, 13)
+		opis.Position = UDim2.fromOffset(x, 38)
+		pecat.Position = if cist then UDim2.fromOffset(0, 11) else UDim2.fromOffset(276, -8)
 		papir.Visible = not cist
 		naslov.TextColor3 = if cist then B.zlato else B.crvenilo
 		opis.TextColor3 = if cist then B.slonovaca else B.mastilo
@@ -56,8 +62,6 @@ function M.napravi(kolona: Frame, preskoci: () -> ()): Kartica
 			(t:FindFirstChildOfClass("UIStroke") :: UIStroke).Enabled = cist
 		end
 	end
-	izgled(false)
-
 	local sada, sadaOpis = "", "" -- šta kartica treba da pokazuje
 	local broj = 0
 	local pitaDo = 0
@@ -70,7 +74,7 @@ function M.napravi(kolona: Frame, preskoci: () -> ()): Kartica
 		TweenService:Create(skala, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 	end
 
-	local pecat = Stil.dugmeSlika("pecat", { 276, -8, 34, 34 }, "×", 22, okvir, function()
+	pecat = Stil.dugmeSlika("pecat", { 276, -8, 34, 34 }, "×", 22, okvir, function()
 		if os.clock() < pitaDo then
 			pitaDo = 0
 			preskoci()
@@ -86,6 +90,7 @@ function M.napravi(kolona: Frame, preskoci: () -> ()): Kartica
 		end)
 	end)
 	pecat.ZIndex = 4
+	izgled(false)
 
 	return {
 		prikazi = function(n: string?, o: string, uradjen: boolean)

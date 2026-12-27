@@ -33,7 +33,7 @@ local function s(promene: any): any
 		moze = true,
 		bliziJele = false,
 		cucao = false,
-		uUlozi = 0,
+		uUlozi = 60,
 		jelaURancu = false,
 		imaPar = false,
 		birajPowerup = false,
