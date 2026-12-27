@@ -574,7 +574,10 @@ local function tresi(dt: number)
 			if not c.mamac.pao and (RK.uRundi() or LP:GetAttribute("TD_Uhvacen") == true) then
 				BinaMamac.odlozi(c.mamac)
 			end
-			BinaMamac.kadar(c.mamac, c.d < MAMAC_DOMET)
+			-- od tela igrača, ne od kamere: u trećem licu kamera je daleko iza
+			local telo = LP.Character and LP.Character.PrimaryPart
+			local daljina = if telo then (telo.Position - c.cf.Position).Magnitude else c.d
+			BinaMamac.kadar(c.mamac, c.d < MAMAC_DOMET, daljina)
 			continue
 		end
 		if string.sub(izvor.Name, 1, 5) ~= "Bina_" or not izvor:GetAttribute("TD_Otvara") then

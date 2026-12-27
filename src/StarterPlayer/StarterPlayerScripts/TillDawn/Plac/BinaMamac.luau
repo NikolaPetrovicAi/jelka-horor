@@ -7,7 +7,8 @@
 	(najređa ima zlatan sjaj). Predlog: https://claude.ai/artifact/7wu1gvGeehek8xXE3YwnJp
 
 	  BM.napravi(model, opis, mesto, visina, saPadom) -> Mamac     model je već na svom CFrame-u
-	  BM.kadar(mamac, blizu)                                       svaki kadar; blizu = false: samo stoji (daleko od kamere)
+	  BM.kadar(mamac, blizu, daljina)                              svaki kadar; blizu = false: samo stoji (daleko od kamere);
+	                                                               daljina = studova od igrača: što bliže, jela se jače trese
 	  BM.odlozi(mamac)                                             pad počinje ispočetka, dok igrač ne gleda
 	  BM.nagrade(vrsta, biom) -> { string }                        3 slike, najređa poslednja
 	Sve što napravi je u modelu, pa nestane sa njim.
@@ -29,6 +30,11 @@ local ODSKOK_S, ODSKOK = 0.3, 0.55
 local KRUG_S = 7.2 -- s; za to vreme se svaka jela jednom trzne
 local TRZAJ_S = 0.95
 local TRZAJ_UGAO = math.rad(5)
+-- Nikola 27.12.: što igrač više priđe, jele se sve jače tresu (stalno, ne samo kad im dođe red)
+local PRILAZ_OD, PRILAZ_DO = 34, 7 -- studova od igrača: ovde počne, ovde je najjače
+local PRILAZ_UGAO = math.rad(8)
+local PRILAZ_SKOK = 0.35 -- studova, poskakuje na panju
+local KUC_RETKO, KUC_CESTO = 1.5, 0.4 -- s između kucanja iznutra
 local SENKE_S = 9 -- s za jedan krug senki
 local SENKA = 1.25 -- studova
 local ZVUK_DOMET = 45
@@ -48,6 +54,7 @@ export type Mamac = {
 	prah: ParticleEmitter,
 	zvuk: Sound,
 	kucnuo: number, -- u kom krugu je zadnji put kucnulo
+	sledeciKuc: number, -- os.clock(), kucanje dok je igrač blizu
 	mirna: boolean, -- model je tačno na mestu
 }
 
@@ -183,6 +190,7 @@ function M.napravi(model: Model, o: L.OpisJele, mesto: number, visina: number, s
 		prah = prah,
 		zvuk = zvuk,
 		kucnuo = -1,
+		sledeciKuc = 0,
 		mirna = true,
 	}
 	if saPadom then
@@ -232,7 +240,7 @@ local function pad(m: Mamac): boolean
 	return false
 end
 
-function M.kadar(m: Mamac, blizu: boolean)
+function M.kadar(m: Mamac, blizu: boolean, daljina: number)
 	if pad(m) then
 		return
 	end
@@ -248,10 +256,20 @@ function M.kadar(m: Mamac, blizu: boolean)
 	local krug = math.floor(t / KRUG_S)
 	local f = t % KRUG_S
 	local jacina = if f < TRZAJ_S then math.sin(f / TRZAJ_S * math.pi) else 0
-	if jacina > 0 then
-		m.model:PivotTo(m.cf * CFrame.Angles(math.sin(f * 41) * TRZAJ_UGAO * jacina, 0, math.cos(f * 47) * TRZAJ_UGAO * jacina))
+	local prilaz = math.clamp((PRILAZ_OD - daljina) / (PRILAZ_OD - PRILAZ_DO), 0, 1) ^ 1.4
+	if jacina > 0 or prilaz > 0 then
+		-- blizu: drhti bez prestanka, u naletima, a svaka jela u svom ritmu
+		local nalet = prilaz * (0.75 + 0.25 * math.sin(t * 5.3))
+		local ugao = TRZAJ_UGAO * jacina + PRILAZ_UGAO * nalet
+		local skok = PRILAZ_SKOK * nalet * math.abs(math.sin(t * 13))
+		m.model:PivotTo(m.cf * CFrame.new(0, skok, 0) * CFrame.Angles(math.sin(t * 41) * ugao, 0, math.cos(t * 47) * ugao))
 		m.mirna = false
-		if m.kucnuo ~= krug then
+		if prilaz > 0.15 then
+			if os.clock() >= m.sledeciKuc then
+				m.sledeciKuc = os.clock() + KUC_RETKO + (KUC_CESTO - KUC_RETKO) * prilaz
+				pusti(m, "Tap" .. (math.floor(t * 3) % 3 + 1), 0.15 + 0.2 * prilaz, 0.8 + 0.25 * prilaz)
+			end
+		elseif m.kucnuo ~= krug then
 			m.kucnuo = krug
 			pusti(m, "Tap" .. (krug % 3 + 1), 0.3, 0.8)
 		end
@@ -260,6 +278,7 @@ function M.kadar(m: Mamac, blizu: boolean)
 		m.mirna = true
 	end
 	local dah = 0.5 + 0.5 * math.sin(t * 1.8)
+	jacina = math.max(jacina, prilaz * (0.8 + 0.2 * math.sin(t * 9))) -- svetlo i zraci rastu sa tresenjem
 	m.sjaj.ImageTransparency = 0.78 - 0.1 * dah - 0.4 * jacina
 	m.zraci.ImageTransparency = 1 - 0.65 * jacina
 	m.zraci.Rotation = t * 14 % 360
