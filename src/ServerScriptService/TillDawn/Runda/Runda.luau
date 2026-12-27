@@ -821,7 +821,7 @@ local function proveriGranice()
 		end
 		local lik = p.Character
 		local koren = lik and lik:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if not lik or not koren then
+		if not lik or not koren or lik:GetAttribute("TD_Juri") == true then -- juriš preko mape sme da okrzne ivicu
 			continue
 		end
 		local poz = koren.Position

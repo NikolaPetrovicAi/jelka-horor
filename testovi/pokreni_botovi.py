@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     def mozak(ime):
         src = citaj(SS, ime + ".luau").replace("--!strict", "")
-        src = re.sub(r'require\([^\n]*WaitForChild\("(Ucesnici|BotKretanje|Skrivanje|Buka|PomocCuvara|Cuvar)"\)\)', r"LAZNO.\1", src)
+        src = re.sub(r'require\([^\n]*WaitForChild\("(Ucesnici|BotKretanje|Skrivanje|Buka|PomocCuvara|Jurnjava|Cuvar)"\)\)', r"LAZNO.\1", src)
         src = re.sub(r'require\([^\n]*WaitForChild\("(\w+)"\)\)', r'require("./\1")', src)
         return src.replace("BotKretanje.Kretac", "any")
 

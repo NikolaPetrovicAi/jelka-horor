@@ -566,6 +566,13 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   - Trag: 30 s bez ijednog zvuka (samo Noc i Svitanje) -> `Cuvar_Znak("Trag")` 20–40 studova od najbližeg tragača na nogama;
     ide kroz `Buka.filter` (Dead Air, Not Me). Signal `PomocCuvara.Trag(cuvar, pozicija)` za bota.
   - Ko računa šta čuvar čuje zove `Buka.cuje(cuvar, pozCuvara, pozicija, jacina, domet?)`, ne `BukaLogika.cuje`.
+- **Juriš preko mape** (`Jurnjava`, Nikola 27.12., kao Jason; važi i za bot čuvara; brojke `KonfigCuvara.JURI`, `MAPA`):
+  - Klijent: M / strelica gore / dugme Map otvori mapu bioma (`CuvarMapa`); na njoj je čuvar i ono što je već čuo. Dodir mesta -> `Cuvar_Juri(x, z)`.
+  - Server: `Jurnjava.spremna(igrac)`, `Jurnjava.kreni(igrac, x, z) -> (ok, razlog?)`, signali `Pocela(igrac, trajanje)`, `Stigao(igrac)`.
+    Traži slobodno tlo do 40 studova oko mesta, usidri koren i vodi ga po tlu (~230 studova/s, 1,4–6 s), kroz drveće.
+  - Dok juri: atribut lika `TD_Juri`, nevidljiv, ne hvata (još 1 s po dolasku), ne troši powerup, granica ga ne vraća. Deafening Bell ga zaustavi.
+  - Hlađenje posle dolaska: 35 s minus 2,5 s za svakog tragača preko prvog (najmanje 15); prvi put 10 s od početka noći. Igrač atribut `TD_JuriSpremno`.
+  - Klijent dobije `Cuvar_JuriPut(put, od, trajanje)` i sam vodi kameru (`CuvarJuris`). Tragači vide sneg i čuju udar do 150 studova (`JurnjavaVid`).
 - Samo Studio: `Cuvar.proba(igrac?)`, `Cuvar.probaTalas(pozicija, jacina)`, atribut `Cuvar_Proba = true/false`
   na `ReplicatedStorage.TillDawn` (prvi igrač postaje / prestaje da bude čuvar).
 

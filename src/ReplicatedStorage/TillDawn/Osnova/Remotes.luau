@@ -78,6 +78,8 @@ local LISTA: { [string]: Opis } = {
 
 	-------------------------------------------------- L Cuvar (skrivalica: The Listener kao igrač)
 	Cuvar_Zgrabi = { vrsta = "RE", smer = "KS", vlasnik = "L", argumenti = "()" },
+	Cuvar_Juri = { vrsta = "RE", smer = "KS", vlasnik = "L", argumenti = "(x: number, z: number) juriš na mesto sa mape" },
+	Cuvar_JuriPut = { vrsta = "RE", smer = "SK", vlasnik = "L", argumenti = "(put: { Vector3 }, od: number, trajanje: number) samo čuvaru" },
 	Cuvar_ProbaStudio = { vrsta = "RE", smer = "KS", vlasnik = "L", argumenti = "(sta: \"Listener\" | \"Biom\") samo Studio" },
 
 	-------------------------------------------------- Skrivalica: Otvaranje jela

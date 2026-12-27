@@ -100,11 +100,11 @@ local function korak(dt: number)
 		local poz = k.Position
 		local brzina = if s.poz then (poz - s.poz).Magnitude / dt else math.huge
 		s.poz = poz
-		-- omamljen, promašio ili pod zemljom: to nije slušanje
+		-- omamljen, promašio pod zemljom ili juri: to nije slušanje
 		local doKad = p:GetAttribute("TD_CuvarStojiDo")
 		local lik = p.Character
 		local ometen = (type(doKad) == "number" and workspace:GetServerTimeNow() < doKad)
-			or (lik ~= nil and lik:GetAttribute("TD_PodZemljom") == true)
+			or (lik ~= nil and (lik:GetAttribute("TD_PodZemljom") == true or lik:GetAttribute("TD_Juri") == true))
 		if not noc() then
 			s.p.tisinaOd = sada -- tišina se broji samo u rundi
 		end

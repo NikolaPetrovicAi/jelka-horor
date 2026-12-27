@@ -5,6 +5,7 @@
 	The Listener kad ga ne igra pravi igrač. Slep je: prati samo Buka.Zvuk u istom dometu kao pravi čuvar, i to sa
 	malom greškom. Hvata preko Cuvar.zgrabi (isti domet, ugao i 2 s stajanja posle promašaja kao igrač).
 	  - čuje zvuk: ide ka njemu (glasan ili blizak = trči), kad stigne stane i sluša, pa pretraži okolinu
+	  - zvuk je dalek: juriš preko mape (Jurnjava), isto hlađenje kao igrač
 	  - ništa ne čuje: obilazi biom; ponekad krene otprilike ka nekom tragaču, jer je mapa ogromna
 	  - posle hvatanja se udalji, da drugar stigne da digne oborenog
 
@@ -25,6 +26,9 @@ local SSS_TD = SSS:WaitForChild("TillDawn")
 local Buka = require(SSS_TD:WaitForChild("Buka"):WaitForChild("Buka"))
 local PomocCuvara = require(SSS_TD:WaitForChild("Cuvar"):WaitForChild("PomocCuvara"))
 local Cuvar = require(SSS_TD:WaitForChild("Cuvar"):WaitForChild("Cuvar"))
+
+local Jurnjava = require(SSS_TD:WaitForChild("Cuvar"):WaitForChild("Jurnjava"))
+local KC = require(TD:WaitForChild("Cuvar"):WaitForChild("KonfigCuvara"))
 
 local C = K.CUVAR
 local rng = Random.new()
@@ -143,6 +147,14 @@ function M.novi(bot: Player, kretac: BotKretanje.Kretac, biom: string): ((dt: nu
 		ciljDo = os.clock() + C.OBILAZAK_NAJDUZE
 	end
 
+	local function juri(poz: Vector3, ka: Vector3): boolean
+		if daljina(poz, ka) < KC.JURI.BOT_OD or not Jurnjava.spremna(bot) or not Jurnjava.kreni(bot, ka.X, ka.Z) then
+			return false
+		end
+		kretac.stani()
+		return true
+	end
+
 	local function otkucaj(_dt: number)
 		if not koren.Parent or koren.Anchored then
 			return -- stoji posle hvatanja ili promašaja
@@ -164,6 +176,9 @@ function M.novi(bot: Player, kretac: BotKretanje.Kretac, biom: string): ((dt: nu
 		end
 		if tr then
 			local d = daljina(poz, tr.poz)
+			if juri(poz, tr.poz) then
+				return
+			end
 			if d <= C.ZGRABI_BLIZU and sada - tr.kad <= C.ZGRABI_SVEZ then
 				trag = nil -- promašaj: čeka nov zvuk
 				Cuvar.zgrabi(bot)

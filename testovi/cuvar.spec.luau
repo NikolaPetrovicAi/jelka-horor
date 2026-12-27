@@ -200,6 +200,44 @@ test("znak van vidnog polja stoji uz ivicu", function()
 	assert(y == 530, "dole " .. y)
 end)
 
+test("juriš: trajanje, hlađenje i ubrzanje", function()
+	local J = K.JURI
+	jednako(L.juriTrajanje(50, J), J.NAJKRACE)
+	jednako(L.juriTrajanje(5000, J), J.NAJDUZE)
+	jednako(L.juriHladjenje(1, J), J.HLADJENJE)
+	assert(L.juriHladjenje(9, J) < L.juriHladjenje(2, J) and L.juriHladjenje(50, J) == J.HLADJENJE_NAJMANJE)
+	jednako(L.juriDeo(-1), 0)
+	jednako(L.juriDeo(2), 1)
+	local pre = 0
+	for i = 1, 100 do
+		local d = L.juriDeo(i / 100)
+		assert(d > pre and d - pre < 0.02, "skok na " .. i)
+		pre = d
+	end
+	assert(math.abs(L.juriDeo(0.5) - 0.5) < 1e-9)
+end)
+
+test("putanja juriša ne ide kroz brdo i drži krajeve", function()
+	local v = L.uglacaj({ 0, 0, 0, 30, 0, 0, 5 })
+	assert(v[1] == 0 and v[7] == 5)
+	assert(v[4] >= 20, "vrh " .. v[4])
+end)
+
+test("mapa: gore je dalje od baze, desno u smeru kazaljke, i nazad ista tačka", function()
+	local OSE = { Sever = { 0, -1 }, Istok = { 1, 0 }, Jug = { 0, 1 }, Zapad = { -1, 0 } }
+	local u, v = L.naMapu(OSE.Sever, 300, -1000, K.MAPA) -- severoistok
+	assert(u > 0.5 and v < 0.5)
+	u = L.naMapu(OSE.Istok, 1000, 300, K.MAPA) -- istok pa ka jugu
+	assert(u > 0.5)
+	for biom, osa in OSE do
+		local x0, z0 = osa[1] * 900 + 120, osa[2] * 900 - 75
+		jednako(L.osaBioma(x0, z0, OSE), biom)
+		local a, b = L.naMapu(osa, x0, z0, K.MAPA)
+		local x, z = L.saMape(osa, a, b, K.MAPA)
+		assert(math.abs(x - x0) < 1e-6 and math.abs(z - z0) < 1e-6, biom)
+	end
+end)
+
 print(("Cuvar: %d prošlo, %d palo"):format(prosli, pali))
 if pali > 0 then
 	error("testovi pali")

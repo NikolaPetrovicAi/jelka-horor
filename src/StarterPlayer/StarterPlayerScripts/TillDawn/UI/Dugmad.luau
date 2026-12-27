@@ -145,6 +145,9 @@ function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
 		UIDogadjaji.Zgrabi:Fire()
 	end)
 	ploce[dZgrabi] = "pl_crvena"
+	local dMapa = okruglo("Mapa", "Map", function()
+		UIDogadjaji.Mapa:Fire()
+	end)
 	local dGrab = okruglo("Grab", "Drop", akcijaGrab)
 	local dCrouch = okruglo("Crouch", "Crouch", akcijaCrouch)
 	local dLantern = okruglo("Lantern", "Lantern", akcijaLantern)
@@ -163,7 +166,7 @@ function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
 			Vector2.new(-1.55, -2.05), Vector2.new(-0.45, -2.15), Vector2.new(-3.0, 0),
 			Vector2.new(-3.0, -1.05), Vector2.new(-3.0, -2.05), Vector2.new(-1.55, 1.0),
 		}
-		local dugmad = { dRun, dZgrabi, dGrab, dCrouch, dLantern }
+		local dugmad = { dRun, dZgrabi, dMapa, dGrab, dCrouch, dLantern }
 		local iskorisceno: { [number]: boolean } = {}
 		local w, h = math.floor(j * W), math.floor(j * H)
 		for _, d in dugmad do
@@ -236,6 +239,7 @@ function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
 		oboji(dLantern, if fenjer() then "pl_zlatna" else "pl_koza")
 		dRun.Visible = dodir
 		dZgrabi.Visible = dodir and LP:GetAttribute("TD_CuvarLovi") == true
+		dMapa.Visible = dZgrabi.Visible
 		Stil.natpisDugmeta(dZgrabi).Text = if LP:GetAttribute("TD_CuvarStoji") == true then "..." else "Grab"
 		if bilo[1] ~= dRun.Visible or bilo[2] ~= dZgrabi.Visible or bilo[3] ~= dGrab.Visible then
 			rasporedi()
@@ -263,6 +267,9 @@ function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
 		if dodir then
 			local lik = LP.Character
 			local hum = lik and lik:FindFirstChildOfClass("Humanoid")
+			local spremno = LP:GetAttribute("TD_JuriSpremno")
+			local ceka = if type(spremno) == "number" then math.ceil(spremno - workspace:GetServerTimeNow()) else 0
+			Stil.natpisDugmeta(dMapa).Text = if ceka > 0 then ceka .. "s" else "Map"
 			oboji(dRun, if hum and hum:GetAttribute("Trci") == true then "pl_zlatna" else "pl_koza")
 		end
 		tRaspored += dt

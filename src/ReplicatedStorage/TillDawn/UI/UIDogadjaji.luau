@@ -14,6 +14,7 @@
 
 	  Run      samo dugme na telefonu: uključi/isključi trčanje (KretanjeIgraca)
 	  Zgrabi   samo dugme na telefonu: čuvar zamahne (Cuvar.client)
+	  Mapa     samo dugme na telefonu: čuvar otvori/zatvori mapu za juriš (CuvarMapa)
 
 	  local UIDogadjaji = require(RS.TillDawn.UI.UIDogadjaji)
 	  UIDogadjaji.Grab:Connect(function(jela: Model?) ... end)
@@ -34,6 +35,7 @@ local M = {
 	Lantern = Signal.novi(),
 	Run = Signal.novi(),
 	Zgrabi = Signal.novi(),
+	Mapa = Signal.novi(),
 	OtvorenProzor = Signal.novi(),
 	Poruka = Signal.novi(),
 	OtvoriJele = Signal.novi(),

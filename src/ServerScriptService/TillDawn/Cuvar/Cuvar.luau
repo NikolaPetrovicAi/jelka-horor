@@ -15,6 +15,7 @@
 	  Cuvar.omami(igrac, sekundi)     -- stoji i ne hvata toliko dugo (powerup Deafening Bell)
 	  Cuvar.sledeciDomet(igrac, mnozilac)  -- sledeće hvatanje ima veći domet (Long Reach); atribut igrača TD_CuvarDomet
 	  Cuvar.podZemlju(igrac, da, zgrabiPosle?)  -- Burrow: model se ne vidi i ne hvata; atribut lika TD_PodZemljom
+	  Cuvar.juri(igrac, da, zgrabiPosle?)       -- juriš preko mape (Jurnjava): isto, i usidren je; atribut lika TD_Juri
 	  Signali: Cuvar.Zgrabio(cuvar, tragac), Cuvar.Promasio(cuvar)
 	  Samo Studio: Cuvar.proba(igrac?), Cuvar.probaTalas(pozicija, jacina)
 	    ili atribut Cuvar_Proba = true na ReplicatedStorage.TillDawn (prvi igrač postaje čuvar; false = skini)
@@ -61,7 +62,8 @@ type Stanje = {
 	veze: { RBXScriptConnection },
 	dometMn: number,
 	podZemljom: boolean,
-	skriveni: { Sacuvano }, -- delovi modela dok je pod zemljom
+	juri: boolean,
+	skriveni: { Sacuvano }, -- delovi modela dok je pod zemljom ili juri
 }
 
 local poIgracu: { [Player]: Stanje } = {}
@@ -416,6 +418,7 @@ function svuci(s: Stanje)
 	s.trenutna = nil
 	table.clear(s.skriveni)
 	s.podZemljom = false
+	s.juri = false
 	if s.model then
 		s.model:Destroy()
 		s.model = nil
@@ -426,6 +429,7 @@ function svuci(s: Stanje)
 	if lik and lik.Parent then
 		lik:SetAttribute("TD_Listener", nil)
 		lik:SetAttribute("TD_PodZemljom", nil)
+		lik:SetAttribute("TD_Juri", nil)
 		local hum = humanoid(lik)
 		if hum then
 			hum:SetAttribute("BrzinaMnozilac", 1)
@@ -455,6 +459,7 @@ function Cuvar.postavi(igrac: Player): boolean
 			veze = {},
 			dometMn = 1,
 			podZemljom = false,
+			juri = false,
 			skriveni = {},
 		}
 		poIgracu[igrac] = s
@@ -504,7 +509,7 @@ local function stani(igrac: Player, s: Stanje, sekundi: number)
 	kor.Anchored = true
 	local kraj = s.stojiDo
 	task.delay(sekundi, function()
-		if poIgracu[igrac] == s and s.stojiDo == kraj and kor.Parent then
+		if poIgracu[igrac] == s and s.stojiDo == kraj and kor.Parent and not s.juri then
 			kor.Anchored = false
 		end
 	end)
@@ -525,14 +530,8 @@ function Cuvar.sledeciDomet(igrac: Player, mnozilac: number)
 	end
 end
 
-function Cuvar.podZemlju(igrac: Player, da: boolean, zgrabiPosle: number?)
-	local s = poIgracu[igrac]
-	if not s or s.podZemljom == da or not s.model or not s.lik then
-		return
-	end
-	s.podZemljom = da
-	s.lik:SetAttribute("TD_PodZemljom", if da then true else nil)
-	if da then
+local function nevidljiv(s: Stanje, da: boolean, zgrabiPosle: number?)
+	if da and s.model then
 		for _, d in s.model:GetDescendants() do
 			local svojstvo, nova: any = nil :: string?, nil
 			if d:IsA("BasePart") or d:IsA("Decal") then
@@ -556,6 +555,30 @@ function Cuvar.podZemlju(igrac: Player, da: boolean, zgrabiPosle: number?)
 	end
 end
 
+function Cuvar.podZemlju(igrac: Player, da: boolean, zgrabiPosle: number?)
+	local s = poIgracu[igrac]
+	if not s or s.podZemljom == da or s.juri or not s.model or not s.lik then
+		return
+	end
+	s.podZemljom = da
+	s.lik:SetAttribute("TD_PodZemljom", if da then true else nil)
+	nevidljiv(s, da, zgrabiPosle)
+end
+
+function Cuvar.juri(igrac: Player, da: boolean, zgrabiPosle: number?)
+	local s = poIgracu[igrac]
+	if not s or s.juri == da or s.podZemljom or not s.lik then
+		return
+	end
+	s.juri = da
+	s.lik:SetAttribute("TD_Juri", if da then true else nil)
+	nevidljiv(s, da, zgrabiPosle)
+	local kor = koren(s.lik)
+	if kor then
+		kor.Anchored = da or os.clock() < s.stojiDo -- omamljen usred juriša: odsidri ga stani()
+	end
+end
+
 local function jeTragac(p: Player): boolean
 	local u = p:GetAttribute("TD_Uloga")
 	if u == nil then
@@ -570,7 +593,7 @@ function Cuvar.zgrabi(igrac: Player)
 	if not s then
 		return
 	end
-	if os.clock() < s.sledeci or s.podZemljom then
+	if os.clock() < s.sledeci or s.podZemljom or s.juri then
 		return
 	end
 	local kor = koren(s.lik)

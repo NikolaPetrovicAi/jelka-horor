@@ -10,6 +10,9 @@
 	  CuvarLogika.pomocNova(sada) -> Pomoc;  CuvarLogika.pomocKorak(pomoc, brzina, ometen, sada, k) -> slusa, vremeZaTrag
 	  CuvarLogika.tragOko(x, z, rnd, k) -> x, z   mesto blizu tragača (TRAG_MIN..TRAG_MAX)
 	  CuvarLogika.uzIvicu(x, y, iza, sirina, visina, ivica) -> x, y   tačka na ekranu, ili uz ivicu ako se ne vidi
+	  CuvarLogika.juriTrajanje(daljina, k.JURI), juriHladjenje(tragaca, k.JURI), juriDeo(t) -> 0..1   juriš preko mape
+	  CuvarLogika.uglacaj(visine) -> visine   putanja juriša: preko brda, bez trzaja
+	  CuvarLogika.osaBioma(x, z, ose) -> biom;  CuvarLogika.naMapu(osa, x, z, k.MAPA) -> u, v (0..1);  CuvarLogika.saMape(osa, u, v, k.MAPA) -> x, z
 	  CuvarLogika.izaberiObrise(kandidati, najvise, radijus) -> granica   (sortira i skrati listu)
 	  CuvarLogika.providnostObrisa(daljina, granica, k) -> number
 	  CuvarLogika.uVidnomPolju(dx, dz, pogledX, pogledZ, polaUgla, r) -> boolean
@@ -121,6 +124,70 @@ function L.uzIvicu(x: number, y: number, iza: boolean, sirina: number, visina: n
 		return sirina / 2 + dx / m, visina / 2 + dy / m
 	end
 	return x, y
+end
+
+------------------------------------------------------------------ juriš preko mape
+function L.juriTrajanje(daljina: number, j: any): number
+	return ogranici(daljina / j.BRZINA, j.NAJKRACE, j.NAJDUZE)
+end
+
+function L.juriHladjenje(tragaca: number, j: any): number
+	return math.max(j.HLADJENJE_NAJMANJE, j.HLADJENJE - j.HLADJENJE_PO_TRAGACU * math.max(0, tragaca - 1))
+end
+
+-- Pređeni deo puta u delu vremena t (0..1): ubrza u prvoj petini, uspori u poslednjoj.
+function L.juriDeo(t: number): number
+	t = ogranici(t, 0, 1)
+	local r = 0.2
+	local brzina = 1 / (1 - r)
+	if t < r then
+		return brzina * t * t / (2 * r)
+	elseif t > 1 - r then
+		return 1 - brzina * (1 - t) * (1 - t) / (2 * r)
+	end
+	return brzina * (t - r / 2)
+end
+
+-- Prvo najviša od suseda (da ne prođe kroz brdo), pa dva puta prosek. Krajevi ostaju tačni.
+function L.uglacaj(v: { number }): { number }
+	local n = #v
+	local a: { number } = table.clone(v)
+	for i = 2, n - 1 do
+		a[i] = math.max(v[i - 1], v[i], v[i + 1])
+	end
+	for _ = 1, 2 do
+		local b = table.clone(a)
+		for i = 2, n - 1 do
+			b[i] = (a[i - 1] + a[i] + a[i + 1]) / 3
+		end
+		a = b
+	end
+	return a
+end
+
+-- Biom čija je osa najbliža tački (ose = KonfigRunde.OSE).
+function L.osaBioma(x: number, z: number, ose: { [string]: { number } }): string
+	local naj, najvise = "", -math.huge
+	for biom, o in ose do
+		local d = x * o[1] + z * o[2]
+		if d > najvise then
+			naj, najvise = biom, d
+		end
+	end
+	return naj
+end
+
+-- Mapa: gore je dalje od baze, desno je u smeru kazaljke. u, v = 0..1 od gornjeg levog ugla.
+function L.naMapu(osa: { number }, x: number, z: number, m: any): (number, number)
+	local desno = -x * osa[2] + z * osa[1]
+	local napred = x * osa[1] + z * osa[2]
+	return (desno + m.POLA) / (2 * m.POLA), (m.DO - napred) / (m.DO - m.OD)
+end
+
+function L.saMape(osa: { number }, u: number, v: number, m: any): (number, number)
+	local desno = u * 2 * m.POLA - m.POLA
+	local napred = m.DO - v * (m.DO - m.OD)
+	return napred * osa[1] - desno * osa[2], napred * osa[2] + desno * osa[1]
 end
 
 -- Najbližih `najvise` u radijusu, ostali se izbace. Vraća granicu: daljina na kojoj obris potpuno nestane.

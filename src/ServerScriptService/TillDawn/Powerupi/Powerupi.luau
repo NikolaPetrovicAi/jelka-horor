@@ -157,6 +157,9 @@ local function sme(igrac: Player, n: Nosi): boolean
 		return false
 	end
 	if n.strana == "Cuvar" then
+		if lik and lik:GetAttribute("TD_Juri") == true then
+			return false
+		end
 		local d = igrac:GetAttribute("TD_CuvarStojiDo")
 		return Cuvar.jeCuvar(igrac) and not (type(d) == "number" and d > sada()) -- omamljen ili promašio: čeka
 	end

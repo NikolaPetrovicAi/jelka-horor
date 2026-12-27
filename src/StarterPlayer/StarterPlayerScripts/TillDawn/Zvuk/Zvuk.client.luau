@@ -137,7 +137,7 @@ end
 
 local function podZemljom(p: Player?): boolean
 	local lik = p and p.Character
-	return lik ~= nil and lik:GetAttribute("TD_PodZemljom") == true
+	return lik ~= nil and (lik:GetAttribute("TD_PodZemljom") == true or lik:GetAttribute("TD_Juri") == true)
 end
 
 local function osveziPetlje(dt: number, cuvar: Player?, deo: BasePart?)

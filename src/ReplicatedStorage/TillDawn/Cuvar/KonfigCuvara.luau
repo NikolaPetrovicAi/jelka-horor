@@ -123,6 +123,36 @@ K.ZNAK_PIKSELA = 26 -- najmanji poluprečnik na ekranu
 K.ZNAK_IVICA = 70 -- piksela od ivice ekrana
 K.TALAS_PIKSELA = 8 -- običan talas izdaleka nije manji od ovoga
 
+------------------------------------------------------------------ juriš preko mape (Jurnjava, Nikola 27.12.)
+-- Čuvar otvori mapu, izabere mesto i brzo projuri dotle iz prvog lica, kroz drveće. Nevidljiv je i ne hvata dok juri.
+K.JURI = {
+	BRZINA = 230, -- studova/s
+	NAJKRACE = 1.4, -- s
+	NAJDUZE = 6, -- s, i preko cele mape
+	PRIPREMA = 0.35, -- s od izbora do polaska
+	HVATA_POSLE = 1, -- s po dolasku dok ne sme da hvata
+	HLADJENJE = 35, -- s posle dolaska, kad je u rundi jedan tragač
+	HLADJENJE_PO_TRAGACU = 2.5, -- s manje za svakog sledećeg: protiv više igrača juri češće
+	HLADJENJE_NAJMANJE = 15,
+	PRVI = 10, -- s od početka noći do prvog juriša
+	NAJBLIZE = 40, -- studova: bliže od ovoga nema smisla
+	KORAK = 16, -- studova između tačaka putanje (visina tla)
+	IZNAD = 7, -- studova: oči iznad tla
+	MESTO_KRUG = 40, -- studova oko izabranog mesta gde traži slobodno tlo
+	CUJE_SE = 150, -- studova: tragači čuju kad stigne
+	FOV = 26, -- stepeni šire u punoj brzini
+	BOT_OD = 110, -- studova: bot čuvar juri ka zvuku daljem od ovoga
+}
+-- Slika mape bioma (SlikeUI "Mapa_<biom>", alati/mapa_cuvara.py): gore = dalje od baze. Studovi koje pokriva.
+K.MAPA = {
+	POLA = 1180, -- levo i desno od ose bioma
+	OD = 190, -- daljina od centra na donjoj ivici
+	DO = 1560, -- na gornjoj
+	PAMTI = 20, -- s koliko dugo znak (pucanje jele, trag) stoji na mapi
+	PAMTI_ZVUK = 8, -- s običan zvuk
+	ZVUKOVA = 24, -- najviše običnih zvukova odjednom
+}
+
 K.PAO_BOJA = { 255, 190, 150 } -- tragač koji puzi (čuvar ga stalno vidi)
 
 ------------------------------------------------------------------ animacije

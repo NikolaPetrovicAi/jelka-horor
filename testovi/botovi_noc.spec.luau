@@ -62,7 +62,7 @@ end
 local igraci: { any } = {}
 local jeleSveta: { any } = {}
 local vadi: { [any]: any } = {}
-local stat = { oboreno = 0, dignuto = 0, promasaj = 0, izvadjeno = 0, trag = 0, kretanje = {} :: any }
+local stat = { oboreno = 0, dignuto = 0, promasaj = 0, izvadjeno = 0, trag = 0, jurisa = 0, ispalo = 0, kretanje = {} :: any }
 
 local JeleSuma = {
 	slobodne = function()
@@ -169,6 +169,13 @@ function LAZNO.Cuvar.zgrabi(c)
 	c.sledeci = c.stojiDo + KC.ZGRABI_PAUZA
 	if i then
 		local m = ljudi[i]
+		if m.pu == "LastBreath" then
+			m.pu = nil
+			local a = math.atan2(m.koren.Position.Z, m.koren.Position.X)
+			local r = math.clamp(m.koren.Position.Magnitude + (if math.random() < 0.5 then 50 else -50), KBot.R_MIN, KBot.R_MAX)
+			m.koren.Position = v3(math.cos(a) * r, 0, math.sin(a) * r)
+			return
+		end
 		m.a.TD_Stanje = "Pao"
 		m.paoDo = sat + KS.PUZANJE_SEKUNDI
 		stat.oboreno += 1
@@ -178,6 +185,23 @@ function LAZNO.Cuvar.zgrabi(c)
 	end
 end
 
+-- juriš preko mape: ista pravila kao Jurnjava (CuvarLogika), bez Roblox-a
+local BEZ_JURISA = false
+-- grubo: svaki treći tragač ima Dead Air, Quiet Hands ili Last Breath, čuvar Open Eyes
+local POWERUPI = false
+local TRAGACA = 1
+LAZNO.Jurnjava = {
+	spremna = function(c)
+		return not BEZ_JURISA and not c.juri and not c.koren.Anchored and sat >= c.juriOd
+	end,
+	kreni = function(c, x, z)
+		local d = v3(x - c.koren.Position.X, 0, z - c.koren.Position.Z).Magnitude
+		c.koren.Anchored = true
+		c.juri = { x = x, z = z, kraj = sat + KC.JURI.PRIPREMA + CL.juriTrajanje(d, KC.JURI) }
+		stat.jurisa += 1
+		return true
+	end,
+}
 local BotTragac = (function()
 	local function require(x: any)
 		return if x == jsModul then JeleSuma else pravoRequire(x)
@@ -259,23 +283,48 @@ local function noc(biom, tragaca, seme)
 		table.insert(jeleSveta, j)
 	end
 	local c = noviUcesnik(1, "Cuvar", osa[1] * KRunde.CUVAR_R, osa[2] * KRunde.CUVAR_R)
+	c.juriOd = KC.JURI.PRVI
+	TRAGACA = tragaca
 	local kc = noviKretac(c)
 	local mc, krajC = BotCuvar.novi(c, kc, biom)
 	local mozgovi = { { p = c, k = kc, m = mc } }
 	for i = 1, tragaca do
 		local x, z = LBot.slucajna(osa, math.random, KBot)
 		local p = noviUcesnik(i + 1, "Tragac", x, z)
+		p.pu = if POWERUPI then ({ "DeadAir", "QuietHands", "LastBreath" })[(i + seme) % 3 + 1] else nil
 		local k = noviKretac(p)
 		table.insert(mozgovi, { p = p, k = k, m = BotTragac.novi(p, k, biom) })
 	end
 	pomoc = CL.pomocNova(0)
 	local pobednik = "Tragaci"
+	local vidiOd, vidi = 20, 0
 	while sat < KRunde.NOC_SEKUNDI do
 		sat += DT
 		if c.stojiDo and sat >= c.stojiDo then
 			c.koren.Anchored, c.stojiDo = false, nil
 		end
+		local j = c.juri
+		if j and sat >= j.kraj then
+			c.koren.Position = v3(j.x, 0, j.z)
+			c.koren.Anchored, c.juri = false, nil
+			c.sledeci = math.max(c.sledeci or 0, sat + KC.JURI.HVATA_POSLE)
+			c.juriOd = sat + CL.juriHladjenje(TRAGACA, KC.JURI)
+		end
 		korakPomoci(c)
+		-- Open Eyes: vidi najbližeg tačno, odmah posle toga može da juri do njega
+		if POWERUPI and sat >= vidiOd and vidi < 3 and not c.koren.Anchored then
+			vidiOd, vidi = sat + 35, vidi + 1
+			local naj, nd = nil, math.huge
+			for _, p in igraci do
+				local d = v3(p.koren.Position.X - c.koren.Position.X, 0, p.koren.Position.Z - c.koren.Position.Z).Magnitude
+				if p.a.TD_Uloga == "Tragac" and p.a.TD_Stanje == "Aktivan" and d < nd then
+					naj, nd = p, d
+				end
+			end
+			if naj then
+				LAZNO.PomocCuvara.Trag:Fire(c, naj.koren.Position)
+			end
+		end
 		local aktivnih = 0
 		for _, b in mozgovi do
 			local p = b.p
@@ -295,7 +344,9 @@ local function noc(biom, tragaca, seme)
 				aktivnih += 1
 				if p.brz > KB.MIN_BRZINA and p.put >= BL.duzinaKoraka(p.brz, cuci, KB) then
 					p.put = 0
-					LAZNO.Buka.Zvuk:Fire(p.koren.Position, BL.jacinaKoraka(p.brz, cuci, KB), p)
+					if p.pu ~= "DeadAir" or sat % 30 >= 10 then -- 10 s tišine, 20 s hlađenja
+						LAZNO.Buka.Zvuk:Fire(p.koren.Position, BL.jacinaKoraka(p.brz, cuci, KB), p)
+					end
 				end
 			end
 			-- vađenje
@@ -306,7 +357,7 @@ local function noc(biom, tragaca, seme)
 				table.remove(jeleSveta, table.find(jeleSveta, v.jela) :: number)
 				p.jela = (p.jela or 0) + 1
 				stat.izvadjeno += 1
-				if not BEZ_POMOCI then
+				if not BEZ_POMOCI and p.pu ~= "QuietHands" then
 					LAZNO.Buka.Zvuk:Fire(p.koren.Position, 1, nil, KSuma.PUCANJE_DOMET)
 				end
 				assert(p.jela <= 3, "bot ima više od 3 jele")
@@ -323,6 +374,7 @@ local function noc(biom, tragaca, seme)
 					end
 				elseif sat >= p.paoDo then
 					p.a.TD_Uloga = "Plac"
+					stat.ispalo += 1
 				end
 			end
 		end
@@ -336,11 +388,12 @@ local function noc(biom, tragaca, seme)
 	return pobednik, sat
 end
 
-for _, bez in { true, false } do
-BEZ_POMOCI = bez
-print(if bez then "-- bez pomoći čuvaru" else "-- sa pomoći čuvaru")
+for _, nacin in { "bez pomoći", "pomoć bez juriša", "pomoć i juriš", "pomoć, juriš i powerupi" } do
+BEZ_POMOCI, BEZ_JURISA = nacin == "bez pomoći", nacin == "pomoć bez juriša"
+POWERUPI = nacin == "pomoć, juriš i powerupi"
+print("-- " .. nacin)
 for _, n in { 2, 5, 9 } do
-	stat = { oboreno = 0, dignuto = 0, promasaj = 0, izvadjeno = 0, trag = 0 } :: any
+	stat = { oboreno = 0, dignuto = 0, promasaj = 0, izvadjeno = 0, trag = 0, jurisa = 0, ispalo = 0 } :: any
 	local cuvar, trajanje = 0, 0
 	local N = 80
 	for i = 1, N do
@@ -348,8 +401,8 @@ for _, n in { 2, 5, 9 } do
 		cuvar += if pob == "Cuvar" then 1 else 0
 		trajanje += t
 	end
-	print(string.format("%d bot tragača: bot čuvar pobedi %d%%, noć %.0f s, oboreno %.1f, dignuto %.1f, promašaja %.1f, jela %.1f, tragova %.1f",
-		n, cuvar / N * 100, trajanje / N, stat.oboreno / N, stat.dignuto / N, stat.promasaj / N, stat.izvadjeno / N, stat.trag / N))
+	print(string.format("%d bot tragača: bot čuvar pobedi %d%%, noć %.0f s, oboreno %.1f (ispalo %.1f), dignuto %.1f, promašaja %.1f, jela %.1f, tragova %.1f, juriša %.1f",
+		n, cuvar / N * 100, trajanje / N, stat.oboreno / N, stat.ispalo / N, stat.dignuto / N, stat.promasaj / N, stat.izvadjeno / N, stat.trag / N, stat.jurisa / N))
 	assert(stat.oboreno > 0 and stat.promasaj > 0 and stat.izvadjeno > 0, "botovi ne rade ništa")
 end
 end

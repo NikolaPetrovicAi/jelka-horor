@@ -11,6 +11,7 @@
 	  - CuvarBoja: u trećem licu je samo njegov model (skin) u boji, sve ostalo ostaje sivo,
 	  - preko toga 2D linije: talasi zvuka (remote BukaTalas, šalje tema Buka) koji brzo nestanu,
 	  - znaci (remote Cuvar_Znak): pucanje jele i trag posle tišine, krug koji se vidi i izdaleka i uz ivicu ekrana,
+	  - CuvarMapa + CuvarJuris: mapa bioma (M) i juriš na izabrano mesto iz prvog lica (server Jurnjava),
 	  - "Listening" dok stoji i čuje dalje (atribut TD_Slusa, server PomocCuvara),
 	  - dugme Grab (E, klik, R2, dugme na telefonu) -> remote Cuvar_Zgrabi. Server odlučuje o svemu.
 
@@ -41,6 +42,8 @@ local Tlo = require(script.Parent:WaitForChild("CuvarTlo"))
 local Kamera = require(script.Parent:WaitForChild("CuvarKamera"))
 local Panel = require(script.Parent:WaitForChild("CuvarKameraPanel"))
 local Boja = require(script.Parent:WaitForChild("CuvarBoja"))
+local Mapa = require(script.Parent:WaitForChild("CuvarMapa"))
+local Juris = require(script.Parent:WaitForChild("CuvarJuris"))
 
 local MAX_LINIJA = 320
 local BLIZU = 0.1 -- ravan blizu kamere
@@ -128,7 +131,6 @@ local function pocniKadar()
 	sirina, visina = vp.X, vp.Y
 	fokus = (visina / 2) / math.tan(math.rad(kam.FieldOfView) / 2)
 	kamCF = kam.CFrame
-	brojLinija = 0
 end
 
 -- tačka u prostoru kamere -> piksel
@@ -261,6 +263,7 @@ local function dodajTalas(poz: any, jacina: any)
 		table.remove(talasi, 1)
 	end
 	table.insert(talasi, { poz = poz, jacina = jacina, od = os.clock() })
+	Mapa.znak("Zvuk", poz)
 	Kamera.zvuk(poz, jacina)
 end
 
@@ -307,11 +310,20 @@ task.spawn(function()
 			return
 		end
 		table.insert(znaci, { vrsta = vrsta, poz = poz, od = os.clock() })
+		Mapa.znak(vrsta, poz)
 		Kamera.zvuk(poz, 1)
 		if vrsta == "Pucanje" then
 			pustiPucanje(poz)
 		else
 			pokaziPoruku("You sense someone out there.", 3)
+		end
+	end)
+end)
+
+task.spawn(function()
+	Remotes.dogadjaj("Cuvar_JuriPut").OnClientEvent:Connect(function(put: any, od: any, trajanje: any)
+		if aktivan then
+			Juris.primi(put, od, trajanje)
 		end
 	end)
 end)
@@ -377,7 +389,7 @@ local function zgrabi(_ime: string, stanje: Enum.UserInputState, _ulaz: InputObj
 	if not aktivan then
 		return Enum.ContextActionResult.Pass
 	end
-	if Panel.otvoren() then
+	if Panel.otvoren() or Mapa.otvorena() then
 		return Enum.ContextActionResult.Pass
 	end
 	if stojiJos() > 0 then
@@ -416,9 +428,10 @@ local function ukljuci()
 	Panel.pokazi(true)
 	Svet.ukljuci()
 	Skriva.ukljuci()
+	Mapa.ukljuci()
 	CAS:BindAction(AKCIJA, zgrabi, false, Enum.KeyCode.E, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
 	igrac:SetAttribute("TD_CuvarLovi", true)
-	pokaziPoruku("You are " .. K.IME .. ". You see the forest, but not the people. Follow the sounds.\nStand still to hear farther. " .. (if UIS.TouchEnabled and not UIS.KeyboardEnabled then "Tap Grab to catch them." else "Grab: E / Click"), 7)
+	pokaziPoruku("You are " .. K.IME .. ". You see the forest, but not the people. Follow the sounds.\nStand still to hear farther. " .. (if UIS.TouchEnabled and not UIS.KeyboardEnabled then "Tap Grab to catch them, Map to rush far away." else "Grab: E / Click.  Map: M"), 7)
 end
 
 local function iskljuci()
@@ -433,6 +446,8 @@ local function iskljuci()
 	Skriva.iskljuci()
 	Tlo.iskljuci()
 	Kamera.ugasi()
+	Mapa.iskljuci()
+	Juris.ugasi()
 	Panel.pokazi(false)
 	Boja.ugasi()
 	mojModel = nil
@@ -454,15 +469,22 @@ local function kadar(dt: number)
 	end
 	local sada = os.clock()
 	dt = math.min(dt, 0.1)
-	local prvo = sakrijSebe(lik)
-	if not prvo then
-		podigniKameru(lik)
+	Mapa.kadar(dt)
+	brojLinija = 0
+	local juri = Juris.kadar(dt, linijaE)
+	local prvo = juri or sakrijSebe(lik)
+	if juri then
+		Kamera.ugasi()
+	else
+		if not prvo then
+			podigniKameru(lik)
+		end
+		Kamera.kadar(lik, mojModel, prvo, dt)
 	end
-	Kamera.kadar(lik, mojModel, prvo, dt)
 	pocniKadar()
 	Boja.kadar(mojModel, lik, not prvo, dt)
 
-	local kp = kor.Position
+	local kp = if juri then kamCF.Position - Vector3.new(0, K.JURI.IZNAD - 3, 0) else kor.Position
 	local pogled = kamCF.LookVector
 	local okrenuo = pogled:Dot(poslednjiPogled) < OKRET_COS and sada - poslednjiObrisi > 0.05
 	local vreme = sada - poslednjeOsvezenje >= K.OBRIS_OSVEZI_SEKUNDI
@@ -554,7 +576,10 @@ local function kadar(dt: number)
 end
 
 -- pre KameraLjuljanje (Camera - 1)
-RunService:BindToRenderStep("TD_CuvarKameraPre", Enum.RenderPriority.Camera.Value - 2, Kamera.pre)
+RunService:BindToRenderStep("TD_CuvarKameraPre", Enum.RenderPriority.Camera.Value - 2, function()
+	Kamera.pre()
+	Juris.pre()
+end)
 RunService:BindToRenderStep("TD_CuvarPogled", Enum.RenderPriority.Camera.Value + 2, kadar)
 
 ------------------------------------------------------------------ praćenje lika
