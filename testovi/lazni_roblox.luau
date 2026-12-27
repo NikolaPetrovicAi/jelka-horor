@@ -51,7 +51,7 @@ L.sada = 0
 L.upozorenja = 0
 L.warn = function(t) L.upozorenja += 1; if not L.ocekujem then error(t, 0) end end
 local odlozeno = {}
-L.task = { delay = function(s, f) table.insert(odlozeno, { t = L.sada + s, f = f }) end, spawn = function(f, ...) f(...) end, defer = function(f, ...) f(...) end }
+L.task = { wait = function() end, delay = function(s, f) table.insert(odlozeno, { t = L.sada + s, f = f }) end, spawn = function(f, ...) f(...) end, defer = function(f, ...) f(...) end }
 local function signal() local f = {}; local s = { f = f }
 	function s:Connect(fn) local v = { fn = fn }; f[v] = true; function v:Disconnect() f[v] = nil end; return v end
 	s.Once = s.Connect; function s:Fire(...) for v in table.clone(f) do if f[v] then v.fn(...) end end end; return s end

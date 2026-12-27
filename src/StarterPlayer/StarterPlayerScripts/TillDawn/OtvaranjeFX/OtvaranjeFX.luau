@@ -100,6 +100,15 @@ local function bojaNivoa(n: number): (Color3, boolean)
 	return rgb(K.BOJA_LAMPICE[K.RED[math.max(1, n)]]), false
 end
 
+local function bojaJele(vrsta: string): Color3
+	return rgb(K.BOJA_VRSTE[vrsta] or K.BOJA_VRSTE.Tragac)
+end
+
+-- svetlo ispred jele za dati naboj
+local function jacinaSvetla(naboj: number): number
+	return 0.5 + 6.5 * naboj ^ 1.4
+end
+
 local function tresenje(): number
 	return if igrac:GetAttribute("TD_ManjeTresenja") == true then K.MANJE_TRESENJA else 1
 end
@@ -154,11 +163,11 @@ local function tapni(p: Predstava)
 	if grupa then
 		for i, j in grupa do
 			s:izaberi(i)
-			s:lampiceTap(p.tapova / K.TAPOVA, j.vrsta, j.nivo)
+			s:lampiceTap(p.tapova / K.TAPOVA, j.vrsta)
 		end
 		s:izaberi(1)
 	else
-		s:lampiceTap(p.tapova / K.TAPOVA, p.zahtev.jela.vrsta, p.zahtev.jela.nivo)
+		s:lampiceTap(p.tapova / K.TAPOVA, p.zahtev.jela.vrsta)
 	end
 	Zvuk.pusti("Tap" .. p.tapova, (p.tapova - 1) * 1.5 + K.UKUS[p.zahtev.jela.vrsta].ton * 0.4)
 	Zvuk.pusti("Nota", 4 + p.tapova * 2 + K.UKUS[p.zahtev.jela.vrsta].ton, 0.9)
@@ -239,6 +248,7 @@ local function pocniLestvicu(p: Predstava)
 			for i = 1, s:broj() do
 				s:izaberi(i)
 				s:pomeriJelu(0, 0, 0, 0)
+				s:napuni(bojaJele(grupa[i].vrsta), K.NABOJ.ceka)
 			end
 			s:naRedu(p.mesto)
 		end
@@ -324,7 +334,9 @@ local function korakLestvice(p: Predstava, s: Scena.Scena)
 	end
 	s:lampiceBoja(if crna then nil else boja, crna, (t - od) / K.TALAS_LAMPICA)
 	s:bojaObrisa(boja, 0)
-	s:bojaSjaja(boja)
+	-- treći tap se preliva u lestvicu, pa naboj raste sa svakom bojom do pucanja
+	local naboj = math.max(K.NABOJ.lestvica + K.NABOJ.poBoji * n, math.exp(-t * 2.2)) * (if tisina then 0.55 else 1)
+	s:napuni(boja, naboj + 0.25 * math.exp(-(t - od) * 5))
 	s:dize(if tisina then 0 else n)
 	if n >= 4 and n < 7 then
 		s:kruzi(6, boja, p.ukupno, T.glatko((t - tok.koraci[4].od) / 0.5))
@@ -333,7 +345,7 @@ local function korakLestvice(p: Predstava, s: Scena.Scena)
 	end
 	-- boja se upali jače pa smiri; u tišini pre pucanja sve malo utone
 	local puls = 1 + 0.9 * math.exp(-(t - od) * 5)
-	s:svetlo(boja, (1.3 + 0.35 * n) * puls * (if tisina then 0.55 else 1), 0, if n == 6 then 0.35 else 0, if n == 7 then 1 else 0)
+	s:svetlo(boja, (1.3 + 0.35 * n) * puls * (if tisina then 0.55 else 1) + jacinaSvetla(1) * math.exp(-t * 3), 0, if n == 6 then 0.35 else 0, if n == 7 then 1 else 0)
 	crtajJelu(p, s, 0, if tisina then 0.3 else K.TRES_JELE[n] * jac)
 	s:kadar(t / tok.pukne, if tisina then 0 else K.TRES_KAMERE[n] * jac * (1 + K.TRES_SKOK * math.exp(-(t - od) * 6)) * tresenje(), p.ukupno, if tisina then 0 else kameraZaJelom(p, K.TRZAJ.kamera[n] * jac))
 	if p.kutija:korak(p.ukupno, K.DOBA_LESTVICA[n], n - 1, if tisina then 0 else 0.55 + 0.06 * n) and not tisina then
@@ -424,7 +436,7 @@ local function korak(dt: number)
 	p.odPucanja += dt
 	local z = p.zahtev
 	s:vodiKameru(p.faza == "Ulaz" or p.faza == "Tapovi", dt)
-	local ukusBoja = rgb(K.UKUS[z.jela.vrsta].lampica)
+	local bojaSjaja = bojaJele(z.jela.vrsta)
 
 	if p.faza == "Ulaz" or p.faza == "Tapovi" then
 		-- jela padne na panj i odskoči; tap važi i pre nego što se smiri
@@ -456,14 +468,19 @@ local function korak(dt: number)
 				end
 			end
 		end
-		s:svetlo(ukusBoja, 0.5 + 0.5 * p.tapova + 1.2 * math.exp(-p.odTapa * 5) * math.min(1, p.tapova), 0, 0, 0)
+		-- svaki tap: skok svetla, pa se smiri na višem nego pre
+		local N = K.NABOJ
+		local naboj = N.tap[p.tapova + 1] + (if p.tapova > 0 then N.skok * math.exp(-p.odTapa * N.gasi) else 0)
+		s:svetlo(bojaSjaja, jacinaSvetla(naboj), 0, 0, 0)
 		if z.grupa then
 			for i = s:broj(), 1, -1 do
 				s:izaberi(i)
 				crtajJelu(p, s, pad(math.clamp((p.ukupno - (i - 1) * 0.09) / K.ULAZ, 0, 1)), 0.4 + 0.35 * p.tapova, (i - 1) * 2.3)
+				s:napuni(bojaJele(z.grupa[i].vrsta), naboj)
 			end
 		else
 			crtajJelu(p, s, pad(u), 0.4 + 0.35 * p.tapova)
+			s:napuni(bojaSjaja, naboj)
 		end
 		s:kadar(0, (K.TRES_TAP[p.tapova] or 0) * math.exp(-p.odTapa * K.TRES_TAP_GASI) * tresenje(), p.ukupno, kameraZaJelom(p, K.TRZAJ.kamera[1]))
 		e:tapovi(p.tapova, if p.tapova >= K.TAPOVA then 0 else T.glatko((p.ukupno - 0.5) / 0.3), p.ukupno)
@@ -473,9 +490,10 @@ local function korak(dt: number)
 	elseif p.faza == "Prelaz" then
 		-- karta prethodne ode u ranac, kamera pređe na sledeću jelu
 		e:zatamni(0)
-		s:svetlo(ukusBoja, 0.5 + 0.5 * K.TAPOVA, 0, 0, 0)
+		local naboj = T.glatko((p.t - 0.4) / (K.GRUPA.prelaz - 0.4))
+		s:svetlo(bojaSjaja, jacinaSvetla(naboj), 0, 0, 0)
 		if p.t < 0.4 then
-			s:svetloDole(ukusBoja, 0, 0, 0)
+			s:svetloDole(bojaSjaja, 0, 0, 0)
 			uRanac(s, e, p.t / 0.4)
 		else
 			if s.izabrana ~= p.mesto then
@@ -483,6 +501,7 @@ local function korak(dt: number)
 				s:naRedu(p.mesto)
 			end
 			crtajJelu(p, s, 0, 0.4 + 0.35 * K.TAPOVA)
+			s:napuni(bojaSjaja, math.max(K.NABOJ.ceka, naboj))
 		end
 		s:kadar(0, 0, p.ukupno, 0)
 		if p.t >= K.GRUPA.prelaz then
@@ -624,7 +643,7 @@ function M.pusti(zahtev: Zahtev): Predstava
 	else
 		e:ocisti()
 		s:staviJelu(j.biom, vrsta, p.zahtev.jela.nivo, math.random(1, 1000))
-		s:lampiceTap(0, vrsta, 1)
+		s:lampiceTap(0, vrsta)
 	end
 	if prviPut then
 		e:zatamni(1)

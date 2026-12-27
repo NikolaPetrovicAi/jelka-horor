@@ -62,6 +62,10 @@ K.CEKAJ_SERVER = 10 -- s čekanja na nagradu posle 3. tapa, pa se predstava otka
 K.ULAZ = 0.75 -- s: jela sleti na panj
 K.PRELAZ = 0.28 -- s: zatamnjenje pri ulasku i izlasku
 
+-- Naboj 0..1: koliko jela i sve oko nje svetli, u boji sjaja jele (Nikola 27.12.: svaki klik primetno jače, treći baš jako).
+-- tap = pre prvog, pa posle 1., 2. i 3. tapa; skok = kratak višak na sam klik; lestvica = početak i rast po boji; ceka = jela u grupi koja čeka red
+K.NABOJ = { tap = { 0.08, 0.34, 0.62, 1 }, skok = 0.3, gasi = 5, lestvica = 0.42, poBoji = 0.07, ceka = 0.3 }
+
 ------------------------------------------------------------------ lestvica
 -- Koliko traje svaka boja PRE nego što se upali sledeća. Isto za sve retkosti (trajanje ne odaje ishod);
 -- na pravoj boji lestvica ostane do kraja. Nijedna nije kraća od 1/3 s (najviše 3 promene u sekundi).

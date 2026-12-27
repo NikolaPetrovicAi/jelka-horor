@@ -48,6 +48,7 @@ type Polja = {
 	pauzaBila: any,
 	kamera: { tip: Enum.CameraType, cf: CFrame, fov: number }?,
 	filter: ColorCorrectionEffect,
+	bloom: BloomEffect, -- sjaj oko svetlih delova, raste sa nabojem
 	atm: Atmosphere?,
 	ukus: K.Ukus,
 	jela: Model?,
@@ -359,9 +360,14 @@ function S.nova(): Scena
 
 	local filter = Instance.new("ColorCorrectionEffect")
 	filter.Name = "TD_OtvaranjeFX"
+	local bloom = Instance.new("BloomEffect")
+	bloom.Name = "TD_OtvaranjeSjaj"
+	bloom.Intensity = 0
+	bloom.Size = 30
+	bloom.Threshold = 0.9
 
 	local polja: Polja = {
-		folder = f, sacuvano = {}, pauzaBila = nil, kamera = nil, filter = filter, atm = nil, ukus = K.UKUS.Tragac, jela = nil,
+		folder = f, sacuvano = {}, pauzaBila = nil, kamera = nil, filter = filter, bloom = bloom, atm = nil, ukus = K.UKUS.Tragac, jela = nil,
 		delovi = {}, pomaci = {}, obris = nil, lampice = {}, svetleci = {}, svetla = nil, uMraku = false, velicina = 1, seme = 1, svetloJele = svetloJele,
 		svetloPrednje = svetloPrednje, cest = cest, komadi = {}, kugle = {}, nagrada = nil, dole = napraviDole(f), stub = nil,
 		slotovi = {}, izabrana = 1, pomak = 0, razmak = 0, kamX = 0, siroko = 0, panjevi = {},
@@ -393,6 +399,7 @@ function S.nova(): Scena
 		self.atm = atm
 	end
 	filter.Parent = Lighting
+	bloom.Parent = Lighting
 
 	local kam = workspace.CurrentCamera
 	if kam then
@@ -407,6 +414,7 @@ function S.ugasi(self: Scena)
 	self:skloniJelu()
 	self.folder:Destroy()
 	self.filter:Destroy()
+	self.bloom:Destroy()
 	for i = #self.sacuvano, 1, -1 do
 		local z = self.sacuvano[i]
 		pcall(function()
@@ -599,6 +607,7 @@ function S.pocisti(self: Scena)
 		self.nagrada = nil
 	end
 	self:svetloDole(Color3.new(), 0, 0, 0)
+	self.bloom.Intensity = 0
 	self.cest.dize.Rate = 0
 	self.cest.uvis.Rate = 0
 	self.cest.pada.TimeScale = 1
@@ -739,13 +748,12 @@ local function obojiLampicu(l: Lampica, boja: Color3?, crna: boolean)
 	end
 end
 
--- upaljeno 0..1: koliko lampica od dna gori (tapovi), u boji ukusa jele
-function S.lampiceTap(self: Scena, upaljeno: number, vrsta: string, nivo: number)
-	local b = rgb(self.ukus.lampica)
-	local druga = rgb(K.BOJA_VRSTE[vrsta] or K.BOJA_VRSTE.Tragac)
-	for i, l in self.lampice do
+-- upaljeno 0..1: koliko lampica od dna gori (tapovi), u boji sjaja jele
+function S.lampiceTap(self: Scena, upaljeno: number, vrsta: string)
+	local b = rgb(K.BOJA_VRSTE[vrsta] or K.BOJA_VRSTE.Tragac)
+	for _, l in self.lampice do
 		local gori = l.mesto <= upaljeno and upaljeno > 0
-		obojiLampicu(l, if not gori then nil elseif nivo > 1 and i % 2 == 0 then druga else b, false)
+		obojiLampicu(l, if gori then b else nil, false)
 	end
 end
 
@@ -796,6 +804,12 @@ function S.mrak(self: Scena, da: boolean)
 	if self.jela then
 		pali(self.svetla, not da)
 	end
+	if da then
+		self.bloom.Intensity = 0
+		if self.obris then
+			self.obris.FillTransparency = 1
+		end
+	end
 	for _, x in self.svetleci do
 		x.deo.Material = if da then Enum.Material.SmoothPlastic else Enum.Material.Neon
 		x.deo.Color = if da then Color3.new() else x.boja
@@ -809,21 +823,36 @@ function S.mrak(self: Scena, da: boolean)
 	end
 end
 
--- sjaj jele (lice, kristali, srce, vrh) prati boju lestvice
-function S.bojaSjaja(self: Scena, boja: Color3)
-	local sv = self.svetla
-	if sv and self.jela then
-		sv.zadnje.Color = boja
-		sv.slika.ImageColor3 = boja
+-- Naboj izabrane jele: n 0..1 (kratko i preko 1 na sam klik). Lice, kristali i vrh, telo jele, svetlo i oreol iza nje
+-- jačaju zajedno, u istoj boji.
+function S.napuni(self: Scena, boja: Color3, n: number)
+	if self.uMraku or not self.jela then
+		return
 	end
+	local m = math.min(n, 1)
+	local sv = self.svetla
+	if sv then
+		sv.zadnje.Color = boja
+		sv.zadnje.Brightness = 0.8 + 6 * n
+		sv.zadnje.Range = 8 + 6 * m
+		sv.slika.ImageColor3 = boja
+		sv.slika.ImageTransparency = math.max(0.1, 0.82 - 0.62 * n)
+		sv.oreol.Size = UDim2.fromScale(4.8 + 3.6 * n, 4.8 + 3.6 * n)
+	end
+	-- neon: od prigušene boje, preko pune, do skoro usijane
+	local tamno = 0.4 + 0.6 * math.min(1, m / 0.6)
+	local sjaj = Color3.new(boja.R * tamno, boja.G * tamno, boja.B * tamno):Lerp(Color3.new(1, 1, 1), 0.35 * math.max(0, m - 0.6) / 0.4)
 	for _, x in self.svetleci do
-		if x.boja ~= boja then
-			x.boja = boja
-			if not self.uMraku then
-				x.deo.Color = boja
-			end
+		if x.boja ~= sjaj then
+			x.boja = sjaj
+			x.deo.Color = sjaj
 		end
 	end
+	if self.obris then
+		self.obris.FillColor = boja
+		self.obris.FillTransparency = 1 - 0.42 * m * m
+	end
+	self.bloom.Intensity = 0.1 + 1.1 * n
 end
 
 function S.bojaObrisa(self: Scena, boja: Color3, providnost: number)
@@ -934,6 +963,7 @@ function S.pukni(self: Scena, biom: string, vrsta: string, retkost: string, boja
 	self.cest.varnice:Emit(math.ceil(26 * CESTICA))
 	self.cest.dize.Rate = 0
 	-- svetla iz lestvice se ugase: dok je nagrada crna, ništa ne odaje šta je
+	self.bloom.Intensity = 0
 	for _, k in self.kugle do
 		k:Destroy()
 	end
