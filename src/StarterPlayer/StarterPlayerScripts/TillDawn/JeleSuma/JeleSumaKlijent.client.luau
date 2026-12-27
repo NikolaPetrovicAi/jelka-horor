@@ -263,8 +263,7 @@ local function postaviNatpis(info: Info, tekst: string?)
 		novi.AlwaysOnTop = true
 		novi.LightInfluence = 0
 		novi.Adornee = info.koren
-		Stil.plocaSlika("pl_tamna", 38, { Size = UDim2.fromScale(1, 1) }, novi)
-		Stil.slovo("", { 0, 0, 0, 0 }, 19, novi, { Name = "Tekst", Size = UDim2.new(1, 0, 1, -1), ZIndex = 2 })
+		Stil.cist("", { 0, 0, 0, 0 }, 21, novi, { Name = "Tekst", Size = UDim2.new(1, 0, 1, -1), ZIndex = 2 })
 		novi.Parent = playerGui
 		info.natpis = novi
 		bb = novi

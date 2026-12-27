@@ -15,8 +15,13 @@ local M = {}
 
 local MAX = 3
 local PODRAZUMEVANO_TRAJANJE = 4
--- Info je papir, ostalo su ploče u boji (crveno = pažnja, plavo = server, zlatno = nagrada)
-local PLOCA: { [string]: string } = { Info = "pl_papir", Upozorenje = "pl_crvena", Server = "pl_plava", Nagrada = "pl_zlatna" }
+-- čist tekst bez podloge; vrsta se vidi po boji slova
+local BOJA: { [string]: Color3 } = {
+	Info = Stil.BOJE.slonovaca,
+	Upozorenje = Color3.fromRGB(255, 142, 104),
+	Server = Color3.fromRGB(176, 200, 255),
+	Nagrada = Color3.fromRGB(255, 214, 110),
+}
 
 local lista: Frame? = nil
 local redni = 0
@@ -60,22 +65,18 @@ function M.prikazi(tekst: string, vrsta: string?, trajanje: number?)
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 	}, okvir) :: CanvasGroup
-	local ploca = Stil.plocaSlika(PLOCA[v], 40, {
-		Size = UDim2.new(1, 0, 0, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
+	Stil.napravi("UIPadding", { -- mesto za ivicu slova, CanvasGroup seče
+		PaddingLeft = UDim.new(0, 4),
+		PaddingRight = UDim.new(0, 4),
+		PaddingTop = UDim.new(0, 3),
+		PaddingBottom = UDim.new(0, 3),
 	}, grupa)
-	Stil.napravi("UIPadding", {
-		PaddingLeft = UDim.new(0, 18),
-		PaddingRight = UDim.new(0, 18),
-		PaddingTop = UDim.new(0, 10),
-		PaddingBottom = UDim.new(0, 11),
-	}, ploca)
-	Stil.slovo(tekst, { 0, 0, 0, 0 }, 18, ploca, {
+	Stil.cist(tekst, { 0, 0, 0, 0 }, 20, grupa, {
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		TextWrapped = true,
-		TextColor3 = if v == "Info" then Stil.BOJE.mastilo else Color3.fromRGB(255, 246, 228),
-	}, v ~= "Info")
+		TextColor3 = BOJA[v] or BOJA.Info,
+	})
 
 	table.insert(aktivne, okvir)
 	while #aktivne > MAX do
@@ -107,13 +108,13 @@ function M.pokreni(gui: ScreenGui, roditelj: Frame?)
 		Name = "Poruke",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 72),
-		Size = UDim2.fromOffset(310, 0),
+		Size = UDim2.fromOffset(400, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		LayoutOrder = 2,
 	}, roditelj or gui) :: Frame
 	Stil.napravi("UIListLayout", {
-		Padding = UDim.new(0, 6),
+		Padding = UDim.new(0, 1),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 		HorizontalAlignment = Enum.HorizontalAlignment.Center,
 	}, l)

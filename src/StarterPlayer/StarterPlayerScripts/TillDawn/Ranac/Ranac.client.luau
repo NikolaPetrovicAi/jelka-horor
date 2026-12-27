@@ -36,8 +36,8 @@ local panel = Stil.napravi("Frame", {
 	BackgroundTransparency = 1,
 	Visible = false,
 }, Hud.levo) :: Frame
-local naslov = Stil.plocaSlika("pl_koza", 34, { Size = UDim2.fromOffset(150, 34) }, panel)
-local broj = Stil.slovo("", { 0, 0, 0, 0 }, 19, naslov, { Size = UDim2.new(1, 0, 1, -1) })
+Stil.napravi("UIScale", { Scale = if Stil.telefon() then 0.78 else 1 }, panel)
+local broj = Stil.cist("", { 3, 2, 180, 30 }, 23, panel, { TextXAlignment = Enum.TextXAlignment.Left })
 type Polje = { okvir: ImageLabel, jela: Frame, vrsta: string }
 local polja: { Polje } = {}
 for i = 1, K.PO_RUNDI do

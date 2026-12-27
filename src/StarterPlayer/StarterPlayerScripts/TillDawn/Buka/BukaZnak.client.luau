@@ -37,7 +37,8 @@ gui.Parent = ja:WaitForChild("PlayerGui")
 local MESTO = UDim2.new(0.5, 0, 1, -60) -- ispod se računa: uvek iznad sveće izdržljivosti
 local VELICINA = UDim2.fromOffset(220, 40)
 
-local okvir = Stil.plocaSlika("pl_tamna", 40, {
+local okvir = Stil.napravi("Frame", { -- bez podloge: samo reč i crta
+	BackgroundTransparency = 1,
 	Name = "Merac",
 	AnchorPoint = Vector2.new(0.5, 1),
 	Position = MESTO,
@@ -69,10 +70,10 @@ zar.Color = Color3.fromRGB(255, 170, 80)
 zar.Thickness = 3
 zar.Transparency = 1
 zar.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-zar.Parent = okvir
 
-local natpis = Stil.slovo("Noise", { 16, 0, 60, 39 }, 20, okvir, { TextXAlignment = Enum.TextXAlignment.Left })
+local natpis = Stil.cist("Noise", { 12, 0, 62, 39 }, 21, okvir, { TextXAlignment = Enum.TextXAlignment.Left })
 local puno = Stil.linija({ 78, 14, 124, 12 }, 0, Color3.new(1, 1, 1), okvir)
+zar.Parent = puno.Parent
 
 local function boja(j: number): Color3
 	if j < 0.1 then

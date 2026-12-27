@@ -7,7 +7,7 @@
 	  Traje     tegla je puna svetla koje curi do dna, sekunde na etiketi
 	  Hladi     ikonica je tamna i puni se odozdo, veliki broj = sekunde
 	  Prazno    sve tamno
-	Crveni pečat = koliko pritisaka je ostalo. Papir pored tegle = šta powerup radi.
+	Crveni pečat = koliko pritisaka je ostalo. Tekst pored tegle = šta powerup radi.
 	Ovde se samo crta; stanje šalje Powerupi.client. Sve mere su u pikselima tegle 150x175.
 
 	  T.napravi(roditelj, naDodir, fn) -> tegla
@@ -35,7 +35,7 @@ local UGASENA = Color3.fromRGB(120, 122, 132) -- cela tegla kad je prazna
 
 local T = {}
 
-T.VELICINA = 0.78 -- tegla prema merama iz kolibe
+T.VELICINA = if Stil.telefon() then 0.64 else 0.78 -- tegla prema merama iz kolibe
 local IKONA = { 27, 30, 96, 82 }
 local SVETLO_VRH, SVETLO_VISINA = 35, 76 -- staklo iznad etikete
 
@@ -123,7 +123,7 @@ function T.napravi(roditelj: Instance, naDodir: boolean, fn: () -> ()): Tegla
 	local dirka = Stil.slika("nisa", { -40, 112, 46, 50 }, g, { Name = "Taster", ZIndex = 6, Visible = false })
 	local dirkaTekst = stani(Stil.slovo("", { 6, 6, 34, 37 }, 28, dirka))
 
-	-- papir: na telefonu levo od tegle, na računaru iznad nje (levo dole je sveća); dodir ga skloni
+	-- opis (čist tekst, bez podloge): na telefonu levo od tegle, na računaru iznad nje (levo dole je sveća); dodir ga skloni
 	local list = Stil.napravi("ImageButton", {
 		Name = "Papir",
 		AnchorPoint = if naDodir then Vector2.new(1, 0.5) else Vector2.new(1, 1),
@@ -133,14 +133,9 @@ function T.napravi(roditelj: Instance, naDodir: boolean, fn: () -> ()): Tegla
 		AutoButtonColor = false,
 		Visible = false,
 	}, mesto) :: ImageButton
-	-- slika je uspravna, pa leži na boku (ekser desno)
-	Stil.slika("papir", { 0, 0, 134, 270 }, list, {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Rotation = 90,
-	})
-	local listIme = Stil.slovo("", { 16, 14, 222, 30 }, 25, list, { ZIndex = 2, TextColor3 = B.crvenilo }, false)
-	local listOpis = Stil.slovo("", { 16, 44, 222, 74 }, 18, list, { ZIndex = 2, TextColor3 = B.mastilo, TextWrapped = true }, false)
+	local desno = Enum.TextXAlignment.Right
+	local listOpis = Stil.cist("", { 0, 44, 262, 86 }, 19, list, { TextXAlignment = desno, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true })
+	local listIme = Stil.cist("", { 0, 12, 262, 30 }, 26, list, { TextXAlignment = desno, TextColor3 = B.zlato })
 
 	------------------------------------------------------------------ pokreti
 	local vrsta, boja = "", BELA

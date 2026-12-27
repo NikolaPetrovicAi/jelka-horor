@@ -231,7 +231,7 @@ task.spawn(function()
 	for ime in REZ do
 		table.insert(slike, SlikeUI.id(ime))
 	end
-	for _, ime in { "pl_tabla", "pl_dugme", "natpis", "nisa", "pecat" } do
+	for _, ime in { "pl_tabla", "pl_dugme", "nisa", "pecat" } do
 		table.insert(slike, SlikeUI.id(ime))
 	end
 	pcall(function()
@@ -273,9 +273,19 @@ function S.natpisDugmeta(d: Instance): TextLabel
 	return (d :: any).Natpis :: TextLabel
 end
 
--- Veliki natpis: drvena tabla sa naslovom i papir sa objašnjenjem (uloga, kraj runde, uhvaćen). Bledi preko GroupTransparency.
-S.VELIKI_NATPIS = Vector2.new(620, 190)
-export type VelikiNatpis = { okvir: CanvasGroup, papir: ImageLabel, postavi: (naslov: string, opis: string, boja: Color3) -> () }
+-- Čist tekst bez podloge, preko slike igre (Nikola 27.12.: tekst u rundi nema pozadinu). Jača tamna ivica drži
+-- čitljivost i na snegu.
+function S.cist(tekst: string, m: Mere, velicina: number, roditelj: Instance?, osobine: { [string]: any }?): TextLabel
+	local t = S.slovo(tekst, m, velicina, roditelj, osobine)
+	local ivica = t:FindFirstChildOfClass("UIStroke") :: UIStroke
+	ivica.Transparency = 0.1
+	ivica.Thickness = math.clamp(velicina / 11, 1.5, 3)
+	return t
+end
+
+-- Veliki natpis: naslov i objašnjenje, bez podloge (uloga, kraj runde, uhvaćen). Bledi preko GroupTransparency.
+S.VELIKI_NATPIS = Vector2.new(620, 126)
+export type VelikiNatpis = { okvir: CanvasGroup, opis: TextLabel, postavi: (naslov: string, opis: string, boja: Color3) -> () }
 function S.velikiNatpis(osobine: { [string]: any }, roditelj: Instance?): VelikiNatpis
 	local okvir = S.napravi("CanvasGroup", {
 		BackgroundTransparency = 1,
@@ -284,19 +294,20 @@ function S.velikiNatpis(osobine: { [string]: any }, roditelj: Instance?): Veliki
 	for k, v in osobine do
 		(okvir :: any)[k] = v
 	end
-	local papir = S.plocaSlika("pl_papir", 74, { Position = UDim2.fromOffset(50, 108), Size = UDim2.fromOffset(520, 74) }, okvir)
-	local opis = S.slovo("", { 26, 14, 468, 50 }, 21, papir, { TextColor3 = S.BOJE.mastilo, TextWrapped = true }, false)
-	S.slika("natpis", { 50, 0, 520, 128 }, okvir, { ZIndex = 2 })
-	local naslov = S.slovo("", { 106, 50, 408, 48 }, 46, okvir, { ZIndex = 3, TextScaled = true })
+	local naslov = S.cist("", { 10, 4, 600, 60 }, 50, okvir, { Name = "Naslov" })
+	local opis = S.cist("", { 60, 66, 500, 56 }, 22, okvir, {
+		Name = "Opis",
+		TextWrapped = true,
+		TextYAlignment = Enum.TextYAlignment.Top,
+	})
 	okvir.Parent = roditelj
 	return {
 		okvir = okvir,
-		papir = papir,
+		opis = opis,
 		postavi = function(n: string, o: string, boja: Color3)
 			naslov.Text = n
 			naslov.TextColor3 = boja
 			opis.Text = o
-			papir.Visible = o ~= ""
 		end,
 	}
 end
@@ -363,6 +374,12 @@ end
 local function ekran(): Vector2
 	local k = workspace.CurrentCamera
 	return if k then k.ViewportSize else Vector2.new(800, 500)
+end
+
+-- Telefon (dodir i nizak ekran): HUD je zbijen da se vidi što više igre. Tablet dobija raspored kao računar.
+function S.telefon(): boolean
+	local e = ekran()
+	return game:GetService("UserInputService").TouchEnabled and e.X > 1 and math.min(e.X, e.Y) <= 520
 end
 
 -- Ukupan faktor za elemente čije su veličine zadate direktno (bez UIScale): skala ekrana * uvećanje.

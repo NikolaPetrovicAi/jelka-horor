@@ -160,11 +160,12 @@ function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
 		table.insert(zauz, { x = centar.X - j / 2, y = centar.Y - j / 2, w = j, h = j })
 		-- Dugmad su "pilule" (šira nego viša), da reč stane sa većim slovima (Stil.uvecanje()).
 		-- Kandidati: centar dugmeta u odnosu na centar dugmeta za skok, u jedinicama j; redom po želji.
-		local W, H = 1.7, 0.85
+		-- Zbijeno oko palca (Nikola 27.12.: što bolja vidljivost): dve kolone, bez rupa između.
+		local W, H = 1.4, 0.7
 		local kandidati = {
-			Vector2.new(-1.55, 0), Vector2.new(-0.45, -1.2), Vector2.new(-1.55, -1.05),
-			Vector2.new(-1.55, -2.05), Vector2.new(-0.45, -2.15), Vector2.new(-3.0, 0),
-			Vector2.new(-3.0, -1.05), Vector2.new(-3.0, -2.05), Vector2.new(-1.55, 1.0),
+			Vector2.new(-1.4, 0), Vector2.new(0.05, -1.0), Vector2.new(-1.4, -0.85),
+			Vector2.new(-1.4, -1.7), Vector2.new(-2.9, 0), Vector2.new(-2.9, -0.85),
+			Vector2.new(0.05, -1.85), Vector2.new(-2.9, -1.7), Vector2.new(-1.4, 0.85),
 		}
 		local dugmad = { dRun, dZgrabi, dMapa, dGrab, dCrouch, dLantern }
 		local iskorisceno: { [number]: boolean } = {}
@@ -205,7 +206,8 @@ function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
 	end
 
 	------------------------------------------------------------------ "Carrying ..." dole u sredini
-	local nosiTraka = Stil.plocaSlika("pl_tamna", 34, {
+	local nosiTraka = Stil.napravi("Frame", {
+		BackgroundTransparency = 1,
 		Name = "Nosi",
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -62),
@@ -213,7 +215,7 @@ function M.pokreni(gui: ScreenGui, guiDugmad: ScreenGui)
 		Visible = false,
 	}, gui)
 	Stil.dodajSkalu(nosiTraka)
-	local nosiTekst = Stil.slovo("", { 0, 0, 300, 33 }, 17, nosiTraka)
+	local nosiTekst = Stil.cist("", { 0, 0, 300, 33 }, 18, nosiTraka)
 
 	------------------------------------------------------------------ osvežavanje
 	local function osvezi()

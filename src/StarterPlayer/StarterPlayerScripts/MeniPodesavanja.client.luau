@@ -151,7 +151,7 @@ local gui = napravi("ScreenGui", { Name = "MeniPodesavanja", ResetOnSpawn = fals
 local otvori = dugme(gui, "Settings", "pl_koza", 42)
 otvori.AnchorPoint = Vector2.new(1, 0)
 otvori.Position = UDim2.new(1, -12, 0, 10)
-otvori.Size = UDim2.new(0, 116, 0, 42)
+otvori.Size = if Stil.telefon() then UDim2.new(0, 92, 0, 38) else UDim2.new(0, 116, 0, 42)
 Stil.dodajSkalu(otvori)
 
 -- drvena tabla sa okovanim uglovima, naslov na dasci iznad, zatvaranje = crveni pečat

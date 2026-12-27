@@ -43,8 +43,7 @@ function M.prikazi(cuvar: any)
 		if skoroNosio() then "You wake up back at camp. The fir is gone." else "You wake up back at camp.",
 		Color3.fromRGB(255, 122, 100)
 	)
-	n.papir.ImageTransparency = 1
-	local opis = n.papir:FindFirstChildOfClass("TextLabel") :: TextLabel
+	local opis = n.opis
 	opis.TextTransparency = 1
 	c.Visible = true
 	local info = TweenInfo.new(ZATAMNI, Enum.EasingStyle.Sine)
@@ -52,7 +51,6 @@ function M.prikazi(cuvar: any)
 	TweenService:Create(n.okvir, TweenInfo.new(ZATAMNI * 1.5), { GroupTransparency = 0 }):Play()
 	task.delay(ZATAMNI + 0.6, function()
 		if moj == brojac then
-			TweenService:Create(n.papir, TweenInfo.new(0.8), { ImageTransparency = 0 }):Play()
 			TweenService:Create(opis, TweenInfo.new(0.8), { TextTransparency = 0 }):Play()
 		end
 	end)
@@ -95,6 +93,10 @@ function M.pokreni(gui: ScreenGui)
 		GroupTransparency = 1,
 	}, c)
 	Stil.dodajSkalu(n.okvir, Stil.VELIKI_NATPIS)
+	local ivica = n.opis:FindFirstChildOfClass("UIStroke")
+	if ivica then
+		ivica.Enabled = false -- na crnom ne treba, a ne bledi sa slovima
+	end
 	crno, natpis = c, n
 	LP:GetAttributeChangedSignal("TD_Nosi"):Connect(function()
 		if LP:GetAttribute("TD_Nosi") == nil then

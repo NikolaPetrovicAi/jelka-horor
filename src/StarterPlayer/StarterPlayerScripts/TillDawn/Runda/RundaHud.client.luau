@@ -75,7 +75,7 @@ local tajmerPloca = Stil.napravi("Frame", {
 	Size = UDim2.fromOffset(460, 108),
 	BackgroundTransparency = 1,
 }, vrh) :: Frame
-Stil.napravi("UIScale", { Scale = 0.8 }, tajmerPloca)
+Stil.napravi("UIScale", { Scale = if Stil.telefon() then 0.66 else 0.8 }, tajmerPloca)
 local trake: { [string]: ImageLabel } = {}
 for _, ime in TRAKE do -- sve četiri odmah, da promena ne trepne dok se slika učitava
 	trake[ime] = Stil.slika(ime, { 0, 0, 460, 108 }, tajmerPloca, { Visible = false })
@@ -138,23 +138,16 @@ RunService.RenderStepped:Connect(function()
 	tajmer.Rotation = if t < 1 then math.sin(t * math.pi * 4) * 1.6 * (1 - t) else 0
 end)
 
-local podnaslov = Stil.plocaSlika("pl_tamna", 30, {
-	Name = "Uloga",
-	LayoutOrder = 2,
-	Size = UDim2.fromOffset(0, 30),
-	AutomaticSize = Enum.AutomaticSize.X,
-	Visible = false,
-}, vrh)
-Stil.napravi("UIPadding", { PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16) }, podnaslov)
-local podnaslovTekst = Stil.slovo("", { 0, 0, 0, 30 }, 17, podnaslov, { AutomaticSize = Enum.AutomaticSize.X })
+-- uloga i preostali tragači: čist tekst bez podloge
+local podnaslov = Stil.cist("", { 0, 0, 440, 22 }, 18, vrh, { Name = "Uloga", LayoutOrder = 2, Visible = false })
 
 -- preskakanje runde
 local preskociDugme = Stil.dugmePloca("pl_koza", 38, {
 	Name = "Preskoci",
 	LayoutOrder = 4,
-	Size = UDim2.fromOffset(204, 38),
+	Size = if Stil.telefon() then UDim2.fromOffset(158, 36) else UDim2.fromOffset(204, 38),
 	Visible = false,
-}, "", 18, vrh)
+}, "", if Stil.telefon() then 17 else 18, vrh)
 local preskociTekst = Stil.natpisDugmeta(preskociDugme)
 local preskociPloca = "pl_koza"
 local PITANJE_SEKUNDI = 3 -- "Leave round" traži drugi pritisak u ovom roku
@@ -230,7 +223,7 @@ local poruke: GuiObject? = nil -- kolona poruka (UI/Poruke); natpis se spusti ka
 local function namestiSredinu()
 	local f = Stil.faktor()
 	local dno = vrh.AbsolutePosition.Y + vrh.AbsoluteSize.Y - gui.AbsolutePosition.Y
-	local zeljeno = gui.AbsoluteSize.Y * 0.36 - 95 * f
+	local zeljeno = gui.AbsoluteSize.Y * 0.36 - Stil.VELIKI_NATPIS.Y / 2 * f
 	local y = math.max(zeljeno, dno + MESTO_PORUKE * f)
 	if poruke and poruke.AbsoluteSize.Y > 0 then
 		y = math.max(y, poruke.AbsolutePosition.Y + poruke.AbsoluteSize.Y - gui.AbsolutePosition.Y)
@@ -295,7 +288,7 @@ local function pozicija(): Vector3?
 end
 
 ------------------------------------------------------------------ natpisi
-local CRVENA = Color3.fromRGB(255, 122, 100) -- čitljiva na drvetu
+local CRVENA = Color3.fromRGB(255, 122, 100) 
 local natpisBroj = 0
 local function natpis(naslov: string, opis: string, boja: Color3, trajanje: number?)
 	natpisBroj += 1
@@ -437,7 +430,7 @@ local function osvezi()
 			pod = "Waiting at camp for the next night  ·  " .. tragaci
 		end
 	end
-	podnaslovTekst.Text = pod
+	podnaslov.Text = pod
 	podnaslov.Visible = pod ~= ""
 
 	-- glasanje

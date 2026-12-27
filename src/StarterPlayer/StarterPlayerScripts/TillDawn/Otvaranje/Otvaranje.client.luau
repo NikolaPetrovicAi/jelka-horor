@@ -98,7 +98,8 @@ local gui = Stil.napravi("ScreenGui", {
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 }, PlayerGui) :: ScreenGui
 
-local rundaNatpis = Stil.plocaSlika("pl_tamna", 40, {
+local rundaNatpis = Stil.napravi("Frame", {
+	BackgroundTransparency = 1,
 	Name = "DoRunde",
 	AnchorPoint = Vector2.new(0.5, 0),
 	Position = UDim2.new(0.5, 0, 0, 10),
@@ -106,7 +107,7 @@ local rundaNatpis = Stil.plocaSlika("pl_tamna", 40, {
 	Visible = false,
 }, gui)
 Stil.dodajSkalu(rundaNatpis, Vector2.new(430, 40))
-local rundaTekst = Stil.slovo("", { 0, 0, 430, 39 }, 21, rundaNatpis)
+local rundaTekst = Stil.cist("", { 0, 0, 430, 39 }, 22, rundaNatpis)
 
 -- ispod nagrade: pity + Open next / Done (donjih 18% ekrana je slobodno za ovo)
 local dno = Stil.napravi("Frame", {
@@ -699,22 +700,32 @@ task.spawn(function()
 		task.wait(0.2)
 	end
 	-- niže od Grove i Cabin, da na telefonu cela kolona stane; broj na pečatu = koliko jela čeka
-	local d = Stil.dugmeSlika("d_drvo", { 0, 0, 184, 58 }, "", 1, Hud.levo, function()
+	local function klik()
 		prikaziProzor(not ranacProzor.vidljiv())
-	end)
+	end
+	local d: ImageButton
+	if Stil.telefon() then -- mala pločica u redu sa Grove i Cabin (Nikola 27.12.)
+		local slika: Frame
+		d, slika = Hud.plocica("Backpack", 3, Hud.dugmad :: Frame, klik)
+		Stil.slika("", { 0, 0, 46, 40 }, slika, { Image = SlikeUI.skin("HollowLogPack"), ScaleType = Enum.ScaleType.Fit })
+		local znacka = Stil.slika("znacka", { 38, -7, 28, 28 }, d, { ZIndex = 5 })
+		levoBroj = Stil.slovo("", { 0, 0, 28, 27 }, 16, znacka, { ZIndex = 6 })
+	else
+		d = Stil.dugmeSlika("d_drvo", { 0, 0, 184, 58 }, "", 1, Hud.levo, klik)
+		Stil.napravi("UIScale", { Scale = 0.86 }, d)
+		local jela = Stil.napravi("Frame", {
+			BackgroundTransparency = 1,
+			Position = UDim2.fromOffset(16, 0),
+			Size = UDim2.fromOffset(42, 55),
+		}, d) :: Frame
+		SlikeUI.jela(jela, "Zapad", "Skin", 1, B.zlato)
+		Stil.slovo("Backpack", { 58, 9, 104, 38 }, 23, d)
+		local znacka = Stil.slika("znacka", { 152, -8, 36, 36 }, d, { ZIndex = 5 })
+		levoBroj = Stil.slovo("", { 0, 0, 36, 35 }, 18, znacka, { ZIndex = 6 })
+	end
 	d.Name = "OtvaranjeDugme"
 	d.LayoutOrder = 3
 	d.Visible = false
-	Stil.napravi("UIScale", { Scale = 0.86 }, d)
-	local jela = Stil.napravi("Frame", {
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(16, 0),
-		Size = UDim2.fromOffset(42, 55),
-	}, d) :: Frame
-	SlikeUI.jela(jela, "Zapad", "Skin", 1, B.zlato)
-	Stil.slovo("Backpack", { 58, 9, 104, 38 }, 23, d)
-	local znacka = Stil.slika("znacka", { 152, -8, 36, 36 }, d, { ZIndex = 5 })
-	levoBroj = Stil.slovo("", { 0, 0, 36, 35 }, 18, znacka, { ZIndex = 6 })
 	levoDugme = d
 	osvezi()
 end)

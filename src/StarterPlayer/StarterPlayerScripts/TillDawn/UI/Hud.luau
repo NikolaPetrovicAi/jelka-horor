@@ -30,6 +30,7 @@ local M = {}
 -- pa se delovi slažu jedan ispod drugog i kad se poveća UI.
 M.levo = nil :: Frame?
 M.sredina = nil :: Frame?
+M.dugmad = nil :: Frame? -- gde idu Backpack, Grove i Cabin: na telefonu red malih pločica, inače kolona "levo"
 
 local function kolona(gui: ScreenGui, ime: string, sredina: boolean): Frame
 	local k = Stil.napravi("Frame", {
@@ -49,9 +50,41 @@ local function kolona(gui: ScreenGui, ime: string, sredina: boolean): Frame
 	return k
 end
 
+-- Mala pločica za telefon (52 px): slika gore, kratka reč dole. Slika ide u vraćeni okvir.
+function M.plocica(tekst: string, red: number, roditelj: Instance, fn: (() -> ())?): (ImageButton, Frame)
+	local d = Stil.dugmeSlika("nisa", { 0, 0, 60, 62 }, "", 1, roditelj, fn)
+	d.Name = tekst
+	d.LayoutOrder = red
+	local slika = Stil.napravi("Frame", {
+		Name = "Slika",
+		Position = UDim2.fromOffset(7, 5),
+		Size = UDim2.fromOffset(46, 40),
+		BackgroundTransparency = 1,
+	}, d) :: Frame
+	Stil.cist(tekst, { 0, 42, 60, 16 }, 15, d, { Name = "Rec", ZIndex = 4 })
+	return d, slika
+end
+
 function M.pokreni(gui: ScreenGui)
 	local levo = kolona(gui, "TD_Levo", false)
 	local sredina = kolona(gui, "TD_Sredina", true)
+	if Stil.telefon() then
+		local red = Stil.napravi("Frame", {
+			Name = "Dugmad",
+			LayoutOrder = 3,
+			Size = UDim2.new(),
+			AutomaticSize = Enum.AutomaticSize.XY,
+			BackgroundTransparency = 1,
+		}, levo) :: Frame
+		Stil.napravi("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			Padding = UDim.new(0, 7),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+		}, red)
+		M.dugmad = red
+	else
+		M.dugmad = levo
+	end
 	M.levo, M.sredina = levo, sredina
 
 	------------------------------------------------------------------ pare (gore levo)
@@ -62,7 +95,7 @@ function M.pokreni(gui: ScreenGui)
 		Size = UDim2.fromOffset(225, 90),
 		BackgroundTransparency = 1,
 	}, levo) :: Frame
-	Stil.napravi("UIScale", { Scale = 0.82 }, pare)
+	Stil.napravi("UIScale", { Scale = if Stil.telefon() then 0.6 else 0.82 }, pare)
 	Stil.slika("novac", { 0, 0, 225, 90 }, pare)
 	local iznos = Stil.slovo("0", { 94, 19, 118, 32 }, 30, pare, { Name = "Iznos", TextXAlignment = Enum.TextXAlignment.Left })
 	local poSek = Stil.slovo("", { 94, 48, 118, 18 }, 15, pare, {

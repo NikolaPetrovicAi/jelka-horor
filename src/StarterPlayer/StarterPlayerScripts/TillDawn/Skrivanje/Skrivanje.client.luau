@@ -160,18 +160,20 @@ ivica("Levo", UDim2.fromScale(0.22, 1), UDim2.fromScale(0, 0), 0)
 ivica("Desno", UDim2.fromScale(0.22, 1), UDim2.fromScale(0.78, 0), 180)
 
 -- tabla je ispod sredine ekrana, iznad merača buke: gore su HUD runde i poruke (proba 22.12.: preklapalo se)
+-- bez podloge (Nikola 27.12.): samo tekst i crta
 local TABLA = Vector2.new(440, 116)
-local tabla = Stil.plocaSlika("pl_tamna", 90, {
+local tabla = Stil.napravi("Frame", {
+	BackgroundTransparency = 1,
 	Name = "Tabla",
 	AnchorPoint = Vector2.new(0.5, 1),
 	Position = UDim2.new(0.5, 0, 1, -58),
 	Size = UDim2.fromOffset(TABLA.X, TABLA.Y),
 }, gui)
 Stil.dodajSkalu(tabla, TABLA)
-Stil.slovo("You're down", { 20, 11, 400, 34 }, 32, tabla, { Name = "Naslov", TextColor3 = Color3.fromRGB(255, 122, 100) })
-local podnaslov = Stil.slovo("", { 20, 44, 400, 22 }, 19, tabla, { Name = "Podnaslov" })
-local puno = Stil.linija({ 40, 71, 360, 9 }, 1, Color3.fromRGB(255, 120, 70), tabla)
-local vreme = Stil.slovo("", { 20, 82, 400, 24 }, 20, tabla, { Name = "Vreme", TextColor3 = Stil.BOJE.zlato })
+Stil.cist("You're down", { 20, 4, 400, 38 }, 38, tabla, { Name = "Naslov", TextColor3 = Color3.fromRGB(255, 122, 100) })
+local podnaslov = Stil.cist("", { 20, 43, 400, 23 }, 20, tabla, { Name = "Podnaslov" })
+local puno = Stil.linija({ 80, 73, 280, 7 }, 1, Color3.fromRGB(255, 120, 70), tabla)
+local vreme = Stil.cist("", { 20, 84, 400, 24 }, 20, tabla, { Name = "Vreme", TextColor3 = Stil.BOJE.zlato })
 
 local poslednjiSpust: number? = nil
 local poslednjiDizanje = false
@@ -258,8 +260,7 @@ local function dodajOznaku(p: Player)
 	bb.LightInfluence = 0
 	bb.Adornee = hrp
 	bb.Parent = gui.Parent
-	local ploca = Stil.plocaSlika("pl_crvena", 44, { Size = UDim2.fromScale(1, 1) }, bb)
-	local t = Stil.slovo("Help!", { 0, 0, 0, 0 }, 22, ploca, { Size = UDim2.new(1, 0, 1, -1) })
+	local t = Stil.cist("Help!", { 0, 0, 0, 0 }, 26, bb, { Size = UDim2.fromScale(1, 1), TextColor3 = Color3.fromRGB(255, 122, 100) })
 
 	local o: Oznaka = { prompt = prompt, bb = bb, tekst = t, drzim = false }
 	oznake[p] = o

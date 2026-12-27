@@ -79,7 +79,7 @@ for i = 1, MAX_LINIJA do
 	linije[i] = f
 end
 
--- poruke: tamna ploča sa tekstom, bledi preko GroupTransparency
+-- poruke: čist tekst bez podloge, bledi preko GroupTransparency
 local function tabla(ime: string, sirina_: number, visina_: number, velicina: number): (CanvasGroup, TextLabel)
 	local g = Stil.napravi("CanvasGroup", {
 		Name = ime,
@@ -91,8 +91,7 @@ local function tabla(ime: string, sirina_: number, visina_: number, velicina: nu
 		ZIndex = 5,
 	}, gui) :: CanvasGroup
 	Stil.dodajSkalu(g, Vector2.new(sirina_, visina_))
-	Stil.plocaSlika("pl_tamna", math.min(visina_, 60), { Size = UDim2.fromScale(1, 1) }, g)
-	local t = Stil.slovo("", { 22, 6, sirina_ - 44, visina_ - 13 }, velicina, g, {
+	local t = Stil.cist("", { 22, 6, sirina_ - 44, visina_ - 13 }, velicina, g, {
 		TextWrapped = true,
 		TextColor3 = Color3.fromRGB(214, 222, 236),
 		ZIndex = 2,
