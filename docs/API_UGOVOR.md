@@ -344,7 +344,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Server `Plac/Spajanje` (svi zahtevi, ciljevi) i `Plac/PlacPrikaz` (čvrsti delovi i atributi). Deljeno `Plac/{KonfigSpajanja (brojke), SpajanjeLogika}`.
   Klijent `Plac/{PlacSvet (jele, tajmeri, dugmad na placu), PlacProzori, Skrivalica.client}`; dugmad levo "Grove" i "Cabin".
 - Signali: `Spajanje.Spojeno(igrac, jela, saDrugom)`, `Spajanje.MestoOtvoreno(igrac, mesto)`.
-- `Plac_N.Skriv`: `Mesto_1..10` (`TD_Mesto`, `TD_Stanje` `Prazno|Raste|Zakljucano`, `TD_Jela` = `"vrsta|biom|nivo|sreca"`, `TD_Kraj` unix s),
+- `Plac_N.Skriv`: `Mesto_1..10` (`TD_Mesto`, `TD_Stanje` `Prazno|Raste|Zakljucano`, `TD_Jela` = `"vrsta|biom|nivo|sreca"`, `TD_Pocetak`, `TD_Kraj` unix s),
   `Drug_1` (vlasnik), `Drug_2` (gost) (`TD_Jela`, `TD_Ime`, `TD_Potvrdio`), `Bina_1..3` (`TD_Jela`, `TD_JelaId`, `TD_Otvara`). Plac: `TD_Stepen` 0 (slobodan) do 4.
   Server ne pravi modele jela; klijent crta prave samo u blizini.
 - Modeli idu u `ServerStorage.TillDawn.Plac.Modeli`: `Plac_Stepen_1..4`, `Plac_Panj`, `Plac_Panj_Kamen`, `Plac_Zakljucano`, `Plac_Bina`,
