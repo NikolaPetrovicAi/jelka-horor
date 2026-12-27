@@ -624,11 +624,14 @@ local function papir(x: Predmet)
 end
 
 local function ormar(tab: string, police: { { Predmet } })
-	Stil.slika("natpis", { 560, 0, 420, 110 }, sadrzaj)
-	Stil.slovo("Your cabin", { 560, 42, 420, 44 }, 38, sadrzaj)
+	-- na telefonu levi gornji ugao pokrivaju Roblox dugmad (meni, chat, mikrofon): kartice idu udesno
+	local tel = Stil.telefon()
+	local natpis = if tel then { 744, 300 } else { 560, 420 }
+	Stil.slika("natpis", { natpis[1], 0, natpis[2], 110 }, sadrzaj)
+	Stil.slovo("Your cabin", { natpis[1], 42, natpis[2], 44 }, 38, sadrzaj)
 	for i, t in { { "Powerupi", "Powerups" }, { "Skinovi", "Skins" } } do
 		local da = t[1] == tab
-		local d = Stil.dugmeSlika(if da then "tab_da" else "tab_ne", { 56 + (i - 1) * 202, 42, 200, 76 }, t[2], 31, sadrzaj, function()
+		local d = Stil.dugmeSlika(if da then "tab_da" else "tab_ne", { (if tel then 326 else 56) + (i - 1) * 202, 42, 200, 76 }, t[2], 31, sadrzaj, function()
 			otvori(if t[1] == "Skinovi" then prikaziSkinove else prikaziPowerupe)
 		end)
 		local n = d:FindFirstChild("Natpis") :: TextLabel
