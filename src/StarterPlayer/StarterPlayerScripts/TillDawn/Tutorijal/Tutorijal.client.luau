@@ -197,12 +197,13 @@ local function osvezi(p: Tipovi.ProfilPregled)
 	local korak = if os.clock() < gotovoDo and not RK.uRundi() then "Gotovo" else L.korak(stanje(p))
 	-- dok se jela otvara ili dok ga čuvar odnosi, ekran je zauzet
 	local zauzet = LP:GetAttribute("TD_Otvara") == true or LP:GetAttribute("TD_Uhvacen") == true
+	local pokriven = kartica.namesti(RK.uRundi())
 	if zauzet then
 		kartica.prikazi(nil, "", false)
 		Strelica.cilj(nil)
 		return
 	end
-	if korak then
+	if korak and not pokriven then
 		local naslov, opis = L.tekst(korak, uredjaj())
 		kartica.prikazi(naslov, opis, L.uradjen(prosli, korak))
 	else

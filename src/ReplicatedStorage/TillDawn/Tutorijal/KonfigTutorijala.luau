@@ -10,7 +10,7 @@ local K = {}
 
 K.NAGRADA_NOVCICA = 20 -- na kraju; tačno za jedno spajanje do Lv 2
 K.BLIZU_JELE = 16 -- studova: odavde kartica kaže "Pull it out"
-K.CUVAR_OD = 7 -- s posle početka runde (natpis uloge stoji do ~6,8 s)
+K.CUVAR_OD = 14 -- s posle početka runde (natpis uloge do ~6,8 s, pa uputstvo iz Cuvar.client još 7 s)
 K.CUVAR_SAVET = 9 -- s po jednom savetu za Listener-a
 K.KVACICA = 0.9 -- s koliko stoji kvačica kad je korak gotov
 K.GOTOVO = 9 -- s koliko stoji poslednja kartica
