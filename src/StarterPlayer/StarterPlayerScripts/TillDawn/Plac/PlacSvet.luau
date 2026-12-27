@@ -18,11 +18,11 @@ local TD = RS:WaitForChild("TillDawn")
 local K = require(TD:WaitForChild("Plac"):WaitForChild("KonfigPlaca"))
 local L = require(TD:WaitForChild("Plac"):WaitForChild("SpajanjeLogika"))
 local KO = require(TD:WaitForChild("Otvaranje"):WaitForChild("KonfigOtvaranja"))
-local KSp = require(TD:WaitForChild("Plac"):WaitForChild("KonfigSpajanja"))
 local FX = require(TD:WaitForChild("OtvaranjeFX"):WaitForChild("KonfigFX"))
 local MJ = require(TD:WaitForChild("OtvaranjeFX"):WaitForChild("ModelJele"))
 local RK = require(TD:WaitForChild("Runda"):WaitForChild("RundaKlijent"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
+local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
 local BinaMamac = require(script.Parent:WaitForChild("BinaMamac"))
 
 local DOMET = 170 -- studova od kamere: dalje se ne crta
@@ -47,9 +47,15 @@ type Natpis = {
 	sat: Frame, -- vreme + stotinke, trese se zajedno
 	vreme: TextLabel,
 	stotinke: TextLabel,
-	linija: Frame,
-	punjenje: Frame,
 	nivo: TextLabel,
+	sjaj: ImageLabel,
+	zraci: ImageLabel,
+	mesec: ImageLabel,
+	sledeci: ImageLabel, -- sledeća faza (ili sunce), pretapa se preko prve
+	p: number, -- nacrtani napredak 0..1; -1 = još ništa nije nacrtano
+	cilj: number, -- pravi napredak
+	sunce: number, -- 0 = mesec, 1 = sunce
+	gotovo: boolean,
 }
 type Crtez = {
 	kljuc: string, -- jela + "|pun" ili "|prost"
@@ -59,7 +65,7 @@ type Crtez = {
 	deo: Natpis?,
 	svetlo: PointLight?,
 	kraj: number?, -- tajmer još teče do ovog trenutka
-	ukupno: number, -- koliko traje celo spajanje (za liniju napretka)
+	ukupno: number, -- koliko traje celo spajanje (za mesec)
 	d: number, -- studova od kamere
 	mamac: BinaMamac.Mamac?, -- jela na bini koja čeka da je vlasnik otvori
 }
@@ -106,68 +112,117 @@ local function visina(o: L.OpisJele): number
 	return 4.1 * K.JELA_SKALA * (1 + 0.15 * (o.nivo - 1))
 end
 
--- Natpis: veliko vreme sa stotinkama, tanka linija napretka i nivo u boji vrste. Bez okvira, samo mek tamni oblak iza.
-local NW, NH = 240, 140 -- mere iz skice; sve ispod je deo toga
+-- Tajmer "Mesec u sunce" (Nikola izabrao 27.12.): mesec se puni kako vreme ide, a gotova jela ima sunce sa zracima.
+-- Slika mesec_faze: 4x4 polja po 256, polja 0-14 su mlad -> pun mesec, polje 15 je sunce. Dve susedne faze se pretapaju.
+local NATPIS = 7.4 -- studova, ceo natpis sa zracima
+local MESEC = 0.62 -- prečnik meseca kao deo natpisa
+local FAZA = 14 -- poslednja faza (pun mesec)
+local SUNCE = 15
+
+local function polje(i: ImageLabel, broj: number)
+	i.ImageRectOffset = Vector2.new(broj % 4 * 256, broj // 4 * 256)
+end
+
 local function napraviNatpis(c: Crtez, o: L.OpisJele)
 	local g = Instance.new("BillboardGui")
 	g.Name = "Tajmer"
-	g.Size = UDim2.fromScale(7.2, 7.2 * NH / NW)
-	g.StudsOffsetWorldSpace = Vector3.new(0, visina(o) + 2.8, 0)
+	g.Size = UDim2.fromScale(NATPIS, NATPIS)
+	g.StudsOffsetWorldSpace = Vector3.new(0, visina(o) + 0.5 + NATPIS * MESEC / 2, 0)
 	g.MaxDistance = BLIZU
 	g.LightInfluence = 0
 	g.Adornee = c.model.PrimaryPart :: BasePart
 	-- svetlije od boje vrste: crvena se inače gubi ispred tamne šume
 	local bojaVrste = (KO.BOJA_JELE[o.vrsta] or Stil.BOJE.tekst):Lerp(Color3.new(1, 1, 1), 0.35)
-	Stil.slika("fx_sjaj", { 0, 0, 0, 0 }, g, {
-		Size = UDim2.fromScale(1, 1),
-		ImageColor3 = Color3.fromRGB(6, 6, 12),
-		ImageTransparency = 0.2,
-	})
+	local function sloj(ime: string, id: string, vel: number, red: number, b: Color3, prozirnost: number): ImageLabel
+		return Stil.napravi("ImageLabel", {
+			Name = ime,
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(vel, vel),
+			Image = id,
+			ImageColor3 = b,
+			ImageTransparency = prozirnost,
+			ZIndex = red,
+		}, g) :: ImageLabel
+	end
+	local bela = Color3.new(1, 1, 1)
+	local sjaj = sloj("Sjaj", SlikeUI.id("fx_sjaj"), 1, 1, Color3.fromRGB(170, 200, 255), 0.8)
+	local zraci = sloj("Zraci", FX.TEKSTURE.Zraci, 1, 2, Color3.fromRGB(255, 200, 90), 1)
+	local mesec = sloj("Mesec", SlikeUI.id("mesec_faze"), MESEC, 3, bela, 0)
+	local sledeci = sloj("Sledeci", SlikeUI.id("mesec_faze"), MESEC, 4, bela, 1)
+	for _, i in { mesec, sledeci } do
+		i.ImageRectSize = Vector2.new(256, 256)
+		polje(i, 0)
+	end
 	local function red(y: number, h: number, b: Color3, roditelj: Instance): TextLabel
 		return Stil.slovo("", { 0, 0, 0, 0 }, 30, roditelj, {
-			Position = UDim2.fromScale(0, y / NH),
-			Size = UDim2.fromScale(1, h / NH),
+			Position = UDim2.fromScale(0, y),
+			Size = UDim2.fromScale(1, h),
 			TextScaled = true,
 			TextColor3 = b,
-			ZIndex = 2,
+			ZIndex = 6,
 		})
 	end
 	local sat = Stil.napravi("Frame", {
 		BackgroundTransparency = 1,
-		Position = UDim2.fromScale(0, 23 / NH),
-		Size = UDim2.fromScale(1, 58 / NH),
-		ZIndex = 2,
+		Position = UDim2.fromScale(0.15, 0.395),
+		Size = UDim2.fromScale(0.7, 0.175),
+		ZIndex = 6,
 	}, g) :: Frame
-	local vreme = red(0, NH, Color3.fromRGB(255, 250, 240), sat)
+	local vreme = red(0, 1, Color3.fromRGB(255, 250, 240), sat)
 	local stotinke = red(0, 0, Color3.fromRGB(255, 250, 240), sat)
 	stotinke.Size = UDim2.fromScale(0.2, 0.56)
 	stotinke.Position = UDim2.fromScale(0, 0.35)
 	stotinke.TextXAlignment = Enum.TextXAlignment.Left
-	local linija = Stil.napravi("Frame", {
-		Position = UDim2.fromScale(0.21, 81 / NH),
-		Size = UDim2.fromScale(0.58, 4 / NH),
-		BackgroundColor3 = Color3.new(0, 0, 0),
-		BackgroundTransparency = 0.4,
-		BorderSizePixel = 0,
-		ZIndex = 2,
-	}, g) :: Frame
-	local punjenje = Stil.napravi("Frame", {
-		Size = UDim2.fromScale(0, 1),
-		BackgroundColor3 = bojaVrste,
-		BorderSizePixel = 0,
-		ZIndex = 3,
-	}, linija) :: Frame
 	c.deo = {
-		sreca = red(0, 23, Color3.fromRGB(168, 230, 160), g),
+		sreca = red(0.29, 0.085, Color3.fromRGB(168, 230, 160), g),
 		sat = sat,
 		vreme = vreme,
 		stotinke = stotinke,
-		linija = linija,
-		punjenje = punjenje,
-		nivo = red(98, 28, bojaVrste, g),
+		nivo = red(0.575, 0.09, bojaVrste, g),
+		sjaj = sjaj,
+		zraci = zraci,
+		mesec = mesec,
+		sledeci = sledeci,
+		p = -1,
+		cilj = 0,
+		sunce = 0,
+		gotovo = false,
 	}
 	c.natpis = g
 	g.Parent = c.model
+end
+
+-- Svaki kadar: mesec klizi ka pravoj meri (i kad igrač plati pa vreme skoči), a na kraju svane.
+local function crtajMesec(n: Natpis, dt: number)
+	local prvi = n.p < 0
+	local p = if prvi or math.abs(n.cilj - n.p) < 0.002 then n.cilj else n.p + (n.cilj - n.p) * math.min(1, dt * 3)
+	local s = if prvi then (if n.gotovo then 1 else 0) elseif n.gotovo then math.min(1, n.sunce + dt / 0.9) else 0
+	if s > 0 then
+		n.zraci.Rotation = os.clock() * 10 % 360
+	end
+	if p == n.p and s == n.sunce then
+		return
+	end
+	n.p, n.sunce = p, s
+	if n.gotovo then
+		polje(n.mesec, FAZA)
+		polje(n.sledeci, SUNCE)
+		n.sledeci.ImageTransparency = 1 - s
+	else
+		local f = math.clamp(p, 0, 1) * FAZA
+		local broj = math.min(FAZA - 1, math.floor(f))
+		polje(n.mesec, broj)
+		polje(n.sledeci, broj + 1)
+		n.sledeci.ImageTransparency = 1 - (f - broj)
+	end
+	local vel = MESEC * (1 + 0.14 * math.sin(s * math.pi))
+	n.mesec.Size = UDim2.fromScale(vel, vel)
+	n.sledeci.Size = n.mesec.Size
+	n.sjaj.ImageColor3 = Color3.fromRGB(170, 200, 255):Lerp(Color3.fromRGB(255, 165, 60), s)
+	n.sjaj.ImageTransparency = 0.88 - 0.35 * p * (1 - s) - 0.6 * s
+	n.zraci.ImageTransparency = 1 - 0.75 * s
 end
 
 -- Glavni broj i stotinke su odvojeni i imaju stalno mesto, da se ništa ne pomera dok stotinke lete.
@@ -191,7 +246,6 @@ local function pisiTekst(n: Natpis, tekst: string, b: Color3)
 	n.vreme.TextXAlignment = Enum.TextXAlignment.Center
 	n.vreme.Size = UDim2.fromScale(1, 1)
 	n.stotinke.Visible = false
-	n.linija.Visible = false
 	n.sat.Rotation = 0
 end
 
@@ -255,17 +309,18 @@ local function osveziNatpis(t: Tacka, c: Crtez)
 		if ostalo > 0 then
 			c.kraj = kraj
 			if prosli ~= kraj then
-				-- prvo spajanje u životu traje samo TRAJANJE_PRVO
-				c.ukupno = if ostalo <= KSp.TRAJANJE_PRVO then KSp.TRAJANJE_PRVO else L.trajanje(o.nivo, false)
+				local pocetak = t.izvor:GetAttribute("TD_Pocetak")
+				c.ukupno = if type(pocetak) == "number" then math.max(1, kraj - pocetak) else L.trajanje(o.nivo, false)
 				n.vreme.TextColor3 = Color3.fromRGB(255, 250, 240)
 				n.stotinke.Visible = true
-				n.linija.Visible = true
 				pisiVreme(n, ostalo)
 			end
-			n.punjenje.Size = UDim2.fromScale(math.clamp(1 - ostalo / c.ukupno, 0, 1), 1)
+			n.cilj = math.clamp(1 - ostalo / c.ukupno, 0, 1)
+			n.gotovo = false
 		else
-			pisiTekst(n, "Ready", Color3.fromRGB(255, 223, 148))
-			n.nivo.TextColor3 = Stil.BOJE.zlato
+			n.cilj, n.gotovo = 1, true
+			pisiTekst(n, "Ready!", Color3.fromRGB(255, 243, 207))
+			n.nivo.TextColor3 = Color3.fromRGB(255, 243, 207)
 		end
 	elseif type(ime) == "string" then
 		local ok = t.izvor:GetAttribute("TD_Potvrdio") == true
@@ -482,12 +537,15 @@ end
 -- Stotinke teku, a sat se blago zatrese tačno kad se sekunda promeni.
 local TRZAJ_S, TRZAJ_UGAO = 0.35, 3
 local osmina = 0
-local function otkucaj()
+local function otkucaj(dt: number)
 	local sada = workspace:GetServerTimeNow()
 	local daleki = math.floor(sada * 8) ~= osmina
 	osmina = math.floor(sada * 8)
 	for _, c in crtezi do
 		local n, kraj = c.deo, c.kraj
+		if n then
+			crtajMesec(n, dt)
+		end
 		if not n or not kraj or (c.d > STOTINKE_GLATKO and not daleki) then
 			continue
 		end
@@ -500,8 +558,8 @@ end
 
 -- Jele na bini: mame dok čekaju, a dok ih vlasnik otvara tresu se sve jače.
 local pocetakTresa: { [Model]: number } = {}
-local function tresi()
-	otkucaj()
+local function tresi(dt: number)
+	otkucaj(dt)
 	for izvor, c in crtezi do
 		if c.mamac then
 			-- jele padnu tek kad igrač zaista stoji na placu i gleda

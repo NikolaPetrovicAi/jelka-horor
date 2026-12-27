@@ -12,7 +12,7 @@
 	U plac modelu:
 	  Skriv/Mesto_1..10   Model, PrimaryPart "Sidro" (nevidljiv, tamo gde stoji jela). Atributi:
 	                      TD_Mesto, TD_Stanje "Prazno" | "Raste" | "Zakljucano", TD_Jela (SpajanjeLogika.uTekst),
-	                      TD_Kraj (unix s, kad je gotovo)
+	                      TD_Pocetak, TD_Kraj (unix s; kraj = kad je gotovo)
 	  Skriv/Drug_1, Drug_2   isto, TD_Jela, TD_Ime, TD_Potvrdio
 	  Skriv/Bina_1..3        "Sidro" sa TD_Jela i TD_JelaId (jela iz ranca), TD_Otvara = true dok se otvara
 	  Skriv/Ogledalo, Polica, Bina   nevidljiva sidra za dugmad
@@ -400,6 +400,7 @@ local function osveziMesto(s: Stanje, profil: Tipovi.Profil, n: number, stepen: 
 		return
 	end
 	local mesto = profil.mesta[tostring(n)]
+	mm:SetAttribute("TD_Pocetak", if mesto then mesto.pocetak else nil)
 	mm:SetAttribute("TD_Kraj", if mesto then mesto.kraj else nil)
 	mm:SetAttribute("TD_Jela", if mesto then L.uTekst(L.nova(mesto.jele, mesto.drug)) else nil)
 	mm:SetAttribute("TD_Stanje", if mesto then "Raste" else "Prazno")

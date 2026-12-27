@@ -112,6 +112,7 @@ local ID: { [string]: number } = {
 	j_Rare = 111810532987813,
 	j_Secret = 127065942311737,
 	j_Uncommon = 117582422767861,
+	mesec_faze = 110439878698269, -- 4x4 po 256: 0-14 faze meseca, 15 sunce (tajmer iznad jele)
 	natpis = 81567747662181,
 	nisa = 107079481218950,
 	nisa_zlato = 136633159052001,
