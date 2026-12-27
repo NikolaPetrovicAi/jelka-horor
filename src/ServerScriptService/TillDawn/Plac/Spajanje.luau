@@ -543,8 +543,9 @@ local function poveziRundu()
 	Runda.Zavrsena:Connect(function(pobednik: string)
 		for _, igrac in ucesnici do
 			local jeCuvar = igrac == cuvar
-			-- ispao tragač više nema ulogu, pa je uloga na kraju = preživeo
-			local preziveo = not jeCuvar and pobednik == "Tragaci" and Runda.uloga(igrac) == "Tragac" and igrac:GetAttribute("TD_Stanje") ~= "Ispao"
+			-- ispao tragač više nema ulogu, pa je uloga na kraju = preživeo (i kad čuvar pobedi sa pola uhvaćenih, ako stoji)
+			local stanje = igrac:GetAttribute("TD_Stanje")
+			local preziveo = not jeCuvar and Runda.uloga(igrac) == "Tragac" and stanje ~= "Ispao" and (pobednik == "Tragaci" or stanje ~= "Pao")
 			Profili.izmeni(igrac, function(p)
 				p.statistika.runde += 1
 				if pobednik == (if jeCuvar then "Cuvar" else "Tragaci") then

@@ -240,6 +240,23 @@ test("raspored: svih 9 prijatelja stane zajedno; bez mesta pored druga ide norma
 	jednako(#t2, 2)
 end)
 
+test("pola uhvaćenih (od 4 tragača)", function()
+	jednako(L.treba(1, 0, K), 1)
+	jednako(L.treba(3, 0, K), 3)
+	jednako(L.treba(4, 0, K), 2)
+	jednako(L.treba(5, 0, K), 3)
+	jednako(L.treba(9, 0, K), 5)
+	jednako(L.treba(9, 1, K), 4) -- ko sam izađe ne računa se nikome
+	jednako(L.treba(4, 4, K), 1)
+	local s = { "Aktivan", "Aktivan", "Pao" }
+	jednako(L.uhvaceno(s, 2), 3)
+	jednako(L.ishod(s, true, false, 2, 3), nil) -- tek u zoru: do tada još mogu da ga dignu
+	jednako(L.ishod(s, true, true, 2, 3), "Cuvar")
+	jednako(L.ishod({ "Aktivan", "Aktivan", "Aktivan" }, true, true, 2, 3), "Tragaci")
+	jednako(L.ishod(s, false, true, 2, 3), "Tragaci") -- bez čuvara
+	jednako(L.ishod({ "Aktivan" }, true, true, 2, 3), "Tragaci") -- mala runda: treba svi
+end)
+
 test("ishod runde", function()
 	jednako(L.ishod({ "Aktivan", "Pao" }, true, false), nil)
 	jednako(L.ishod({ "Aktivan", "Aktivan" }, true, false), nil)

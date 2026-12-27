@@ -235,7 +235,9 @@ local function kraj(pobednik: string?, uloga: ((Player) -> string)?)
 				zasto = ("%d of %d caught"):format(math.min(uhvaceno, ukupnoTragaca), ukupnoTragaca)
 			else
 				-- ko je ispao više nema ulogu
-				local preziveo = pobednik == "Tragaci" and uloga(igrac) == "Tragac" and igrac:GetAttribute("TD_Stanje") ~= "Ispao"
+				-- čuvar može da pobedi i sa pola uhvaćenih: ko u zoru stoji na nogama je preživeo
+				local stanje = igrac:GetAttribute("TD_Stanje")
+				local preziveo = uloga(igrac) == "Tragac" and stanje ~= "Ispao" and (pobednik == "Tragaci" or stanje ~= "Pao")
 				iznos = L.nagradaTragaca(preziveo)
 				zasto = if preziveo then "for surviving" else "for the night"
 			end

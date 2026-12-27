@@ -383,6 +383,18 @@ local function noc(biom, tragaca, seme)
 			break
 		end
 	end
+	-- od POLA_OD tragača u zoru je dovoljna bar polovina uhvaćenih (RundaLogika.treba)
+	if tragaca >= KRunde.POLA_OD then
+		local uhvaceno = 0
+		for _, p in igraci do
+			if p ~= c and (p.a.TD_Uloga == "Plac" or p.a.TD_Stanje == "Pao") then
+				uhvaceno += 1
+			end
+		end
+		if uhvaceno >= math.ceil(tragaca / 2) then
+			pobednik = "Cuvar"
+		end
+	end
 	krajC()
 	assert(LAZNO.Buka.Zvuk.broj() == 1 and LAZNO.PomocCuvara.Trag.broj() == 0 and LAZNO.Cuvar.Zgrabio.broj() == 0, "bot čuvar je ostavio veze")
 	return pobednik, sat

@@ -341,7 +341,10 @@ local function ulogaPromenjena()
 				return
 			end
 			if u == "Cuvar" then
-				natpis("You are The Listener", "You are blind. Hunt them by sound until dawn.", CRVENA, 5)
+				local _, treba = RK.uhvacenoTragaca()
+				local _, ukupno = RK.preostaloTragaca()
+				local cilj = if treba > 0 and treba < ukupno then `Catch {treba} of {ukupno} before dawn.` else "Catch them all before dawn."
+				natpis("You are The Listener", "You are blind. Hunt them by sound. " .. cilj, CRVENA, 5)
 			else
 				natpis("Hide", "The Listener hunts by sound. Stay quiet and survive until dawn.", B.fenjer, 5)
 			end
@@ -364,13 +367,22 @@ local function fazaPromenjena()
 		skloniNatpis()
 	elseif f == "Kraj" then
 		local p = RK.pobednik()
+		local uhvaceno, treba = RK.uhvacenoTragaca()
+		local ostalo, ukupno = RK.preostaloTragaca()
+		local neko = uhvaceno < ukupno and ostalo > 0 -- čuvar je pobedio sa pola, neko je ipak dočekao zoru
 		local opis: string
 		if ulogaURundi == "Cuvar" then
-			opis = if p == "Cuvar" then "You caught them all." else "They escaped you."
+			opis = if p == "Cuvar"
+				then (if neko then `You caught {uhvaceno} of {ukupno}.` else "You caught them all.")
+				elseif treba < ukupno then `You caught {uhvaceno}. You needed {treba}.`
+				else "They escaped you."
 		elseif ulogaURundi == "Tragac" and RK.uloga() == "Tragac" then
-			opis = if p == "Tragaci" then "You made it to dawn." else "No one made it to dawn."
+			opis = if p == "Tragaci"
+				then "You made it to dawn."
+				elseif neko then (if LP:GetAttribute("TD_Stanje") == "Pao" then "Too many hiders were caught." else "You survived, but too many were caught.")
+				else "No one made it to dawn."
 		else
-			opis = if p == "Tragaci" then "The hiders survived the night." else "No one made it to dawn."
+			opis = if p == "Tragaci" then "The hiders survived the night." elseif neko then "Too many hiders were caught." else "No one made it to dawn."
 		end
 		if p == "Tragaci" then
 			natpis("Dawn breaks", opis, B.pare, K.KRAJ_SEKUNDI + 1)
@@ -421,7 +433,10 @@ local function osvezi()
 	local pod = ""
 	if f == "Noc" or f == "Svitanje" then
 		local u = RK.uloga()
-		local tragaci = string.format("Hiders left: %d/%d", ostalo, ukupno)
+		local uhvaceno, treba = RK.uhvacenoTragaca()
+		local tragaci = if treba > 0 and treba < ukupno
+			then string.format("Caught: %d/%d", uhvaceno, treba) -- čuvaru je dovoljno `treba`
+			else string.format("Hiders left: %d/%d", ostalo, ukupno)
 		if u == "Cuvar" then
 			pod = "The Listener  ·  " .. tragaci
 		elseif u == "Tragac" then

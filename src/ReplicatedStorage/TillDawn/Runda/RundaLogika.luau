@@ -16,7 +16,9 @@
 	  tacka(biom, ugaoStepeni, r, K) -> (x, z)
 	  grupisi(n, prijatelji: (i, j) -> boolean) -> { broj }   ista vrednost = ista grupa (i preko zajedničkog prijatelja)
 	  rasporedi(biom, brojTragaca, rnd, K, dozvoljeno?, grupe?) -> (cuvar {x,z}, tragaci { {x,z} })
-	  ishod(stanjaTragaca, imaCuvara, svanulo) -> "Tragaci" | "Cuvar" | nil
+	  treba(naPocetku, otislo, K) -> broj                koliko čuvar mora da uhvati do zore
+	  uhvaceno(stanjaTragaca, ispalo) -> broj            ispali + oni koji trenutno leže
+	  ishod(stanjaTragaca, imaCuvara, svanulo, ispalo?, treba?) -> "Tragaci" | "Cuvar" | nil
 	  formatVreme(s) -> "2:31"
 ]]
 
@@ -38,6 +40,7 @@ export type Konfig = {
 	PRIJATELJ_RAZMAK: { number },
 	PRIJATELJ_POKUSAJA: number,
 	POKUSAJA: number,
+	POLA_OD: number,
 }
 
 export type Tacka = { x: number, z: number }
@@ -281,10 +284,26 @@ end
 
 ------------------------------------------------------------------ ishod
 
+-- naPocetku = tragača na početku noći, otislo = oni koji su sami izašli (ne računaju se nikome).
+function L.treba(naPocetku: number, otislo: number, k: { POLA_OD: number }): number
+	local n = math.max(1, naPocetku - otislo)
+	return if naPocetku >= k.POLA_OD then math.ceil(n / 2) else n
+end
+
+function L.uhvaceno(stanjaTragaca: { string? }, ispalo: number): number
+	local n = ispalo
+	for _, s in stanjaTragaca do
+		if s == "Pao" then
+			n += 1
+		end
+	end
+	return n
+end
+
 -- stanjaTragaca: TD_Stanje svakog tragača koji je još u rundi ("Aktivan" | "Pao" | "Ispao"; nil = Aktivan).
 -- Tragači pobeđuju ako je svanulo, a bar jedan nije ispao. Čuvar pobeđuje kad nijedan tragač nije Aktivan
--- (svi su pali ili ispali: niko ne može da digne drugara). Bez čuvara (proba) runda traje do zore.
-function L.ishod(stanjaTragaca: { string? }, imaCuvara: boolean, svanulo: boolean): string?
+-- (svi su pali ili ispali: niko ne može da digne drugara), i u zoru ako je uhvatio bar `treba`. Bez čuvara (proba) runda traje do zore.
+function L.ishod(stanjaTragaca: { string? }, imaCuvara: boolean, svanulo: boolean, ispalo: number?, treba: number?): string?
 	local aktivnih, ziv = 0, 0
 	for _, s in stanjaTragaca do
 		if s ~= "Ispao" then
@@ -293,6 +312,9 @@ function L.ishod(stanjaTragaca: { string? }, imaCuvara: boolean, svanulo: boolea
 				aktivnih += 1
 			end
 		end
+	end
+	if svanulo and imaCuvara and treba and L.uhvaceno(stanjaTragaca, ispalo or 0) >= treba then
+		return "Cuvar"
 	end
 	if svanulo then
 		return if ziv > 0 then "Tragaci" else "Cuvar"

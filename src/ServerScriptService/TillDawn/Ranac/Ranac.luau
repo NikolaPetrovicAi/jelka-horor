@@ -162,7 +162,9 @@ local function poveziRundu()
 
 	Runda.Zavrsena:Connect(function(pobednik: string)
 		for igrac in table.clone(torbe) do
-			kraj(igrac, if pobednik == "Tragaci" then "Zora" else "Ispao")
+			-- čuvar može da pobedi i sa pola uhvaćenih: ko stoji u zoru je dočekao zoru
+			local stoji = Runda.uloga(igrac) == "Tragac" and igrac:GetAttribute("TD_Stanje") ~= "Pao"
+			kraj(igrac, if pobednik == "Tragaci" or stoji then "Zora" else "Ispao")
 		end
 		local c = cuvar
 		cuvar = nil

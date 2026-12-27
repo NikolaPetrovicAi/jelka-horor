@@ -27,6 +27,8 @@ K.MIN_UCESNIKA = 3
 K.MIN_PRAVIH = 1 -- runda čeka bar ovoliko pravih igrača
 -- Šansa za čuvara: težina = 1 + TEZINA_PO_RUNDI * (runde zaredom bez čuvara). Može 2x zaredom (težina 1).
 K.TEZINA_PO_RUNDI = 1
+-- Kad čuvar pobeđuje u zoru (Nikola 27.12.): od POLA_OD tragača naviše dovoljna je bar polovina, ispod toga svi.
+K.POLA_OD = 4
 
 ------------------------------------------------------------------ biomi i prostor
 K.BIOMI = { "Sever", "Istok", "Jug", "Zapad" }

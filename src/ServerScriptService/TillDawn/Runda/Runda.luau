@@ -7,6 +7,7 @@
 	  ->  Noc (odjednom noć, svi u izglasan biom: čuvar na sredini, tragači raštrkani)
 	  ->  Svitanje (zadnjih 30 s od 3 min)  ->  Kraj (5 s ekran pobede)  ->  svi nazad na plac (dan)
 	Pobeda: bar 1 tragač nije ispao kad svane = "Tragaci"; nijedan tragač nije Aktivan = "Cuvar".
+	Od KonfigRunde.POLA_OD tragača naviše čuvaru je u zoru dovoljna bar polovina (uhvaćeni + oni koji leže).
 	Igrač koji uđe usred runde čeka na placu. Igrač van runde ne izlazi iz baze; u rundi ne izlazi iz bioma
 	(server ga vraća). Brojke: ReplicatedStorage.TillDawn.Runda.KonfigRunde.
 
@@ -71,6 +72,7 @@ local biom = ""
 local uloge: { [Player]: Uloga } = {} -- samo igrači koji su JOŠ u rundi
 local cuvarIgrac: Player? = nil
 local cuvarOtisao = false
+local naPocetku, ispalo, otislo = 0, 0, 0 -- tragači ove runde: ukupno, uhvaćeni, sami izašli
 local opcije: { string } = {}
 local glasovi: { [Player]: string } = {}
 local brojacMem: { [number]: number } = {} -- UserId -> runde bez čuvara (dok šema v2 nema polje)
@@ -170,6 +172,25 @@ local function stanjeIgraca(igrac: Player): string?
 	return if type(s) == "string" then s else nil
 end
 
+local function stanjaTragaca(): { string? }
+	local t: { string? } = {}
+	for p, u in uloge do
+		if u == "Tragac" then
+			table.insert(t, stanjeIgraca(p) or "Aktivan")
+		end
+	end
+	return t
+end
+
+-- Tragač nestaje iz runde. Ko sam izađe dok stoji ne računa se nikome; ko izađe dok leži računa se kao uhvaćen.
+local function prebrojIspalog(igrac: Player, sam: boolean)
+	if sam and stanjeIgraca(igrac) ~= "Pao" then
+		otislo += 1
+	else
+		ispalo += 1
+	end
+end
+
 local function osveziBrojTragaca()
 	local ziv = 0
 	for p, u in uloge do
@@ -178,6 +199,8 @@ local function osveziBrojTragaca()
 		end
 	end
 	workspace:SetAttribute("TD_Runda_Preostalo", ziv)
+	workspace:SetAttribute("TD_Runda_Uhvaceno", L.uhvaceno(stanjaTragaca(), ispalo))
+	workspace:SetAttribute("TD_Runda_Treba", L.treba(naPocetku, otislo, K))
 end
 
 local function upisiGlasove()
@@ -381,6 +404,7 @@ function Runda.ispadni(igrac: Player, razlog: string?)
 	if uloge[igrac] ~= "Tragac" then
 		return
 	end
+	prebrojIspalog(igrac, razlog == "Preskocio" or razlog == "Proba")
 	postaviUlogu(igrac, "Plac") -- klijent zatamni ekran i pređe u dan
 	osveziBrojTragaca()
 	if razlog == "Uhvacen" and not Ucesnici.jeBot(igrac) and tema("Skrivanje") then
@@ -663,6 +687,7 @@ local function fazaNoc(): boolean
 	workspace:SetAttribute("TD_Runda_Kraj", kraj)
 	workspace:SetAttribute("TD_Runda_SvitanjeOd", svitanjeOd)
 	workspace:SetAttribute("TD_Runda_Ukupno", #tragaci)
+	naPocetku, ispalo, otislo = #tragaci, 0, 0
 	workspace:SetAttribute("TD_Runda_Pobednik", "")
 	TD:SetAttribute("BrojNoci", brojRunde)
 	workspace:SetAttribute("TD_Runda_CuvarBot", cuvar ~= nil and Ucesnici.jeBot(cuvar))
@@ -707,16 +732,6 @@ local function fazaNoc(): boolean
 	end
 	Runda.Pocela:Fire(biom, cuvar, table.clone(tragaci))
 	return true
-end
-
-local function stanjaTragaca(): { string? }
-	local t: { string? } = {}
-	for p, u in uloge do
-		if u == "Tragac" then
-			table.insert(t, stanjeIgraca(p) or "Aktivan")
-		end
-	end
-	return t
 end
 
 local function imaPravih(): boolean
@@ -772,7 +787,7 @@ local function tokNoci(): string
 		if not imaPravih() then
 			return "Cuvar" -- ostali su samo botovi: igrači ne čekaju da se oni dovijaju
 		end
-		local ishod = L.ishod(stanjaTragaca(), cuvarIgrac ~= nil, t >= kraj)
+		local ishod = L.ishod(stanjaTragaca(), cuvarIgrac ~= nil, t >= kraj, ispalo, L.treba(naPocetku, otislo, K))
 		if ishod then
 			return ishod
 		end
@@ -909,6 +924,9 @@ local function igracIzasao(igrac: Player)
 	end
 	if igrac == cuvarIgrac and uloge[igrac] then
 		cuvarOtisao = true
+	end
+	if uloge[igrac] == "Tragac" then
+		prebrojIspalog(igrac, true)
 	end
 	uloge[igrac] = nil
 	poslednjaPoz[igrac] = nil

@@ -15,6 +15,7 @@
 	  TD_Runda_Glasovi     "3,2" (broj glasova za opcije, istim redom)
 	  TD_Runda_Pobednik    "" | "Tragaci" | "Cuvar"
 	  TD_Runda_Preostalo   tragača koji nisu ispali   TD_Runda_Ukupno  tragača na početku
+	  TD_Runda_Uhvaceno    ispali + oni koji leže      TD_Runda_Treba   koliko čuvar mora da ima u zoru da pobedi
 	  TD_Runda_Cekanje     "1/2" dok nema dovoljno igrača, inače ""
 	  TD_Runda_Broj        redni broj runde na serveru   TD_Runda_CuvarBot  true = čuvar ove runde je bot
 	Player:
@@ -110,6 +111,11 @@ end
 
 function RK.preostaloTragaca(): (number, number)
 	return broj("TD_Runda_Preostalo"), broj("TD_Runda_Ukupno")
+end
+
+-- (uhvaceno, treba): čuvar pobeđuje ako je u zoru uhvaceno >= treba
+function RK.uhvacenoTragaca(): (number, number)
+	return broj("TD_Runda_Uhvaceno"), broj("TD_Runda_Treba")
 end
 
 function RK.uloga(igrac: Player?): string
