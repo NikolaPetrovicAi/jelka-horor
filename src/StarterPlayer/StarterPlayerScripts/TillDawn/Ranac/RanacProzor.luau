@@ -208,9 +208,9 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 		local y = 168
 		red("What can be inside", { 30, y, 396, 32 }, 30, B.mastilo)
 		y += 33
-		local PITY = 24
-		local visina = math.min(36, math.floor((416 - y - PITY * #p.pity) / math.max(1, #p.sanse)))
-		local velicina = math.min(29, visina)
+		local PITY = if #p.sanse <= 4 then 30 else 24
+		local visina = math.min(44, math.floor((416 - y - PITY * #p.pity) / math.max(1, #p.sanse)))
+		local velicina = math.min(34, visina)
 		for _, r in p.sanse do
 			local boja = BOJA_NA_PAPIRU[r.retkost] or B.mastilo
 			red(r.tekst, { 30, y, 290, visina }, velicina, boja)
@@ -218,7 +218,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 			y += visina
 		end
 		for _, t in p.pity do
-			red(t, { 30, y, 396, PITY }, 23, B.mastilo)
+			red(t, { 30, y, 396, PITY }, PITY - 2, B.mastilo)
 			y += PITY
 		end
 
