@@ -356,7 +356,8 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - `UIDogadjaji.OtvoriJele:Fire(jele)` pušta otvaranje (1 do 3 jele), `UIDogadjaji.TraziProzor:Fire("Otvaranje")` otvara prozor.
 
 ### Novčići (25.12.) – valuta koja ubrzava spajanje **(kod gotov; čeka probu u Studiju)**
-- Nikola izabrao: sa poda u šumi + nagrada za rundu; na placu platiš vreme koje je ostalo (1 novčić = 30 s).
+- Nikola izabrao: sa poda u šumi + nagrada za rundu; na placu platiš vreme koje je ostalo (1 novčić = 5 s; do 27.12. je bilo 30 s).
+- Trajanje spajanja od 27.12. (Nikola: Lv 5 za oko 45 min igre): Lv 2 = 1 min, Lv 3 = 2, Lv 4 = 4, Lv 5 = 6, Lv 6+ = 10. Brojke: `KonfigSpajanja`.
 - Fajlovi: deljeno `Novcici/{KonfigNovcica (brojke), NovciciLogika}`, server `Novcici/{Novcici, Pokreni.server}`, klijent `Novcici/Novcici.client`.
   Test: `python3 testovi/pokreni_novcici.py <luau>`; ubrzavanje je u `testovi/spajanje.py`.
 - `profil.novcici` (kreće od 0; stare `pare` se ne prenose). Menja se samo kroz `Profili.izmeni`. HUD gore levo = `Novcici` + `TD_RundaNovcici`.

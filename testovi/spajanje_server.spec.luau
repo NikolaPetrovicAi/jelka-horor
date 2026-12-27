@@ -227,13 +227,13 @@ local function id(i: any, n: number): string
 	return profili[i].ranac[n].id
 end
 
-test("spajanje: prvo 30 s, sledeće 10 min, pokupi se tek kad je gotovo", function()
+test("spajanje: prvo 30 s, sledeće 1 min, pokupi se tek kad je gotovo", function()
 	local a = igrac(4, nil, nil, true)
 	assert(handleri.Plac_Spoji(a, 1, id(a, 1), id(a, 2)))
 	jednako(profili[a].mesta["1"].kraj - vreme, 30)
 	jednako(select(2, handleri.Plac_Spoji(a, 1, id(a, 1), id(a, 2))), "MestoZauzeto")
 	assert(handleri.Plac_Spoji(a, 2, id(a, 1), id(a, 2)))
-	jednako(profili[a].mesta["2"].kraj - vreme, 600)
+	jednako(profili[a].mesta["2"].kraj - vreme, 60)
 	jednako(select(2, handleri.Plac_Uzmi(a, 1, false)), "NijeGotovo")
 	vreme += 30
 	local j = handleri.Plac_Uzmi(a, 1, false)
@@ -251,15 +251,15 @@ test("ubrzavanje: plati tačno koliko fali, bez dovoljno potroši sve i skrati",
 	profili[a].novcici = 5
 	assert(handleri.Plac_Ubrzaj(a, 1))
 	jednako(profili[a].novcici, 0)
-	jednako(profili[a].mesta["1"].kraj - vreme, 600 - 150 - 1)
-	jednako(profili[a].mesta["1"].kraj - profili[a].mesta["1"].pocetak, 600) -- traka napreduje za ono što je plaćeno
+	jednako(profili[a].mesta["1"].kraj - vreme, 60 - 25 - 1)
+	jednako(profili[a].mesta["1"].kraj - profili[a].mesta["1"].pocetak, 60) -- traka napreduje za ono što je plaćeno
 	profili[a].novcici = 100
 	assert(handleri.Plac_Ubrzaj(a, 1))
-	jednako(profili[a].novcici, 85) -- 448 s = 15 novčića
+	jednako(profili[a].novcici, 93) -- 33 s = 7 novčića
 	jednako(profili[a].mesta["1"].kraj, vreme)
 	jednako(handleri.Plac_Ubrzaj(a, 1), false) -- dupli klik ne naplaćuje
 	jednako(handleri.Plac_Ubrzaj(a, 2), false) -- prazno mesto
-	jednako(profili[a].novcici, 85)
+	jednako(profili[a].novcici, 93)
 	assert(handleri.Plac_Uzmi(a, 1, false))
 	a.atributi.TD_Uloga = "Tragac"
 	jednako(select(2, handleri.Plac_Ubrzaj(a, 1)), "Runda")
@@ -297,7 +297,7 @@ test("pun ranac: To backpack ne može, Open now može za jednu preko", function(
 	while #profili[a].ranac < MAX do
 		Inventar.dodajJelu(profili[a], Inventar.novaJela("p" .. #profili[a].ranac, "Skin", "Jug", 1) :: any)
 	end
-	vreme += 600
+	vreme += 60
 	jednako(select(2, handleri.Plac_Uzmi(a, 1, false)), "RanacPun")
 	assert(handleri.Plac_Uzmi(a, 1, true))
 	jednako(select(2, handleri.Plac_Uzmi(a, 2, true)), "RanacPun")
@@ -318,7 +318,7 @@ test("spajanje sa drugom: obojica dobiju jelu sa srećom", function()
 		jednako(profili[i].mesta["1"].drug, true)
 	end
 	jednako(panjevi[1].opis, nil)
-	vreme += 600
+	vreme += 60
 	local j = handleri.Plac_Uzmi(g, 1, false)
 	jednako(j.sreca, 0.5)
 	jednako(profili[g].statistika.spojenoDrug, 1)

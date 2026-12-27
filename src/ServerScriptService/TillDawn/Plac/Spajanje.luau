@@ -81,6 +81,19 @@ end
 
 ------------------------------------------------------------------ spajanje
 
+-- Spajanja započeta pre skraćenja vremena (27.12.) ne čekaju duže nego nova. Zove se kad igrač dobije plac.
+local function skratiStara(igrac: Player)
+	local p = Profili.dohvati(igrac)
+	if not p or next(p.mesta) == nil then
+		return
+	end
+	Profili.izmeni(igrac, function(q)
+		for _, m in q.mesta do
+			m.kraj = math.min(m.kraj, m.pocetak + L.trajanje(m.jele[1].nivo + 1, false))
+		end
+	end)
+end
+
 -- Trajanje sledećeg spajanja; prvo u životu je kratko (zove se unutar izmeni i odmah ga troši).
 local function uzmiTrajanje(p: Profil, nivo: number): number
 	local prvo = p.tutorijal[K.KLJUC_PRVO] ~= true
@@ -576,6 +589,7 @@ function M.pokreni()
 		end)
 	end)
 	local function dodeljen(igrac: Player)
+		skratiStara(igrac)
 		proveriCiljeve(igrac)
 		osvezi(igrac)
 	end

@@ -10,13 +10,15 @@
 local K = {}
 
 ------------------------------------------------------------------ trajanje spajanja (s), po nivou NOVE jele
-K.TRAJANJE = table.freeze({ [2] = 10 * 60, [3] = 60 * 60, [4] = 3 * 3600 }) :: { [number]: number }
-K.TRAJANJE_VISE = 8 * 3600 -- Lv 5 i više
+-- Nikola 27.12.: igrač treba da stigne do Lv 5 za oko 45 min igre. Krug (plac + runda) traje oko 4 min, a Lv 5 traži
+-- 16 jela iste vrste, pa su vremena kratka: skoro svaka jela je gotova kad se igrač vrati iz runde.
+K.TRAJANJE = table.freeze({ [2] = 60, [3] = 2 * 60, [4] = 4 * 60, [5] = 6 * 60 }) :: { [number]: number }
+K.TRAJANJE_VISE = 10 * 60 -- Lv 6 i više
 K.TRAJANJE_PRVO = 30 -- prvo spajanje u životu, da igrač odmah shvati igru
 K.KLJUC_PRVO = "PrvoSpajanje" -- profil.tutorijal
 
 ------------------------------------------------------------------ ubrzavanje novčićima (Nikola 25.12.: platiš vreme koje je ostalo)
-K.SEKUNDI_PO_NOVCICU = 30 -- Lv 2 = 20 novčića, Lv 3 = 120, Lv 4 = 360, Lv 5 = 960
+K.SEKUNDI_PO_NOVCICU = 5 -- Lv 2 = 12 novčića, Lv 3 = 24, Lv 4 = 48, Lv 5 = 72 (dobra runda daje oko 50)
 
 ------------------------------------------------------------------ spajanje sa drugom
 -- Bonus sreće nove jele, u nivoima, samo za šanse (0,5 = oko 1,7 puta veća šansa za najređe). Ne sabira se.
