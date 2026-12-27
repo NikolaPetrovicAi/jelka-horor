@@ -15,7 +15,7 @@ local UIS = game:GetService("UserInputService")
 local Stil = require(script.Parent:WaitForChild("Stil"))
 
 local VISINA = 64
-local TASTER = 54
+local TASTER = 60
 local POJAVI = TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 local SKLONI = TweenInfo.new(0.12)
 
@@ -40,6 +40,7 @@ local function napravi(p: ProximityPrompt, unos: Enum.ProximityPromptInputType):
 		LightInfluence = 0,
 		Active = true,
 		ResetOnSpawn = false,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling, -- bez ovoga pločica pokrije slovo tastera
 	}, nil) :: BillboardGui
 	-- (snimak iz Studija ne hvata AlwaysOnTop; za proveru ga privremeno ugasi)
 	local grupa = Stil.napravi("Frame", {
@@ -55,7 +56,7 @@ local function napravi(p: ProximityPrompt, unos: Enum.ProximityPromptInputType):
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = Stil.BOJE.zlato,
 	})
-	local taster = Stil.slika("nisa", { 0, 5, TASTER, 60 }, grupa, { ZIndex = 2 })
+	local taster = Stil.slika("nisa", { 0, 2, TASTER, 66 }, grupa, { ZIndex = 2 })
 	if unos == Enum.ProximityPromptInputType.Gamepad then
 		Stil.napravi("ImageLabel", {
 			BackgroundTransparency = 1,
@@ -67,7 +68,7 @@ local function napravi(p: ProximityPrompt, unos: Enum.ProximityPromptInputType):
 	else
 		local dodir = unos == Enum.ProximityPromptInputType.Touch
 		local natpis = if dodir then (if drzi then "Hold" else "Tap") else imeTastera(p.KeyboardKeyCode)
-		Stil.slovo(natpis, { 5, 6, TASTER - 10, 46 }, if #natpis > 2 then 19 else 32, taster)
+		Stil.slovo(natpis, { 4, 6, TASTER - 8, 52 }, if #natpis > 2 then 21 else 40, taster)
 	end
 	local punjenje: Frame? = nil
 

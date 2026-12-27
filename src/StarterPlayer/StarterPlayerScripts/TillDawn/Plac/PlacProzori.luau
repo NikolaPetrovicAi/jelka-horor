@@ -293,34 +293,34 @@ local function prikaziParove(mesto: number): Prikaz
 			return
 		end
 		local prvo = p ~= nil and p.tutorijal[KSp.KLJUC_PRVO] ~= true
-		local lista = klizac("Parovi", { 105, 136, 945, 480 }, false, 4, #ponude * 156)
+		local lista = klizac("Parovi", { 105, 136, 945, 480 }, false, 4, #ponude * 194)
 		for i, x in ponude do
 			local boja = KO.BOJA_JELE[x.nova.vrsta] or B.zlato
-			local f = grupa({ 0, 0, 930, 152 }, lista)
+			local f = grupa({ 0, 0, 930, 190 }, lista)
 			f.LayoutOrder = i
-			Stil.slika("red", { 0, 0, 930, 152 }, f)
+			Stil.slika("red", { 0, 0, 930, 190 }, f)
 			if x.a.biom == x.b.biom then
-				jelaSlika(x.a, { 70, 4, 130, 118 }, f)
-				Stil.slovo("x2", { 196, 44, 80, 56 }, 50, f)
+				jelaSlika(x.a, { 50, 0, 150, 166 }, f)
+				Stil.slovo("x2", { 196, 62, 80, 56 }, 52, f)
 			else
 				-- dva različita bioma: obe jele, da se vidi šta se troši
-				jelaSlika(x.a, { 36, 10, 118, 110 }, f)
-				jelaSlika(x.b, { 160, 10, 118, 110 }, f)
-				Stil.slovo("+", { 137, 46, 40, 48 }, 40, f)
+				jelaSlika(x.a, { 26, 4, 130, 160 }, f)
+				jelaSlika(x.b, { 158, 4, 130, 160 }, f)
+				Stil.slovo("+", { 137, 66, 40, 48 }, 44, f)
 			end
 			local sredina = if x.a.biom == x.b.biom then 135 else 157
-			Stil.slovo("Level " .. x.a.nivo, { sredina - 75, 117, 150, 24 }, 21, f, { TextColor3 = boja })
-			local strela = Stil.slika("strelica", { 288, 30, 150, 90 }, f)
+			Stil.slovo("Level " .. x.a.nivo, { sredina - 75, 150, 150, 30 }, 27, f, { TextColor3 = boja })
+			local strela = Stil.slika("strelica", { 288, 48, 150, 90 }, f)
 			TweenService:Create(
 				strela,
 				TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-				{ Position = UDim2.fromOffset(297, 30) }
+				{ Position = UDim2.fromOffset(297, 48) }
 			):Play()
-			Stil.sjaj({ 432, -12, 190, 176 }, boja, 0.45, f)
-			jelaSlika(x.nova, { 450, 0, 154, 124 }, f)
-			Stil.slovo("Level " .. x.nova.nivo, { 452, 117, 150, 24 }, 21, f, { TextColor3 = boja })
-			Stil.slovo(kratkoTrajanje(L.trajanje(x.nova.nivo, prvo)), { 596, 48, 116, 48 }, 34, f)
-			Stil.dugmeSlika("d_zeleno", { 712, 34, 180, 82 }, "Merge", 34, f, function()
+			Stil.sjaj({ 427, -6, 200, 196 }, boja, 0.45, f)
+			jelaSlika(x.nova, { 450, -2, 154, 170 }, f)
+			Stil.slovo("Level " .. x.nova.nivo, { 452, 150, 150, 30 }, 27, f, { TextColor3 = boja })
+			Stil.slovo(kratkoTrajanje(L.trajanje(x.nova.nivo, prvo)), { 596, 68, 116, 48 }, 36, f)
+			Stil.dugmeSlika("d_zeleno", { 706, 48, 190, 90 }, "Merge", 38, f, function()
 				if zovi("Plac_Spoji", mesto, x.a.id, x.b.id) == true then
 					zatvori()
 				end
@@ -329,16 +329,16 @@ local function prikaziParove(mesto: number): Prikaz
 	end
 end
 
-local CW, CH = 182, 200
+local CW, CH = 182, 222
 local function kartica(n: number, p: Tipovi.ProfilPregled, roditelj: Instance)
-	local k = grupa({ 110 + (n - 1) % 5 * (CW + 3), 140 + (n - 1) // 5 * (CH + 2), CW, CH }, roditelj)
+	local k = grupa({ 110 + (n - 1) % 5 * (CW + 3), 136 + (n - 1) // 5 * (CH + 2), CW, CH }, roditelj)
 	local m = p.mesta[tostring(n)]
 	if n > p.brojMesta then
 		local ima, treba = L.napredak(p.statistika, n)
 		Stil.slika("zaklj", { 0, 0, CW, CH }, k)
-		Stil.stani(Stil.slovo(KSp.CILJEVI[n].tekst, { 16, 106, CW - 32, 40 }, 20, k, { TextWrapped = true }))
-		Stil.slovo(("%d / %d"):format(ima, treba), { 0, 143, CW, 28 }, 24, k, { TextColor3 = Color3.fromRGB(207, 224, 242) })
-		Stil.linija({ 31, 177, 120, 5 }, ima / math.max(1, treba), Color3.fromRGB(169, 205, 240), k)
+		Stil.stani(Stil.slovo(KSp.CILJEVI[n].tekst, { 13, 112, CW - 26, 50 }, 25, k, { TextWrapped = true }))
+		Stil.slovo(("%d / %d"):format(ima, treba), { 0, 162, CW, 30 }, 28, k, { TextColor3 = Color3.fromRGB(207, 224, 242) })
+		Stil.linija({ 31, 199, 120, 6 }, ima / math.max(1, treba), Color3.fromRGB(169, 205, 240), k)
 		return
 	end
 	if not m then
@@ -346,46 +346,49 @@ local function kartica(n: number, p: Tipovi.ProfilPregled, roditelj: Instance)
 		Stil.dugmeSlika("nisa", { 0, 0, CW, CH }, "", 1, k, function()
 			otvori(prikaziParove(n))
 		end)
-		Stil.slika("panj", { 16, 38, 150, 115 }, k, { ZIndex = 2 })
-		Stil.slovo("Merge", { 0, 149, CW, 34 }, 29, k, { ZIndex = 2 })
+		Stil.slika("panj", { 10, 30, 162, 124 }, k, { ZIndex = 2 })
+		Stil.slovo("Merge", { 0, 164, CW, 38 }, 34, k, { ZIndex = 2 })
 		return
 	end
 	local nova = L.nova(m.jele, m.drug)
 	local boja = KO.BOJA_JELE[nova.vrsta] or B.zlato
-	local nivo = "Level " .. nova.nivo
+	local nivo = "Lv " .. nova.nivo
+	local UGAO = { TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 2 }
 	if sada() >= m.kraj then
 		-- dodir jele otvara veliki prikaz (na telefonu su dugmad u niši mala)
 		Stil.dugmeSlika("nisa_zlato", { 0, 0, CW, CH }, "", 1, k, function()
 			M.uzmi(n)
 		end)
-		Stil.sjaj({ 6, 6, CW - 12, 130 }, B.zlato, 0.35, k)
-		jelaSlika(nova, { 24, 30, CW - 48, 88 }, k)
-		Stil.slovo(nivo, { 0, 10, CW, 24 }, 20, k, { TextColor3 = B.zlato })
-		Stil.dugmeSlika("d_zeleno", { 14, 111, CW - 28, 48 }, "Open", 26, k, function()
+		Stil.sjaj({ 0, 0, CW, 180 }, B.zlato, 0.35, k)
+		jelaSlika(nova, { 14, -4, CW - 28, 178 }, k) -- jela puni nišu (Nikola 27.12.: bile su premale)
+		Stil.slovo(nivo, { 15, 12, 70, 28 }, 26, k, UGAO).TextColor3 = B.zlato
+		Stil.dugmeSlika("d_zeleno", { 9, 160, 112, 54 }, "Open", 30, k, function()
 			uzmi(n, true)
 		end)
-		Stil.dugmeSlika("d_drvo", { 14, 155, CW - 28, 38 }, "To backpack", 19, k, function()
+		-- u ranac: ranac kao slika; ceo natpis je u velikom prikazu (dodir jele)
+		local uRanac = Stil.dugmeSlika("nisa", { 119, 160, 54, 54 }, "", 1, k, function()
 			uzmi(n, false)
 		end)
+		Stil.slika("Skin_HollowLogPack", { 8, 7, 38, 38 }, uRanac, { ScaleType = Enum.ScaleType.Fit, ZIndex = 2 })
 		return
 	end
 	-- raste: dodir otvara veliki prikaz sa ubrzavanjem (tamo se plaća, ne ovde slučajnim dodirom)
 	Stil.dugmeSlika("nisa", { 0, 0, CW, CH }, "", 1, k, function()
 		M.uzmi(n)
 	end)
-	Stil.sjaj({ 10, 14, CW - 20, 130 }, boja, 0.55, k)
-	jelaSlika(nova, { 24, 30, CW - 48, 88 }, k)
-	Stil.slovo(nivo, { 0, 12, CW, 24 }, 20, k, { TextColor3 = boja })
+	Stil.sjaj({ 0, 0, CW, 170 }, boja, 0.55, k)
+	jelaSlika(nova, { 18, -4, CW - 36, 158 }, k)
+	Stil.slovo(nivo, { 15, 12, 70, 28 }, 26, k, UGAO).TextColor3 = boja
 	local cena = L.cena(m.kraj - sada())
-	Stil.slika("d_drvo", { 24, 147, CW - 48, 44 }, k, { ZIndex = 2 })
-	local cenaNatpis = cenaRed(cena, { 24, 153, CW - 48, 31 }, 24, k)
+	Stil.slika("d_drvo", { 20, 172, CW - 40, 44 }, k, { ZIndex = 2 })
+	local cenaNatpis = cenaRed(cena, { 20, 178, CW - 40, 31 }, 26, k)
 	table.insert(tajmeri, {
 		cena = function(ostalo: number): boolean
 			cenaNatpis.Text = UIFormat.novcici(L.cena(ostalo))
 			return false
 		end,
-		natpis = Stil.slovo(L.vreme(m.kraj - sada()), { 0, 112, CW, 28 }, 26, k),
-		linija = Stil.linija({ 31, 141, 120, 5 }, 1 - (m.kraj - sada()) / math.max(1, m.kraj - m.pocetak), boja, k),
+		natpis = Stil.slovo(L.vreme(m.kraj - sada()), { 0, 134, CW, 32 }, 30, k, { ZIndex = 2 }),
+		linija = Stil.linija({ 31, 166, 120, 6 }, 1 - (m.kraj - sada()) / math.max(1, m.kraj - m.pocetak), boja, k),
 		pocetak = m.pocetak,
 		kraj = m.kraj,
 	})
@@ -401,7 +404,7 @@ local function prikaziGaj()
 		kartica(n, p, sadrzaj)
 	end
 	if #L.sviParovi(p.ranac, 1) > 0 then
-		Stil.dugmeSlika("d_jantar", { 390, 552, 360, 84 }, "Merge all pairs", 33, sadrzaj, spojiSve)
+		Stil.dugmeSlika("d_jantar", { 390, 586, 360, 80 }, "Merge all pairs", 35, sadrzaj, spojiSve)
 	end
 end
 
@@ -523,6 +526,7 @@ type Predmet = {
 	retkost: string,
 	slika: string,
 	dole: string, -- crveni red na tegli ("5 uses left" / retkost)
+	broj: number?, -- upotreba ukupno, za pečat
 	opis: string,
 	uzet: boolean,
 	uzmi: string, -- tekst dugmeta kad nije uzet
@@ -534,11 +538,12 @@ local otvorena: { [string]: string } = {} -- tab -> id tegle čiji je papir otvo
 local prikaziPowerupe: Prikaz
 local prikaziSkinove: Prikaz
 
-local function brojUpotreba(x: KP.Powerup, stak: Tipovi.PowerupStak): string
-	local n = stak.upotrebe + (stak.broj - 1) * x.upotrebe
+local function brojUpotreba(n: number): string
 	return if n == 1 then "1 use left" else n .. " uses left"
 end
 
+local ETIKETA = { 18, 111, 114, 44 }
+local imeStil = { ZIndex = 4, TextColor3 = B.mastilo, TextWrapped = true }
 local function tegla(x: Predmet, red: number, tab: string, roditelj: Instance)
 	local g = Stil.napravi("ImageButton", {
 		LayoutOrder = red,
@@ -565,13 +570,15 @@ local function tegla(x: Predmet, red: number, tab: string, roditelj: Instance)
 	Stil.slika("j_" .. x.retkost, { 0, 0, 150, 175 }, g, { ZIndex = 3 })
 	if x.dole == x.retkost then
 		-- skin: ime u dva reda da bude čitljivo i na telefonu; retkost kaže prsten tegle i papir
-		Stil.stani(Stil.slovo(x.ime, { 20, 112, 110, 42 }, 20, g, { ZIndex = 4, TextColor3 = B.mastilo, TextWrapped = true }, false))
+		Stil.debelo(Stil.stani(Stil.slovo(x.ime, ETIKETA, 23, g, imeStil, false)))
 	else
-		Stil.stani(Stil.slovo(x.ime, { 20, 111, 110, 22 }, 18, g, { ZIndex = 4, TextColor3 = B.mastilo }, false))
-		Stil.slovo(x.dole, { 20, 131, 110, 22 }, 20, g, { ZIndex = 4, TextColor3 = B.crvenilo }, false)
+		-- ime dobija celu etiketu, a broj upotreba je na pečatu (kao tegla u rundi)
+		Stil.debelo(Stil.stani(Stil.slovo(x.ime, ETIKETA, 24, g, imeStil, false)))
+		local pecat = Stil.slika("znacka", { 104, -4, 50, 50 }, g, { ZIndex = 6 })
+		Stil.slovo(tostring(x.broj or 0), { 0, 0, 50, 48 }, 28, pecat, { ZIndex = 7 })
 	end
 	if x.uzet then
-		Stil.slika("fx_kvacica", { 112, 28, 34, 34 }, g, { ZIndex = 5 })
+		Stil.slika("fx_kvacica", { 4, 30, 44, 44 }, g, { ZIndex = 5 })
 	end
 	g.Activated:Connect(function()
 		otvorena[tab] = x.id
@@ -580,9 +587,9 @@ local function tegla(x: Predmet, red: number, tab: string, roditelj: Instance)
 end
 
 local function polica(ime: string, y: number, tekst: string, boja: Color3, tab: string, predmeti: { Predmet }, kadNema: string)
-	Stil.slovo(tekst, { 118, y, 640, 28 }, 25, sadrzaj, { TextColor3 = boja, TextXAlignment = Enum.TextXAlignment.Left })
+	Stil.slovo(tekst, { 118, y - 3, 640, 32 }, 30, sadrzaj, { TextColor3 = boja, TextXAlignment = Enum.TextXAlignment.Left })
 	if #predmeti == 0 then
-		Stil.slovo(kadNema, { 118, y + 80, 660, 40 }, 28, sadrzaj, { TextColor3 = B.tekstSlab })
+		Stil.slovo(kadNema, { 118, y + 80, 660, 40 }, 32, sadrzaj, { TextColor3 = B.tekstSlab })
 		return
 	end
 	local k = klizac(ime, { 104, y + 24, 692, 181 }, true, 14, 22 + #predmeti * 164)
@@ -593,26 +600,27 @@ local function polica(ime: string, y: number, tekst: string, boja: Color3, tab: 
 end
 
 local function papir(x: Predmet)
-	local f = grupa({ 812, 178, 220, 422 }, sadrzaj)
+	local f = grupa({ 794, 146, 268, 476 }, sadrzaj) -- preko ivica ormara, da slova budu krupna
+	f.ZIndex = 3
 	f.Rotation = 1
-	Stil.slika("papir", { 0, 0, 220, 422 }, f)
+	Stil.slika("papir", { 0, 0, 268, 476 }, f)
 	-- skin nema opis ni upotrebe, zato mu je slika veća, a tekst niže
 	local skin = x.dole == x.retkost
-	local y = if skin then 72 else 0
+	local y = if skin then 104 else 0
 	Stil.napravi("ImageLabel", {
 		BackgroundTransparency = 1,
-		Position = if skin then UDim2.fromOffset(20, 40) else UDim2.fromOffset(50, 40),
-		Size = if skin then UDim2.fromOffset(180, 174) else UDim2.fromOffset(120, 106),
+		Position = if skin then UDim2.fromOffset(34, 36) else UDim2.fromOffset(84, 32),
+		Size = if skin then UDim2.fromOffset(200, 180) else UDim2.fromOffset(100, 88),
 		ScaleType = Enum.ScaleType.Fit,
 		Image = x.slika,
 	}, f)
-	Stil.stani(Stil.slovo(x.ime, { 24, 152 + y, 172, 32 }, 27, f, { TextColor3 = B.mastilo }, false))
-	Stil.slovo(x.retkost, { 16, 184 + y, 188, 24 }, 21, f, { TextColor3 = BOJA_NA_PAPIRU[x.retkost] }, false)
-	Stil.stani(Stil.slovo(x.opis, { 24, 211 + y, 172, if skin then 28 else 92 }, 20, f, { TextColor3 = B.mastilo, TextWrapped = true }, false))
+	Stil.debelo(Stil.stani(Stil.slovo(x.ime, { 28, 122 + y, 212, 42 }, 35, f, { TextColor3 = B.mastilo }, false)), 0.9)
+	Stil.debelo(Stil.slovo(x.retkost, { 16, 162 + y, 236, 30 }, 28, f, { TextColor3 = BOJA_NA_PAPIRU[x.retkost] }, false))
+	Stil.debelo(Stil.stani(Stil.slovo(x.opis, { 24, 194 + y, 220, if skin then 34 else 150 }, 28, f, { TextColor3 = B.mastilo, TextWrapped = true }, false)))
 	if not skin then
-		Stil.slovo(x.dole, { 16, 303, 188, 34 }, 30, f, { TextColor3 = B.crvenilo }, false)
+		Stil.debelo(Stil.slovo(x.dole, { 16, 346, 236, 38 }, 34, f, { TextColor3 = B.crvenilo }, false))
 	end
-	Stil.dugmeSlika(if x.uzet then "d_zeleno" else "d_drvo", { 24, 341, 172, 64 }, if x.uzet then x.jeste else x.uzmi, 27, f, x.akcija)
+	Stil.dugmeSlika(if x.uzet then "d_zeleno" else "d_drvo", { 30, 384, 208, 72 }, if x.uzet then x.jeste else x.uzmi, 34, f, x.akcija)
 end
 
 local function ormar(tab: string, police: { { Predmet } })
@@ -662,12 +670,14 @@ prikaziPowerupe = function()
 			local stak = p.powerupi[x.id]
 			if x.strana == strana and stak then
 				local jeste = izabran == x.id
+				local upotreba = stak.upotrebe + (stak.broj - 1) * x.upotrebe
 				table.insert(izlaz, {
 					id = x.id,
 					ime = x.ime,
 					retkost = x.retkost,
 					slika = SlikeUI.powerup(x.id),
-					dole = brojUpotreba(x, stak),
+					dole = brojUpotreba(upotreba),
+					broj = upotreba,
 					opis = x.opis,
 					uzet = jeste,
 					uzmi = "Take",
@@ -819,15 +829,15 @@ local function prikaziDruga()
 	for i, g in grupe do
 		local j = g.jela
 		local boja = if g.odgovara then KO.BOJA_JELE[j.vrsta] or B.zlato else B.tekstSlab
-		local d = Stil.dugmeSlika("nisa", { 0, 0, CW, CH }, "", 1, lista, if g.odgovara
+		local d = Stil.dugmeSlika("nisa", { 0, 0, CW, 206 }, "", 1, lista, if g.odgovara
 			then function()
 				Remotes.dogadjaj("Plac_DrugStavi"):FireServer(id, j.id)
 			end
 			else nil)
 		d.LayoutOrder = i
-		jelaSlika(j, { 14, 32, CW - 28, 116 }, d)
-		Stil.slovo("Level " .. j.nivo, { 0, 12, CW, 24 }, 20, d, { TextColor3 = boja })
-		Stil.slovo("x" .. videno[L.uTekst(j)], { 0, 146, CW, 34 }, 28, d)
+		jelaSlika(j, { 18, 2, CW - 36, 172 }, d)
+		Stil.slovo("Lv " .. j.nivo, { 16, 12, 70, 28 }, 26, d, { TextColor3 = boja, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
+		Stil.slovo("x" .. videno[L.uTekst(j)], { 0, 162, CW, 34 }, 30, d, { ZIndex = 4 })
 		if not g.odgovara then
 			-- ne odgovara drugovoj jeli: potamni celu nišu
 			local t = Stil.napravi("Frame", {

@@ -45,8 +45,9 @@ export type Prozor = {
 }
 
 local SIRINA, VISINA = 1140, 690 -- pikseli skice, kao PlacProzori
-local POLJE, RAZMAK, KOLONA = 138, 6, 4
-local NAJMANJE_POLJA = 12 -- prazna polja do 3 reda, da se vidi da je ranac
+-- 3 kolone, da papir sa opisom bude širok i slova krupna (Nikola 27.12.)
+local POLJE, RAZMAK, KOLONA = 150, 5, 3
+local NAJMANJE_POLJA = 9 -- prazna polja do 3 reda, da se vidi da je ranac
 
 -- Boje retkosti za tekst na papiru (iste kao u PlacProzori).
 local BOJA_NA_PAPIRU = {
@@ -151,8 +152,8 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 	local desno = Stil.napravi("Frame", {
 		Name = "Izabrana",
 		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(700, 130),
-		Size = UDim2.fromOffset(346, 492),
+		Position = UDim2.fromOffset(590, 128),
+		Size = UDim2.fromOffset(456, 496),
 	}, prozor) :: Frame
 
 	local function polje(i: number, x: Polje, izabrano: boolean)
@@ -165,12 +166,12 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 		local ram = slikaJele(d, x, izabrano)
 		local mirna = Color3.fromRGB(215, 215, 215)
 		ram.ImageColor3 = mirna
-		Stil.slovo("Lv " .. x.nivo, { 0, POLJE - 40, POLJE - 13, 30 }, 27, d, { ZIndex = 5, TextXAlignment = Enum.TextXAlignment.Right })
+		Stil.slovo("Lv " .. x.nivo, { 0, POLJE - 43, POLJE - 14, 32 }, 31, d, { ZIndex = 5, TextXAlignment = Enum.TextXAlignment.Right })
 		if x.broj > 1 then
-			Stil.slovo("x" .. x.broj, { 13, 9, 60, 30 }, 27, d, { ZIndex = 5, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = B.zlato })
+			Stil.slovo("x" .. x.broj, { 14, 10, 60, 32 }, 31, d, { ZIndex = 5, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = B.zlato })
 		end
 		if x.sreca then
-			Stil.slovo("Lucky", { 13, POLJE - 36, 60, 26 }, 20, d, { ZIndex = 5, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = B.keep })
+			Stil.slovo("Lucky", { 14, POLJE - 40, 60, 28 }, 23, d, { ZIndex = 5, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = B.keep })
 		end
 		d.MouseEnter:Connect(function()
 			ram.ImageColor3 = Color3.new(1, 1, 1)
@@ -184,48 +185,60 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 	end
 
 	local function papir(x: Polje, p: Podaci)
-		Stil.slika("papir", { -15, 0, 380, 492 }, desno)
+		Stil.slika("papir", { -10, -4, 476, 504 }, desno)
 		local s = Stil.napravi("Frame", {
 			BackgroundTransparency = 1,
-			Position = UDim2.fromOffset(20, 28),
-			Size = UDim2.fromOffset(116, 116),
+			Position = UDim2.fromOffset(26, 22),
+			Size = UDim2.fromOffset(140, 140),
 		}, desno) :: Frame
 		slikaJele(s, x, true)
-		Stil.slovo(KO.IME_JELE[x.vrsta] or x.vrsta, { 144, 30, 184, 34 }, 29, desno, LEVO, false)
-		Stil.slovo("Level " .. x.nivo .. (if x.sreca then ", lucky" else ""), { 144, 62, 184, 28 }, 24, desno, {
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextColor3 = B.crvenilo,
-		}, false)
-		Stil.slovo(x.imeBioma, { 144, 90, 184, 52 }, 22, desno, {
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextYAlignment = Enum.TextYAlignment.Top,
-			TextColor3 = B.mastilo,
-			TextWrapped = true,
-		}, false)
+		local function red(tekst: string, m: { number }, velicina: number, boja: Color3, desno_: boolean?): TextLabel
+			return Stil.debelo(Stil.slovo(tekst, m, velicina, desno, {
+				TextXAlignment = if desno_ then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left,
+				TextColor3 = boja,
+			}, false))
+		end
+		red(KO.IME_JELE[x.vrsta] or x.vrsta, { 178, 26, 256, 42 }, 40, B.mastilo)
+		red("Level " .. x.nivo .. (if x.sreca then ", lucky" else ""), { 178, 68, 256, 34 }, 32, B.crvenilo)
+		local mesto = red(x.imeBioma, { 178, 102, 252, 62 }, 28, B.mastilo)
+		mesto.TextWrapped = true
+		mesto.TextYAlignment = Enum.TextYAlignment.Top
 
-		local y = 145 -- Wardrobe jela ima 7 redova, pa sve mora da stane iznad dugmadi (376)
-		Stil.slovo("What can be inside", { 24, y, 300, 26 }, 23, desno, LEVO, false)
-		y += 26
+		-- Wardrobe jela ima 7 redova, ostale manje: redovi su visoki koliko ima mesta iznad dugmadi (416)
+		local y = 168
+		red("What can be inside", { 30, y, 396, 32 }, 30, B.mastilo)
+		y += 33
+		local PITY = 24
+		local visina = math.min(36, math.floor((416 - y - PITY * #p.pity) / math.max(1, #p.sanse)))
+		local velicina = math.min(29, visina)
 		for _, r in p.sanse do
 			local boja = BOJA_NA_PAPIRU[r.retkost] or B.mastilo
-			Stil.slovo(r.tekst, { 24, y, 214, 23 }, 21, desno, { TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = boja }, false)
-			Stil.slovo(r.sansa, { 242, y, 82, 23 }, 21, desno, { TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = boja }, false)
-			y += 23
+			red(r.tekst, { 30, y, 290, visina }, velicina, boja)
+			red(r.sansa, { 320, y, 106, visina }, velicina, boja, true)
+			y += visina
 		end
-		y += 2
 		for _, t in p.pity do
-			Stil.slovo(t, { 24, y, 300, 20 }, 18, desno, LEVO, false)
-			y += 19
+			red(t, { 30, y, 396, PITY }, 23, B.mastilo)
+			y += PITY
 		end
 
+		-- dugmad u jednom redu, u sredini papira
+		local dugmad: { { any } } = { { "d_zeleno", "Open", akcije.otvori } }
 		if p.spajanje then
-			Stil.dugmeSlika("d_zeleno", { 16, 376, 158, 62 }, "Open", 30, desno, akcije.otvori)
-			Stil.dugmeSlika("d_drvo", { 172, 376, 158, 62 }, "Merge", 30, desno, akcije.spoji)
-		else
-			Stil.dugmeSlika("d_zeleno", { 63, 376, 220, 62 }, "Open", 30, desno, akcije.otvori)
+			table.insert(dugmad, { "d_drvo", "Merge", akcije.spoji })
 		end
 		if p.vise >= 2 then
-			Stil.dugmeSlika("d_jantar", { 63, 434, 220, 48 }, ("Open %d newest"):format(p.vise), 23, desno, akcije.otvoriVise)
+			table.insert(dugmad, { "d_jantar", ("Open %d newest"):format(p.vise), akcije.otvoriVise })
+		end
+		local sirine = if #dugmad == 3 then { 122, 122, 176 } else { 200, 200 }
+		local ukupno = 0
+		for i in dugmad do
+			ukupno += sirine[i] + 2
+		end
+		local lx = 228 - ukupno / 2
+		for i, d in dugmad do
+			Stil.dugmeSlika(d[1], { lx, 418, sirine[i], 62 }, d[2], if #d[2] <= 6 then 32 else 25, desno, d[3])
+			lx += sirine[i] + 2
 		end
 	end
 
@@ -253,9 +266,9 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 		if prva then
 			papir(prva, p)
 		else
-			Stil.slika("panj", { 63, 120, 220, 168 }, desno)
-			Stil.slovo("No firs yet", { 0, 296, 346, 44 }, 36, desno)
-			Stil.slovo("Bring some back from the woods.", { 23, 342, 300, 60 }, 25, desno, { TextColor3 = B.zlato, TextWrapped = true })
+			Stil.slika("panj", { 118, 120, 220, 168 }, desno)
+			Stil.slovo("No firs yet", { 0, 296, 456, 46 }, 42, desno)
+			Stil.slovo("Bring some back from the woods.", { 28, 344, 400, 64 }, 30, desno, { TextColor3 = B.zlato, TextWrapped = true })
 		end
 	end
 

@@ -171,9 +171,24 @@ function S.slovo(tekst: string, m: Mere, velicina: number, roditelj: Instance?, 
 end
 
 -- Tekst se smanji samo ako ne staje u svoje mesto, nikad ne raste preko zadate veličine.
+-- UITextSizeConstraint broji prave piksele, a prozori su skalirani (UIScale). Zato se granica množi skalom roditelja;
+-- bez toga je tekst na velikom ekranu bio presitan (Nikola 27.12.). Zvati kad je tekst već u prozoru.
 function S.stani(t: TextLabel): TextLabel
-	S.napravi("UITextSizeConstraint", { MaxTextSize = t.TextSize }, t)
+	local skala = 1
+	local o: Instance? = t.Parent
+	while o and not o:IsA("ScreenGui") do
+		local u = o:FindFirstChildOfClass("UIScale")
+		skala *= if u then u.Scale else 1
+		o = o.Parent
+	end
+	S.napravi("UITextSizeConstraint", { MaxTextSize = math.max(1, math.floor(t.TextSize * skala + 0.5)) }, t)
 	t.TextScaled = true
+	return t
+end
+
+-- Deblja slova na papiru: font ima samo jednu debljinu, pa ih podebljava ivica u istoj boji.
+function S.debelo(t: TextLabel, debljina: number?): TextLabel
+	S.napravi("UIStroke", { Color = t.TextColor3, Thickness = debljina or 0.7, LineJoinMode = Enum.LineJoinMode.Round }, t)
 	return t
 end
 
