@@ -377,9 +377,25 @@ local function ekran(): Vector2
 end
 
 -- Telefon (dodir i nizak ekran): HUD je zbijen da se vidi što više igre. Tablet dobija raspored kao računar.
-function S.telefon(): boolean
+local UIS = game:GetService("UserInputService")
+local function nizak(): boolean
 	local e = ekran()
-	return game:GetService("UserInputService").TouchEnabled and e.X > 1 and math.min(e.X, e.Y) <= 520
+	return math.min(e.X, e.Y) <= 520
+end
+function S.telefon(): boolean
+	return UIS.TouchEnabled and nizak()
+end
+-- Pri učitavanju ekran još nema meru (1x1), a dodir ume da kasni: tada bi telefon dobio raspored za računar
+-- (proba 27.12.). Zato modul sačeka oba pre nego što iko pita telefon().
+do
+	local pocetak = os.clock()
+	while (not workspace.CurrentCamera or ekran().X <= 1) and os.clock() - pocetak < 5 do
+		task.wait()
+	end
+	pocetak = os.clock()
+	while nizak() and not UIS.TouchEnabled and os.clock() - pocetak < 1 do
+		task.wait()
+	end
 end
 
 -- Ukupan faktor za elemente čije su veličine zadate direktno (bez UIScale): skala ekrana * uvećanje.
