@@ -208,7 +208,9 @@ skalaSvece.Parent = grupa
 local function namestiSkaluSvece()
 	local k = workspace.CurrentCamera
 	local e = if k then k.ViewportSize else Vector2.new(800, 500)
-	skalaSvece.Scale = math.clamp(math.min(e.X, e.Y) / 500, 0.72, 1.35) * 0.8
+	-- telefon: manja sveća, pa i merač buke iznad nje stoji niže i ne pokriva lik
+	local telefon = game:GetService("UserInputService").TouchEnabled and math.min(e.X, e.Y) <= 520
+	skalaSvece.Scale = math.clamp(math.min(e.X, e.Y) / 500, 0.72, 1.35) * (if telefon then 0.58 else 0.8)
 end
 namestiSkaluSvece()
 if workspace.CurrentCamera then

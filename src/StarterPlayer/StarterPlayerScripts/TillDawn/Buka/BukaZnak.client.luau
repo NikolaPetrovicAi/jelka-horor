@@ -48,7 +48,7 @@ local okvir = Stil.napravi("Frame", { -- bez podloge: samo reč i crta
 local skalaMeraca = Instance.new("UIScale")
 skalaMeraca.Parent = okvir
 local function namestiSkalu()
-	skalaMeraca.Scale = math.min(1, Stil.faktor())
+	skalaMeraca.Scale = math.min(1, Stil.faktor()) * (if Stil.telefon() then 0.85 else 1)
 end
 namestiSkalu()
 Stil.Promenjeno:Connect(namestiSkalu)
@@ -58,7 +58,7 @@ task.spawn(function()
 	local function namesti()
 		-- oboren ne trči: sveće nema, pa merač siđe i ostavi mesto tabli "You're down" (Skrivanje)
 		local pao = ja:GetAttribute("TD_Stanje") == "Pao"
-		MESTO = UDim2.new(0.5, 0, 1, if pao then -10 else -math.max(60, sveca.AbsoluteSize.Y + 6))
+		MESTO = UDim2.new(0.5, 0, 1, if pao then -10 else -math.max(if Stil.telefon() then 40 else 60, sveca.AbsoluteSize.Y + 6))
 		okvir.Position = MESTO
 	end
 	namesti()
