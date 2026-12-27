@@ -106,7 +106,7 @@ end
 
 -- svetlo ispred jele za dati naboj
 local function jacinaSvetla(naboj: number): number
-	return 0.5 + 6.5 * naboj ^ 1.4
+	return 0.4 + 2.4 * naboj
 end
 
 local function tresenje(): number
@@ -345,7 +345,7 @@ local function korakLestvice(p: Predstava, s: Scena.Scena)
 	end
 	-- boja se upali jače pa smiri; u tišini pre pucanja sve malo utone
 	local puls = 1 + 0.9 * math.exp(-(t - od) * 5)
-	s:svetlo(boja, (1.3 + 0.35 * n) * puls * (if tisina then 0.55 else 1) + jacinaSvetla(1) * math.exp(-t * 3), 0, if n == 6 then 0.35 else 0, if n == 7 then 1 else 0)
+	s:svetlo(boja, (1.3 + 0.35 * n) * puls * (if tisina then 0.55 else 1) + jacinaSvetla(1) * math.exp(-t * 3), 0, if n == 6 then 0.35 else 0, if n == 7 then 1 else 0, naboj)
 	crtajJelu(p, s, 0, if tisina then 0.3 else K.TRES_JELE[n] * jac)
 	s:kadar(t / tok.pukne, if tisina then 0 else K.TRES_KAMERE[n] * jac * (1 + K.TRES_SKOK * math.exp(-(t - od) * 6)) * tresenje(), p.ukupno, if tisina then 0 else kameraZaJelom(p, K.TRZAJ.kamera[n] * jac))
 	if p.kutija:korak(p.ukupno, K.DOBA_LESTVICA[n], n - 1, if tisina then 0 else 0.55 + 0.06 * n) and not tisina then
@@ -471,7 +471,7 @@ local function korak(dt: number)
 		-- svaki tap: skok svetla, pa se smiri na višem nego pre
 		local N = K.NABOJ
 		local naboj = N.tap[p.tapova + 1] + (if p.tapova > 0 then N.skok * math.exp(-p.odTapa * N.gasi) else 0)
-		s:svetlo(bojaSjaja, jacinaSvetla(naboj), 0, 0, 0)
+		s:svetlo(bojaSjaja, jacinaSvetla(naboj), 0, 0, 0, naboj)
 		if z.grupa then
 			for i = s:broj(), 1, -1 do
 				s:izaberi(i)
@@ -491,7 +491,7 @@ local function korak(dt: number)
 		-- karta prethodne ode u ranac, kamera pređe na sledeću jelu
 		e:zatamni(0)
 		local naboj = T.glatko((p.t - 0.4) / (K.GRUPA.prelaz - 0.4))
-		s:svetlo(bojaSjaja, jacinaSvetla(naboj), 0, 0, 0)
+		s:svetlo(bojaSjaja, jacinaSvetla(naboj), 0, 0, 0, naboj)
 		if p.t < 0.4 then
 			s:svetloDole(bojaSjaja, 0, 0, 0)
 			uRanac(s, e, p.t / 0.4)

@@ -364,7 +364,7 @@ function S.nova(): Scena
 	bloom.Name = "TD_OtvaranjeSjaj"
 	bloom.Intensity = 0
 	bloom.Size = 30
-	bloom.Threshold = 0.9
+	bloom.Threshold = 1.5
 
 	local polja: Polja = {
 		folder = f, sacuvano = {}, pauzaBila = nil, kamera = nil, filter = filter, bloom = bloom, atm = nil, ukus = K.UKUS.Tragac, jela = nil,
@@ -852,7 +852,7 @@ function S.napuni(self: Scena, boja: Color3, n: number)
 		self.obris.FillColor = boja
 		self.obris.FillTransparency = 1 - 0.42 * m * m
 	end
-	self.bloom.Intensity = 0.1 + 1.1 * n
+	self.bloom.Intensity = 0.1 + 0.8 * n
 end
 
 function S.bojaObrisa(self: Scena, boja: Color3, providnost: number)
@@ -864,10 +864,13 @@ end
 
 ------------------------------------------------------------------ svetlo i kamera
 -- mrak 0..1 (1 = sve ugašeno), crveno 0..1 (Mythic nebo), belo 0..1 (Secret crno-belo)
-function S.svetlo(self: Scena, boja: Color3, jacina: number, mrak: number, crveno: number, belo: number)
+-- naboj 0..1: cela čistina se oboji sjajem jele, a obično prednje svetlo popusti da sneg ne pobeli
+function S.svetlo(self: Scena, boja: Color3, jacina: number, mrak: number, crveno: number, belo: number, naboj: number?)
+	local q = math.clamp(naboj or 0, 0, 1)
 	local u = self.ukus
 	local s = 1 - mrak
 	local amb = rgb(u.ambijent):Lerp(Color3.fromRGB(110, 26, 24), crveno * 0.7)
+		:Lerp(Color3.new(boja.R * 0.6, boja.G * 0.6, boja.B * 0.6), 0.75 * q * q)
 	local a = Color3.new(amb.R * s, amb.G * s, amb.B * s)
 	Lighting.Ambient = a
 	Lighting.OutdoorAmbient = a
@@ -881,7 +884,8 @@ function S.svetlo(self: Scena, boja: Color3, jacina: number, mrak: number, crven
 	self.svetloJele.Color = boja
 	self.svetloJele.Brightness = jacina * (if mrak > 0.5 then 0 else 1)
 	self.svetloPrednje.Color = rgb(u.svetlo)
-	self.svetloPrednje.Brightness = 1.5 * s
+	self.svetloJele.Range = 15 + 9 * q
+	self.svetloPrednje.Brightness = 1.5 * s * (1 - 0.8 * q)
 	self.filter.Saturation = -belo
 	self.filter.Contrast = 0.12 * belo
 	self.filter.Brightness = -0.35 * math.max(0, (mrak - 0.7) / 0.3) -- crna nagrada (0,65) ne gasi svoj beli obris

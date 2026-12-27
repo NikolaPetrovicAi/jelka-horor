@@ -56,7 +56,7 @@ for krug = 1, 2 do -- 1 = bez modela i zvuka (pre uvoza), 2 = sa modelima i zvuk
 		local sv = L.workspace:FindFirstChild("TD_OtvaranjeScena"):FindFirstChild("SvetloJele"):GetChildren()[1]; local pre = sv.Brightness
 		for i = 1, 3 do
 			tap(); L.frejm(DT); local skok = sv.Brightness; for _ = 1, if i < 3 then 90 else 15 do L.frejm(DT) end
-			ok(skok > pre * 1.5 and sv.Brightness > pre * 1.4, `{vrsta}: {i}. tap jači ({pre} -> {sv.Brightness})`); pre = sv.Brightness
+			ok(skok > pre * 1.4 and sv.Brightness > pre * 1.25, `{vrsta}: {i}. tap jači ({pre} -> {sv.Brightness})`); pre = sv.Brightness
 			ok(math.abs(sv.Color.R - boja[1] / 255) < 0.01 and math.abs(sv.Color.B - boja[3] / 255) < 0.01, vrsta .. ": boja sjaja")
 		end
 		p:otkazi(); cisto("svetlo " .. vrsta)
