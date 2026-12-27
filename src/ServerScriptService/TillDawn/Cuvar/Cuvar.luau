@@ -704,7 +704,9 @@ function Cuvar.probaTalas(pozicija: Vector3, jacina: number)
 		return
 	end
 	for p in poIgracu do
-		r:FireClient(p, pozicija, jacina)
+		if typeof(p) == "Instance" then -- bot čuvar je tabela i nema ekran
+			r:FireClient(p, pozicija, jacina)
+		end
 	end
 end
 
