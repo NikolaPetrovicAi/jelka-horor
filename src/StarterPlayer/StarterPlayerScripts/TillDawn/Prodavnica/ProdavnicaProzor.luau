@@ -114,7 +114,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 		for k, v in osobine or {} do
 			o[k] = v
 		end
-		return Stil.debelo(Stil.slovo(tekst, m, velicina, papir, o, false), 0.5)
+		return Stil.debelo(Stil.stani(Stil.slovo(tekst, m, velicina, papir, o, false)), 0.5)
 	end
 	local USRED = { TextXAlignment = Enum.TextXAlignment.Center }
 	local VISE_REDOVA = { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top }
@@ -145,7 +145,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 		crtaj(p.slika, { 28 + W / 2 - 75, 66, 150, 140 }, papir)
 		red(p.opis, { 28, 212, W, 104 }, if imaSanse then 24 else 30, B.crvenilo, VISE_REDOVA)
 		if #p.biomi > 0 then
-			red(p.biomTekst, { 28, 318, W, 26 }, 23, nil, { TextTruncate = Enum.TextTruncate.AtEnd })
+			red(p.biomTekst, { 28, 318, W, 26 }, 23)
 			for i, b in p.biomi do
 				local da = b.id == p.biom
 				local d = Stil.napravi("ImageButton", {
@@ -192,7 +192,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 			for _, r in p.sanse do
 				local boja = BOJA_NA_PAPIRU[r.retkost] or B.mastilo
 				local v = math.min(23, visina - 2)
-				red(r.tekst, { X, y, 208, visina }, v, boja, { TextTruncate = Enum.TextTruncate.AtEnd })
+				red(r.tekst, { X, y, 208, visina }, v, boja)
 				red(r.sansa, { X + 208, y, DW - 208, visina }, v, boja, { TextXAlignment = Enum.TextXAlignment.Right })
 				y += visina
 			end
