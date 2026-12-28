@@ -9,6 +9,7 @@ return table.freeze({
 	PODESAVANJE_HODA = false, -- BiracHoda: klizači hoda desno (samo Studio, F8)
 	PODESAVANJE_KAMERE = false, -- "Tuning" panel (F7) i redovi "View Bobbing" / "Camera Effects" u Settings
 	KOLEKCIJA = false, -- dugme "Collection" (stare 22 vrste jela)
+	UI_DEMO = false, -- dugme "UI demo" sa lažnim podacima (Nikola 28.12.: skloni)
 	FPS = true, -- sitan broj FPS-a dole levo
 	BRZINA = true, -- sitno dugme "Speed" dole levo: meri šta usporava telefon (samo Studio i vlasnik igre)
 })

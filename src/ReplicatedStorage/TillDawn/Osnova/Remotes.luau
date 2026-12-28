@@ -70,6 +70,7 @@ local LISTA: { [string]: Opis } = {
 
 	-------------------------------------------------- Skrivalica: tutorijal
 	Tutorijal_Preskoci = { vrsta = "RE", smer = "KS", vlasnik = "Tutorijal", argumenti = "()" },
+	Tutorijal_Proba = { vrsta = "RE", smer = "KS", vlasnik = "Tutorijal", argumenti = "(da: boolean) samo Studio i vlasnik igre" },
 
 	-------------------------------------------------- Skrivalica: powerupi u rundi
 	Powerup_Upotrebi = { vrsta = "RE", smer = "KS", vlasnik = "Powerupi", argumenti = "(smerKamere: Vector3)" },

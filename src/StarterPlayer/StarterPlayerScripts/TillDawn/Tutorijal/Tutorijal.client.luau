@@ -23,6 +23,7 @@ local RK = require(TD:WaitForChild("Runda"):WaitForChild("RundaKlijent"))
 local UIDogadjaji = require(TD:WaitForChild("UI"):WaitForChild("UIDogadjaji"))
 local K = require(TD:WaitForChild("Tutorijal"):WaitForChild("KonfigTutorijala"))
 local L = require(TD:WaitForChild("Tutorijal"):WaitForChild("TutorijalLogika"))
+local smeProbu = require(TD:WaitForChild("Tutorijal"):WaitForChild("SmeProbu"))
 local Hud = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Hud"))
 local Kartica = require(script.Parent:WaitForChild("Kartica"))
 local Strelica = require(script.Parent:WaitForChild("Strelica"))
@@ -30,7 +31,8 @@ local Strelica = require(script.Parent:WaitForChild("Strelica"))
 local LP = Players.LocalPlayer
 
 local pocetniProfil = ProfilKlijent.cekaj()
-if pocetniProfil.tutorijal[K.KRAJ] and pocetniProfil.tutorijal[K.CUVAR] then
+local proba = smeProbu(LP) -- dugme "Test tutorial" sme da ga pokrene ponovo, pa se petlja ne gasi
+if not proba and pocetniProfil.tutorijal[K.KRAJ] and pocetniProfil.tutorijal[K.CUVAR] then
 	return -- sve je već naučio
 end
 while not Hud.levo do
@@ -44,6 +46,9 @@ local kartica = Kartica.napravi(Hud.levo :: Frame, function()
 	rPreskoci:FireServer()
 end)
 Strelica.pokreni()
+LP:GetAttributeChangedSignal("TD_TutProba"):Connect(function()
+	preskocio = LP:GetAttribute("TD_TutProba") ~= true -- "Stop test" vraća stari profil: bez poruke "Gotovo"
+end)
 
 local prozor = false
 UIDogadjaji.OtvorenProzor:Connect(function(ime: any)
@@ -190,6 +195,9 @@ local gotovoDo = 0
 local bioKraj = pocetniProfil.tutorijal[K.KRAJ] == true
 
 local function osvezi(p: Tipovi.ProfilPregled)
+	if bioKraj and not p.tutorijal[K.KRAJ] then -- proba je počela iz početka
+		bioKraj, preskocio, prosli, gotovoDo = false, false, nil, 0
+	end
 	if not bioKraj and p.tutorijal[K.KRAJ] then
 		bioKraj = true
 		gotovoDo = if preskocio then 0 else os.clock() + K.GOTOVO
@@ -217,11 +225,15 @@ end
 while true do
 	local p = ProfilKlijent.pregled()
 	if p then
-		osvezi(p)
-		if p.tutorijal[K.KRAJ] and p.tutorijal[K.CUVAR] and os.clock() >= gotovoDo then
+		local gotov = p.tutorijal[K.KRAJ] and p.tutorijal[K.CUVAR]
+		if not (gotov and bioKraj) or os.clock() < gotovoDo then
+			osvezi(p)
+		else
 			kartica.prikazi(nil, "", false)
 			Strelica.cilj(nil)
-			break
+			if not proba then
+				break
+			end
 		end
 	end
 	task.wait(0.25)

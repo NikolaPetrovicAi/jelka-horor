@@ -26,9 +26,12 @@ with tempfile.TemporaryDirectory() as tmp:
         print("luau-analyze:", "OK" if r.returncode == 0 else "GREŠKE")
         kod |= r.returncode
     src = citaj(KOREN, "src", "ServerScriptService", "TillDawn", "Tutorijal", "Tutorijal.luau").replace("--!strict", "")
-    src = re.sub(r'require\([^\n]*WaitForChild\("(Profili|RemotesServer|Runda)"\)\)', r"LAZNO.\1", src)
+    src = re.sub(r'require\([^\n]*WaitForChild\("(Profili|RemotesServer|Runda|SmeProbu)"\)\)', r"LAZNO.\1", src)
     src = re.sub(r'require\([^\n]*WaitForChild\("(\w+)"\)\)', r'require("./\1")', src)
-    spec = citaj(KOREN, "testovi", "tutorijal.spec.luau").replace("--@MODUL@", src)
+    profili = citaj(KOREN, "src", "ServerScriptService", "TillDawn", "Osnova", "Profili.luau").replace("--!strict", "")
+    profili = re.sub(r'require\([^\n]*WaitForChild\("(RemotesServer|Signal)"\)\)', r"LAZNO.\1", profili)
+    profili = re.sub(r'require\([^\n]*WaitForChild\("(\w+)"\)\)', r'require("./\1")', profili)
+    spec = citaj(KOREN, "testovi", "tutorijal.spec.luau").replace("--@MODUL@", src).replace("--@PROFILI@", profili)
     open(os.path.join(tmp, "tutorijal.luau"), "w", encoding="utf-8").write(spec)
     kod |= subprocess.run([luau, "tutorijal.luau"], cwd=tmp).returncode
     sys.exit(kod)

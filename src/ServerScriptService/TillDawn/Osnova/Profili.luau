@@ -20,6 +20,7 @@
 	  Profili.offlineSekundi(igrac) -> number         -- koliko je bio odsutan pre ovog ulaska (0 za novog)
 	  Profili.preIzlaska(fn(igrac, profil))           -- poziva se sinhrono pre poslednjeg čuvanja (bez yield-a)
 	  Profili.sacuvajSada(igrac)                      -- odmah sačuvaj (npr. posle kupovine za Robux)
+	  Profili.proba(igrac, da) -> boolean             -- da: igra sa praznim profilom koji se NE čuva; ne: vrati pravi
 	  Signali: Profili.Ucitan(igrac, profil), Profili.Promenjen(igrac, profil),
 	           Profili.PareSePromenile(igrac, nove, razlika, razlog)
 
@@ -55,6 +56,7 @@ type Stanje = {
 	izgubljen: boolean, -- drugi server je preuzeo zaključavanje: više ne pišemo
 	otpusten: boolean, -- profil otključan (izlazak): autosave koji kasni više ne sme da ga zaključa
 	slanjeZakazano: boolean,
+	pravi: Profil?, -- dok traje proba: pravi profil čeka ovde i samo on se čuva
 }
 
 local M = {}
@@ -162,13 +164,14 @@ local function sacuvajUStore(igrac: Player, s: Stanje, otkljucaj: boolean)
 		return
 	end
 	local ds = store :: DataStore
+	local profil = s.pravi or s.profil
 	if otkljucaj then
 		s.otpusten = true
-		s.profil.poslednjiIzlazak = os.time()
+		profil.poslednjiIzlazak = os.time()
 	elseif s.otpusten then
 		return
 	end
-	local kopija = ProfilSema.migriraj(s.profil, os.time()) -- čista kopija, bez referenci na živu tabelu
+	local kopija = ProfilSema.migriraj(profil, os.time()) -- čista kopija, bez referenci na živu tabelu
 	pokusaj("čuvanje " .. igrac.UserId, function()
 		ds:UpdateAsync(kljuc(igrac), function(stari: any)
 			if not otkljucaj and s.otpusten then
@@ -362,6 +365,21 @@ end
 
 function M.preIzlaska(fn: (Player, Profil) -> ())
 	table.insert(preIzlaskaFn, fn)
+end
+
+function M.proba(igrac: Player, da: boolean): boolean
+	local s = stanja[igrac]
+	if not s or (s.pravi ~= nil) == da then
+		return false
+	end
+	if da then
+		s.pravi = s.profil
+		s.profil = ProfilSema.novi(os.time())
+	else
+		s.profil = s.pravi :: Profil
+		s.pravi = nil
+	end
+	return M.izmeni(igrac, function() end) -- prikaz, klijent i plac čitaju nov profil
 end
 
 function M.sacuvajSada(igrac: Player)

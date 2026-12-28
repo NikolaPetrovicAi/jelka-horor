@@ -10,6 +10,9 @@
 	  4) prvo spajanje: novčići i kraj.
 	Ko je igrao pre tutorijala ne vidi ništa. Klijent sme samo da preskoči (Tutorijal_Preskoci), bez nagrade.
 
+	Proba (samo Studio i vlasnik igre): Tutorijal_Proba(true) = prazan profil koji se ne čuva, tutorijal od početka;
+	Tutorijal_Proba(false) = vrati pravi profil. Radi samo na placu. Atribut igrača TD_TutProba = proba traje.
+
 	  Tutorijal.pokreni()
 ]]
 
@@ -25,6 +28,7 @@ local Tipovi = require(TD:WaitForChild("Osnova"):WaitForChild("Tipovi"))
 local KSp = require(TD:WaitForChild("Plac"):WaitForChild("KonfigSpajanja"))
 local K = require(TD:WaitForChild("Tutorijal"):WaitForChild("KonfigTutorijala"))
 local L = require(TD:WaitForChild("Tutorijal"):WaitForChild("TutorijalLogika"))
+local smeProbu = require(TD:WaitForChild("Tutorijal"):WaitForChild("SmeProbu"))
 
 local TDS = SSS:WaitForChild("TillDawn")
 local Profili = require(TDS:WaitForChild("Osnova"):WaitForChild("Profili"))
@@ -37,6 +41,7 @@ local M = {}
 local rnd = Random.new()
 local pokrenut = false
 local uloge: { [Player]: string } = {} -- poslednja uloga
+local ulogaOd: { [Player]: number } = {} -- os.clock() poslednje promene uloge
 local izasao: { [Player]: boolean } = {} -- sam je izašao iz ove runde (Leave round): ne računa se
 
 local function dodaj(p: Profil, o: L.Opis): boolean
@@ -92,6 +97,7 @@ local function ulogaPromenjena(igrac: Player)
 	local nova = igrac:GetAttribute("TD_Uloga")
 	local bila = uloge[igrac]
 	uloge[igrac] = if type(nova) == "string" then nova else "Plac"
+	ulogaOd[igrac] = os.clock()
 	if nova ~= "Plac" then
 		izasao[igrac] = nil
 		return
@@ -134,6 +140,24 @@ local function preskoci(igrac: Player)
 	end
 end
 
+local function proba(igrac: Player, da: any)
+	if type(da) ~= "boolean" or not smeProbu(igrac) then
+		return
+	end
+	-- iz runde nagrade stižu tek po povratku; do tada ne sme da se zameni profil
+	if uloge[igrac] ~= "Plac" or os.clock() - (ulogaOd[igrac] or 0) < K.POSLE_ULOGE then
+		RemotesServer.poruka(igrac, "Wait a moment, then try again.", "Upozorenje", 4)
+		return
+	end
+	if not Profili.proba(igrac, da) then
+		return
+	end
+	igrac:SetAttribute("TD_TutProba", if da then true else nil)
+	if da then
+		ucitan(igrac)
+	end
+end
+
 function M.pokreni()
 	if pokrenut then
 		return
@@ -141,6 +165,7 @@ function M.pokreni()
 	pokrenut = true
 
 	RemotesServer.slusaj("Tutorijal_Preskoci", preskoci, { poSekundi = 1, rafal = 2 })
+	RemotesServer.slusaj("Tutorijal_Proba", proba, { poSekundi = 1, rafal = 2 })
 	Profili.Promenjen:Connect(promenjen)
 	Profili.Ucitan:Connect(ucitan)
 
@@ -156,7 +181,7 @@ function M.pokreni()
 		prati(igrac)
 	end
 	Players.PlayerRemoving:Connect(function(igrac)
-		uloge[igrac], izasao[igrac] = nil, nil
+		uloge[igrac], ulogaOd[igrac], izasao[igrac] = nil, nil, nil
 	end)
 
 	task.spawn(function()

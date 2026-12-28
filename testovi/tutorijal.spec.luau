@@ -168,6 +168,9 @@ end }
 local profili: { [any]: any } = {}
 local poruke: { [any]: string } = {}
 local remote: any
+local proba: any
+local pravi: { [any]: any } = {}
+local vlasnik: any = nil
 local Promenjen = signal()
 local LAZNO: any = {
 	Profili = {
@@ -181,11 +184,33 @@ local LAZNO: any = {
 			Promenjen:Fire(i, profili[i])
 			return true
 		end,
-	},
-	RemotesServer = {
-		slusaj = function(_, fn)
-			remote = fn
+		proba = function(i, da)
+			if (pravi[i] ~= nil) == da then
+				return false
+			end
+			if da then
+				pravi[i], profili[i] = profili[i], ProfilSema.novi(2000)
+			else
+				profili[i], pravi[i] = pravi[i], nil
+			end
+			Promenjen:Fire(i, profili[i])
+			return true
 		end,
+	},
+	SmeProbu = function(i)
+		return i == vlasnik
+	end,
+	Signal = { novi = signal },
+	RemotesServer = {
+		slusaj = function(ime, fn)
+			if ime == "Tutorijal_Proba" then
+				proba = fn
+			else
+				remote = fn
+			end
+		end,
+		odgovaraj = function() end,
+		posalji = function() end,
 		poruka = function(i, tekst)
 			poruke[i] = tekst
 		end,
@@ -303,6 +328,97 @@ test("preskakanje: kraj bez nagrade", function()
 	jednako(p.novcici, 0)
 	runda(i, "Tragac")
 	jednako(#p.ranac, 1)
+end)
+test("Test tutorial: samo vlasnik, samo na placu, od početka i nazad", function()
+	local i, p = igrac(function(q)
+		q.statistika.runde = 4
+		q.novcici = 77
+	end)
+	local sat = os.clock() + K.POSLE_ULOGE + 0.1
+	vlasnik = nil
+	proba(i, true)
+	jednako(profili[i], p)
+	vlasnik = i
+	proba(i, true) -- tek se vratio na plac
+	jednako(profili[i], p)
+	while os.clock() < sat do
+	end
+	proba(i, "da")
+	jednako(profili[i], p)
+	proba(i, true)
+	local t = profili[i]
+	assert(t ~= p, "nov profil")
+	jednako(#t.ranac, 1)
+	jednako(t.novcici, 0)
+	jednako(t.tutorijal[K.KRAJ], nil)
+	jednako(i:GetAttribute("TD_TutProba"), true)
+	proba(i, false)
+	jednako(profili[i], p)
+	jednako(p.novcici, 77)
+	jednako(#p.ranac, 0)
+	jednako(i:GetAttribute("TD_TutProba"), nil)
+	proba(i, true)
+	i:SetAttribute("TD_Uloga", "Tragac")
+	local uProbi = profili[i]
+	proba(i, false)
+	jednako(profili[i], uProbi)
+end)
+
+------------------------------------------------------------------ pravi modul Profili: proba se nikad ne čuva
+test("Profili.proba: u DataStore ide samo pravi profil, i pri izlasku", function()
+	local zapis: any = { profil = ProfilSema.novi(1000) }
+	zapis.profil.novcici = 50
+	servisi.DataStoreService = { GetDataStore = function()
+		return { UpdateAsync = function(_, _, fn)
+			local n = fn(zapis)
+			if n then
+				zapis = n
+			end
+		end }
+	end }
+	servisi.RunService = { IsStudio = function()
+		return false
+	end }
+	servisi.Players = { PlayerAdded = signal(), PlayerRemoving = signal(), GetPlayers = function()
+		return {}
+	end }
+	local game: any = { JobId = "j", BindToClose = function() end, GetService = game.GetService }
+	local task: any = {
+		spawn = function(fn, ...)
+			coroutine.wrap(fn)(...)
+		end,
+		wait = coroutine.yield,
+		delay = function() end,
+	}
+	local Instance: any = { new = function()
+		return {}
+	end }
+	local P = (function(): any
+		--@PROFILI@
+	end)()
+	P.pokreni()
+	local i: any = { Parent = true, UserId = 1, SetAttribute = function() end, FindFirstChild = function() end }
+	servisi.Players.PlayerAdded:Fire(i)
+	jednako(P.dohvati(i).novcici, 50)
+	jednako(P.proba(i, false), false)
+	jednako(P.proba(i, true), true)
+	jednako(P.proba(i, true), false)
+	jednako(P.dohvati(i).novcici, 0)
+	P.izmeni(i, function(q)
+		q.novcici = 999
+	end)
+	P.sacuvajSada(i)
+	jednako(zapis.profil.novcici, 50)
+	jednako(P.proba(i, false), true)
+	jednako(P.dohvati(i).novcici, 50)
+	P.proba(i, true)
+	P.izmeni(i, function(q)
+		q.novcici = 999
+	end)
+	servisi.Players.PlayerRemoving:Fire(i)
+	jednako(zapis.profil.novcici, 50)
+	jednako(zapis.zakljucano, nil)
+	assert(zapis.profil.poslednjiIzlazak > 1000, "vreme izlaska")
 end)
 
 print(("Tutorijal: %d prošlo, %d palo"):format(prosli, pali))

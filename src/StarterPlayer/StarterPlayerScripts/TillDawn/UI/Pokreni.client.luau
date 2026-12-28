@@ -10,7 +10,7 @@
 	  Dugmad        Grab / Crouch / Lantern (telefon, E/C/F, gamepad X/B/Y) -> UIDogadjaji
 	  KeepSell      prozor Keep / Sell (remote "Plac_PitajOdluku" -> "Plac_Odluka")
 	  Hvatanje      mirno zatamnjenje kad čuvar uhvati (remote "Hvatanje")
-	  Demo          samo u Studiju: dugme "UI demo" sa lažnim podacima
+	  Demo          samo u Studiju: dugme "UI demo" sa lažnim podacima (sakriveno, KonfigPrikaza.UI_DEMO)
 	Remote-ovi se vezuju u pozadini (UI se pojavi i ako server još nije napravio Remotes).
 ]]
 
@@ -71,7 +71,9 @@ end
 Dugmad.pokreni(gui, guiDugmad)
 KeepSell.pokreni(gui)
 Hvatanje.pokreni(gui)
-Demo.pokreni(gui)
+if Prikaz.UI_DEMO then
+	Demo.pokreni(gui)
+end
 
 UIDogadjaji.Poruka:Connect(function(tekst: any, vrsta: any, trajanje: any)
 	Poruke.prikazi(tekst, vrsta, trajanje)
