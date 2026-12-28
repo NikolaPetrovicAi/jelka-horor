@@ -807,6 +807,9 @@ local function prikaziDruga()
 	type Grupa = { jela: Tipovi.Jela, odgovara: boolean }
 	local grupe: { Grupa } = {}
 	for _, j in p.ranac do
+		if j.kupljena then
+			continue -- jela iz prodavnice se ne spaja sa drugom
+		end
 		local k = L.uTekst(j)
 		if not videno[k] then
 			table.insert(grupe, { jela = j, odgovara = njegova == nil or (njegova.vrsta == j.vrsta and njegova.nivo == j.nivo) })

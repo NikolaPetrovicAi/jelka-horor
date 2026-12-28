@@ -19,7 +19,8 @@
 	  Profili.oduzmiPare(igrac, iznos, razlog) -> boolean   -- false ako nema dovoljno (ništa se ne menja)
 	  Profili.offlineSekundi(igrac) -> number         -- koliko je bio odsutan pre ovog ulaska (0 za novog)
 	  Profili.preIzlaska(fn(igrac, profil))           -- poziva se sinhrono pre poslednjeg čuvanja (bez yield-a)
-	  Profili.sacuvajSada(igrac)                      -- odmah sačuvaj (npr. posle kupovine za Robux)
+	  Profili.sacuvajSada(igrac) -> boolean           -- odmah sačuvaj (čeka); true = zapisano (kupovina za Robux)
+	  Profili.uProbi(igrac) -> boolean                -- igra sa probnim profilom (vidi proba)
 	  Profili.proba(igrac, da) -> boolean             -- da: igra sa praznim profilom koji se NE čuva; ne: vrati pravi
 	  Signali: Profili.Ucitan(igrac, profil), Profili.Promenjen(igrac, profil),
 	           Profili.PareSePromenile(igrac, nove, razlika, razlog)
@@ -159,9 +160,13 @@ local function ucitajIzStora(igrac: Player): (Ucitavanje, any)
 end
 
 -- otkljucaj = true pri izlasku i gašenju servera
-local function sacuvajUStore(igrac: Player, s: Stanje, otkljucaj: boolean)
-	if s.bezCuvanja or s.izgubljen or not store then
-		return
+-- vraća true kad je profil stvarno zapisan (ili kad se u Studiju namerno ne čuva)
+local function sacuvajUStore(igrac: Player, s: Stanje, otkljucaj: boolean): boolean
+	if s.bezCuvanja then
+		return true
+	end
+	if s.izgubljen or not store then
+		return false
 	end
 	local ds = store :: DataStore
 	local profil = s.pravi or s.profil
@@ -169,11 +174,13 @@ local function sacuvajUStore(igrac: Player, s: Stanje, otkljucaj: boolean)
 		s.otpusten = true
 		profil.poslednjiIzlazak = os.time()
 	elseif s.otpusten then
-		return
+		return false
 	end
 	local kopija = ProfilSema.migriraj(profil, os.time()) -- čista kopija, bez referenci na živu tabelu
-	pokusaj("čuvanje " .. igrac.UserId, function()
+	local zapisano = false
+	local ok = pokusaj("čuvanje " .. igrac.UserId, function()
 		ds:UpdateAsync(kljuc(igrac), function(stari: any)
+			zapisano = false
 			if not otkljucaj and s.otpusten then
 				return nil -- izlazak je u međuvremenu otključao profil
 			end
@@ -181,6 +188,7 @@ local function sacuvajUStore(igrac: Player, s: Stanje, otkljucaj: boolean)
 				s.izgubljen = true -- drugi server ga je preuzeo (npr. posle isteka); ne prepisujemo
 				return nil
 			end
+			zapisano = true
 			return {
 				profil = kopija,
 				zakljucano = if otkljucaj then nil else { server = jobId(), vreme = os.time() },
@@ -190,6 +198,7 @@ local function sacuvajUStore(igrac: Player, s: Stanje, otkljucaj: boolean)
 	if s.izgubljen then
 		warn(("[TillDawn] profil %d je otvoren na drugom serveru; ovaj server ga više ne čuva"):format(igrac.UserId))
 	end
+	return ok and zapisano
 end
 
 ------------------------------------------------------------------ ulazak i izlazak
@@ -382,11 +391,14 @@ function M.proba(igrac: Player, da: boolean): boolean
 	return M.izmeni(igrac, function() end) -- prikaz, klijent i plac čitaju nov profil
 end
 
-function M.sacuvajSada(igrac: Player)
+function M.uProbi(igrac: Player): boolean
 	local s = stanja[igrac]
-	if s then
-		sacuvajUStore(igrac, s, false)
-	end
+	return s ~= nil and s.pravi ~= nil
+end
+
+function M.sacuvajSada(igrac: Player): boolean
+	local s = stanja[igrac]
+	return s ~= nil and sacuvajUStore(igrac, s, false)
 end
 
 function M.pokreni()

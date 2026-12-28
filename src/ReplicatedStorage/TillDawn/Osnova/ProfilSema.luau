@@ -44,6 +44,11 @@ function S.novi(sada: number): Profil
 		skinovi = { posedovani = {}, obuceni = {} },
 		novcici = 0,
 		brojacCuvar = 0,
+		kupovine = {},
+		starterKupljen = false,
+		velikiRanac = false,
+		cuvarZeton = 0,
+		prodavnicaBiom = K.BIOMI[1],
 		pare = C.POCETNE_PARE,
 		ukupnoZaradjeno = 0,
 		brojSlotova = C.POCETNI_SLOTOVI,
@@ -112,12 +117,26 @@ local function mapaString(v: any): { [string]: string }
 end
 
 -- Polja šeme v2. Pravilo: nijedna ispravna jela se ne gubi. Jela sa mesta koje više nije
--- otključano ili je pokvareno vraća se u ranac; ranac sme privremeno preći RANAC_MAX samo tada
+-- otključano ili je pokvareno vraća se u ranac; ranac sme privremeno preći granicu samo tada
 -- (igrač ne može da doda novu dok ne napravi mesta), pa ništa ne nestaje.
 local function popraviSkrivalicu(p: Profil, d: any)
 	p.brojMesta = math.floor(broj(d.brojMesta, K.MESTA_POCETNO, K.MESTA_POCETNO, K.MESTA_MAX))
 	p.novcici = math.floor(broj(d.novcici, 0, 0, K.NOVCICA_MAX))
 	p.brojacCuvar = math.floor(broj(d.brojacCuvar, 0, 0, 1e6))
+
+	p.starterKupljen = d.starterKupljen == true
+	p.velikiRanac = d.velikiRanac == true
+	p.cuvarZeton = broj(d.cuvarZeton, 0, 0)
+	if type(d.prodavnicaBiom) == "string" and K.JE_BIOM[d.prodavnicaBiom] then
+		p.prodavnicaBiom = d.prodavnicaBiom
+	end
+	if type(d.kupovine) == "table" then
+		for id, t in d.kupovine do
+			if type(id) == "string" and type(t) == "number" then
+				p.kupovine[id] = t
+			end
+		end
+	end
 
 	local videniId: { [string]: boolean } = {}
 	local function uzmi(j: any): Tipovi.Jela?
@@ -160,7 +179,7 @@ local function popraviSkrivalicu(p: Profil, d: any)
 	if type(d.ranac) == "table" then
 		for _, j in d.ranac do
 			local ok = uzmi(j)
-			if ok and #p.ranac < K.RANAC_MAX then
+			if ok and #p.ranac < Inventar.ranacMax(p) then
 				table.insert(p.ranac, ok)
 			elseif ok then
 				table.insert(naVracanje, ok)
@@ -335,6 +354,9 @@ function S.pregled(p: Profil): Tipovi.ProfilPregled
 		pity = p.pity,
 		skinovi = p.skinovi,
 		novcici = p.novcici,
+		starterKupljen = p.starterKupljen,
+		velikiRanac = p.velikiRanac,
+		cuvarZeton = p.cuvarZeton,
 		pare = p.pare,
 		brojSlotova = p.brojSlotova,
 		gaj = p.gaj,

@@ -23,6 +23,7 @@ local Osnova = TD:WaitForChild("Osnova")
 local ProfilKlijent = require(Osnova:WaitForChild("ProfilKlijent"))
 local Remotes = require(Osnova:WaitForChild("Remotes"))
 local KonfigProfila = require(Osnova:WaitForChild("KonfigProfila"))
+local Inventar = require(Osnova:WaitForChild("Inventar"))
 local KO = require(TD:WaitForChild("Otvaranje"):WaitForChild("KonfigOtvaranja"))
 local L = require(TD:WaitForChild("Otvaranje"):WaitForChild("OtvaranjeLogika"))
 local KS = require(TD:WaitForChild("Skinovi"):WaitForChild("KonfigSkinova"))
@@ -240,11 +241,12 @@ local function osvezi()
 			table.insert(pity, pityRed(s))
 		end
 	end
+	local profil = ProfilKlijent.pregled()
 	ranacProzor.napuni({
 		polja = polja,
 		izabrana = izabrana,
 		broj = broj,
-		najvise = KonfigProfila.RANAC_MAX,
+		najvise = if profil then Inventar.ranacMax(profil) else KonfigProfila.RANAC_MAX,
 		sanse = sanse,
 		pity = pity,
 		vise = math.min(broj, KO.NAJVISE_ODJEDNOM),

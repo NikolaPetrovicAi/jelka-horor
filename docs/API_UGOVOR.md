@@ -634,3 +634,16 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - ODLUČENO 15.12.: Kristalna, Zlatna i Dijamantska su na istoku napolju (pojasi 2/3/3), lavirint kasnije dobija nove vrste.
 - Engleska imena jela su predlog (Flicker Fir umesto „jelka sa lampicama”, jer nema novogodišnjih ukrasa).
 - Brojke za Sell (300 s zarade) i offline (50%, do 8 h) su početne; balans T13.
+
+## Prodavnica (Robux, 28.12.)
+
+- Šta se prodaje i id-jevi sa sajta: `RS/TillDawn/Prodavnica/KonfigProdavnice`. Id 0 = još ne postoji (igrač vidi "Soon", u Studiju se kupovina glumi). `UKLJUCENA = false` -> prodavnicu vide samo vlasnik igre i Studio.
+- Cene se NE pišu u kod, čitaju se sa Roblox-a (razlikuju se po zemlji).
+- Samo `SSS/TillDawn/Prodavnica/Prodavnica` sme da postavi `MarketplaceService.ProcessReceipt`. Roblox-u kaže "isporučeno" tek kad je profil stvarno snimljen; isti račun se ne isporučuje dvaput (`profil.kupovine`).
+- Kupljena jela ima `kupljena = true`: otvara se i spaja kao svaka, ali ne sa drugom. Oznaka ostaje i posle spajanja.
+- Profil: `kupovine, starterKupljen, velikiRanac, cuvarZeton, prodavnicaBiom`. Veličinu ranca UVEK čitati sa `Inventar.ranacMax(profil)` (30, sa Big Backpack 60).
+- `Profili.sacuvajSada` vraća true samo ako je stvarno upisano.
+- Be The Listener: `cuvarZeton` = vreme kupovine. `Runda` pita `Prodavnica.uzmiCuvara(lista)`; ne ide dve noći zaredom, prva noć novog igrača ostaje tragač.
+- Atributi igrača: `TD_Shop` (vidi dugme), `TD_ShopSreca` (Roblox mu dozvoljava plaćenu sreću), `TD_VIP`, `TD_CuvarRed`. Na workspace: `TD_CuvarCeka`.
+- `TextChatService.OnIncomingMessage` koristi klijent prodavnice ([VIP]); drugi neka dopune tu funkciju, ne nov callback.
+- Test: `python3 testovi/pokreni_prodavnica.py`.

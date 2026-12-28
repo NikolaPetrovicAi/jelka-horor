@@ -11,6 +11,7 @@ local K = {}
 
 ------------------------------------------------------------------ ranac i mesta za spajanje
 K.RANAC_MAX = 30 -- najviše jela u rancu
+K.RANAC_MAX_PAS = 60 -- isto, sa Game Pass-om Big Backpack (prodavnica)
 K.MESTA_POCETNO = 3 -- otključana mesta za spajanje na novom placu
 K.MESTA_MAX = 10 -- nadogradnjom do ovoliko (KonfigPlaca.SLOTOVI ima 10 tačaka)
 K.JELA_PO_MESTU = 2 -- na mesto se stavljaju 2 jele iste vrste i istog nivoa
@@ -28,6 +29,9 @@ K.POWERUP_MAX_UPOTREBA = 99 -- zaštita; prave brojke (1..5 po retkosti) daje ko
 
 ------------------------------------------------------------------ novčići
 K.NOVCICA_MAX = 1e9 -- zaštita od loših podataka
+
+------------------------------------------------------------------ prodavnica
+K.KUPOVINA_PAMTI = 200 -- toliko poslednjih kupovina se pamti, da ista nikad ne bude isporučena dvaput
 
 ------------------------------------------------------------------ skinovi (predlog 26, odobren 21.12.)
 -- Mesta na koja se skin oblači. Čuvar: ListenerCulo (talasi/obris), ListenerTelo.

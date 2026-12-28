@@ -227,6 +227,18 @@ local function sablonSkinaFenjera(igrac: Player?): Instance?
 	return fenjeri and fenjeri:FindFirstChild(id)
 end
 
+local ZLATO = Color3.fromRGB(255, 190, 70)
+local function pozlati(m: Model)
+	for _, d in m:GetDescendants() do
+		if d:IsA("SurfaceAppearance") then
+			d.Color = ZLATO
+		elseif d:IsA("BasePart") and not jePlamen(d) and d.Transparency < 0.3 then
+			d.Color = ZLATO
+			d.Material = Enum.Material.Metal
+		end
+	end
+end
+
 local function napraviFenjer(igrac: Player?): Model
 	local ss = ServerStorage:FindFirstChild("TillDawn")
 	local folder = ss and ss:FindFirstChild("Nosenje")
@@ -240,6 +252,10 @@ local function napraviFenjer(igrac: Player?): Model
 		end
 	else
 		m = jednostavanFenjer()
+	end
+	-- VIP bez skina: zlatan fenjer
+	if igrac and igrac:GetAttribute("TD_VIP") == true and not sablonSkinaFenjera(igrac) then
+		pozlati(m)
 	end
 	-- glavni deo = PrimaryPart ili najveći; svi ostali se zavare za njega
 	local glavni: BasePart? = m.PrimaryPart
@@ -854,15 +870,17 @@ local function noviIgrac(igrac: Player)
 			Nosenje.ispusti(igrac, "Izasao")
 		end
 	end)
-	-- promena skina fenjera: stari TD_Fenjer van, novi iz skina (ili osnovni)
-	igrac:GetAttributeChangedSignal("TD_Skin_Fenjer"):Connect(function()
+	-- promena skina fenjera (ili tek kupljen VIP): stari TD_Fenjer van, novi iz skina (ili osnovni)
+	local function noviFenjer()
 		local lik = igrac.Character
 		local stari = lik and lik:FindFirstChild("TD_Fenjer")
 		if lik and stari then
 			stari:Destroy()
 			task.spawn(dodajFenjer, igrac, lik)
 		end
-	end)
+	end
+	igrac:GetAttributeChangedSignal("TD_Skin_Fenjer"):Connect(noviFenjer)
+	igrac:GetAttributeChangedSignal("TD_VIP"):Connect(noviFenjer)
 	if igrac.Character then
 		task.spawn(noviLik, igrac, igrac.Character)
 	end

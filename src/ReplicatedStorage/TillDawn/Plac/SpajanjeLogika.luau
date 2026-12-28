@@ -25,7 +25,7 @@ local KP = require(Osnova.KonfigProfila)
 local Tipovi = require(Osnova.Tipovi)
 
 type Jela = Tipovi.Jela
-export type OpisJele = { vrsta: string, biom: string, nivo: number, sreca: number? }
+export type OpisJele = { vrsta: string, biom: string, nivo: number, sreca: number?, kupljena: boolean? }
 export type Ponuda = { a: Jela, b: Jela, nova: OpisJele }
 
 local L = {}
@@ -62,6 +62,7 @@ function L.nova(jele: { Jela }, drug: boolean?): OpisJele
 		biom = a.biom,
 		nivo = a.nivo + 1,
 		sreca = if sreca > 0 then sreca else nil,
+		kupljena = if a.kupljena or b.kupljena then true else nil,
 	}
 end
 

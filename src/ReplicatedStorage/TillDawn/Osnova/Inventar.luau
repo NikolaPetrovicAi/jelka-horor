@@ -17,6 +17,7 @@
 	  Inventar.ispravnaJela(j: any) -> Jela?                     kopija ispravne jele ili nil
 
 	  Ranac
+	  Inventar.ranacMax(p) -> number                             30, sa Game Pass-om 60
 	  Inventar.slobodnoURancu(p) -> number
 	  Inventar.imaMestaURancu(p, koliko?) -> boolean
 	  Inventar.nadjiJelu(p, id) -> (Jela?, number?)              jela i indeks u rancu
@@ -95,6 +96,7 @@ function I.ispravnaJela(j: any): Jela?
 		biom = j.biom,
 		nivo = nivo,
 		sreca = if sreca then math.min(sreca, K.SRECA_MAX) else nil,
+		kupljena = if j.kupljena == true then true else nil,
 	}
 end
 
@@ -125,8 +127,12 @@ end
 
 ------------------------------------------------------------------ ranac
 
+function I.ranacMax(p: { velikiRanac: boolean }): number
+	return if p.velikiRanac then K.RANAC_MAX_PAS else K.RANAC_MAX
+end
+
 function I.slobodnoURancu(p: Profil): number
-	return math.max(0, K.RANAC_MAX - #p.ranac)
+	return math.max(0, I.ranacMax(p) - #p.ranac)
 end
 
 function I.imaMestaURancu(p: Profil, koliko: number?): boolean

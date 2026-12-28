@@ -619,6 +619,20 @@ local function fazaGlasanje()
 	opcije = {}
 end
 
+-- "Be The Listener" iz prodavnice: ko je na redu (kupovina se time troši), nil = niko
+local function kupljeniCuvar(lista: { Player }): Player?
+	local Prodavnica = tema("Prodavnica")
+	if not Prodavnica then
+		return nil
+	end
+	local ok, igrac = pcall(Prodavnica.uzmiCuvara, lista)
+	if not ok then
+		warn("[TillDawn Runda] Prodavnica.uzmiCuvara: " .. tostring(igrac))
+		return nil
+	end
+	return igrac
+end
+
 -- Vraća false ako nema dovoljno igrača (nazad na plac).
 local function fazaNoc(): boolean
 	local lista = spremni()
@@ -655,7 +669,7 @@ local function fazaNoc(): boolean
 			tezine[i] = if nov then 0 else L.tezinaCuvara(brojacZa(p), K)
 		end
 		local i = L.izaberiCuvara(tezine, rng:NextNumber())
-		cuvar = probaCuvar(lista) or lista[i]
+		cuvar = probaCuvar(lista) or kupljeniCuvar(lista) or lista[i]
 	end
 	cuvarIgrac = cuvar
 	cuvarOtisao = false

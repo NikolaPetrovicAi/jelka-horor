@@ -199,7 +199,7 @@ function M.uzmi(igrac: Player, mesto: any, otvori: any): (Jela?, string?)
 			return
 		end
 		-- "Open now" sme preko punog ranca za jednu jelu, jer se odmah otvara
-		local mestaURancu = KonfigProfila.RANAC_MAX - #p.ranac + (if otvori == true then 1 else 0)
+		local mestaURancu = Inventar.ranacMax(p) - #p.ranac + (if otvori == true then 1 else 0)
 		if mestaURancu < 1 then
 			razlog = "RanacPun"
 			return
@@ -207,7 +207,7 @@ function M.uzmi(igrac: Player, mesto: any, otvori: any): (Jela?, string?)
 		local m = p.mesta[tostring(n)]
 		local o = L.nova(m.jele, m.drug)
 		saDrugom = m.drug == true
-		local j: Jela = { id = HttpService:GenerateGUID(false), vrsta = o.vrsta, biom = o.biom, nivo = o.nivo, sreca = o.sreca }
+		local j: Jela = { id = HttpService:GenerateGUID(false), vrsta = o.vrsta, biom = o.biom, nivo = o.nivo, sreca = o.sreca, kupljena = o.kupljena }
 		Inventar.isprazniMesto(p, n)
 		table.insert(p.ranac, j)
 		p.statistika.spojeno += 1
@@ -298,6 +298,10 @@ local function drugStavi(igrac: Player, vlasnikId: any, jelaId: any)
 	local profil = Profili.dohvati(igrac)
 	local j = profil and Inventar.nadjiJelu(profil, id)
 	if not j or not naPlacu(igrac, plac) then
+		return
+	end
+	if j.kupljena then -- Roblox: plaćene slučajne nagrade ne idu drugom igraču
+		poruka(igrac, "Shop firs can only merge with your own firs.", "Info")
 		return
 	end
 	if not L.mozeDaRaste(j.nivo) then

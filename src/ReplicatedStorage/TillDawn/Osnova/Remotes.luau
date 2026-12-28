@@ -68,6 +68,9 @@ local LISTA: { [string]: Opis } = {
 	Novcici_Mesta = { vrsta = "RE", smer = "SK", vlasnik = "Novcici", argumenti = "(mesta: { Vector3 }) {} = nema ih" },
 	Novcici_Uzet = { vrsta = "RE", smer = "SK", vlasnik = "Novcici", argumenti = "(redniBroj: number, userId: number)" },
 
+	-------------------------------------------------- Skrivalica: prodavnica za Robux
+	Prodavnica_Kupi = { vrsta = "RF", smer = "KS", vlasnik = "Prodavnica", argumenti = "(kljuc: string, biom: string) -> (ok: boolean, razlog: string?)" },
+
 	-------------------------------------------------- Skrivalica: tutorijal
 	Tutorijal_Preskoci = { vrsta = "RE", smer = "KS", vlasnik = "Tutorijal", argumenti = "()" },
 	Tutorijal_Proba = { vrsta = "RE", smer = "KS", vlasnik = "Tutorijal", argumenti = "(da: boolean) samo Studio i vlasnik igre" },

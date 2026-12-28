@@ -47,6 +47,7 @@ export type Jela = {
 	biom: string, -- KonfigProfila.BIOMI: "Sever" | "Istok" | "Jug" | "Zapad"
 	nivo: number, -- 1.. (koliko puta je spajana + 1)
 	sreca: number?, -- bonus sreće (u nivoima, samo za šanse) od spajanja sa drugom; nil = nema
+	kupljena: boolean?, -- za Robux (ili spojena od takve): ne spaja se sa drugom; nil = nije
 }
 
 -- Mesto za spajanje na placu: 2 jele iste vrste i nivoa, spajanje gotovo u os.time() >= kraj (radi i offline).
@@ -74,7 +75,7 @@ export type Skinovi = {
 export type Profil = {
 	verzija: number, -- verzija šeme (ProfilSema.VERZIJA)
 	-- skrivalica (v2)
-	ranac: { Jela }, -- najviše KonfigProfila.RANAC_MAX
+	ranac: { Jela }, -- najviše Inventar.ranacMax(profil)
 	brojMesta: number, -- otključana mesta za spajanje (3..10)
 	mesta: { [string]: Mesto }, -- ključ = broj mesta kao string ("1".."10"); nema ključa = prazno
 	powerupi: { [string]: PowerupStak }, -- id powerupa -> stak
@@ -84,6 +85,12 @@ export type Profil = {
 	skinovi: Skinovi,
 	novcici: number, -- valuta skrivalice (25.12.): nađeni u šumi + nagrada za rundu; ubrzavaju spajanje
 	brojacCuvar: number, -- runde zaredom bez uloge čuvara (Runda računa šansu)
+	-- prodavnica za Robux (28.12.)
+	kupovine: { [string]: number }, -- PurchaseId -> os.time(); isporučene kupovine
+	starterKupljen: boolean, -- Starter Pack se kupuje jednom
+	velikiRanac: boolean, -- ima Game Pass Big Backpack
+	cuvarZeton: number, -- os.time() kupovine "Be The Listener" koja čeka rundu; 0 = nema
+	prodavnicaBiom: string, -- biom izabran pri poslednjoj kupovini jele (kupovina može da stigne i posle ponovnog ulaska)
 	-- NASLEĐENO (Till Dawn tycoon)
 	pare: number,
 	ukupnoZaradjeno: number,
@@ -112,6 +119,9 @@ export type ProfilPregled = {
 	pity: { [string]: number },
 	skinovi: Skinovi,
 	novcici: number,
+	starterKupljen: boolean,
+	velikiRanac: boolean,
+	cuvarZeton: number,
 	pare: number,
 	brojSlotova: number,
 	gaj: { [string]: JelaUGaju },
