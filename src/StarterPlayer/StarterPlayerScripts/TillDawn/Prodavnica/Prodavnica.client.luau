@@ -297,16 +297,16 @@ task.spawn(function()
 		d, slika = Hud.plocica("Shop", 6, Hud.dugmad :: Frame, klik)
 		SlikeUI.jela(slika, "Istok", "Skin", 3, KO.BOJA_JELE.Skin)
 	else
-		d = Stil.dugmeSlika("d_jantar", { 0, 0, 184, 58 }, "", 1, Hud.levo, klik)
+		d = Stil.dugmeSlika("d_jantar", { 0, 0, 148, 58 }, "", 1, Hud.levo, klik)
 		d.LayoutOrder = 6
 		Stil.napravi("UIScale", { Scale = 0.86 }, d)
 		local jela = Stil.napravi("Frame", {
 			BackgroundTransparency = 1,
-			Position = UDim2.fromOffset(16, 0),
+			Position = UDim2.fromOffset(6, 0),
 			Size = UDim2.fromOffset(42, 55),
 		}, d) :: Frame
 		SlikeUI.jela(jela, "Istok", "Skin", 1, KO.BOJA_JELE.Skin)
-		Stil.slovo("Shop", { 58, 9, 104, 38 }, 26, d)
+		Stil.slovo("Shop", { 44, 9, 90, 38 }, 26, d)
 	end
 	d.Name = "ProdavnicaDugme"
 	local function vidi()

@@ -11,5 +11,7 @@ return table.freeze({
 	KOLEKCIJA = false, -- dugme "Collection" (stare 22 vrste jela)
 	UI_DEMO = false, -- dugme "UI demo" sa lažnim podacima (Nikola 28.12.: skloni)
 	FPS = true, -- sitan broj FPS-a dole levo
-	BRZINA = true, -- sitno dugme "Speed" dole levo: meri šta usporava telefon (samo Studio i vlasnik igre)
+	BRZINA = false, -- sitno dugme "Speed" dole levo: meri šta usporava telefon (samo Studio i vlasnik igre)
+	PREGLED_SKINOVA = false, -- dugme "All skins" (samo Studio; Nikola 28.12.: skloni)
+	PROBA_JELA = false, -- dugme "Test trees" (samo Studio; Nikola 28.12.: skloni)
 })

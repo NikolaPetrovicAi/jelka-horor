@@ -54,7 +54,7 @@ end
 SlikeUI.pripremi()
 -- Grove: kamen, mahovina i jela; Cabin: brvna, sneg i prozor koji svetli. Broj na pečatu = koliko jela je gotovo.
 local function dugme(red: number, slika: string, tekst: string, m: { number }, fn: () -> ()): ImageButton
-	local d = Stil.dugmeSlika(slika, { 0, 0, 184, 96 }, "", 1, Hud.levo, fn)
+	local d = Stil.dugmeSlika(slika, { 0, 0, 148, 96 }, "", 1, Hud.levo, fn)
 	d.LayoutOrder = red
 	Stil.napravi("UIScale", { Scale = 0.86 }, d)
 	Stil.slovo(tekst, m, 28, d)
@@ -80,16 +80,16 @@ if Stil.telefon() then
 		ImageRectSize = Vector2.new(164, 142),
 	})
 else
-	gaj = dugme(4, "dgrove", "Grove", { 70, 30, 92, 36 }, otvoriGaj)
+	gaj = dugme(4, "dgrove", "Grove", { 54, 30, 74, 36 }, otvoriGaj)
 	local jela = Stil.napravi("Frame", {
 		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(12, 2),
+		Position = UDim2.fromOffset(4, 2),
 		Size = UDim2.fromOffset(62, 82),
 	}, gaj) :: Frame
 	SlikeUI.jela(jela, "Sever", "Tragac", 1, Stil.BOJE.zlato)
-	znacka = Stil.slika("znacka", { 152, 0, 36, 36 }, gaj, { ZIndex = 5 })
+	znacka = Stil.slika("znacka", { 118, 0, 36, 36 }, gaj, { ZIndex = 5 })
 	broj = Stil.slovo("", { 0, 0, 36, 35 }, 18, znacka, { ZIndex = 6 })
-	koliba = dugme(5, "dcabin", "Cabin", { 76, 34, 96, 36 }, otvoriKolibu)
+	koliba = dugme(5, "dcabin", "Cabin", { 51, 34, 80, 36 }, otvoriKolibu)
 end
 
 while true do

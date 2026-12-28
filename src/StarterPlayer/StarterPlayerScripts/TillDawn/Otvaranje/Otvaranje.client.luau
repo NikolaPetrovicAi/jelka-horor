@@ -713,16 +713,16 @@ task.spawn(function()
 		local znacka = Stil.slika("znacka", { 38, -7, 28, 28 }, d, { ZIndex = 5 })
 		levoBroj = Stil.slovo("", { 0, 0, 28, 27 }, 16, znacka, { ZIndex = 6 })
 	else
-		d = Stil.dugmeSlika("d_drvo", { 0, 0, 184, 58 }, "", 1, Hud.levo, klik)
+		d = Stil.dugmeSlika("d_drvo", { 0, 0, 148, 58 }, "", 1, Hud.levo, klik)
 		Stil.napravi("UIScale", { Scale = 0.86 }, d)
 		local jela = Stil.napravi("Frame", {
 			BackgroundTransparency = 1,
-			Position = UDim2.fromOffset(16, 0),
+			Position = UDim2.fromOffset(6, 0),
 			Size = UDim2.fromOffset(42, 55),
 		}, d) :: Frame
 		SlikeUI.jela(jela, "Zapad", "Skin", 1, B.zlato)
-		Stil.slovo("Backpack", { 58, 9, 104, 38 }, 23, d)
-		local znacka = Stil.slika("znacka", { 152, -8, 36, 36 }, d, { ZIndex = 5 })
+		Stil.slovo("Backpack", { 42, 9, 90, 38 }, 20, d)
+		local znacka = Stil.slika("znacka", { 118, -8, 36, 36 }, d, { ZIndex = 5 })
 		levoBroj = Stil.slovo("", { 0, 0, 36, 35 }, 18, znacka, { ZIndex = 6 })
 	end
 	d.Name = "OtvaranjeDugme"
@@ -815,9 +815,9 @@ Remotes.dogadjaj("Otvaranje_Objava").OnClientEvent:Connect(function(o: any)
 	end
 end)
 
------------------------------------------------------------------- samo Studio: dugme "Test trees"
+------------------------------------------------------------------ samo Studio: dugme "Test trees" (KonfigPrikaza.PROBA_JELA)
 
-if RunService:IsStudio() then
+if RunService:IsStudio() and require(TD:WaitForChild("UI"):WaitForChild("KonfigPrikaza")).PROBA_JELA then
 	local probaRemote = Remotes.dogadjaj("Otvaranje_ProbaStudio")
 	local vrste = KonfigProfila.VRSTE_JELA
 	local v = 1

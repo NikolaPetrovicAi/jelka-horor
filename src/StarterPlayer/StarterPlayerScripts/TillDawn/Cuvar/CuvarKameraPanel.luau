@@ -2,7 +2,7 @@
 --[[
 	PANEL KAMERE ČUVARA  (ModuleScript, klijent, samo Studio i vlasnik igre)
 
-	Dok si The Listener, desno stoji dugme "Listener camera" (i taster V, jer je u prvom licu miš zaključan).
+	Dok si The Listener, taster V otvara panel (dugme "Listener camera" sklonjeno 28.12., Nikola).
 	Klizači uživo menjaju KonfigCuvara.KAMERA. Vrednosti se vide kao tekst na dnu: kopiraj ih i pošalji
 	Claude-u da postanu stalne; nalepljen tekst (pa Enter) ih vraća. Važe do kraja Play-a.
 
@@ -169,11 +169,6 @@ local function izgradi()
 		Enabled = false,
 	}, igrac:WaitForChild("PlayerGui"))
 	gui = g
-	local glavno = dugme(g, "Listener camera (V)", {
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -8, 0.36, 0),
-		Size = UDim2.fromOffset(160, 34),
-	})
 	local p = napravi("Frame", {
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -176, 0.5, 0),
@@ -232,9 +227,6 @@ local function izgradi()
 	end)
 	dugme(p, "Close (V)", { AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -10, 1, -8), Size = UDim2.new(0.5, -14, 0, 30) }).Activated:Connect(function()
 		otvori(false)
-	end)
-	glavno.Activated:Connect(function()
-		otvori(not p.Visible)
 	end)
 	UIS.InputBegan:Connect(function(u, obradjen)
 		if u.KeyCode == Enum.KeyCode.V and not obradjen and g.Enabled and not UIS:GetFocusedTextBox() then

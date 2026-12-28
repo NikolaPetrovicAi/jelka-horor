@@ -2,6 +2,7 @@
 --[[
 	PREGLED SKINOVA  (LocalScript) — SAMO U STUDIJU (Nikola 22.12.: "daj mi dugme da vidim sve skinove")
 
+	Sakriveno od 28.12. (KonfigPrikaza.PREGLED_SKINOVA).
 	Dugme "All skins" dole levo otvara panel sa svih 22 skina iz KonfigSkinova, po kompletima.
 	Svaka kartica: retkost (boja), slot, ime i 3D model koji se okreće, ako je model u igri
 	(ReplicatedStorage.TillDawn.Skinovi, ili ServerStorage.TillDawn.Skinovi preko PregledSkinova.server).
@@ -15,7 +16,8 @@ local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-if not RunService:IsStudio() then
+local Prikaz = require(RS:WaitForChild("TillDawn"):WaitForChild("UI"):WaitForChild("KonfigPrikaza"))
+if not Prikaz.PREGLED_SKINOVA or not RunService:IsStudio() then
 	return
 end
 

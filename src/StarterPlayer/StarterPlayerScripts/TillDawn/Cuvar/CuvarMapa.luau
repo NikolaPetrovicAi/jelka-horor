@@ -81,7 +81,7 @@ local gui = Stil.napravi("ScreenGui", {
 	Enabled = false,
 }, igrac:WaitForChild("PlayerGui")) :: ScreenGui
 
--- dugme na računaru, dole desno iznad natpisa za probu, levo od tegle powerupa
+-- dugme na računaru, dole desno, levo od tegle powerupa i njenog tastera (mesto: namestiPoredTegle)
 local dugme = Stil.dugmePloca("pl_koza", 46, {
 	Name = "Mapa",
 	AnchorPoint = Vector2.new(1, 1),
@@ -99,6 +99,23 @@ local prozor = Stil.napravi("Frame", {
 	Visible = false,
 }, gui) :: Frame
 Stil.skalaProzora(prozor, PROZOR + Vector2.new(0, 50)) -- 50: mesto za sat
+
+-- Računar: ni dugme ni otvorena mapa ne smeju preko tegle powerupa i slova Q (Nikola 28.12.). Tegla raste sa
+-- ekranom, pa se njeno mesto računa: 26 px od ivice + tegla 150 i taster 40 levo od nje (PowerupTegla).
+local function namestiPoredTegle()
+	local tegla = if Stil.telefon() then 0 else 26 + (150 + 40) * 0.78 * Stil.faktor() + 12
+	if tegla == 0 then
+		return
+	end
+	dugme.Position = UDim2.new(1, -tegla, 1, -34)
+	local ekran = gui.AbsoluteSize.X
+	local pola = PROZOR.X * (prozor:FindFirstChildOfClass("UIScale") :: UIScale).Scale / 2
+	-- mapa ostaje u sredini ako staje, inače se pomeri levo (najviše do leve ivice)
+	prozor.Position = UDim2.new(0, math.max(pola + 6, math.min(ekran / 2, ekran - tegla - pola)), 1, -6)
+end
+Stil.Promenjeno:Connect(namestiPoredTegle)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(namestiPoredTegle)
+namestiPoredTegle()
 
 local naslov = Stil.plocaSlika("pl_tamna", 48, {
 	AnchorPoint = Vector2.new(0.5, 0),

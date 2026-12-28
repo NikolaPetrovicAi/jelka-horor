@@ -4,10 +4,11 @@
 
 	Sve što igrač vidi o rundi (sav tekst na engleskom):
 	  - gore u sredini: tajmer faze ("Night falls in 0:21", "Dawn in 2:31", "Dawn is breaking 0:21"),
-	    ispod uloga i koliko tragača je ostalo;
+	    ispod samo poruka onima koji čekaju sledeću noć (uloga, mapa i broj tragača sklonjeni 28.12., Nikola);
 	  - glasanje na placu (modul Glasanje pored ove skripte);
 	  - na početku noći veliki natpis uloge; na kraju ekran pobede;
-	  - dugme "Skip next round" na placu, a u rundi "Leave round" (dva pritiska; na PC-u taster K);
+	  - dugme "Skip next round" na placu, a u rundi taster K (dva pritiska; dugme se vidi samo kao
+	    pitanje posle prvog). PRE IZLASKA IGRE izbaciti izlazak iz runde (Nikola 28.12.);
 	  - zatamnjenje pri prebacivanju u šumu i nazad na plac.
 	Stanje čita iz atributa (ReplicatedStorage.TillDawn.Runda.RundaKlijent).
 ]]
@@ -61,6 +62,9 @@ Stil.napravi("UIListLayout", {
 }, vrh)
 Stil.dodajSkalu(vrh)
 
+-- mere trake; slova su ista kao pre, manja je samo ploča (Nikola 28.12.)
+local TRAKA = Vector2.new(330, 94)
+local SVETLO_SIRINA = 171
 -- traka vremena: trapez uz gornju ivicu, 4 izgleda (dan, sumrak, noć, zora); svetlo se skuplja ka sredini
 local TRAKE = { "t_dan", "t_sumrak", "t_noc", "t_zora" }
 local BOJA_SVETLA: { [string]: Color3 } = {
@@ -72,22 +76,22 @@ local BOJA_SVETLA: { [string]: Color3 } = {
 local tajmerPloca = Stil.napravi("Frame", {
 	Name = "Tajmer",
 	LayoutOrder = 1,
-	Size = UDim2.fromOffset(460, 108),
+	Size = UDim2.fromOffset(TRAKA.X, TRAKA.Y),
 	BackgroundTransparency = 1,
 }, vrh) :: Frame
 Stil.napravi("UIScale", { Scale = if Stil.telefon() then 0.66 else 0.8 }, tajmerPloca)
 local trake: { [string]: ImageLabel } = {}
 for _, ime in TRAKE do -- sve četiri odmah, da promena ne trepne dok se slika učitava
-	trake[ime] = Stil.slika(ime, { 0, 0, 460, 108 }, tajmerPloca, { Visible = false })
+	trake[ime] = Stil.slika(ime, { 0, 0, TRAKA.X, TRAKA.Y }, tajmerPloca, { Visible = false })
 end
-local natpisVremena = Stil.slovo("", { 60, 2, 340, 18 }, 17, tajmerPloca, { ZIndex = 3 })
-local tajmer = Stil.slovo("", { 130, 15, 200, 48 }, 42, tajmerPloca, { Name = "Tekst", ZIndex = 3, TextColor3 = Color3.fromRGB(255, 250, 240) })
-local samoTekst = Stil.slovo("", { 80, 6, 300, 52 }, 25, tajmerPloca, { ZIndex = 3 })
+local natpisVremena = Stil.slovo("", { 35, 0, 260, 18 }, 17, tajmerPloca, { ZIndex = 3 })
+local tajmer = Stil.slovo("", { 65, 13, 200, 48 }, 42, tajmerPloca, { Name = "Tekst", ZIndex = 3, TextColor3 = Color3.fromRGB(255, 250, 240) })
+local samoTekst = Stil.slovo("", { 45, 2, 240, 52 }, 25, tajmerPloca, { ZIndex = 3 })
 local svetlo = Stil.napravi("Frame", {
 	Name = "Svetlo",
 	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromOffset(230, 66),
-	Size = UDim2.fromOffset(238, 4),
+	Position = UDim2.fromOffset(TRAKA.X / 2, 58),
+	Size = UDim2.fromOffset(SVETLO_SIRINA, 4),
 	BorderSizePixel = 0,
 	ZIndex = 2,
 }, tajmerPloca) :: Frame
@@ -102,8 +106,8 @@ Stil.napravi("UIGradient", {
 
 local fazaTrake, najviseSekundi = "", 1 -- najduže preostalo vreme viđeno u ovoj fazi = puna traka
 local otkucaj = 0 -- os.clock() poslednje promene sekunde
--- ime = nil sakriva traku; sekundi = nil je samo tekst (bez odbrojavanja)
-local function postaviTraku(ime: string?, tekst: string, sekundi: number?, faza: string)
+-- ime = nil sakriva traku; sekundi = nil je samo tekst (bez odbrojavanja), a `veliko` tada stoji na mestu vremena
+local function postaviTraku(ime: string?, tekst: string, sekundi: number?, faza: string, veliko: string?)
 	tajmerPloca.Visible = ime ~= nil
 	if not ime then
 		return
@@ -111,11 +115,17 @@ local function postaviTraku(ime: string?, tekst: string, sekundi: number?, faza:
 	for k, t in trake do
 		t.Visible = k == ime
 	end
-	natpisVremena.Visible = sekundi ~= nil
-	tajmer.Visible = sekundi ~= nil
+	local dvaReda = sekundi ~= nil or veliko ~= nil
+	natpisVremena.Visible = dvaReda
+	tajmer.Visible = dvaReda
 	svetlo.Visible = sekundi ~= nil
-	samoTekst.Visible = sekundi == nil
+	samoTekst.Visible = not dvaReda
 	if not sekundi then
+		if veliko then
+			natpisVremena.Text = tekst
+			tajmer.Text = veliko
+			return
+		end
 		samoTekst.Text = tekst
 		return
 	end
@@ -130,7 +140,7 @@ local function postaviTraku(ime: string?, tekst: string, sekundi: number?, faza:
 		otkucaj = os.clock()
 	end
 	svetlo.BackgroundColor3 = BOJA_SVETLA[ime]
-	svetlo.Size = UDim2.fromOffset(238 * math.clamp(sekundi / najviseSekundi, 0, 1), 4)
+	svetlo.Size = UDim2.fromOffset(SVETLO_SIRINA * math.clamp(sekundi / najviseSekundi, 0, 1), 4)
 end
 -- broj se blago zatrese na svaku sekundu
 RunService.RenderStepped:Connect(function()
@@ -138,8 +148,8 @@ RunService.RenderStepped:Connect(function()
 	tajmer.Rotation = if t < 1 then math.sin(t * math.pi * 4) * 1.6 * (1 - t) else 0
 end)
 
--- uloga i preostali tragači: čist tekst bez podloge
-local podnaslov = Stil.cist("", { 0, 0, 440, 22 }, 18, vrh, { Name = "Uloga", LayoutOrder = 2, Visible = false })
+-- samo za one koji čekaju na placu: čist tekst bez podloge
+local podnaslov = Stil.cist("Waiting at camp for the next night", { 0, 0, 440, 22 }, 18, vrh, { Name = "Uloga", LayoutOrder = 2, Visible = false })
 
 -- preskakanje runde
 local preskociDugme = Stil.dugmePloca("pl_koza", 38, {
@@ -150,7 +160,7 @@ local preskociDugme = Stil.dugmePloca("pl_koza", 38, {
 }, "", if Stil.telefon() then 17 else 18, vrh)
 local preskociTekst = Stil.natpisDugmeta(preskociDugme)
 local preskociPloca = "pl_koza"
-local PITANJE_SEKUNDI = 3 -- "Leave round" traži drugi pritisak u ovom roku
+local PITANJE_SEKUNDI = 3 -- K u rundi traži drugi pritisak u ovom roku
 local pitanjeDo = 0
 -- Isto pravilo kao na serveru: čuvar ne može da izađe, osim u Studiju i vlasnika igre.
 local cuvarSme = RunService:IsStudio() or (game.CreatorType == Enum.CreatorType.User and LP.UserId == game.CreatorId)
@@ -183,17 +193,17 @@ UIS.InputBegan:Connect(function(ulaz: InputObject, obradjeno: boolean)
 end)
 
 local function osveziPreskok()
-	preskociDugme.Visible = mozePreskok()
 	local taster = if UIS.KeyboardEnabled then "  [K]" else ""
 	local preskace = LP:GetAttribute("TD_Preskace") == true
 	local pita = false
 	if RK.uRundi() then
 		pita = os.clock() < pitanjeDo
-		preskociTekst.Text = (if pita then "Leave? Press again" else "Leave round") .. taster
+		preskociTekst.Text = "Leave? Press again" .. taster
 	else
 		pitanjeDo = 0
 		preskociTekst.Text = (if preskace then "Join next round" else "Skip next round") .. taster
 	end
+	preskociDugme.Visible = mozePreskok() and (pita or not RK.uRundi())
 	local ploca = if pita then "pl_crvena" elseif preskace then "pl_zlatna" else "pl_koza"
 	if ploca ~= preskociPloca then
 		preskociPloca = ploca
@@ -217,7 +227,7 @@ local veliki = Stil.velikiNatpis({
 }, gui)
 local sredina = veliki.okvir
 Stil.dodajSkalu(sredina, Stil.VELIKI_NATPIS)
--- Natpis stoji ispod cele kolone (sat, uloga, "Leave round") i ispod jedne poruke, koja ide odmah posle kolone.
+-- Natpis stoji ispod cele kolone (sat, tekst, dugme) i ispod jedne poruke, koja ide odmah posle kolone.
 local MESTO_PORUKE = 46
 local poruke: GuiObject? = nil -- kolona poruka (UI/Poruke); natpis se spusti kad ih ima više
 local function namestiSredinu()
@@ -404,7 +414,6 @@ local function osvezi()
 	osveziPreskok()
 	local f = RK.faza()
 	local uRundi = RK.uRundi()
-	local ostalo, ukupno = RK.preostaloTragaca()
 
 	-- traka vremena
 	if f == "Plac" then
@@ -412,7 +421,7 @@ local function osvezi()
 		if c ~= "" and LP:GetAttribute("TD_Preskace") == true then
 			postaviTraku("t_dan", "You're sitting out", nil, f)
 		elseif c ~= "" then
-			postaviTraku("t_dan", "Waiting for players (" .. c .. ")", nil, f)
+			postaviTraku("t_dan", "Waiting for players", nil, f, c)
 		else
 			local s = RK.preostalo()
 			postaviTraku(if s <= 10 then "t_sumrak" else "t_dan", "Night falls in", s, f)
@@ -430,23 +439,7 @@ local function osvezi()
 	end
 
 	-- podnaslov
-	local pod = ""
-	if f == "Noc" or f == "Svitanje" then
-		local u = RK.uloga()
-		local uhvaceno, treba = RK.uhvacenoTragaca()
-		local tragaci = if treba > 0 and treba < ukupno
-			then string.format("Caught: %d/%d", uhvaceno, treba) -- čuvaru je dovoljno `treba`
-			else string.format("Hiders left: %d/%d", ostalo, ukupno)
-		if u == "Cuvar" then
-			pod = "The Listener  ·  " .. tragaci
-		elseif u == "Tragac" then
-			pod = "Hider  ·  " .. imeBioma(RK.biom()) .. "  ·  " .. tragaci
-		else
-			pod = "Waiting at camp for the next night  ·  " .. tragaci
-		end
-	end
-	podnaslov.Text = pod
-	podnaslov.Visible = pod ~= ""
+	podnaslov.Visible = (f == "Noc" or f == "Svitanje") and not uRundi
 
 	-- glasanje
 	glasanje.osvezi(f == "Glasanje" and #RK.opcije() == 2 and LP:GetAttribute("TD_Preskace") ~= true)

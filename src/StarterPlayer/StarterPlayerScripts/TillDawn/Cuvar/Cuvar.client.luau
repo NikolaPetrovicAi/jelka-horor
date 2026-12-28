@@ -7,7 +7,7 @@
 	  - CuvarTlo: tanka mreža linija po snegu, da se podloga uvek lagano vidi,
 	  - CuvarSkriva: ljudi, fenjeri, otisci i jele se ne vide; tragač koji puzi (TD_Stanje == "Pao") se vidi stalno,
 	  - CuvarKamera: prvo lice iz glave modela (visina, dug vrat, nagib pri okretu, težak korak);
-	    CuvarKameraPanel = dugme "Listener camera" sa klizačima (samo Studio i vlasnik),
+	    CuvarKameraPanel = klizači kamere na taster V (samo Studio i vlasnik),
 	  - CuvarBoja: u trećem licu je samo njegov model (skin) u boji, sve ostalo ostaje sivo,
 	  - preko toga 2D linije: talasi zvuka (remote BukaTalas, šalje tema Buka) koji brzo nestanu,
 	  - znaci (remote Cuvar_Znak): pucanje jele i trag posle tišine, krug koji se vidi i izdaleka i uz ivicu ekrana,
