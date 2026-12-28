@@ -95,7 +95,7 @@ test("tekst postoji za svaki uređaj, bez zaostalih {}", function()
 			assert(n ~= "" and o ~= "" and not string.find(o, "[{}]"), korak .. " " .. u)
 		end
 	end
-	assert(string.find((select(2, L.tekst("Gotovo", "Dodir"))), "+" .. K.NAGRADA_NOVCICA .. " ", 1, true), "nagrada u tekstu")
+	assert(string.find((select(2, L.tekst("Gotovo", "Dodir"))), "got " .. K.NAGRADA_NOVCICA .. " coins", 1, true), "nagrada u tekstu")
 end)
 test("nov igrač ne može da bude Listener dok ima drugih", function()
 	jednako(L.prvaRunda({ [K.POKLON] = true }), true)

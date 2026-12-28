@@ -3,7 +3,7 @@
 	TUTORIJAL – KLIJENT  (LocalScript "Tutorijal" u StarterPlayerScripts.TillDawn.Tutorijal)
 
 	Četiri puta u sekundi pročita stanje igrača i igre, pita TutorijalLogika koji je korak na redu, pa ga pokaže:
-	papirić sa zadatkom (Kartica) i strelica ka cilju u svetu (Strelica). Ništa ne odlučuje: napredak piše server.
+	tekst zadatka oko sredine ekrana (Kartica) i strelica ka cilju u svetu (Strelica). Ništa ne odlučuje: napredak piše server.
 ]]
 
 local Players = game:GetService("Players")
@@ -24,7 +24,6 @@ local UIDogadjaji = require(TD:WaitForChild("UI"):WaitForChild("UIDogadjaji"))
 local K = require(TD:WaitForChild("Tutorijal"):WaitForChild("KonfigTutorijala"))
 local L = require(TD:WaitForChild("Tutorijal"):WaitForChild("TutorijalLogika"))
 local smeProbu = require(TD:WaitForChild("Tutorijal"):WaitForChild("SmeProbu"))
-local Hud = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Hud"))
 local Kartica = require(script.Parent:WaitForChild("Kartica"))
 local Strelica = require(script.Parent:WaitForChild("Strelica"))
 
@@ -35,13 +34,10 @@ local proba = smeProbu(LP) -- dugme "Test tutorial" sme da ga pokrene ponovo, pa
 if not proba and pocetniProfil.tutorijal[K.KRAJ] and pocetniProfil.tutorijal[K.CUVAR] then
 	return -- sve je već naučio
 end
-while not Hud.levo do
-	task.wait(0.2)
-end
 
 local preskocio = false
 local rPreskoci = Remotes.dogadjaj("Tutorijal_Preskoci")
-local kartica = Kartica.napravi(Hud.levo :: Frame, function()
+local kartica = Kartica.napravi(function()
 	preskocio = true
 	rPreskoci:FireServer()
 end)
@@ -205,13 +201,12 @@ local function osvezi(p: Tipovi.ProfilPregled)
 	local korak = if os.clock() < gotovoDo and not RK.uRundi() then "Gotovo" else L.korak(stanje(p))
 	-- dok se jela otvara ili dok ga čuvar odnosi, ekran je zauzet
 	local zauzet = LP:GetAttribute("TD_Otvara") == true or LP:GetAttribute("TD_Uhvacen") == true
-	local pokriven = kartica.namesti(RK.uRundi())
 	if zauzet then
 		kartica.prikazi(nil, "", false)
 		Strelica.cilj(nil)
 		return
 	end
-	if korak and not pokriven then
+	if korak and not prozor and not kartica.pokriven() then
 		local naslov, opis = L.tekst(korak, uredjaj())
 		kartica.prikazi(naslov, opis, L.uradjen(prosli, korak))
 	else

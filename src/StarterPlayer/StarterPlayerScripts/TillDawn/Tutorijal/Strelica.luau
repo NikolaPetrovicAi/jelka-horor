@@ -12,9 +12,10 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
+local Kartica = require(script.Parent:WaitForChild("Kartica"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
 
-local IVICA = 0.27 -- deo ekrana od sredine do strelice kad cilj nije na ekranu (levo je tekst zadatka)
+local IVICA = 0.31 -- deo ekrana od sredine do strelice kad cilj nije na ekranu (u sredini je tekst zadatka)
 local VRH = 0.36 -- iznad ovog dela visine su sat, uloga i dugme
 local BLIZU = 5 -- studova: ovde strelica više ne treba
 
@@ -53,7 +54,8 @@ function M.pokreni()
 		local skok = math.sin(os.clock() * 5) * 7 * f
 		if vidi and p.Y > 0 then
 			s.Rotation = 90 -- slika gleda udesno
-			s.Position = UDim2.fromOffset(p.X, math.max(p.Y - 45 * f, e.Y * VRH) + skok)
+			local dno = if math.abs(p.X - e.X / 2) < e.X * IVICA then e.Y * Kartica.VISINA - 50 * f else e.Y -- ne preko teksta
+			s.Position = UDim2.fromOffset(p.X, math.max(math.min(p.Y - 45 * f, dno), e.Y * VRH) + skok)
 			return
 		end
 		local o = kam.CFrame:PointToObjectSpace(c)

@@ -369,7 +369,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 
 ### Tutorijal (25.12.) – nov igrač uči dok igra **(čeka probu u Studiju)**
 - Fajlovi: deljeno `Tutorijal/{KonfigTutorijala (tekstovi, brojke), TutorijalLogika (redosled koraka)}`, server `Tutorijal/{Tutorijal, Pokreni.server}`,
-  klijent `Tutorijal/{Tutorijal.client, Kartica (papirić u Hud.levo), Strelica}`. Test: `python3 testovi/pokreni_tutorijal.py <luau>`.
+  klijent `Tutorijal/{Tutorijal.client, Kartica (tekst zadatka malo ispod sredine ekrana, bez podloge), Strelica}`. Test: `python3 testovi/pokreni_tutorijal.py <luau>`.
 - `profil.tutorijal`: `Tut_Poklon` (nov igrač, dobio prvu jelu), `Tut_Runda` (prva runda kao tragač), `Tut_Cuvar` (bio Listener), `Tut_Kraj`.
   Ko je igrao pre tutorijala dobije sve odmah i ne vidi ništa.
 - Runda: `TutorijalLogika.prvaRunda(tutorijal)` = težina za čuvara 0 (Listener može da bude samo ako su svi u rundi novi).

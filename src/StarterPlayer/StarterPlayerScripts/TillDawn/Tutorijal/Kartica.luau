@@ -2,16 +2,17 @@
 --[[
 	KARTICA  (ModuleScript "Kartica" u StarterPlayerScripts.TillDawn.Tutorijal)
 
-	Papirić sa zadatkom u levoj koloni HUD-a (ispod novca, Grove i Cabin). Kad je zadatak urađen pojavi se
+	Zadatak velikim slovima malo ispod sredine ekrana, bez podloge (Nikola 27.12. i 28.12.: upečatljivo, oko sredine).
+	Nov zadatak iskoči velik, posle VELIK_SEKUNDI se smanji da ne smeta u rundi. Kad je zadatak urađen pojavi se
 	kvačica, pa tek onda sledeći tekst. Crveni pečat preskače tutorijal i traži drugi klik.
-	U rundi nema papira, samo čist tekst (Nikola 27.12.: tekst u rundi bez podloge).
 
-	  local k = Kartica.napravi(kolona, preskoci)
+	  local k = Kartica.napravi(preskoci)
 	  k.prikazi(naslov: string?, opis, uradjen)     nil = sakrij; isti tekst ne radi ništa
-	  k.namesti(uRundi)                              izgled (papir ili čist tekst); true ako ga prozor glasanja pokriva
+	  k.pokriven() -> boolean                        na istom mestu je natpis uloge ili glasanje
 	  k.preskakanje(da)                              da li se vidi pečat
 ]]
 
+local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local RS = game:GetService("ReplicatedStorage")
 
@@ -21,47 +22,61 @@ local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"
 local B = Stil.BOJE
 local PITANJE_SEKUNDI = 3 -- drugi klik na pečat u ovom roku
 
-local SIRINA = 300
+local VELICINA = Vector2.new(480, 104)
+local VELIK_SEKUNDI = 6
+local MIRNO = 0.78 -- veličina posle toga
 
 local M = {}
+M.VISINA = 0.53 -- gornja ivica teksta, deo visine ekrana (Strelica ostaje iznad)
 
 export type Kartica = {
 	prikazi: (naslov: string?, opis: string, uradjen: boolean) -> (),
-	namesti: (uRundi: boolean) -> boolean,
+	pokriven: () -> boolean,
 	preskakanje: (da: boolean) -> (),
 }
 
-function M.napravi(kolona: Frame, preskoci: () -> ()): Kartica
+local function preklapa(a: GuiObject, b: GuiObject): boolean
+	local p, q, v, w = a.AbsolutePosition, b.AbsolutePosition, a.AbsoluteSize, b.AbsoluteSize
+	return p.X < q.X + w.X and q.X < p.X + v.X and p.Y < q.Y + w.Y and q.Y < p.Y + v.Y
+end
+
+function M.napravi(preskoci: () -> ()): Kartica
+	local ekran = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local gui = Stil.napravi("ScreenGui", {
+		Name = "TillDawn_TutorijalTekst",
+		DisplayOrder = 9, -- ispod HUD-a i prozora
+		IgnoreGuiInset = true,
+		ResetOnSpawn = false,
+	}, ekran) :: ScreenGui
+	local mesto = Stil.napravi("Frame", { -- stalna veličina, za proveru preklapanja
+		Name = "Mesto",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.fromScale(0.5, M.VISINA),
+		Size = UDim2.fromOffset(VELICINA.X, VELICINA.Y),
+		BackgroundTransparency = 1,
+	}, gui) :: Frame
+	Stil.dodajSkalu(mesto, VELICINA)
 	local okvir = Stil.napravi("Frame", {
-		Name = "Tutorijal",
-		LayoutOrder = 10,
-		Size = UDim2.fromOffset(SIRINA, 78),
+		Name = "Zadatak",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.fromScale(0.5, 0),
+		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Visible = false,
-	}, kolona) :: Frame
+	}, mesto) :: Frame
 	local skala = Stil.napravi("UIScale", {}, okvir) :: UIScale
-	local gui = kolona.Parent :: ScreenGui
-	local papir = Stil.slika("gl_red", { 0, 0, 300, 78 }, okvir)
-	local levo = { ZIndex = 2, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true }
-	local naslov = Stil.cist("", { 18, 13, 246, 26 }, 22, okvir, levo)
-	local opis = Stil.cist("", { 18, 38, 262, 34 }, 16, okvir, levo)
-	local kvacica = Stil.slika("fx_kvacica", { 256, 8, 32, 32 }, okvir, { ZIndex = 3, Visible = false, ImageColor3 = B.crvenilo })
+	local red = Stil.napravi("Frame", { Name = "Red", Size = UDim2.new(1, 0, 0, 42), BackgroundTransparency = 1 }, okvir) :: Frame
+	Stil.napravi("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 10),
+	}, red)
+	local kvacica = Stil.slika("fx_kvacica", { 0, 0, 36, 36 }, red, { LayoutOrder = 1, Visible = false, ImageColor3 = B.zlato })
+	local naslov = Stil.cist("", { 0, 0, 0, 42 }, 36, red, { LayoutOrder = 2, AutomaticSize = Enum.AutomaticSize.X, TextColor3 = B.zlato })
+	local opis = Stil.cist("", { 0, 44, VELICINA.X, 60 }, 22, okvir, { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top })
 
-	local pecat: ImageButton
-	local function izgled(cist: boolean)
-		-- bez papira pečat stoji levo uz tekst, inače visi sam usred ekrana
-		local x = if cist then 38 else 18
-		naslov.Position = UDim2.fromOffset(x, 13)
-		opis.Position = UDim2.fromOffset(x, 38)
-		pecat.Position = if cist then UDim2.fromOffset(0, 11) else UDim2.fromOffset(276, -8)
-		papir.Visible = not cist
-		naslov.TextColor3 = if cist then B.zlato else B.crvenilo
-		opis.TextColor3 = if cist then B.slonovaca else B.mastilo
-		kvacica.ImageColor3 = naslov.TextColor3
-		for _, t in { naslov, opis } do
-			(t:FindFirstChildOfClass("UIStroke") :: UIStroke).Enabled = cist
-		end
-	end
 	local sada, sadaOpis = "", "" -- šta kartica treba da pokazuje
 	local broj = 0
 	local pitaDo = 0
@@ -70,11 +85,17 @@ function M.napravi(kolona: Frame, preskoci: () -> ()): Kartica
 		okvir.Visible = sada ~= ""
 		kvacica.Visible = false
 		naslov.Text, opis.Text = sada, sadaOpis
-		skala.Scale = 0.85
-		TweenService:Create(skala, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		skala.Scale = 0.5
+		TweenService:Create(skala, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		local moj = broj
+		task.delay(VELIK_SEKUNDI, function()
+			if moj == broj then
+				TweenService:Create(skala, TweenInfo.new(0.6, Enum.EasingStyle.Quad), { Scale = MIRNO }):Play()
+			end
+		end)
 	end
 
-	pecat = Stil.dugmeSlika("pecat", { 276, -8, 34, 34 }, "×", 22, okvir, function()
+	local pecat = Stil.dugmeSlika("pecat", { 0, 0, 34, 34 }, "×", 22, red, function()
 		if os.clock() < pitaDo then
 			pitaDo = 0
 			preskoci()
@@ -89,8 +110,7 @@ function M.napravi(kolona: Frame, preskoci: () -> ()): Kartica
 			end
 		end)
 	end)
-	pecat.ZIndex = 4
-	izgled(false)
+	pecat.LayoutOrder = 3
 
 	return {
 		prikazi = function(n: string?, o: string, uradjen: boolean)
@@ -113,19 +133,16 @@ function M.napravi(kolona: Frame, preskoci: () -> ()): Kartica
 				upisi()
 			end
 		end,
-		namesti = function(uRundi: boolean): boolean
-			if papir.Visible == uRundi then
-				izgled(uRundi)
-			end
-			if uRundi or not Stil.telefon() then
-				return false
-			end
-			local runda = (gui.Parent :: Instance):FindFirstChild("TillDawn_Runda")
+		pokriven = function(): boolean
+			local runda = ekran:FindFirstChild("TillDawn_Runda")
+			local uloga = runda and runda:FindFirstChild("Sredina")
 			local glasanje = runda and runda:FindFirstChild("Glasanje", true)
-			return glasanje ~= nil
-				and glasanje:IsA("GuiObject")
-				and glasanje.Visible
-				and glasanje.AbsolutePosition.X < kolona.AbsolutePosition.X + SIRINA * Stil.faktor()
+			for _, x in { uloga, glasanje } do
+				if x and x:IsA("GuiObject") and x.Visible and preklapa(x, mesto) then
+					return true
+				end
+			end
+			return false
 		end,
 		preskakanje = function(da: boolean)
 			pecat.Visible = da
