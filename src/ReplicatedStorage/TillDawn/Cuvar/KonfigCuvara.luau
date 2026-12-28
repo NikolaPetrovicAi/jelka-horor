@@ -113,7 +113,12 @@ K.SKIN_BOJA = {
 K.SLUSA_POSLE = 2 -- s mirnog stajanja do pojačanog sluha
 K.SLUSA_MNOZILAC = 2.5 -- trk ~300 studova, hod ~120, čučanj ~14
 K.SLUSA_BRZINA = 1.5 -- studova/s: sporije od ovoga = stoji
-K.TRAG_POSLE = 30 -- s bez ijednog zvuka, pa jedan znak
+-- Trag ("You sense someone out there."): stiže stalno; protiv manje tragača ređe, protiv više češće (Nikola 28.12.).
+K.TRAG_PAUZA = 20 -- s između dva znaka kad je u rundi jedan tragač
+K.TRAG_PO_TRAGACU = 1.5 -- s manje za svakog sledećeg
+K.TRAG_NAJMANJE = 8
+K.TRAG_TISINA = 3 -- s: ako je upravo nešto čuo, znak sačeka da se ne preklope...
+K.TRAG_KASNI = 6 -- ...ali najviše ovoliko
 K.TRAG_MIN = 20 -- studova od tragača (nikad tačno na njemu)
 K.TRAG_MAX = 40
 -- Znak (pucanje jele, trag): krug na ekranu koji se vidi i izdaleka; ako je iza leđa, stoji uz ivicu ekrana.

@@ -120,7 +120,13 @@ LAZNO.Buka.Zvuk:Connect(function(poz, jacina, _, domet)
 	end
 end)
 local function korakPomoci(c)
-	local _, trag = CL.pomocKorak(pomoc, c.brz, c.koren.Anchored, sat, KC)
+	local tragaca = 0
+	for _, p in igraci do
+		if p.a.TD_Uloga == "Tragac" then
+			tragaca += 1
+		end
+	end
+	local _, trag = CL.pomocKorak(pomoc, c.brz, c.koren.Anchored, sat, KC, tragaca)
 	if not trag or BEZ_POMOCI then
 		return
 	end
@@ -135,7 +141,7 @@ local function korakPomoci(c)
 	end
 	if naj then
 		local x, z = CL.tragOko(naj.koren.Position.X, naj.koren.Position.Z, math.random, KC)
-		pomoc.tisinaOd = sat
+		pomoc.tragOd = sat
 		stat.trag += 1
 		LAZNO.PomocCuvara.Trag:Fire(c, v3(x, 0, z))
 	end

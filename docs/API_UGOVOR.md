@@ -565,7 +565,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   - Slušanje: stoji 2 s -> `Buka.sluh` = 2,5x domet (trk ~300, hod ~120, čučanj ~14), dok ne krene. Player atribut `TD_Slusa`.
     Ne važi dok stoji posle hvatanja/promašaja ni pod zemljom; zvuk sa zadatim dometom se ne množi.
   - Pucanje jele: `JeleSuma` prijavi `Buka.prijavi(poz, 1, ko, "Pucanje", KonfigSuma.PUCANJE_DOMET)` (350) kad jela izađe. Quiet Hands ga utiša.
-  - Trag: 30 s bez ijednog zvuka (samo Noc i Svitanje) -> `Cuvar_Znak("Trag")` 20–40 studova od najbližeg tragača na nogama;
+  - Trag: na svakih `CuvarLogika.tragPauza(tragača)` s (1 tragač 20 s, minus 1,5 s za svakog sledećeg, najmanje 8; svež zvuk ga odloži do 6 s; samo Noc i Svitanje) -> `Cuvar_Znak("Trag")` 20–40 studova od najbližeg tragača na nogama;
     ide kroz `Buka.filter` (Dead Air, Not Me). Signal `PomocCuvara.Trag(cuvar, pozicija)` za bota.
   - Ko računa šta čuvar čuje zove `Buka.cuje(cuvar, pozCuvara, pozicija, jacina, domet?)`, ne `BukaLogika.cuje`.
 - **Juriš preko mape** (`Jurnjava`, Nikola 27.12., kao Jason; važi i za bot čuvara; brojke `KonfigCuvara.JURI`, `MAPA`):

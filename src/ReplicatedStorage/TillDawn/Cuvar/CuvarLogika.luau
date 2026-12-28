@@ -7,7 +7,8 @@
 	  CuvarLogika.izaberiMetu(cuvar, kandidati, k) -> indeks?   koga zgrabi (najbliži ispred, u dometu)
 	  CuvarLogika.animacija(brzina, cuci, k) -> (ime, brzinaPustanja)
 	  CuvarLogika.talasPoluprecnik(jacina, starost, k) -> poluprecnik?, providnost?   (nil = talas je gotov)
-	  CuvarLogika.pomocNova(sada) -> Pomoc;  CuvarLogika.pomocKorak(pomoc, brzina, ometen, sada, k) -> slusa, vremeZaTrag
+	  CuvarLogika.pomocNova(sada) -> Pomoc;  CuvarLogika.pomocKorak(pomoc, brzina, ometen, sada, k, tragaca) -> slusa, vremeZaTrag
+	  CuvarLogika.tragPauza(tragaca, k) -> s   razmak između dva traga: manje tragača = duže
 	  CuvarLogika.tragOko(x, z, rnd, k) -> x, z   mesto blizu tragača (TRAG_MIN..TRAG_MAX)
 	  CuvarLogika.uzIvicu(x, y, iza, sirina, visina, ivica) -> x, y   tačka na ekranu, ili uz ivicu ako se ne vidi
 	  CuvarLogika.juriTrajanje(daljina, k.JURI), juriHladjenje(tragaca, k.JURI), juriDeo(t) -> 0..1   juriš preko mape
@@ -88,14 +89,18 @@ function L.talasPoluprecnik(jacina: number, starost: number, k: any): (number?, 
 	return math.max(r, 0.2), ogranici(p, 0, 1)
 end
 
--- Slušanje i tišina jednog čuvara. tisinaOd pomera onaj ko javi da je nešto čuo ili dobio trag.
-export type Pomoc = { stojiOd: number?, tisinaOd: number, slusa: boolean }
+-- Slušanje i trag jednog čuvara. tisinaOd pomera onaj ko javi da je nešto čuo, tragOd onaj ko pošalje trag.
+export type Pomoc = { stojiOd: number?, tisinaOd: number, tragOd: number, slusa: boolean }
 
 function L.pomocNova(sada: number): Pomoc
-	return { stojiOd = nil, tisinaOd = sada, slusa = false }
+	return { stojiOd = nil, tisinaOd = sada, tragOd = sada, slusa = false }
 end
 
-function L.pomocKorak(p: Pomoc, brzina: number, ometen: boolean, sada: number, k: any): (boolean, boolean)
+function L.tragPauza(tragaca: number, k: any): number
+	return math.max(k.TRAG_NAJMANJE, k.TRAG_PAUZA - k.TRAG_PO_TRAGACU * math.max(0, tragaca - 1))
+end
+
+function L.pomocKorak(p: Pomoc, brzina: number, ometen: boolean, sada: number, k: any, tragaca: number): (boolean, boolean)
 	if ometen or brzina >= k.SLUSA_BRZINA then
 		p.stojiOd = nil
 	elseif not p.stojiOd then
@@ -103,7 +108,8 @@ function L.pomocKorak(p: Pomoc, brzina: number, ometen: boolean, sada: number, k
 	end
 	local od = p.stojiOd
 	p.slusa = od ~= nil and sada - od >= k.SLUSA_POSLE
-	return p.slusa, sada - p.tisinaOd >= k.TRAG_POSLE
+	local preko = sada - p.tragOd - L.tragPauza(tragaca, k)
+	return p.slusa, preko >= 0 and (sada - p.tisinaOd >= k.TRAG_TISINA or preko >= k.TRAG_KASNI)
 end
 
 function L.tragOko(x: number, z: number, rnd: () -> number, k: any): (number, number)

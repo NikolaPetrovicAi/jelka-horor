@@ -6,9 +6,9 @@
 	  1. Slušanje: stoji SLUSA_POSLE s -> čuje SLUSA_MNOZILAC puta dalje, dok ne krene. Igrač atribut TD_Slusa = true.
 	     Zvuk sa zadatim dometom (vrana, pucanje jele) se ne množi.
 	  2. Pucanje jele: tema JeleSuma prijavi Buka "Pucanje" kad jela izađe iz zemlje (KonfigSuma.PUCANJE_DOMET).
-	  3. Trag: TRAG_POSLE s bez ijednog zvuka -> jedan znak blizu najbližeg tragača, nikad tačno na njemu.
+	  3. Trag: na svakih CuvarLogika.tragPauza s (manje tragača = duže) znak blizu najbližeg tragača, nikad tačno na njemu.
 	     Powerupi tragača (Dead Air, Not Me) važe i ovde, preko Buka.filter.
-	Brojke: KonfigCuvara (SLUSA_*, TRAG_*), pravila: CuvarLogika (pomocNova, pomocKorak, tragOko).
+	Brojke: KonfigCuvara (SLUSA_*, TRAG_*), pravila: CuvarLogika (pomocNova, pomocKorak, tragPauza, tragOko).
 
 	  PomocCuvara.pokreni()
 	  Signal: PomocCuvara.Trag(cuvar, pozicija)     bot čuvar ga sluša; pravi igrač dobija remote Cuvar_Znak
@@ -80,6 +80,12 @@ end
 
 local function korak(dt: number)
 	local sada = os.clock()
+	local tragaca = 0
+	for _, p in Ucesnici.svi() do
+		if p:GetAttribute("TD_Uloga") == "Tragac" then
+			tragaca += 1
+		end
+	end
 	for p in stanja do
 		if not Cuvar.jeCuvar(p) then
 			stanja[p] = nil
@@ -106,16 +112,16 @@ local function korak(dt: number)
 		local ometen = (type(doKad) == "number" and workspace:GetServerTimeNow() < doKad)
 			or (lik ~= nil and (lik:GetAttribute("TD_PodZemljom") == true or lik:GetAttribute("TD_Juri") == true))
 		if not noc() then
-			s.p.tisinaOd = sada -- tišina se broji samo u rundi
+			s.p.tragOd = sada -- pauza se broji samo u rundi
 		end
-		local slusa, vremeZaTrag = L.pomocKorak(s.p, brzina, ometen, sada, K)
+		local slusa, vremeZaTrag = L.pomocKorak(s.p, brzina, ometen, sada, K, tragaca)
 		if (p:GetAttribute("TD_Slusa") == true) ~= slusa then
 			p:SetAttribute("TD_Slusa", if slusa then true else nil)
 		end
 		if vremeZaTrag then
 			local mesto = mestoTraga(p, poz)
 			if mesto then
-				s.p.tisinaOd = sada
+				s.p.tragOd = sada
 				M.Trag:Fire(p, mesto)
 				if not Ucesnici.jeBot(p) then
 					RemotesServer.posalji("Cuvar_Znak", p, "Trag", mesto)
