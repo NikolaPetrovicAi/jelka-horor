@@ -363,8 +363,8 @@ function S.nova(): Scena
 	local bloom = Instance.new("BloomEffect")
 	bloom.Name = "TD_OtvaranjeSjaj"
 	bloom.Intensity = 0
-	bloom.Size = 30
-	bloom.Threshold = 1.5
+	bloom.Size = 12
+	bloom.Threshold = 1.8
 
 	local polja: Polja = {
 		folder = f, sacuvano = {}, pauzaBila = nil, kamera = nil, filter = filter, bloom = bloom, atm = nil, ukus = K.UKUS.Tragac, jela = nil,
@@ -833,15 +833,15 @@ function S.napuni(self: Scena, boja: Color3, n: number)
 	local sv = self.svetla
 	if sv then
 		sv.zadnje.Color = boja
-		sv.zadnje.Brightness = 0.8 + 6 * n
+		sv.zadnje.Brightness = 0.8 + 3.6 * n
 		sv.zadnje.Range = 8 + 6 * m
 		sv.slika.ImageColor3 = boja
-		sv.slika.ImageTransparency = math.max(0.1, 0.82 - 0.62 * n)
-		sv.oreol.Size = UDim2.fromScale(4.8 + 3.6 * n, 4.8 + 3.6 * n)
+		sv.slika.ImageTransparency = math.max(0.45, 0.85 - 0.35 * n)
+		sv.oreol.Size = UDim2.fromScale(4.8 + 2 * n, 4.8 + 2 * n)
 	end
 	-- neon: od prigušene boje, preko pune, do skoro usijane
 	local tamno = 0.4 + 0.6 * math.min(1, m / 0.6)
-	local sjaj = Color3.new(boja.R * tamno, boja.G * tamno, boja.B * tamno):Lerp(Color3.new(1, 1, 1), 0.35 * math.max(0, m - 0.6) / 0.4)
+	local sjaj = Color3.new(boja.R * tamno, boja.G * tamno, boja.B * tamno):Lerp(Color3.new(1, 1, 1), 0.12 * math.max(0, m - 0.6) / 0.4)
 	for _, x in self.svetleci do
 		if x.boja ~= sjaj then
 			x.boja = sjaj
@@ -850,9 +850,9 @@ function S.napuni(self: Scena, boja: Color3, n: number)
 	end
 	if self.obris then
 		self.obris.FillColor = boja
-		self.obris.FillTransparency = 1 - 0.42 * m * m
+		self.obris.FillTransparency = 1 - 0.1 * m * m
 	end
-	self.bloom.Intensity = 0.1 + 0.8 * n
+	self.bloom.Intensity = 0.04 + 0.16 * n -- malo: jači zamuti jelu
 end
 
 function S.bojaObrisa(self: Scena, boja: Color3, providnost: number)
@@ -885,7 +885,7 @@ function S.svetlo(self: Scena, boja: Color3, jacina: number, mrak: number, crven
 	self.svetloJele.Brightness = jacina * (if mrak > 0.5 then 0 else 1)
 	self.svetloPrednje.Color = rgb(u.svetlo)
 	self.svetloJele.Range = 15 + 9 * q
-	self.svetloPrednje.Brightness = 1.5 * s * (1 - 0.8 * q)
+	self.svetloPrednje.Brightness = 1.5 * s * (1 - 0.55 * q)
 	self.filter.Saturation = -belo
 	self.filter.Contrast = 0.12 * belo
 	self.filter.Brightness = -0.35 * math.max(0, (mrak - 0.7) / 0.3) -- crna nagrada (0,65) ne gasi svoj beli obris

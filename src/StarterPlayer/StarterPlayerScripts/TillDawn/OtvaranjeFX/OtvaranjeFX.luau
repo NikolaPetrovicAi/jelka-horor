@@ -106,7 +106,7 @@ end
 
 -- svetlo ispred jele za dati naboj
 local function jacinaSvetla(naboj: number): number
-	return 0.4 + 2.4 * naboj
+	return 0.4 + 1.5 * naboj
 end
 
 local function tresenje(): number
