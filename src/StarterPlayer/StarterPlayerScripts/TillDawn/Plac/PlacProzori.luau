@@ -496,33 +496,33 @@ local function prikaziRast(n: number, p: Tipovi.ProfilPregled, m: Tipovi.Mesto)
 		Stil.slovo("Coins already sped it up", { 600, 372, 400, 40 }, 33, sadrzaj)
 		Stil.slovo("Coins work once per fir.", { 600, 414, 400, 32 }, 25, sadrzaj, { TextColor3 = B.zlato })
 	else
-		local d = Stil.dugmeSlika(if dovoljno then "d_zeleno" else "d_drvo", { 640, 340, 320, 112 }, "", 1, sadrzaj, function()
+		local d = Stil.dugmeSlika(if dovoljno then "d_zeleno" else "d_drvo", { 640, 332, 320, 112 }, "", 1, sadrzaj, function()
 			if imam >= L.cena(m.kraj - sada()) then
 				ubrzaj(n)
 			else
 				poruka("Not enough coins. Find them in the snow at night.", "Info")
 			end
 		end)
-		Stil.slovo(("Speed up %d%%"):format(posto), { 0, 14, 320, 44 }, 38, d, { ZIndex = 3 })
-		cenaNatpis = cenaRed(L.cena(ostalo), { 0, 58, 320, 38 }, 33, d)
+		Stil.slovo(("Speed up %d%%"):format(posto), { 0, 20, 320, 38 }, 32, d, { ZIndex = 3 })
+		cenaNatpis = cenaRed(L.cena(ostalo), { 0, 57, 320, 32 }, 28, d)
 		if dovoljno then
-			skrati = Stil.slovo(skratiTekst(ostalo), { 600, 454, 400, 30 }, 25, sadrzaj, { TextColor3 = B.zlato })
+			skrati = Stil.slovo(skratiTekst(ostalo), { 600, 444, 400, 30 }, 25, sadrzaj, { TextColor3 = B.zlato })
 		else
-			Stil.slovo("Find coins in the snow at night", { 600, 454, 400, 30 }, 25, sadrzaj, { TextColor3 = B.zlato })
+			Stil.slovo("Find coins in the snow at night", { 600, 444, 400, 30 }, 25, sadrzaj, { TextColor3 = B.zlato })
 		end
 	end
 	if p.zavrsenja > 0 or (LP:GetAttribute("TD_Shop") == true and LP:GetAttribute("TD_ShopSreca") == true) then
 		traziCenuRobux()
 		local proba = KProd.PROIZVODI.Zavrsi.id == 0
 		local cena = if p.zavrsenja > 0 then "Paid" elseif proba then (if RunService:IsStudio() then "Robux test" else "Coming soon") elseif cenaRobux then utf8.char(0xE002) .. cenaRobux else "..."
-		local d = Stil.dugmeSlika("d_jantar", { 640, 490, 320, 90 }, "", 1, sadrzaj, function()
+		local d = Stil.dugmeSlika("d_jantar", { 640, 476, 320, 92 }, "", 1, sadrzaj, function()
 			zavrsiRobux(n)
 		end)
-		Stil.slovo("Finish now", { 0, 8, 320, 40 }, 34, d, { ZIndex = 3 })
-		Stil.slovo(cena, { 0, 46, 320, 34 }, 28, d, { ZIndex = 3 })
+		Stil.slovo("Finish now", { 0, 13, 320, 34 }, 29, d, { ZIndex = 3 })
+		Stil.slovo(cena, { 0, 45, 320, 30 }, 25, d, { ZIndex = 3 })
 	end
-	Stil.slovo("You have", { 640, 584, 150, 34 }, 26, sadrzaj, { TextXAlignment = Enum.TextXAlignment.Right })
-	cenaRed(imam, { 796, 584, 130, 34 }, 28, sadrzaj)
+	Stil.slovo("You have", { 640, 568, 150, 32 }, 26, sadrzaj, { TextXAlignment = Enum.TextXAlignment.Right })
+	cenaRed(imam, { 796, 568, 130, 32 }, 28, sadrzaj)
 	table.insert(tajmeri, {
 		natpis = natpis,
 		linija = linija,
