@@ -28,6 +28,7 @@ local Provera = require(Osnova:WaitForChild("Provera"))
 local KonfigProfila = require(Osnova:WaitForChild("KonfigProfila"))
 local K = require(TD:WaitForChild("Prodavnica"):WaitForChild("KonfigProdavnice"))
 local L = require(TD:WaitForChild("Prodavnica"):WaitForChild("ProdavnicaLogika"))
+local SpajanjeLogika = require(TD:WaitForChild("Plac"):WaitForChild("SpajanjeLogika"))
 local TutorijalLogika = require(TD:WaitForChild("Tutorijal"):WaitForChild("TutorijalLogika"))
 
 local TDS = SSS:WaitForChild("TillDawn")
@@ -103,9 +104,25 @@ end
 
 ------------------------------------------------------------------ isporuka
 
+-- "Finish now": za koje mesto je igrač otvorio kupovinu. Ako je jela u međuvremenu sama porasla (ili je igrač ponovo
+-- ušao u igru), plaćeno ostaje u profilu (zavrsenja) i sledeće dugme je besplatno.
+local zaMesto: { [Player]: number } = {}
+
+local function iskoristiZavrsenje(igrac: Player, p: any, n: number?): boolean
+	if n and p.zavrsenja > 0 and SpajanjeLogika.zavrsi(p.mesta[tostring(n)], os.time()) then
+		p.zavrsenja -= 1
+		return true
+	end
+	return false
+end
+
 local function javi(igrac: Player, kljuc: string)
 	local x = K.PROIZVODI[kljuc]
-	if x and x.cuvar then
+	if x and x.zavrsi then
+		local p = Profili.dohvati(igrac)
+		local ceka = p ~= nil and p.zavrsenja > 0
+		RemotesServer.poruka(igrac, if ceka then "Thank you! Your next Finish now is paid." else "Thank you! Your fir is ready.", "Nagrada", 6)
+	elseif x and x.cuvar then
 		RemotesServer.poruka(igrac, "Thank you! You will be The Listener soon.", "Nagrada", 6)
 	else
 		local n = L.brojJela(kljuc)
@@ -123,6 +140,10 @@ local function isporuci(igrac: Player, kljuc: string, kupovinaId: string): boole
 		ishod = L.isporuci(p, kljuc, kupovinaId, os.time(), function()
 			return HttpService:GenerateGUID(false)
 		end)
+		if ishod == "Novo" and K.PROIZVODI[kljuc].zavrsi then
+			iskoristiZavrsenje(igrac, p, zaMesto[igrac])
+			zaMesto[igrac] = nil
+		end
 	end)
 	if ishod == "Nepoznato" then
 		return false
@@ -221,7 +242,7 @@ local function kupi(igrac: Player, kljuc_: any, biom_: any): (boolean, string?)
 		return false, "Zahtev"
 	end
 	local proizvod, pasId = K.PROIZVODI[kljuc], K.PASOVI[kljuc]
-	if not proizvod and not pasId then
+	if (not proizvod and not pasId) or (proizvod and proizvod.zavrsi and not zaMesto[igrac]) then
 		return false, "Zahtev"
 	end
 	if Profili.uProbi(igrac) then
@@ -261,6 +282,31 @@ local function kupi(igrac: Player, kljuc_: any, biom_: any): (boolean, string?)
 		MarketplaceService:PromptGamePassPurchase(igrac, id)
 	end
 	return true, nil
+end
+
+-- "Finish now" na jeli koja raste. Ako je već plaćeno (zavrsenja), troši to, inače otvara kupovinu.
+local function zavrsi(igrac: Player, mesto_: any): (boolean, string?)
+	local n = Provera.ceoBroj(mesto_, 1, KonfigProfila.MESTA_MAX)
+	local p = Profili.dohvati(igrac)
+	if not n or not p then
+		return false, "Zahtev"
+	end
+	if uRundi(igrac) then
+		return false, "Runda"
+	end
+	local m = p.mesta[tostring(n)]
+	if not m or m.kraj <= os.time() then
+		return false, "Gotovo"
+	end
+	if p.zavrsenja > 0 then
+		local ok = false
+		Profili.izmeni(igrac, function(q)
+			ok = iskoristiZavrsenje(igrac, q, n)
+		end)
+		return ok, nil
+	end
+	zaMesto[igrac] = n
+	return kupi(igrac, "Zavrsi", p.prodavnicaBiom)
 end
 
 ------------------------------------------------------------------ pokretanje
@@ -304,11 +350,13 @@ function M.pokreni()
 	MarketplaceService.ProcessReceipt = racun
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(pasKupljen)
 	RemotesServer.odgovaraj("Prodavnica_Kupi", kupi, { poSekundi = 1, rafal = 3 })
+	RemotesServer.odgovaraj("Prodavnica_Zavrsi", zavrsi, { poSekundi = 1, rafal = 3 })
 	Players.PlayerAdded:Connect(igracUsao)
 	for _, igrac in Players:GetPlayers() do
 		task.spawn(igracUsao, igrac)
 	end
-	Players.PlayerRemoving:Connect(function()
+	Players.PlayerRemoving:Connect(function(igrac)
+		zaMesto[igrac] = nil
 		task.delay(1, osveziRed)
 	end)
 end

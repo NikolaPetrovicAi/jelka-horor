@@ -5,7 +5,7 @@
 	Sve što igrač radi na svom placu između rundi. Klijent šalje zahtev, server proverava i menja profil:
 	  Plac_Spoji(mesto, idA, idB)      2 jele iz ranca na slobodno mesto; tajmer je kraj = os.time() + trajanje (radi i offline)
 	  Plac_SpojiSve()                  popuni sva slobodna mesta parovima iz ranca
-	  Plac_Ubrzaj(mesto)               novčići skidaju čekanje; ako nema dovoljno, potroši sve što ima
+	  Plac_Ubrzaj(mesto)               novčići skrate 25 % čekanja, jednom po jeli; celu završi samo Robux (Prodavnica_Zavrsi)
 	  Plac_Uzmi(mesto, otvori)         gotova jela u ranac; otvori = true sme i kad je ranac pun (klijent je odmah otvara)
 	  Plac_DrugStavi / Plac_DrugPotvrdi   spajanje sa drugom na panjevima kod ulaza
 	  Plac_Powerup(strana, id | "")    powerup za sledeću rundu, posebno za tragača i za čuvara
@@ -167,13 +167,18 @@ function M.ubrzaj(igrac: Player, mesto: any): (boolean, string?)
 		if not m or m.kraj <= sada then
 			return -- već gotova (dupli klik): ništa se ne naplaćuje
 		end
-		if p.novcici < 1 then
-			razlog = "NemaNovcica"
+		if m.skraceno then
+			razlog = "VecSkraceno"
 			return
 		end
 		-- os.time() je zaokružen naniže: sekunda manje, da cena nikad ne bude veća od one na dugmetu
-		local plati, ostalo = L.ubrzaj(math.max(1, m.kraj - sada - 1), p.novcici)
+		local plati, ostalo = L.ubrzaj(math.max(1, m.kraj - sada - 1))
+		if p.novcici < plati then
+			razlog = "NemaNovcica"
+			return
+		end
 		p.novcici -= plati
+		m.skraceno = true
 		local noviKraj = sada + math.ceil(ostalo)
 		m.pocetak = math.max(0, m.pocetak - (m.kraj - noviKraj)) -- da i traka u prozoru skoči napred
 		m.kraj = noviKraj

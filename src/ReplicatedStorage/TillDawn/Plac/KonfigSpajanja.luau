@@ -17,8 +17,9 @@ K.TRAJANJE_VISE = 10 * 60 -- Lv 6 i više
 K.TRAJANJE_PRVO = 30 -- prvo spajanje u životu, da igrač odmah shvati igru
 K.KLJUC_PRVO = "PrvoSpajanje" -- profil.tutorijal
 
------------------------------------------------------------------- ubrzavanje novčićima (Nikola 25.12.: platiš vreme koje je ostalo)
-K.SEKUNDI_PO_NOVCICU = 5 -- Lv 2 = 12 novčića, Lv 3 = 24, Lv 4 = 48, Lv 5 = 72 (dobra runda daje oko 50)
+------------------------------------------------------------------ ubrzavanje (Nikola 28.12.: novčići skrate samo 25 %, celu jelu odmah završi samo Robux)
+K.SKRACENJE = 0.25 -- deo čekanja koje je ostalo; jednom po jeli
+K.SEKUNDI_PO_NOVCICU = 2 -- na početku: Lv 2 = 8 novčića, Lv 3 = 15, Lv 4 = 30, Lv 5 = 45 (dobra runda daje oko 50)
 
 ------------------------------------------------------------------ spajanje sa drugom
 -- Bonus sreće nove jele, u nivoima, samo za šanse (0,5 = oko 1,7 puta veća šansa za najređe). Ne sabira se.

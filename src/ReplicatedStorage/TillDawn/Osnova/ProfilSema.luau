@@ -48,6 +48,7 @@ function S.novi(sada: number): Profil
 		starterKupljen = false,
 		velikiRanac = false,
 		cuvarZeton = 0,
+		zavrsenja = 0,
 		prodavnicaBiom = K.BIOMI[1],
 		pare = C.POCETNE_PARE,
 		ukupnoZaradjeno = 0,
@@ -127,6 +128,7 @@ local function popraviSkrivalicu(p: Profil, d: any)
 	p.starterKupljen = d.starterKupljen == true
 	p.velikiRanac = d.velikiRanac == true
 	p.cuvarZeton = broj(d.cuvarZeton, 0, 0)
+	p.zavrsenja = math.floor(broj(d.zavrsenja, 0, 0))
 	if type(d.prodavnicaBiom) == "string" and K.JE_BIOM[d.prodavnicaBiom] then
 		p.prodavnicaBiom = d.prodavnicaBiom
 	end
@@ -163,7 +165,7 @@ local function popraviSkrivalicu(p: Profil, d: any)
 				end
 				local kraj = broj(m.kraj, -1)
 				if otkljucano and #jele == K.JELA_PO_MESTU and kraj >= 0 then
-					p.mesta[tostring(n)] = { jele = jele, pocetak = broj(m.pocetak, kraj, 0, kraj), kraj = kraj, drug = if m.drug == true then true else nil }
+					p.mesta[tostring(n)] = { jele = jele, pocetak = broj(m.pocetak, kraj, 0, kraj), kraj = kraj, drug = if m.drug == true then true else nil, skraceno = if m.skraceno == true then true else nil }
 				else
 					if m.drug == true then
 						table.remove(jele, 2) -- drugova kopija se ne vraća u ranac
@@ -357,6 +359,7 @@ function S.pregled(p: Profil): Tipovi.ProfilPregled
 		starterKupljen = p.starterKupljen,
 		velikiRanac = p.velikiRanac,
 		cuvarZeton = p.cuvarZeton,
+		zavrsenja = p.zavrsenja,
 		pare = p.pare,
 		brojSlotova = p.brojSlotova,
 		gaj = p.gaj,

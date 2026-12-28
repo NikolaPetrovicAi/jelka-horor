@@ -244,22 +244,23 @@ test("spajanje: prvo 30 s, sledeće 1 min, pokupi se tek kad je gotovo", functio
 	jednako(select(2, handleri.Plac_Uzmi(a, 1, false)), "NijeGotovo")
 end)
 
-test("ubrzavanje: plati tačno koliko fali, bez dovoljno potroši sve i skrati", function()
+test("ubrzavanje: 25 % čekanja, jednom po jeli, bez dovoljno novčića ništa", function()
 	local a = igrac(4)
 	assert(handleri.Plac_Spoji(a, 1, id(a, 1), id(a, 2)))
 	jednako(select(2, handleri.Plac_Ubrzaj(a, 1)), "NemaNovcica")
-	profili[a].novcici = 5
-	assert(handleri.Plac_Ubrzaj(a, 1))
-	jednako(profili[a].novcici, 0)
-	jednako(profili[a].mesta["1"].kraj - vreme, 60 - 25 - 1)
-	jednako(profili[a].mesta["1"].kraj - profili[a].mesta["1"].pocetak, 60) -- traka napreduje za ono što je plaćeno
+	profili[a].novcici = 7
+	jednako(select(2, handleri.Plac_Ubrzaj(a, 1)), "NemaNovcica")
+	jednako(profili[a].novcici, 7)
+	jednako(profili[a].mesta["1"].kraj - vreme, 60)
 	profili[a].novcici = 100
 	assert(handleri.Plac_Ubrzaj(a, 1))
-	jednako(profili[a].novcici, 93) -- 33 s = 7 novčića
-	jednako(profili[a].mesta["1"].kraj, vreme)
-	jednako(handleri.Plac_Ubrzaj(a, 1), false) -- dupli klik ne naplaćuje
+	jednako(profili[a].novcici, 92)
+	jednako(profili[a].mesta["1"].kraj - vreme, 45)
+	jednako(profili[a].mesta["1"].kraj - profili[a].mesta["1"].pocetak, 60) -- traka napreduje za ono što je plaćeno
+	jednako(select(2, handleri.Plac_Ubrzaj(a, 1)), "VecSkraceno") -- dupli klik ne naplaćuje
 	jednako(handleri.Plac_Ubrzaj(a, 2), false) -- prazno mesto
-	jednako(profili[a].novcici, 93)
+	jednako(profili[a].novcici, 92)
+	vreme += 45
 	assert(handleri.Plac_Uzmi(a, 1, false))
 	a.atributi.TD_Uloga = "Tragac"
 	jednako(select(2, handleri.Plac_Ubrzaj(a, 1)), "Runda")

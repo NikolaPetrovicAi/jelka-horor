@@ -31,7 +31,8 @@ end
 -- Be The Listener takođe: posle runde čuvar uvek dobije 3 jele, a u njima je slučajna nagrada.
 function L.slucajno(kljuc: string): boolean
 	local x = K.PROIZVODI[kljuc]
-	return x ~= nil and (x.cuvar or #x.jele > 0)
+	-- "Finish now" takođe: plaća se da jela sa slučajnom nagradom stigne ranije
+	return x ~= nil and (x.cuvar or x.zavrsi == true or #x.jele > 0)
 end
 
 function L.smeDaKupi(p: Stanje, kljuc: string, o: Okolnosti): string?
@@ -92,6 +93,9 @@ function L.isporuci(p: Tipovi.Profil, kljuc: string, kupovinaId: string, sada: n
 	end
 	if x.cuvar and p.cuvarZeton == 0 then
 		p.cuvarZeton = sada
+	end
+	if x.zavrsi then
+		p.zavrsenja += 1
 	end
 	p.kupovine[kupovinaId] = sada
 	zaboraviStare(p.kupovine)

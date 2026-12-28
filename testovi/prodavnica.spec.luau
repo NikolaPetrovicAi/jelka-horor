@@ -120,6 +120,7 @@ local game: any = { CreatorType = "User", CreatorId = 1, GetService = function(_
 	return servisi[ime] or prazno
 end }
 local handler: any = nil
+local zavrsi: any = nil
 local LAZNO: any = {
 	Provera = (function()
 --@PROVERA@
@@ -129,8 +130,12 @@ local LAZNO: any = {
 	end },
 	RemotesServer = {
 		poruka = function() end,
-		odgovaraj = function(_, fn)
-			handler = fn
+		odgovaraj = function(ime, fn)
+			if ime == "Prodavnica_Zavrsi" then
+				zavrsi = fn
+			else
+				handler = fn
+			end
 		end,
 	},
 	Profili = {
@@ -289,6 +294,40 @@ test("Be The Listener: red po vremenu, svaka druga noć, novajlija čeka", funct
 		profili[igrac(10 + i)].cuvarZeton = i
 	end
 	jednako(select(2, handler(a, "Listener", "Sever")), "RedPun")
+end)
+
+test("Finish now: jela gotova odmah; ako je u međuvremenu porasla, plaćeno čeka", function()
+	igraci = {}
+	local a = igrac(1)
+	local function raste()
+		profili[a].mesta["1"] = { jele = {}, pocetak = os.time(), kraj = os.time() + 300 }
+	end
+	jednako(select(2, zavrsi(a, 1)), "Gotovo", "prazno mesto")
+	jednako(select(2, handler(a, "Zavrsi", "Sever")), "Zahtev", "samo preko mesta")
+	raste()
+	jednako(zavrsi(a, 1), true)
+	jednako(promptovi[#promptovi][2], K.PROIZVODI.Zavrsi.id)
+	assert(profili[a].mesta["1"].kraj > os.time() + 200, "ništa pre plaćanja")
+	jednako(racun(a, "Zavrsi", "f1"), "DA")
+	jednako(racun(a, "Zavrsi", "f1"), "DA")
+	assert(profili[a].mesta["1"].kraj <= os.time())
+	jednako(profili[a].zavrsenja, 0)
+	jednako(racun(a, "Zavrsi", "f2"), "DA", "bez mesta")
+	jednako(profili[a].zavrsenja, 1, "ostaje za sledeću")
+	raste()
+	local n = #promptovi
+	jednako(zavrsi(a, 1), true)
+	jednako(#promptovi, n, "već plaćeno, bez nove kupovine")
+	assert(profili[a].mesta["1"].kraj <= os.time())
+	jednako(profili[a].zavrsenja, 0)
+	raste()
+	a:SetAttribute("TD_ShopSreca", false)
+	jednako(select(2, zavrsi(a, 1)), "Zabranjeno")
+	a:SetAttribute("TD_Uloga", "Cuvar")
+	jednako(select(2, zavrsi(a, 1)), "Runda")
+	for _, x in { 0, 11, 1.5, "1", {} } :: any do
+		jednako(zavrsi(a, x), false)
+	end
 end)
 
 test("profil: polja prodavnice prežive čuvanje, oznaka kupljene i posle spajanja", function()

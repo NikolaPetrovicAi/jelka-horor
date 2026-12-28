@@ -402,6 +402,7 @@ local function osveziMesto(s: Stanje, profil: Tipovi.Profil, n: number, stepen: 
 	local mesto = profil.mesta[tostring(n)]
 	mm:SetAttribute("TD_Pocetak", if mesto then mesto.pocetak else nil)
 	mm:SetAttribute("TD_Kraj", if mesto then mesto.kraj else nil)
+	mm:SetAttribute("TD_Skraceno", if mesto then mesto.skraceno else nil)
 	mm:SetAttribute("TD_Jela", if mesto then L.uTekst(L.nova(mesto.jele, mesto.drug)) else nil)
 	mm:SetAttribute("TD_Stanje", if mesto then "Raste" else "Prazno")
 end

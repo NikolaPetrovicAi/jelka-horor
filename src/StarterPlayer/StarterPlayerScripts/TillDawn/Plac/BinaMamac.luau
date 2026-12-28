@@ -29,10 +29,10 @@ local PAD_RAZMAK = 0.55 -- s između jela
 local ODSKOK_S, ODSKOK = 0.3, 0.55
 local KRUG_S = 7.2 -- s; za to vreme se svaka jela jednom trzne
 local TRZAJ_S = 0.95
-local TRZAJ_UGAO = math.rad(5)
+local TRZAJ_UGAO = math.rad(2)
 -- Nikola 27.12.: što igrač više priđe, jele se sve jače tresu (stalno, ne samo kad im dođe red)
 local PRILAZ_OD, PRILAZ_DO = 34, 7 -- studova od igrača: ovde počne, ovde je najjače
-local PRILAZ_UGAO = math.rad(8)
+local PRILAZ_UGAO = math.rad(2.5) -- Nikola 28.12.: manje levo-desno (bilo 8), brzina ista
 local PRILAZ_SKOK = 0.35 -- studova, poskakuje na panju
 local KUC_RETKO, KUC_CESTO = 1.5, 0.4 -- s između kucanja iznutra
 local SENKE_S = 9 -- s za jedan krug senki

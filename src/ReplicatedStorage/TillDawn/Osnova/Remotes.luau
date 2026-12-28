@@ -70,6 +70,7 @@ local LISTA: { [string]: Opis } = {
 
 	-------------------------------------------------- Skrivalica: prodavnica za Robux
 	Prodavnica_Kupi = { vrsta = "RF", smer = "KS", vlasnik = "Prodavnica", argumenti = "(kljuc: string, biom: string) -> (ok: boolean, razlog: string?)" },
+	Prodavnica_Zavrsi = { vrsta = "RF", smer = "KS", vlasnik = "Prodavnica", argumenti = "(mesto: number) -> (ok: boolean, razlog: string?)" },
 
 	-------------------------------------------------- Skrivalica: tutorijal
 	Tutorijal_Preskoci = { vrsta = "RE", smer = "KS", vlasnik = "Tutorijal", argumenti = "()" },

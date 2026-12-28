@@ -429,6 +429,9 @@ local function osveziDugmad(plac: Instance, f: Instance, akcije: Akcije)
 				local kraj = m:GetAttribute("TD_Kraj")
 				local cena = if type(kraj) == "number" then L.cena(kraj - workspace:GetServerTimeNow()) else 0
 				predmet = if cena == 1 then "1 coin" else cena .. " coins"
+				if m:GetAttribute("TD_Skraceno") == true then
+					akcija, predmet = "Look", "Your fir"
+				end
 			end
 			dugme(m.PrimaryPart :: BasePart, akcija, predmet, function()
 				akcije.mesto(n)

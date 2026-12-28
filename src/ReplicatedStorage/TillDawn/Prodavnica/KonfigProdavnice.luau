@@ -22,6 +22,7 @@ export type Proizvod = {
 	komada: number,
 	jednom: boolean, -- kupuje se samo jednom
 	cuvar: boolean, -- Be The Listener
+	zavrsi: boolean?, -- "Finish now": jela na placu je gotova odmah
 }
 local function p(id: number, jele: { string }, komada: number): Proizvod
 	return { id = id, jele = jele, komada = komada, jednom = false, cuvar = false }
@@ -30,6 +31,8 @@ local starter = p(0, { "Tragac", "Cuvar", "Skin" }, 1) -- 79
 starter.jednom = true
 local cuvar = p(0, {}, 0) -- 99
 cuvar.cuvar = true
+local zavrsi = p(0, {}, 0) -- 19; dugme je u prozoru jele koja raste (PlacProzori), ne u prodavnici
+zavrsi.zavrsi = true
 
 K.PROIZVODI = table.freeze({
 	Tragac1 = p(0, { "Tragac" }, 1), -- 39
@@ -40,6 +43,7 @@ K.PROIZVODI = table.freeze({
 	Skin5 = p(0, { "Skin" }, 5), -- 249
 	Starter = starter,
 	Listener = cuvar,
+	Zavrsi = zavrsi,
 }) :: { [string]: Proizvod }
 
 ------------------------------------------------------------------ Game Pass-ovi

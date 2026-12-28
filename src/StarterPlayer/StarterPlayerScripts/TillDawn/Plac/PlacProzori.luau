@@ -4,7 +4,7 @@
 
 	Prozori placa, svi rade i preko dugmadi levo na ekranu (na telefonu ne mora da se hoda):
 	  gaj(n?)      "Your grove": svih 10 mesta, tajmeri, "Merge all pairs"; sa n = odmah izbor para za prazno mesto n
-	  uzmi(n)      gotova jela: "Open now" / "To backpack"; jela koja još raste: ubrzavanje novčićima
+	  uzmi(n)      gotova jela: "Open now" / "To backpack"; jela koja još raste: novčići skrate 25 %, Robux je završi
 	  koliba(tab)  "Powerups" (po jedan za skrivanje i za Listener-a) i "Skins"
 	  drug(id)     spajanje sa drugom na placu vlasnika id
 	Izgled je sa odobrene skice (23.12.): Grove je kameni ram sa nišama, Cabin je ormar sa teglama. Sve mere su
@@ -14,6 +14,8 @@
 
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
+local MarketplaceService = game:GetService("MarketplaceService")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local TD = RS:WaitForChild("TillDawn")
@@ -24,6 +26,7 @@ local Remotes = require(Osnova:WaitForChild("Remotes"))
 local Tipovi = require(Osnova:WaitForChild("Tipovi"))
 local KSp = require(TD:WaitForChild("Plac"):WaitForChild("KonfigSpajanja"))
 local L = require(TD:WaitForChild("Plac"):WaitForChild("SpajanjeLogika"))
+local KProd = require(TD:WaitForChild("Prodavnica"):WaitForChild("KonfigProdavnice"))
 local KO = require(TD:WaitForChild("Otvaranje"):WaitForChild("KonfigOtvaranja"))
 local KP = require(TD:WaitForChild("Powerupi"):WaitForChild("KonfigPowerupa"))
 local KS = require(TD:WaitForChild("Skinovi"):WaitForChild("KonfigSkinova"))
@@ -205,7 +208,11 @@ local RAZLOZI = {
 	NemaJele = "That fir is no longer in your backpack.",
 	NajviseNivo = "This fir is already at the highest level.",
 	NijeGotovo = "It's still growing.",
-	NemaNovcica = "You have no coins. Find some in the snow at night.",
+	NemaNovcica = "Not enough coins. Find some in the snow at night.",
+	VecSkraceno = "Coins work once per fir.",
+	Zabranjeno = "This is not available for your account.",
+	Uskoro = "Coming soon.",
+	Proba = "Finish the test tutorial first.",
 } :: { [string]: string }
 
 local function zovi(ime: string, ...: any): (any, string?)
@@ -271,6 +278,33 @@ end
 
 local function ubrzaj(n: number)
 	if zovi("Plac_Ubrzaj", n) == true then
+		osvezi()
+	end
+end
+
+-- "Finish now" za Robux: vidi ga samo ko vidi prodavnicu (TD_Shop). Cena stiže sa Roblox-a.
+local cenaRobux: number? = nil
+local traziRobux = false
+local function traziCenuRobux()
+	local id = KProd.PROIZVODI.Zavrsi.id
+	if id == 0 or cenaRobux or traziRobux then
+		return
+	end
+	traziRobux = true
+	task.spawn(function()
+		local ok, info = pcall(function()
+			return (MarketplaceService :: any):GetProductInfoAsync(id, Enum.InfoType.Product)
+		end)
+		if ok and type(info) == "table" and type(info.PriceInRobux) == "number" then
+			cenaRobux = info.PriceInRobux
+			osvezi()
+		end
+		traziRobux = false
+	end)
+end
+
+local function zavrsiRobux(n: number)
+	if zovi("Prodavnica_Zavrsi", n) == true then
 		osvezi()
 	end
 end
@@ -379,12 +413,18 @@ local function kartica(n: number, p: Tipovi.ProfilPregled, roditelj: Instance)
 	Stil.sjaj({ 0, 0, CW, 170 }, boja, 0.55, k)
 	jelaSlika(nova, { 18, -4, CW - 36, 158 }, k)
 	Stil.slovo(nivo, { 15, 12, 70, 28 }, 26, k, UGAO).TextColor3 = boja
-	local cena = L.cena(m.kraj - sada())
 	Stil.slika("d_drvo", { 20, 172, CW - 40, 44 }, k, { ZIndex = 2 })
-	local cenaNatpis = cenaRed(cena, { 20, 178, CW - 40, 31 }, 26, k)
+	local cenaNatpis: TextLabel? = nil
+	if m.skraceno then
+		Stil.slovo("Growing", { 20, 178, CW - 40, 31 }, 26, k, { ZIndex = 3 })
+	else
+		cenaNatpis = cenaRed(L.cena(m.kraj - sada()), { 20, 178, CW - 40, 31 }, 26, k)
+	end
 	table.insert(tajmeri, {
 		cena = function(ostalo: number): boolean
-			cenaNatpis.Text = UIFormat.novcici(L.cena(ostalo))
+			if cenaNatpis then
+				cenaNatpis.Text = UIFormat.novcici(L.cena(ostalo))
+			end
 			return false
 		end,
 		natpis = Stil.slovo(L.vreme(m.kraj - sada()), { 0, 134, CW, 32 }, 30, k, { ZIndex = 2 }),
@@ -430,7 +470,7 @@ function M.spoji()
 	otvori(prikaziGaj)
 end
 
--- Jela koja još raste: koliko fali i dugme koje to plaća. Dovoljno novčića = gotova odmah, inače sve što ima skrati čekanje.
+-- Jela koja još raste: koliko fali, novčići jednom skrate 25 %, a celu odmah završi samo Robux.
 local function prikaziRast(n: number, p: Tipovi.ProfilPregled, m: Tipovi.Mesto)
 	okvirGaja("Your fir is growing")
 	local nova = L.nova(m.jele, m.drug)
@@ -447,21 +487,42 @@ local function prikaziRast(n: number, p: Tipovi.ProfilPregled, m: Tipovi.Mesto)
 	local imam = p.novcici
 	local dovoljno = imam >= L.cena(ostalo)
 	local cenaNatpis: TextLabel? = nil
-	if imam < 1 then
-		Stil.slovo("Speed it up with coins", { 600, 372, 400, 40 }, 33, sadrzaj)
-		Stil.stani(Stil.slovo("Find them in the snow at night, or survive until dawn.", { 620, 414, 360, 64 }, 25, sadrzaj, { TextColor3 = B.zlato, TextWrapped = true }))
+	local skrati: TextLabel? = nil
+	local posto = math.floor(KSp.SKRACENJE * 100 + 0.5)
+	local function skratiTekst(sad: number): string
+		return ("Cuts %s off the wait"):format(L.vreme(sad * KSp.SKRACENJE))
+	end
+	if m.skraceno then
+		Stil.slovo("Coins already sped it up", { 600, 372, 400, 40 }, 33, sadrzaj)
+		Stil.slovo("Coins work once per fir.", { 600, 414, 400, 32 }, 25, sadrzaj, { TextColor3 = B.zlato })
 	else
-		local d = Stil.dugmeSlika(if dovoljno then "d_zeleno" else "d_jantar", { 630, 344, 340, 140 }, "", 1, sadrzaj, function()
-			ubrzaj(n)
+		local d = Stil.dugmeSlika(if dovoljno then "d_zeleno" else "d_drvo", { 640, 340, 320, 112 }, "", 1, sadrzaj, function()
+			if imam >= L.cena(m.kraj - sada()) then
+				ubrzaj(n)
+			else
+				poruka("Not enough coins. Find them in the snow at night.", "Info")
+			end
 		end)
-		Stil.slovo(if dovoljno then "Finish now" else "Speed up", { 0, 24, 340, 50 }, 44, d, { ZIndex = 3 })
-		cenaNatpis = cenaRed(if dovoljno then L.cena(ostalo) else imam, { 0, 74, 340, 44 }, 38, d)
-		if not dovoljno then
-			Stil.slovo(("Cuts %s off the wait"):format(L.vreme(imam * KSp.SEKUNDI_PO_NOVCICU)), { 600, 488, 400, 32 }, 26, sadrzaj, { TextColor3 = B.zlato })
+		Stil.slovo(("Speed up %d%%"):format(posto), { 0, 14, 320, 44 }, 38, d, { ZIndex = 3 })
+		cenaNatpis = cenaRed(L.cena(ostalo), { 0, 58, 320, 38 }, 33, d)
+		if dovoljno then
+			skrati = Stil.slovo(skratiTekst(ostalo), { 600, 454, 400, 30 }, 25, sadrzaj, { TextColor3 = B.zlato })
+		else
+			Stil.slovo("Find coins in the snow at night", { 600, 454, 400, 30 }, 25, sadrzaj, { TextColor3 = B.zlato })
 		end
 	end
-	Stil.slovo("You have", { 640, 536, 150, 38 }, 28, sadrzaj, { TextXAlignment = Enum.TextXAlignment.Right })
-	cenaRed(imam, { 796, 536, 130, 38 }, 30, sadrzaj)
+	if p.zavrsenja > 0 or (LP:GetAttribute("TD_Shop") == true and LP:GetAttribute("TD_ShopSreca") == true) then
+		traziCenuRobux()
+		local proba = KProd.PROIZVODI.Zavrsi.id == 0
+		local cena = if p.zavrsenja > 0 then "Paid" elseif proba then (if RunService:IsStudio() then "Robux test" else "Coming soon") elseif cenaRobux then utf8.char(0xE002) .. cenaRobux else "..."
+		local d = Stil.dugmeSlika("d_jantar", { 640, 490, 320, 90 }, "", 1, sadrzaj, function()
+			zavrsiRobux(n)
+		end)
+		Stil.slovo("Finish now", { 0, 8, 320, 40 }, 34, d, { ZIndex = 3 })
+		Stil.slovo(cena, { 0, 46, 320, 34 }, 28, d, { ZIndex = 3 })
+	end
+	Stil.slovo("You have", { 640, 584, 150, 34 }, 26, sadrzaj, { TextXAlignment = Enum.TextXAlignment.Right })
+	cenaRed(imam, { 796, 584, 130, 34 }, 28, sadrzaj)
 	table.insert(tajmeri, {
 		natpis = natpis,
 		linija = linija,
@@ -469,10 +530,13 @@ local function prikaziRast(n: number, p: Tipovi.ProfilPregled, m: Tipovi.Mesto)
 		kraj = m.kraj,
 		cena = function(sad: number): boolean
 			local cena = L.cena(sad)
-			if dovoljno and cenaNatpis then
+			if cenaNatpis then
 				cenaNatpis.Text = UIFormat.novcici(cena)
 			end
-			return not dovoljno and imam >= cena and imam > 0 -- čekanje se skratilo dovoljno: sad može da završi
+			if skrati then
+				skrati.Text = skratiTekst(sad)
+			end
+			return cenaNatpis ~= nil and not dovoljno and imam >= cena -- čekanje se skratilo: sad ima dovoljno
 		end,
 	})
 end

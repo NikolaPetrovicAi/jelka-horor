@@ -5,8 +5,9 @@
 	Server (Spajanje) odlučuje, klijent istim funkcijama prikazuje. Test: python3 testovi/spajanje.py <luau>
 
 	  L.trajanje(nivoNove, prvo) -> s
-	  L.cena(ostalo) -> novčića                               da jela bude gotova odmah
-	  L.ubrzaj(ostalo, novcici) -> (plati, novoOstalo)        nema dovoljno: potroši sve i skrati čekanje
+	  L.cena(ostalo) -> novčića                               za skraćenje čekanja (KonfigSpajanja.SKRACENJE)
+	  L.ubrzaj(ostalo) -> (plati, novoOstalo)                 jednom po jeli (Mesto.skraceno); novčići ne mogu da je završe
+	  L.zavrsi(mesto, sada) -> boolean                        MENJA mesto: gotova odmah (samo Robux); false = nema šta da se završi
 	  L.nova(jele, drug) -> { vrsta, biom, nivo, sreca? }      jela koja nastaje; biom = prva stavljena jela
 	  L.mozeDaRaste(nivo) -> boolean                           false = jela je već najviši nivo
 	  L.ponude(ranac) -> { Ponuda }                            parovi za izbor: po jedna za svaki mogući biom nove jele
@@ -38,16 +39,21 @@ function L.trajanje(nivoNove: number, prvo: boolean): number
 end
 
 function L.cena(ostalo: number): number
-	return math.max(0, math.ceil(ostalo / K.SEKUNDI_PO_NOVCICU))
+	return math.max(0, math.ceil(ostalo * K.SKRACENJE / K.SEKUNDI_PO_NOVCICU))
 end
 
-function L.ubrzaj(ostalo: number, novcici: number): (number, number)
-	local cena = L.cena(ostalo)
-	if novcici >= cena then
-		return cena, 0
+function L.ubrzaj(ostalo: number): (number, number)
+	return L.cena(ostalo), ostalo * (1 - K.SKRACENJE)
+end
+
+-- i početak se pomeri, da traka i mesec skoče do kraja
+function L.zavrsi(m: Tipovi.Mesto?, sada: number): boolean
+	if not m or m.kraj <= sada then
+		return false
 	end
-	local plati = math.max(0, math.floor(novcici))
-	return plati, ostalo - plati * K.SEKUNDI_PO_NOVCICU
+	m.pocetak = math.max(0, m.pocetak - (m.kraj - sada))
+	m.kraj = sada
+	return true
 end
 
 function L.mozeDaRaste(nivo: number): boolean

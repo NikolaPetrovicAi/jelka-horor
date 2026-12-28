@@ -356,7 +356,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - `UIDogadjaji.OtvoriJele:Fire(jele)` pušta otvaranje (1 do 3 jele), `UIDogadjaji.TraziProzor:Fire("Otvaranje")` otvara prozor.
 
 ### Novčići (25.12.) – valuta koja ubrzava spajanje **(kod gotov; čeka probu u Studiju)**
-- Nikola izabrao: sa poda u šumi + nagrada za rundu; na placu platiš vreme koje je ostalo (1 novčić = 5 s; do 27.12. je bilo 30 s).
+- Nikola izabrao: sa poda u šumi + nagrada za rundu; na placu novčići skrate 25 % čekanja, jednom po jeli (Nikola 28.12.; 1 novčić = 2 s). Celu jelu odmah završi samo Robux ("Finish now").
 - Trajanje spajanja od 27.12. (Nikola: Lv 5 za oko 45 min igre): Lv 2 = 1 min, Lv 3 = 2, Lv 4 = 4, Lv 5 = 6, Lv 6+ = 10. Brojke: `KonfigSpajanja`.
 - Fajlovi: deljeno `Novcici/{KonfigNovcica (brojke), NovciciLogika}`, server `Novcici/{Novcici, Pokreni.server}`, klijent `Novcici/Novcici.client`.
   Test: `python3 testovi/pokreni_novcici.py <luau>`; ubrzavanje je u `testovi/spajanje.py`.
@@ -364,7 +364,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Runda: server rasporedi grupe po biomu i pošalje spisak tragačima (`Novcici_Mesta`), sam meri dodir i javi `Novcici_Uzet`. Nema delova u svetu.
   Nađeno ide u profil kad igrač izađe iz runde. Botovi ne skupljaju, Listener ih ne vidi.
 - Nagrada: svako 10, preživeo +15, Listener do +40 po udelu uhvaćenih i +15 za sve. Ko sam izađe dobija samo nađeno.
-- `Plac_Ubrzaj(mesto) -> (ok, razlog?)`; cena `SpajanjeLogika.cena(ostalo)`, `KonfigSpajanja.SEKUNDI_PO_NOVCICU`. Nema dovoljno = potroši sve i skrati.
+- `Plac_Ubrzaj(mesto) -> (ok, razlog?)`; cena `SpajanjeLogika.cena(ostalo)`, `KonfigSpajanja.SKRACENJE` i `SEKUNDI_PO_NOVCICU`. Razlozi: `NemaNovcica`, `VecSkraceno` (`Mesto.skraceno`, atribut `TD_Skraceno`).
 - Slika samo novčića: `SlikeUI.novcic(roditelj)`; broj sa zarezima: `UIFormat.novcici(n)`.
 
 ### Tutorijal (25.12.) – nov igrač uči dok igra **(čeka probu u Studiju)**
@@ -646,4 +646,5 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Be The Listener: `cuvarZeton` = vreme kupovine. `Runda` pita `Prodavnica.uzmiCuvara(lista)`; ne ide dve noći zaredom, prva noć novog igrača ostaje tragač.
 - Atributi igrača: `TD_Shop` (vidi dugme), `TD_ShopSreca` (Roblox mu dozvoljava plaćenu sreću), `TD_VIP`, `TD_CuvarRed`. Na workspace: `TD_CuvarCeka`.
 - `TextChatService.OnIncomingMessage` koristi klijent prodavnice ([VIP]); drugi neka dopune tu funkciju, ne nov callback.
+- "Finish now" (proizvod `Zavrsi`, predlog 19): `Prodavnica_Zavrsi(mesto)` iz prozora jele koja raste. Ako jela poraste pre uplate, plaćeno čeka u `profil.zavrsenja` i sledeće je besplatno.
 - Test: `python3 testovi/pokreni_prodavnica.py`.

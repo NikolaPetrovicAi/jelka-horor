@@ -56,6 +56,7 @@ export type Mesto = {
 	pocetak: number, -- os.time()
 	kraj: number, -- os.time()
 	drug: boolean?, -- spajanje sa drugom: jele[2] je drugova (kopija, svako dobija svoju novu jelu)
+	skraceno: boolean?, -- novčići su već skratili čekanje (jednom po jeli)
 }
 
 -- Stak jednog powerupa: broj komada + koliko upotreba je ostalo na komadu koji je načet.
@@ -90,6 +91,7 @@ export type Profil = {
 	starterKupljen: boolean, -- Starter Pack se kupuje jednom
 	velikiRanac: boolean, -- ima Game Pass Big Backpack
 	cuvarZeton: number, -- os.time() kupovine "Be The Listener" koja čeka rundu; 0 = nema
+	zavrsenja: number, -- plaćena "Finish now" (Robux) koja još nisu iskorišćena
 	prodavnicaBiom: string, -- biom izabran pri poslednjoj kupovini jele (kupovina može da stigne i posle ponovnog ulaska)
 	-- NASLEĐENO (Till Dawn tycoon)
 	pare: number,
@@ -122,6 +124,7 @@ export type ProfilPregled = {
 	starterKupljen: boolean,
 	velikiRanac: boolean,
 	cuvarZeton: number,
+	zavrsenja: number,
 	pare: number,
 	brojSlotova: number,
 	gaj: { [string]: JelaUGaju },
