@@ -9,6 +9,7 @@
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
+local PPS = game:GetService("ProximityPromptService")
 
 local TD = RS:WaitForChild("TillDawn")
 local Osnova = TD:WaitForChild("Osnova")
@@ -44,6 +45,14 @@ end)
 Strelica.pokreni()
 LP:GetAttributeChangedSignal("TD_TutProba"):Connect(function()
 	preskocio = LP:GetAttribute("TD_TutProba") ~= true -- "Stop test" vraća stari profil: bez poruke "Gotovo"
+end)
+
+local prompti: { [ProximityPrompt]: boolean } = {} -- pločice "E Open" koje su sada na ekranu
+PPS.PromptShown:Connect(function(x)
+	prompti[x] = true
+end)
+PPS.PromptHidden:Connect(function(x)
+	prompti[x] = nil
 end)
 
 local prozor = false
@@ -201,6 +210,8 @@ local function osvezi(p: Tipovi.ProfilPregled)
 	local korak = if os.clock() < gotovoDo and not RK.uRundi() then "Gotovo" else L.korak(stanje(p))
 	-- dok se jela otvara ili dok ga čuvar odnosi, ekran je zauzet
 	local zauzet = LP:GetAttribute("TD_Otvara") == true or LP:GetAttribute("TD_Uhvacen") == true
+	local prompt = next(prompti) ~= nil
+	kartica.podigni(prompt)
 	if zauzet then
 		kartica.prikazi(nil, "", false)
 		Strelica.cilj(nil)
@@ -214,7 +225,7 @@ local function osvezi(p: Tipovi.ProfilPregled)
 	end
 	kartica.preskakanje(not bioKraj)
 	prosli = korak
-	Strelica.cilj(if prozor then nil else ciljKoraka(korak))
+	Strelica.cilj(if prozor or prompt then nil else ciljKoraka(korak))
 end
 
 while true do

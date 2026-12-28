@@ -9,7 +9,7 @@
 local K = {}
 
 K.PROBA_DUGME = true -- privremeno dugme "Test tutorial" (samo Studio i vlasnik igre)
-K.NAGRADA_NOVCICA = 20 -- na kraju; dovoljno za jedno spajanje do Lv 2 (12)
+K.NAGRADA_NOVCICA = 20 -- na kraju; dovoljno da se skrate bar 2 spajanja do Lv 2 (najviše 8 po jeli)
 K.BLIZU_JELE = 16 -- studova: odavde kartica kaže "Pull it out"
 K.CUVAR_OD = 14 -- s posle početka runde (natpis uloge do ~6,8 s, pa uputstvo iz Cuvar.client još 7 s)
 K.CUVAR_SAVET = 9 -- s po jednom savetu za Listener-a

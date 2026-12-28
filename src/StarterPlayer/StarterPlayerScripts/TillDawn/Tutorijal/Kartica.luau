@@ -9,6 +9,7 @@
 	  local k = Kartica.napravi(preskoci)
 	  k.prikazi(naslov: string?, opis, uradjen)     nil = sakrij; isti tekst ne radi ništa
 	  k.pokriven() -> boolean                        na istom mestu je natpis uloge ili glasanje
+	  k.podigni(da)                                  gore, dok je na sredini pločica "E Open" (prompt)
 	  k.preskakanje(da)                              da li se vidi pečat
 ]]
 
@@ -28,10 +29,12 @@ local MIRNO = 0.78 -- veličina posle toga
 
 local M = {}
 M.VISINA = 0.53 -- gornja ivica teksta, deo visine ekrana (Strelica ostaje iznad)
+local VISINA_GORE = 0.29
 
 export type Kartica = {
 	prikazi: (naslov: string?, opis: string, uradjen: boolean) -> (),
 	pokriven: () -> boolean,
+	podigni: (da: boolean) -> (),
 	preskakanje: (da: boolean) -> (),
 }
 
@@ -79,6 +82,7 @@ function M.napravi(preskoci: () -> ()): Kartica
 
 	local sada, sadaOpis = "", "" -- šta kartica treba da pokazuje
 	local broj = 0
+	local gore = false
 	local pitaDo = 0
 
 	local function upisi()
@@ -143,6 +147,13 @@ function M.napravi(preskoci: () -> ()): Kartica
 				end
 			end
 			return false
+		end,
+		podigni = function(da: boolean)
+			if da ~= gore then
+				gore = da
+				local cilj = UDim2.fromScale(0.5, if da then VISINA_GORE else M.VISINA)
+				TweenService:Create(mesto, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { Position = cilj }):Play()
+			end
 		end,
 		preskakanje = function(da: boolean)
 			pecat.Visible = da
