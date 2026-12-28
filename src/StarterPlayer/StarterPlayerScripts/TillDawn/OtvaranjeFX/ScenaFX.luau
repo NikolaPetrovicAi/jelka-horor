@@ -398,6 +398,12 @@ function S.nova(): Scena
 		atm.Glare = 0
 		self.atm = atm
 	end
+	-- bloom igre bi se sabrao sa našim i zamutio jelu
+	local bloomIgre = Lighting:FindFirstChildOfClass("BloomEffect")
+	if bloomIgre then
+		cuvaj(self, bloomIgre, "Enabled")
+		bloomIgre.Enabled = false
+	end
 	filter.Parent = Lighting
 	bloom.Parent = Lighting
 
