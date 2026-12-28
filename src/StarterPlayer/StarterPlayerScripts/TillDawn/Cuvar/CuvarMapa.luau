@@ -304,7 +304,7 @@ function S.kadar(_dt: number)
 
 	local s = math.ceil(spremnoZa())
 	local dodir = UIS:GetLastInputType() == Enum.UserInputType.Touch
-	dugme.Visible = not dodir and smeSad() -- na telefonu je u UI/Dugmad
+	dugme.Visible = not dodir and not otvorenaMapa and smeSad() -- na telefonu je u UI/Dugmad
 	local gamepad = string.sub(UIS:GetLastInputType().Name, 1, 7) == "Gamepad"
 	Stil.natpisDugmeta(dugme).Text = if s > 0 then `Map  {s}s` elseif gamepad then "Map" else "[M]  Map"
 	if not otvorenaMapa then
