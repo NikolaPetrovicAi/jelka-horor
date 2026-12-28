@@ -2,8 +2,9 @@
 --[[
 	JELE SUMA  (ModuleScript "JeleSuma" u ServerScriptService.TillDawn.JeleSuma) — samo server
 
-	Jele u rundi skrivalice: niču u 4 talasa u biomu runde (KonfigSuma.TALASI), tragač drži dugme 3 s i jela
-	ide u njegovu torbu (tema Ranac). Kad svane, sve nepokupljene nestanu.
+	Jele u rundi skrivalice: niču u 4 talasa u biomu runde (KonfigSuma.TALASI), a u svakom talasu po jedna blizu svakog
+	pravog tragača koji nema jelu u blizini i nije napunio torbu (KOD_IGRACA; čuvar taj zvuk ne vidi).
+	Tragač drži dugme 3 s i jela ide u njegovu torbu (tema Ranac). Kad svane, sve nepokupljene nestanu.
 
 	U svetu je jela samo nevidljiv znak: Model "Jela_<id>" u workspace.TillDawn_Jele sa delom "Koren" (pivot = dno
 	grudve). Pravi model crta svaki klijent sam i samo blizu (JeleSumaKlijent), pa server ne šalje 10.000 trouglova.
@@ -172,6 +173,56 @@ local function drugaUParu(biom: string, prva: Vector3, q: Zraci): Vector3?
 	return nil
 end
 
+local function koren(p: any): BasePart?
+	return p.Character and p.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+-- Pravi igrači koji još traže jelu (botovi sami znaju gde su).
+local function traze(): { Player }
+	local t: { Player } = {}
+	for _, p in ucesnici do
+		if typeof(p) == "Instance" and p.Parent and p:GetAttribute("TD_Uloga") == "Tragac" and Ranac.mozeDaUzme(p) then
+			table.insert(t, p)
+		end
+	end
+	return t
+end
+
+-- Stigao je sa placa u šumu (biom počinje na GRANICA_R_MIN).
+local function naTerenu(p: Vector3): boolean
+	return p.X * p.X + p.Z * p.Z >= KonfigRunde.GRANICA_R_MIN ^ 2
+end
+
+-- Slobodno mesto blizu igrača; nil = već ima jelu blizu ili nema mesta.
+local function mestoKodIgraca(biom: string, igrac: Player, moja: number, rok: number, q: Zraci): (Vector3?, number?)
+	-- na početku runde igrača još prebacuju sa placa (rok je zajednički za sve)
+	local k = koren(igrac)
+	while moja == runda and sada() < rok and not (k and naTerenu(k.Position)) do
+		task.wait(0.1)
+		k = koren(igrac)
+	end
+	if not k or moja ~= runda then
+		return nil, nil
+	end
+	local px, pz = k.Position.X, k.Position.Z
+	for _, st in stanja do
+		local dx, dz = st.poz.X - px, st.poz.Z - pz
+		if dx * dx + dz * dz <= K.KOD_IGRACA[2] * K.KOD_IGRACA[2] then
+			return nil, nil
+		end
+	end
+	for _ = 1, K.POKUSAJA * 2 do
+		local x, z, zona = Raspored.kodIgraca(biom, px, pz, rng)
+		if x and z then
+			local poz = tloZaJelu(biom, x, z, q)
+			if poz then
+				return poz, zona
+			end
+		end
+	end
+	return nil, nil
+end
+
 ------------------------------------------------------------------ jela
 
 local function prekini(m: Model)
@@ -227,7 +278,8 @@ end
 
 local function nikni(biom: string, talas: number, broj: number, moja: number)
 	local q = zraci()
-	for i, mesto in Raspored.mesta(broj, talas, rng) do
+	local zaIgrace = traze()
+	for i, mesto in Raspored.mesta(math.max(0, broj - #zaIgrace), talas, rng) do
 		if talas > 1 then
 			task.wait(izmedju(K.NICANJE_PAUZA))
 		elseif i % 4 == 0 then
@@ -259,6 +311,25 @@ local function nikni(biom: string, talas: number, broj: number, moja: number)
 			Buka.prijavi(prva, K.NICANJE_BUKA, nil)
 		end
 	end
+	-- na kraju po jedna blizu svakog igrača. Bez Buka.prijavi: talas zvuka bi čuvaru odao gde se igrač krije.
+	local rok = sada() + K.CEKAJ_ULAZAK
+	for _, igrac in zaIgrace do
+		if talas > 1 then
+			task.wait(izmedju(K.NICANJE_PAUZA))
+		end
+		local poz, zona = mestoKodIgraca(biom, igrac, moja, rok, q)
+		if moja ~= runda then
+			return
+		end
+		if not poz then -- ima jelu blizu (ili tu nema mesta): nikne u zoni talasa, da ukupan broj ostane isti
+			zona = Raspored.mesta(1, talas, rng)[1].zona
+			poz = nadjiMesto(biom, zona :: number, q)
+		end
+		if poz and zona then
+			table.insert(mesta, { x = poz.X, z = poz.Z })
+			stvori({ vrsta = Raspored.vrsta(zona, rng), biom = biom }, zona, talas, poz)
+		end
+	end
 end
 
 ------------------------------------------------------------------ runda
@@ -267,6 +338,10 @@ local function pocetak(biom: string, tragaca: number)
 	runda += 1
 	local moja = runda
 	table.clear(mesta)
+	task.wait() -- da tema Ranac prva otvori torbe (sluša isti signal; redosled nije zagarantovan)
+	if moja ~= runda then
+		return
+	end
 	local ukupno = workspace:GetAttribute("TD_Runda_Ukupno")
 	local broj = Raspored.talasi(math.max(tragaca, if type(ukupno) == "number" then ukupno else 0))
 	local kraj = workspace:GetAttribute("TD_Runda_Kraj")

@@ -9,6 +9,8 @@
 	  Raspored.mesta(broj, talas, rng) -> { Mesto }         zone i parovi za jedan talas, izmešano
 	  Raspored.vrsta(zona, rng) -> "Tragac"|"Cuvar"|"Skin"  zona 1..3; nil = prosek (nagrada čuvara)
 	  Raspored.tacka(biom, zona, rng) -> (x, z)             ravnomerno po površini zone
+	  Raspored.zona(biom, x, z) -> number?                  1..3; nil = van mesta gde jele niču
+	  Raspored.kodIgraca(biom, x, z, rng) -> (x, z, zona)?  tačka blizu igrača (KOD_IGRACA); nil = van zona, probaj opet
 	  Raspored.dovoljnoDaleko(x, z, tacke, razmak) -> boolean
 ]]
 
@@ -100,6 +102,31 @@ function Raspored.tacka(biom: string, zona: number, rng: () -> number): (number,
 	local ugao = math.rad(K.UGAO_BIOMA[biom] + (rng() * 2 - 1) * K.POLA_SEKTORA)
 	local r = math.sqrt(z[1] * z[1] + rng() * (z[2] * z[2] - z[1] * z[1]))
 	return r * math.sin(ugao), -r * math.cos(ugao)
+end
+
+function Raspored.zona(biom: string, x: number, z: number): number?
+	local ugao = (math.deg(math.atan2(x, -z)) - K.UGAO_BIOMA[biom] + 180) % 360 - 180
+	if math.abs(ugao) > K.POLA_SEKTORA then
+		return nil
+	end
+	local r = math.sqrt(x * x + z * z)
+	for i, granice in K.ZONE do
+		if r >= granice[1] and r <= granice[2] then
+			return i
+		end
+	end
+	return nil
+end
+
+function Raspored.kodIgraca(biom: string, x: number, z: number, rng: () -> number): (number?, number?, number?)
+	local a = rng() * 2 * math.pi
+	local d = K.KOD_IGRACA[1] + rng() * (K.KOD_IGRACA[2] - K.KOD_IGRACA[1])
+	local nx, nz = x + math.cos(a) * d, z + math.sin(a) * d
+	local zona = Raspored.zona(biom, nx, nz)
+	if not zona then
+		return nil, nil, nil
+	end
+	return nx, nz, zona
 end
 
 function Raspored.dovoljnoDaleko(x: number, z: number, tacke: { Tacka }, razmak: number): boolean

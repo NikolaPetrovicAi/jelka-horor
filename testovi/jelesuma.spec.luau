@@ -40,14 +40,14 @@ test("Biomi.samoTest: Luau isto kao Python referenca", function()
 	jednako(tacno, ukupno, "samoTest")
 end)
 
-test("9 tragača = 27 + 14 + 14 + 9 = 64 jele; malo igrača = bar 20", function()
+test("9 tragača = 36 + 18 + 18 + 14 = 86 jela; malo igrača = bar 48", function()
 	local t = Raspored.talasi(9)
 	jednako(#t, 4)
-	jednako(t[1], 27)
-	jednako(t[2], 14)
-	jednako(t[3], 14)
-	jednako(t[4], 9)
-	jednako(K.NAJMANJE, 20)
+	jednako(t[1], 36)
+	jednako(t[2], 18)
+	jednako(t[3], 18)
+	jednako(t[4], 14)
+	jednako(K.NAJMANJE, 48)
 	for n = 0, 12 do
 		assert(zbir(Raspored.talasi(n)) >= K.NAJMANJE, "najmanje, tragača " .. n)
 	end
@@ -75,7 +75,7 @@ test("mesta: zbir jela tačan, zone po talasu, oko 40 % u paru", function()
 	end
 end)
 
-test("vrste u rundi od 64: oko 40 / 35 / 25, skin češći duboko", function()
+test("vrste u rundi od 86: oko 40 / 35 / 25, skin češći duboko", function()
 	local rng = noviRng(8)
 	local b = { Tragac = 0, Cuvar = 0, Skin = 0 }
 	local n = 0
@@ -115,7 +115,27 @@ test("tačke: u svom prstenu, bar 120 studova od ulaza, većinom u svom biomu", 
 	end
 end)
 
-test("64 jele staju na razmak od 60 studova", function()
+test("kodIgraca: 60-110 studova od igrača i u zoni bioma", function()
+	local rng = noviRng(5)
+	jednako(Raspored.zona("Sever", 0, -600), 1)
+	jednako(Raspored.zona("Zapad", -1200, 100), 3)
+	jednako(Raspored.zona("Jug", 100, 900), 2)
+	jednako(Raspored.zona("Jug", 0, -900), nil)
+	jednako(Raspored.zona("Istok", 100, 0), nil) -- plac
+	local nadjeno = 0
+	for _ = 1, 400 do
+		local x, z, zona = Raspored.kodIgraca("Jug", 0, 520, rng)
+		if x and z then
+			nadjeno += 1
+			local d = math.sqrt(x * x + (z - 520) ^ 2)
+			assert(d >= 59.9 and d <= 110.1, "d " .. d)
+			jednako(zona, Raspored.zona("Jug", x, z))
+		end
+	end
+	assert(nadjeno > 100, "nadjeno " .. nadjeno)
+end)
+
+test("86 jela staje na razmak od 60 studova", function()
 	local rng = noviRng(12)
 	local tacke = {}
 	for talas, broj in Raspored.talasi(9) do

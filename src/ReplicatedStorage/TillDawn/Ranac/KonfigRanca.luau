@@ -7,7 +7,9 @@
 
 local K = {}
 
-K.PO_RUNDI = 3 -- tragač najviše izvadi po rundi (neparan broj je namerno)
+-- Tragač najviše izvadi po rundi (neparan broj je namerno). Nikola 28.12.: uvek 3, od početka i kad je ranac pun
+-- (jele iz runde smeju preko granice ranca; ostalo, npr. gotova jela sa panja, i dalje traži mesto).
+K.PO_RUNDI = 3
 -- Uhvaćen tragač zadržava najviše ovoliko jela iz te runde (one koje je prve izvadio).
 -- Nikola 19.12. (kasnija odluka): zadržava sve što je imao, zato je isto kao PO_RUNDI. Ranija odluka je bila 1.
 K.UHVACEN_ZADRZI = 3

@@ -21,7 +21,7 @@
 	  Inventar.slobodnoURancu(p) -> number
 	  Inventar.imaMestaURancu(p, koliko?) -> boolean
 	  Inventar.nadjiJelu(p, id) -> (Jela?, number?)              jela i indeks u rancu
-	  Inventar.dodajJelu(p, jela) -> (boolean, string?)          "RanacPun" | "LosaJela" | "DupliId"
+	  Inventar.dodajJelu(p, jela, preko?) -> (boolean, string?)  "RanacPun" | "LosaJela" | "DupliId"; preko = true: sme i u pun ranac
 	  Inventar.ukloniJelu(p, id) -> Jela?
 
 	  Mesta za spajanje (ključ "1".."10")
@@ -148,12 +148,12 @@ function I.nadjiJelu(p: Profil, id: string): (Jela?, number?)
 	return nil, nil
 end
 
-function I.dodajJelu(p: Profil, jela: Jela): (boolean, string?)
+function I.dodajJelu(p: Profil, jela: Jela, preko: boolean?): (boolean, string?)
 	local j = I.ispravnaJela(jela)
 	if not j then
 		return false, "LosaJela"
 	end
-	if not I.imaMestaURancu(p) then
+	if not preko and not I.imaMestaURancu(p) then
 		return false, "RanacPun"
 	end
 	if idPostoji(p, j.id) then

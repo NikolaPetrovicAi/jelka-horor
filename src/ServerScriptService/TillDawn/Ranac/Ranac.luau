@@ -2,12 +2,13 @@
 --[[
 	RANAC  (ModuleScript "Ranac" u ServerScriptService.TillDawn.Ranac) — samo server
 
-	Torba za rundu: tragač izvadi do KonfigRanca.PO_RUNDI jela, a one postaju njegove (profil.ranac, do 30)
+	Torba za rundu: tragač izvadi do KonfigRanca.PO_RUNDI jela, a one postaju njegove (profil.ranac)
 	kad svane, kad ispadne ili kad izađe iz igre. Čuvar posle runde dobije CUVAR_JELA već spojenih jela.
+	Pun ranac ne smeta: jele iz runde uvek stanu, i preko granice od 30 (Nikola 28.12.: uvek može 3).
 	Na placu ih odatle uzimaju Otvaranje i Spajanje, pa ovde nema drugog prenosa.
 
 	API:
-	  Ranac.mozeDaUzme(igrac) -> (boolean, "Pune" | "RanacPun" | nil)
+	  Ranac.mozeDaUzme(igrac) -> (boolean, "Pune" | nil)
 	  Ranac.dodaj(igrac, { vrsta, biom }) -> boolean        jela u torbu (zove JeleSuma)
 	  Ranac.torba(igrac) -> { Opis }
 	  Ranac.pokreni()
@@ -53,9 +54,8 @@ local function upisiAtribute(igrac: Player)
 	for i, o in t do
 		vrste[i] = o.vrsta
 	end
-	local p = Profili.dohvati(igrac)
 	igrac:SetAttribute("TD_RundaJele", table.concat(vrste, ","))
-	igrac:SetAttribute("TD_RundaMax", math.min(K.PO_RUNDI, if p then Inventar.slobodnoURancu(p) else 0))
+	igrac:SetAttribute("TD_RundaMax", K.PO_RUNDI)
 end
 
 function M.torba(igrac: Player): { Opis }
@@ -65,15 +65,11 @@ end
 
 function M.mozeDaUzme(igrac: Player): (boolean, string?)
 	local t = torbe[igrac]
-	local p = Profili.dohvati(igrac)
-	if not t or not p then
+	if not t or not Profili.dohvati(igrac) then
 		return false, nil
 	end
 	if #t >= K.PO_RUNDI then
 		return false, "Pune"
-	end
-	if not Inventar.imaMestaURancu(p, #t + 1) then
-		return false, "RanacPun"
 	end
 	return true, nil
 end
@@ -93,7 +89,7 @@ local function upisi(p: Tipovi.Profil, opisi: { Opis }, nivo: number): { Tipovi.
 	local dodate: { Tipovi.Jela } = {}
 	for _, o in opisi do
 		local j = Inventar.novaJela(HttpService:GenerateGUID(false), o.vrsta, o.biom, nivo)
-		if j and Inventar.dodajJelu(p, j) then
+		if j and Inventar.dodajJelu(p, j, true) then
 			table.insert(dodate, j)
 		end
 	end
@@ -147,15 +143,7 @@ local function poveziRundu()
 			if typeof(p) == "Instance" and p.Parent and Runda.uloga(p) == "Tragac" then
 				torbe[p] = {}
 				upisiAtribute(p)
-				local max = p:GetAttribute("TD_RundaMax")
-				if max == 0 then
-					RemotesServer.poruka(p, "Your backpack is full. Open or merge trees at your grove.", "Upozorenje", 7)
-				elseif type(max) == "number" and max < K.PO_RUNDI then
-					-- skoro pun ranac: isti broj kao u torbi levo ("Trees 0/1")
-					RemotesServer.poruka(p, ("Your backpack is almost full. It fits only %d more."):format(max), "Upozorenje", 7)
-				else
-					RemotesServer.poruka(p, ("Find the cursed trees. You can carry %d."):format(K.PO_RUNDI), "Info", 7)
-				end
+				RemotesServer.poruka(p, ("Find the cursed trees. You can carry %d."):format(K.PO_RUNDI), "Info", 7)
 			end
 		end
 	end)

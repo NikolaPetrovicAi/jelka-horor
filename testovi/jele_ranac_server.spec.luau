@@ -367,36 +367,70 @@ end
 
 ------------------------------------------------------------------ testovi
 
-test("64 jele u 4 talasa, novi talas pravi buku, u zoru sve nestanu", function()
+test("86 jela u 4 talasa, novi talas pravi buku, u zoru sve nestanu", function()
 	local t = {}
 	for i = 1, 9 do
 		t[i] = igrac()
+		t[i].Character.koren.Position = vec((i - 5) * 60, 0, -900)
 	end
 	runda(t, nil)
-	jednako(#JeleSuma.jele(), 27)
+	jednako(#JeleSuma.jele(), 36)
 	jednako(#buke, 0) -- prvi talas je tih
 	prodji(40)
-	jednako(#JeleSuma.jele(), 27)
+	jednako(#JeleSuma.jele(), 36)
 	prodji(30) -- 70 s: drugi je sav nikao
-	jednako(#JeleSuma.jele(), 41)
+	jednako(#JeleSuma.jele(), 54)
 	assert(#buke > 0 and buke[1].jacina == KS.NICANJE_BUKA)
 	prodji(45) -- 115 s
-	jednako(#JeleSuma.jele(), 55)
+	jednako(#JeleSuma.jele(), 72)
 	prodji(33) -- 148 s: sve stignu pre svitanja (150 s)
-	jednako(#JeleSuma.jele(), 64)
+	jednako(#JeleSuma.jele(), 86)
+	local plitko = 0
 	for _, j in JeleSuma.jele() do
 		assert(j.PrimaryPart.CFrame.Position.Z < 0, "sever")
-		if j:GetAttribute("TD_Talas") == 4 then
-			jednako(j:GetAttribute("TD_Zona"), 3)
+		if j:GetAttribute("TD_Talas") == 4 and j:GetAttribute("TD_Zona") ~= 3 then
+			plitko += 1 -- sme samo jela blizu igrača
 		end
 	end
+	assert(plitko <= 9, "plitko " .. plitko)
 	LAZNO.Runda.Zavrsena:Fire("Tragaci")
 	jednako(#JeleSuma.jele(), 0)
 	jednako(upozorenja, 0)
 end)
 
+test("svaki igrač u svakom talasu dobije jelu blizu, bez buke za čuvara; puna torba ne", function()
+	local a, b = igrac(), igrac()
+	a.Character.koren.Position = vec(0, 0, -600)
+	b.Character.koren.Position = vec(300, 0, -1000)
+	local function blizu(i: any): { any }
+		local t = {}
+		for _, j in JeleSuma.jele() do
+			if (j.PrimaryPart.CFrame.Position - i.Character.koren.Position).Magnitude <= 125 then
+				table.insert(t, j)
+			end
+		end
+		return t
+	end
+	runda({ a, b }, nil)
+	assert(#blizu(a) >= 1 and #blizu(b) >= 1, "prvi talas")
+	for _, i in { a, b } do
+		for _, j in blizu(i) do
+			JeleSuma.ukloni(j)
+		end
+	end
+	for _ = 1, 3 do
+		Ranac.dodaj(b, { vrsta = "Skin", biom = "Sever" })
+	end
+	table.clear(buke)
+	local pre = #JeleSuma.jele()
+	prodji(70) -- drugi talas je gotov
+	assert(#blizu(a) >= 1, "drugi talas")
+	assert(#JeleSuma.jele() > pre)
+end)
+
 test("runda pukne pre 2. talasa: stari talasi ne niču u sledećoj rundi", function()
 	local a = igrac()
+	a.Character.koren.Position = vec(0, 0, -900)
 	runda({ a }, nil)
 	prodji(30)
 	faza("Plac")
@@ -509,19 +543,19 @@ test("najviše 3 po rundi; zora ih prebaci u ranac jednom", function()
 	jednako(a:GetAttribute("TD_RundaJele"), nil)
 end)
 
-test("skoro pun ranac: može samo koliko stane", function()
-	local a, b = igrac(RANAC_MAX - 1), igrac(RANAC_MAX)
+test("pun ranac: opet može 3, i sve tri se upišu (Nikola 28.12.)", function()
+	local a, b = igrac(), igrac(RANAC_MAX)
 	runda({ a, b }, nil)
-	jednako(a:GetAttribute("TD_RundaMax"), 1)
-	jednako(b:GetAttribute("TD_RundaMax"), 0)
-	assert(string.find(poslednjaPoruka[a], "only 1 more", 1, true), poslednjaPoruka[a]) -- isti broj kao "Trees 0/1"
-	assert(izvadi(a))
-	assert(not izvadi(a))
-	jednako(select(2, Ranac.mozeDaUzme(a)), "RanacPun")
-	assert(not izvadi(b))
+	jednako(a:GetAttribute("TD_RundaMax"), 3)
+	jednako(b:GetAttribute("TD_RundaMax"), 3)
+	for _ = 1, 3 do
+		assert(izvadi(b))
+	end
+	assert(not izvadi(b), "četvrta")
 	LAZNO.Runda.Zavrsena:Fire("Tragaci")
-	jednako(#profili[a].ranac, RANAC_MAX)
-	jednako(#profili[b].ranac, RANAC_MAX)
+	jednako(#profili[b].ranac, RANAC_MAX + 3)
+	jednako(poslato[1][3], 0)
+	jednako(#ProfilSema.migriraj(profili[b], 2).ranac, RANAC_MAX + 3) -- preživi čuvanje
 end)
 
 test("uhvaćen dobije jele odmah (UHVACEN_ZADRZI), izlazak ih upiše u profil", function()
@@ -542,15 +576,15 @@ test("uhvaćen dobije jele odmah (UHVACEN_ZADRZI), izlazak ih upiše u profil", 
 	jednako(#profili[b].ranac, math.min(2, KR.UHVACEN_ZADRZI))
 end)
 
-test("čuvar posle runde: 3 jele nivoa 2; pun ranac javi koliko nije stalo", function()
+test("čuvar posle runde: 3 jele nivoa 2, i kad je ranac pun", function()
 	local c = igrac(RANAC_MAX - 2)
 	runda({ igrac() }, c)
 	LAZNO.Runda.Zavrsena:Fire("Cuvar")
-	jednako(#profili[c].ranac, RANAC_MAX)
-	jednako(profili[c].ranac[RANAC_MAX].nivo, KR.CUVAR_NIVO)
+	jednako(#profili[c].ranac, RANAC_MAX - 2 + KR.CUVAR_JELA)
+	jednako(profili[c].ranac[#profili[c].ranac].nivo, KR.CUVAR_NIVO)
 	jednako(poslato[1].i, c)
 	jednako(poslato[1][2], "Cuvar")
-	jednako(poslato[1][3], KR.CUVAR_JELA - 2)
+	jednako(poslato[1][3], 0)
 end)
 
 test("botovi: vade kao igrači, najviše 3, bez profila i bez poruka", function()

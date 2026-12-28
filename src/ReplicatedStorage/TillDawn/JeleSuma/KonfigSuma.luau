@@ -11,15 +11,17 @@ local K = {}
 
 ------------------------------------------------------------------ koliko i kad
 -- vreme = s od početka noći; poTragacu = jela po tragaču; zone = udeo Blizu / Sredina / Duboko.
--- 9 tragača: 27 + 14 + 14 + 9 = 64 jele (Nikola 24.12.: više jela tokom runde, pre 32). U svitanju nema novih.
+-- 9 tragača: 36 + 18 + 18 + 14 = 86 jela. U svitanju nema novih.
+-- Nikola 28.12.: 2-3 runde bez ijedne jele. Biom je ogroman, a jela se u mraku vidi do ~90 studova, pa ih ima više
+-- i svaki talas stavi po jednu blizu svakog igrača (KOD_IGRACA).
 export type Talas = { vreme: number, poTragacu: number, zone: { number } }
 K.TALASI = {
-	{ vreme = 0, poTragacu = 3, zone = { 0.3, 0.4, 0.3 } },
-	{ vreme = 45, poTragacu = 1.5, zone = { 0.2, 0.4, 0.4 } },
-	{ vreme = 90, poTragacu = 1.5, zone = { 0, 0.5, 0.5 } },
-	{ vreme = 130, poTragacu = 1, zone = { 0, 0, 1 } },
+	{ vreme = 0, poTragacu = 4, zone = { 0.3, 0.4, 0.3 } },
+	{ vreme = 45, poTragacu = 2, zone = { 0.2, 0.4, 0.4 } },
+	{ vreme = 90, poTragacu = 2, zone = { 0, 0.5, 0.5 } },
+	{ vreme = 130, poTragacu = 1.5, zone = { 0, 0, 1 } },
 } :: { Talas }
-K.NAJMANJE = 20 -- jela po rundi i kad je malo tragača (razlika ide u prvi talas)
+K.NAJMANJE = 48 -- jela po rundi i kad je malo tragača (razlika ide u prvi talas)
 K.UDEO_U_PARU = 0.4 -- toliki deo jela nikne po dve zajedno
 
 ------------------------------------------------------------------ vrste (interna imena iz KonfigProfila)
@@ -35,6 +37,8 @@ K.POLA_SEKTORA = 38 -- stepeni od ose bioma (Runda upozorava od 40)
 K.MIN_RAZMAK = 60 -- studova između dva mesta (par je jedno mesto)
 K.PAR_RAZMAK = { 7, 10 } :: { number } -- studova između jela u paru
 K.IGRAC_RAZMAK = 45 -- ne nikne bliže igraču
+K.KOD_IGRACA = { 60, 110 } :: { number } -- studova od pravog tragača: u svakom talasu jedna jela tu (ako je već nema)
+K.CEKAJ_ULAZAK = 8 -- s: prvi talas čeka da igrač bude prebačen u biom
 K.MIN_NORMALA_Y = 0.8 -- strmije od ~37 stepeni ne
 K.SLOBODNO_POLUPRECNIK = 2.2 -- oko mesta ne sme biti drvo, kamen ni građevina (sferni zrak odozgo)
 K.SLOBODNO_VISINA = 140

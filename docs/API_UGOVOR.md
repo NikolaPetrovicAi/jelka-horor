@@ -317,7 +317,8 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Čiste funkcije: `ReplicatedStorage.TillDawn.Nosenje.NosenjeLogika`; testovi `python3 testovi/pokreni_nosenje.py <luau>`.
 
 ### JeleSuma – jele u rundi, `ServerScriptService.TillDawn.JeleSuma.JeleSuma` **(23.12., zamenjuje stari T6; čeka probu u Studiju)**
-- Runda.Pocela → 4 talasa u biomu runde: 0:00 (3 po tragaču), 0:45 (1,5), 1:30 (1,5), 2:10 (1, samo duboko); 9 tragača = 64 jele, najmanje 20.
+- Runda.Pocela → 4 talasa u biomu runde: 0:00 (4 po tragaču), 0:45 (2), 1:30 (2), 2:10 (1,5, samo duboko); 9 tragača = 86 jela, najmanje 48.
+  U svakom talasu po jedna nikne 60–110 studova od svakog pravog tragača koji nema jelu blizu i ima mesta u torbi (28.12.).
   U svitanju nema novih, na kraju runde sve nestanu. Brojke: `KonfigSuma`; čiste funkcije: `Raspored`.
 - U svetu je samo nevidljiv znak: Model `Jela_<n>` (deo `Koren`, pivot na dnu grudve) u `workspace.TillDawn_Jele`, atributi
   `TD_Vrsta` (`"Tragac"`/`"Cuvar"`/`"Skin"`), `TD_Biom`, `TD_Zona` 1..3, `TD_Talas` 1..4, `TD_Niklo` (server vreme),
@@ -331,13 +332,13 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Testovi (i za Ranac): `python3 testovi/pokreni_jelesuma.py <luau>`.
 
 ### Ranac – torba za rundu i nagrada, `ServerScriptService.TillDawn.Ranac.Ranac` **(23.12., čeka probu u Studiju)**
-- Tragač izvadi najviše 3 jele po rundi (`KonfigRanca.PO_RUNDI`). Idu u `profil.ranac` (do 30) kad svane, kad prestane da bude
+- Tragač izvadi najviše 3 jele po rundi (`KonfigRanca.PO_RUNDI`). Idu u `profil.ranac` (uvek stanu, i preko 30; Nikola 28.12.) kad svane, kad prestane da bude
   tragač (`TD_Uloga`: ispao, umro, sam izašao) ili kad napusti igru. Odatle ih uzimaju Otvaranje i Spajanje.
 - Uhvaćen zadržava `KonfigRanca.UHVACEN_ZADRZI` jela (sada 3 = sve što je imao). Čuvar posle runde dobija 3 jele nivoa 2.
-- Atributi igrača u rundi: `TD_RundaJele` = `"Tragac,Skin"`, `TD_RundaMax` = koliko najviše može ove runde (manje kad je ranac skoro pun).
+- Atributi igrača u rundi: `TD_RundaJele` = `"Tragac,Skin"`, `TD_RundaMax` = koliko najviše može ove runde (uvek `PO_RUNDI`).
 - Prozor ranca (klijent): `Ranac/RanacProzor` crta polja (`SlikeJela`: pozadina, sjaj, jela) i papir; puni ga `Otvaranje.client.luau`. Spolja: `UIDogadjaji.TraziProzor:Fire("Otvaranje")`; dugme Merge šalje `TraziProzor:Fire("Spajanje")` (sluša `PlacProzori`).
 - `Ranac_Nagrada(jele: {Jela}, razlog "Zora"/"Ispao"/"Cuvar", nijeStalo)`: šta je stvarno upisano u ranac; stiže dok je igrač još u šumi.
-- API: `mozeDaUzme(igrac) -> (bool, "Pune"/"RanacPun"?)`, `dodaj(igrac, { vrsta, biom }) -> bool`, `torba(igrac)`; signal `Dodeljeno(igrac, jele, razlog)`.
+- API: `mozeDaUzme(igrac) -> (bool, "Pune"?)`, `dodaj(igrac, { vrsta, biom }) -> bool`, `torba(igrac)`; signal `Dodeljeno(igrac, jele, razlog)`.
 
 ### Plac skrivalice (22.12.) – spajanje, ciljevi, bina **(kod gotov; čeka probu u Studiju)**
 - Predlog koji je Nikola odobrio: https://claude.ai/artifact/KAZoccin9evJ6Qfgssu9ng. Test: `python3 testovi/spajanje.py <luau>`.
