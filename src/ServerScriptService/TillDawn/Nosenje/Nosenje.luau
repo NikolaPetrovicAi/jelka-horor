@@ -317,7 +317,10 @@ local function osveziFenjer(igrac: Player)
 		return
 	end
 	local upaljen = igrac:GetAttribute("TD_Fenjer") == true
-	local naPojasu = poIgracu[igrac] ~= nil
+	-- U ruci je samo dok svetli u rundi (Nikola 29.12.). Na trgu, ugašen ili dok nosiš jelu: na pojasu.
+	local uloga = igrac:GetAttribute("TD_Uloga")
+	local uRundi = uloga == "Tragac" or uloga == "Cuvar"
+	local naPojasu = poIgracu[igrac] ~= nil or not uRundi or not upaljen
 	local svetlo = f:FindFirstChildWhichIsA("PointLight", true)
 	if svetlo then
 		local p = if naPojasu then K.FENJER_POJAS else K.FENJER_RUKA
@@ -336,7 +339,7 @@ local function osveziFenjer(igrac: Player)
 	end
 	local weld = f:FindFirstChild("TD_FenjerWeld") :: Weld?
 	-- U ruci: fenjer visi ispred grudi (zavaren za UpperTorso), klijent IK-om stavlja desnu šaku na dršku
-	-- i njiše ga u hodu. Dok nosiš jelu: na desnom kuku.
+	-- i njiše ga u hodu. Inače (naPojasu): na desnom kuku, ruka je slobodna.
 	local grudi = lik:FindFirstChild("UpperTorso") :: BasePart?
 	local pojas = lik:FindFirstChild("LowerTorso") :: BasePart?
 	if weld then
@@ -881,6 +884,10 @@ local function noviIgrac(igrac: Player)
 	end
 	igrac:GetAttributeChangedSignal("TD_Skin_Fenjer"):Connect(noviFenjer)
 	igrac:GetAttributeChangedSignal("TD_VIP"):Connect(noviFenjer)
+	-- ulazak u rundu / povratak na trg: ruka <-> pojas
+	igrac:GetAttributeChangedSignal("TD_Uloga"):Connect(function()
+		osveziFenjer(igrac)
+	end)
 	if igrac.Character then
 		task.spawn(noviLik, igrac, igrac.Character)
 	end
