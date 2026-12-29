@@ -7,6 +7,8 @@
 
 	  NagradePrikaz.pripremi(biom, vrsta)      učitaj slike jele unapred (čim je izvađena ili dobijena)
 	  NagradePrikaz.pokazi(jele, novcici)      zameni ono što je trenutno na ekranu
+	  NagradePrikaz.postaviMesto(okvir?)       ekran kraja runde (Runda/EkraniRunde) da svoj prazan Frame: kartice se crtaju
+	                                           u njemu, po njegovoj meri. nil = opet same na ekranu; zvati PRE brisanja okvira.
 ]]
 
 local ContentProvider = game:GetService("ContentProvider")
@@ -39,6 +41,56 @@ local gui = Stil.napravi("ScreenGui", {
 
 local M = {}
 local trenutni: CanvasGroup? = nil
+local mesto: GuiObject? = nil
+
+-- UIScale koji već deluje na decu okvira
+local function skalaOkvira(okvir: GuiObject): number
+	local skala = 1
+	local o: Instance? = okvir
+	while o and not o:IsA("ScreenGui") do
+		local u = o:FindFirstChildOfClass("UIScale")
+		skala *= if u then u.Scale else 1
+		o = o.Parent
+	end
+	return math.max(skala, 0.01)
+end
+
+local function smesti(grupa: CanvasGroup)
+	local stara = grupa:FindFirstChildOfClass("UIScale")
+	if stara then
+		stara:Destroy()
+	end
+	local velicina = Vector2.new(grupa.Size.X.Offset, grupa.Size.Y.Offset)
+	local okvir = mesto
+	if okvir then
+		grupa.Position = UDim2.fromScale(0.5, 0.5)
+		grupa.Parent = okvir
+		local u = Stil.napravi("UIScale", {}, grupa) :: UIScale
+		local function namesti()
+			local mera = okvir.AbsoluteSize / skalaOkvira(okvir)
+			u.Scale = math.max(0.05, math.min(mera.X / velicina.X, mera.Y / velicina.Y))
+		end
+		namesti()
+		local veza = okvir:GetPropertyChangedSignal("AbsoluteSize"):Connect(namesti)
+		u.Destroying:Once(function()
+			veza:Disconnect()
+		end)
+	else
+		grupa.Position = UDim2.fromScale(0.5, 0.69) -- ispod velikog natpisa "Dawn breaks"
+		grupa.Parent = gui
+		Stil.dodajSkalu(grupa, velicina)
+	end
+end
+
+function M.postaviMesto(okvir: GuiObject?)
+	if mesto == okvir then
+		return
+	end
+	mesto = okvir
+	if trenutni and trenutni.Parent then
+		smesti(trenutni)
+	end
+end
 
 local drzi: { [string]: { ImageLabel } } = {} -- slike se drže da ih igra ne izbaci iz memorije pre kraja runde
 
@@ -60,7 +112,7 @@ function M.pripremi(biom: string, vrsta: string)
 end
 
 local function kartica(red: number, roditelj: Instance): Frame
-	local mesto = Stil.napravi("Frame", {
+	local polje = Stil.napravi("Frame", {
 		LayoutOrder = red,
 		Size = UDim2.fromOffset(KARTICA, KARTICA),
 		BackgroundTransparency = 1,
@@ -72,7 +124,7 @@ local function kartica(red: number, roditelj: Instance): Frame
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
 		Visible = false,
-	}, mesto) :: Frame
+	}, polje) :: Frame
 	local skala = Stil.napravi("UIScale", { Scale = 0.3 }, k) :: UIScale
 	local ucitano = false
 	task.defer(function() -- kad je kartica popunjena
@@ -98,13 +150,13 @@ local function novcici(k: Frame, iznos: number)
 		Image = SlikeUI.id("nisa"),
 	}, k)
 	Stil.sjaj({ 6, -4, 120, 120 }, Stil.BOJE.fenjer, 0.45, k).ZIndex = 2
-	local mesto = Stil.napravi("Frame", {
+	local krug = Stil.napravi("Frame", {
 		Position = UDim2.fromOffset(32, 17),
 		Size = UDim2.fromOffset(68, 68),
 		BackgroundTransparency = 1,
 		ZIndex = 3,
 	}, k)
-	SlikeUI.novcic(mesto)
+	SlikeUI.novcic(krug)
 	RanacProzor.ram(k, true)
 	Stil.cist("+" .. iznos, { 8, 84, KARTICA - 16, 36 }, 34, k, { ZIndex = 5, TextColor3 = Stil.BOJE.zlato })
 end
@@ -122,11 +174,10 @@ function M.pokazi(jele: { Tipovi.Jela }, iznos: number)
 	local grupa = Stil.napravi("CanvasGroup", {
 		Name = "Nagrade",
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.69), -- ispod velikog natpisa "Dawn breaks"
 		Size = UDim2.fromOffset(velicina.X, velicina.Y),
 		BackgroundTransparency = 1,
-	}, gui) :: CanvasGroup
-	Stil.dodajSkalu(grupa, velicina)
+	}, nil) :: CanvasGroup
+	smesti(grupa)
 	Stil.napravi("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
 		HorizontalAlignment = Enum.HorizontalAlignment.Center,
