@@ -46,7 +46,7 @@ local gui = Stil.napravi("ScreenGui", {
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 }, LP:WaitForChild("PlayerGui")) :: ScreenGui
 
-local izabrana = K.STAVKE[1].id
+local izabrana: string? = nil -- nil = početna strana sa karticama
 local biom = KonfigProfila.BIOMI[1] :: string
 local vrsta = "Tragac"
 local ceka = false -- zahtev je na putu do servera
@@ -164,18 +164,54 @@ local function sanse(s: K.Stavka): ({ Prozor.Red }, { string })
 	return redovi, napomene
 end
 
+-- šta piše na dugmetu; drugi podatak = može li da se klikne
+local function cenaZa(kljuc: string, ispred: string): (string, boolean)
+	traziCenu(kljuc)
+	local razlog = razlogZa(kljuc)
+	local cena = cene[kljuc]
+	if razlog then
+		return NA_DUGMETU[razlog] or "Not now", false
+	elseif idZa(kljuc) == 0 then
+		local studio = RunService:IsStudio()
+		return ispred .. (if studio then "test" else "Soon"), studio
+	elseif cena then
+		return ("%s%s%d"):format(ispred, ROBUX, cena), true
+	end
+	return ispred .. "...", false
+end
+
+local function pocetnaStrana(lista: { K.Stavka })
+	local kartice: { Prozor.Kartica } = {}
+	for _, s in lista do
+		local slike = { slikaStavke(s) }
+		if s.id == "Starter" then
+			slike = {}
+			for _, v in s.sanse do
+				table.insert(slike, { jela = v, biom = biom, nivo = s.nivo, boja = KO.BOJA_JELE[v] })
+			end
+		end
+		local cena, radi = cenaZa(s.kupi[1], "")
+		table.insert(kartice, { id = s.id, ime = s.ime, kratko = s.kratko, boja = s.boja, slike = slike, cena = cena, radi = radi, traka = s.id == "Starter" })
+	end
+	prozor.napuniPocetnu(kartice)
+end
+
 function osvezi()
 	if not prozor.vidljiv() then
 		return
 	end
 	local lista = vidljive()
-	local s = lista[1]
+	local s: K.Stavka? = nil
 	for _, x in lista do
 		if x.id == izabrana then
 			s = x
 		end
 	end
-	izabrana = s.id
+	if not s then
+		izabrana = nil
+		pocetnaStrana(lista)
+		return
+	end
 	if #s.sanse > 0 and not table.find(s.sanse, vrsta) then
 		vrsta = s.sanse[1]
 	end
@@ -188,10 +224,6 @@ function osvezi()
 		end
 	end
 
-	local stavke = {}
-	for _, x in lista do
-		table.insert(stavke, { id = x.id, ime = x.ime, slika = slikaStavke(x) })
-	end
 	local biomi, vrste = {}, {}
 	if #s.sanse > 0 then
 		for _, b in KonfigProfila.BIOMI do
@@ -203,26 +235,11 @@ function osvezi()
 	end
 	local dugmad: { Prozor.Dugme } = {}
 	for i, kljuc in s.kupi do
-		traziCenu(kljuc)
-		local id = idZa(kljuc)
-		local razlog = razlogZa(kljuc)
-		local cena = cene[kljuc]
-		local tekst: string
-		if razlog then
-			tekst = NA_DUGMETU[razlog] or "Not now"
-		elseif id == 0 then
-			tekst = s.natpisi[i] .. (if RunService:IsStudio() then "  test" else "  Soon")
-		elseif cena then
-			tekst = ("%s  %s%d"):format(s.natpisi[i], ROBUX, cena)
-		else
-			tekst = s.natpisi[i] .. "  ..."
-		end
-		table.insert(dugmad, { kljuc = kljuc, tekst = tekst, radi = razlog == nil and (cena ~= nil or (id == 0 and RunService:IsStudio())) })
+		local tekst, radi = cenaZa(kljuc, s.natpisi[i] .. "  ")
+		table.insert(dugmad, { kljuc = kljuc, tekst = tekst, radi = radi })
 	end
 	local redovi, napomene = sanse(s)
 	prozor.napuni({
-		stavke = stavke,
-		izabrana = izabrana,
 		ime = s.ime,
 		opis = opis,
 		slika = slikaStavke(s),
@@ -244,6 +261,7 @@ local function pokazi(da: boolean)
 	if prozor.vidljiv() == da then
 		return
 	end
+	izabrana = nil
 	prozor.pokazi(da)
 	UIDogadjaji.OtvorenProzor:Fire(if da then IME else nil)
 	osvezi()
@@ -264,8 +282,22 @@ local function kupi(kljuc: string)
 end
 
 prozor = Prozor.napravi(gui, {
+	-- Game Pass ima sve na kartici, pa klik odmah otvara Roblox prozor. Ostalo prvo pokaže šanse (Roblox pravilo).
 	izaberi = function(id: string)
+		for _, s in K.STAVKE do
+			if s.id == id and s.pas then
+				local _, radi = cenaZa(s.kupi[1], "")
+				if radi then
+					kupi(s.kupi[1])
+				end
+				return
+			end
+		end
 		izabrana = id
+		osvezi()
+	end,
+	nazad = function()
+		izabrana = nil
 		osvezi()
 	end,
 	biom = function(b: string)
