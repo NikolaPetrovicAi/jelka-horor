@@ -5,9 +5,11 @@
 	Kraj runde: red kartica sa slikama onoga što je igrač dobio (jele i novčići), bez teksta (Nikola 29.12.).
 	Nije prozor: ništa se ne pritiska, kartice iskoče jedna po jedna i same nestanu.
 
+	  NagradePrikaz.pripremi(biom, vrsta)      učitaj slike jele unapred (čim je izvađena ili dobijena)
 	  NagradePrikaz.pokazi(jele, novcici)      zameni ono što je trenutno na ekranu
 ]]
 
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -15,13 +17,15 @@ local TweenService = game:GetService("TweenService")
 local TD = RS:WaitForChild("TillDawn")
 local Tipovi = require(TD:WaitForChild("Osnova"):WaitForChild("Tipovi"))
 local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
+local SlikeJela = require(TD:WaitForChild("Ranac"):WaitForChild("SlikeJela"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
 local RanacProzor = require(script.Parent:WaitForChild("RanacProzor"))
 
 local KARTICA, RAZMAK = 132, 12
 local IVICA = 12 -- mesto da kartica preskoči svoju meru dok iskače
-local TRAJE_S = 7
+local TRAJE_S = 8
 local RAZMAK_S = 0.18 -- između dve kartice
+local CEKA_SLIKU_S = 2 -- kartica ne iskače prazna, ali ni ne čeka duže od ovoga (proba 29.12.: ram bez jele)
 local ISKOCI = TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 local NESTANI = TweenInfo.new(0.4)
 
@@ -35,6 +39,25 @@ local gui = Stil.napravi("ScreenGui", {
 
 local M = {}
 local trenutni: CanvasGroup? = nil
+
+local drzi: { [string]: { ImageLabel } } = {} -- slike se drže da ih igra ne izbaci iz memorije pre kraja runde
+
+function M.pripremi(biom: string, vrsta: string)
+	local kljuc = biom .. vrsta
+	if drzi[kljuc] then
+		return
+	end
+	local slike = {}
+	for _, slika in { SlikeJela.pozadina(biom, vrsta), SlikeJela.jela(biom, vrsta) } do
+		if slika ~= "" then
+			table.insert(slike, Stil.napravi("ImageLabel", { Image = slika }, nil))
+		end
+	end
+	drzi[kljuc] = slike
+	task.spawn(function()
+		pcall(ContentProvider.PreloadAsync, ContentProvider, slike :: any)
+	end)
+end
 
 local function kartica(red: number, roditelj: Instance): Frame
 	local mesto = Stil.napravi("Frame", {
@@ -51,7 +74,16 @@ local function kartica(red: number, roditelj: Instance): Frame
 		Visible = false,
 	}, mesto) :: Frame
 	local skala = Stil.napravi("UIScale", { Scale = 0.3 }, k) :: UIScale
+	local ucitano = false
+	task.defer(function() -- kad je kartica popunjena
+		pcall(ContentProvider.PreloadAsync, ContentProvider, { k } :: any)
+		ucitano = true
+	end)
 	task.delay(0.1 + (red - 1) * RAZMAK_S, function()
+		local pocetak = os.clock()
+		while not ucitano and os.clock() - pocetak < CEKA_SLIKU_S do
+			task.wait()
+		end
 		k.Visible = true
 		TweenService:Create(skala, ISKOCI, { Scale = 1 }):Play()
 	end)

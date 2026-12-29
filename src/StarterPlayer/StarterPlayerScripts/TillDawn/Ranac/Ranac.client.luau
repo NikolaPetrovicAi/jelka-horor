@@ -73,6 +73,7 @@ local function osveziTorbu()
 			p.jela:ClearAllChildren()
 			if v ~= "" then
 				SlikeUI.jela(p.jela, RK.biom(), v, 1, KO.BOJA_JELE[v] or B.fenjer)
+				NagradePrikaz.pripremi(RK.biom(), v)
 			end
 		end
 	end
@@ -116,6 +117,7 @@ Remotes.dogadjaj("Ranac_Nagrada").OnClientEvent:Connect(function(jele: any, _raz
 	end
 	for _, j in jele do
 		table.insert(cekaJele, j)
+		NagradePrikaz.pripremi(j.biom, j.vrsta)
 	end
 	cekaNijeStalo += if type(nijeStalo) == "number" then nijeStalo else 0
 	najavi()
