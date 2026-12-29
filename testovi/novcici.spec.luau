@@ -270,8 +270,16 @@ test("kraj: preživeo, ispao i Listener; ništa se ne plati dva puta", function(
 	jednako(profili[a].novcici, na + 25)
 	jednako(profili[b].novcici, nb + 10)
 	jednako(profili[c].novcici, 10 + 20)
-	assert(string.find(poruke[a], "for surviving"))
-	assert(string.find(poruke[c], "1 of 2 caught"))
+	local javljeno: { [any]: { number } } = {}
+	for _, x in poslato do
+		if x.ime == "Novcici_Nagrada" then
+			javljeno[x.i] = javljeno[x.i] or {}
+			table.insert(javljeno[x.i], x.a[1])
+		end
+	end
+	jednako(table.concat(javljeno[a], ","), tostring(na + 25))
+	jednako(table.concat(javljeno[b], ","), nb .. ",10") -- nađeno čim ispadne, nagrada na kraju runde
+	jednako(table.concat(javljeno[c], ","), "30")
 	uloga(a, "Plac")
 	uloga(c, "Plac")
 	LAZNO.Runda.FazaPromenjena:Fire("Plac")

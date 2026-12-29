@@ -211,7 +211,7 @@ local function izasaoIzRunde(igrac: Player)
 	upisi(igrac, n)
 	RemotesServer.posalji("Novcici_Mesta", igrac, {})
 	if n > 0 then
-		RemotesServer.poruka(igrac, ("You keep the %d %s you found."):format(n, if n == 1 then "coin" else "coins"), "Nagrada", 5)
+		RemotesServer.posalji("Novcici_Nagrada", igrac, n)
 	end
 end
 
@@ -229,26 +229,19 @@ local function kraj(pobednik: string?, uloga: ((Player) -> string)?)
 				continue
 			end
 			local n = skiniNadjeno(igrac)
-			local iznos: number, zasto: string
+			local iznos: number
 			if kao == "Cuvar" then
 				iznos = L.nagradaCuvara(uhvaceno, ukupnoTragaca)
-				zasto = ("%d of %d caught"):format(math.min(uhvaceno, ukupnoTragaca), ukupnoTragaca)
 			else
 				-- ko je ispao više nema ulogu
 				-- čuvar može da pobedi i sa pola uhvaćenih: ko u zoru stoji na nogama je preživeo
 				local stanje = igrac:GetAttribute("TD_Stanje")
 				local preziveo = uloga(igrac) == "Tragac" and stanje ~= "Ispao" and (pobednik == "Tragaci" or stanje ~= "Pao")
 				iznos = L.nagradaTragaca(preziveo)
-				zasto = if preziveo then "for surviving" else "for the night"
 			end
 			upisi(igrac, n + iznos)
 			RemotesServer.posalji("Novcici_Mesta", igrac, {})
-			RemotesServer.poruka(
-				igrac,
-				if n > 0 then ("+%d coins: %d found, %d %s"):format(n + iznos, n, iznos, zasto) else ("+%d coins: %s"):format(iznos, zasto),
-				"Nagrada",
-				7
-			)
+			RemotesServer.posalji("Novcici_Nagrada", igrac, n + iznos)
 		end
 	end
 	for igrac in table.clone(nadjeno) do

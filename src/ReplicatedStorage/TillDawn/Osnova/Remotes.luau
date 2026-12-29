@@ -67,6 +67,7 @@ local LISTA: { [string]: Opis } = {
 	-------------------------------------------------- Skrivalica: novčići
 	Novcici_Mesta = { vrsta = "RE", smer = "SK", vlasnik = "Novcici", argumenti = "(mesta: { Vector3 }) {} = nema ih" },
 	Novcici_Uzet = { vrsta = "RE", smer = "SK", vlasnik = "Novcici", argumenti = "(redniBroj: number, userId: number)" },
+	Novcici_Nagrada = { vrsta = "RE", smer = "SK", vlasnik = "Novcici", argumenti = "(iznos: number) ukupno upisano posle runde" },
 
 	-------------------------------------------------- Skrivalica: prodavnica za Robux
 	Prodavnica_Kupi = { vrsta = "RF", smer = "KS", vlasnik = "Prodavnica", argumenti = "(kljuc: string, biom: string) -> (ok: boolean, razlog: string?)" },

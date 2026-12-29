@@ -353,7 +353,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   Sudar uvek prave nevidljivi delovi iz `PlacPrikaz` (tabela `SUDAR`); modeli se uvoze sa `CanCollide = false`.
 - Lokalno na placu: `-Z` = ulaz ka trgu, `+X` = LEVO od igrača koji ulazi. Mere su u `KonfigPlaca`.
 - Bina (24.12.): jele iz ranca čekaju na 3 mesta (`SpajanjeLogika.naBinu`; jele iz runde odmah zauzmu sva mesta), E otvara baš tu jelu,
-  na prazno mesto dođe sledeća. Pad, trzanje i senke nagrada crta `Plac/BinaMamac`. Prozor posle runde je izbačen (samo poruka).
+  na prazno mesto dođe sledeća. Pad, trzanje i senke nagrada crta `Plac/BinaMamac`. Prozora posle runde nema: na ekranu pobede iskoče slike dobijenih jela i novčića (`Ranac/NagradePrikaz`, Nikola 29.12.: slike, ne tekst).
 - `UIDogadjaji.OtvoriJele:Fire(jele)` pušta otvaranje (1 do 3 jele), `UIDogadjaji.TraziProzor:Fire("Otvaranje")` otvara prozor.
 
 ### Novčići (25.12.) – valuta koja ubrzava spajanje **(kod gotov; čeka probu u Studiju)**
@@ -363,7 +363,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   Test: `python3 testovi/pokreni_novcici.py <luau>`; ubrzavanje je u `testovi/spajanje.py`.
 - `profil.novcici` (kreće od 0; stare `pare` se ne prenose). Menja se samo kroz `Profili.izmeni`. HUD gore levo = `Novcici` + `TD_RundaNovcici`.
 - Runda: server rasporedi grupe po biomu i pošalje spisak tragačima (`Novcici_Mesta`), sam meri dodir i javi `Novcici_Uzet`. Nema delova u svetu.
-  Nađeno ide u profil kad igrač izađe iz runde. Botovi ne skupljaju, Listener ih ne vidi.
+  Nađeno ide u profil kad igrač izađe iz runde; `Novcici_Nagrada(iznos)` javi klijentu koliko je upisano (kartica na kraju runde). Botovi ne skupljaju, Listener ih ne vidi.
 - Nagrada: svako 10, preživeo +15, Listener do +40 po udelu uhvaćenih i +15 za sve. Ko sam izađe dobija samo nađeno.
 - `Plac_Ubrzaj(mesto) -> (ok, razlog?)`; cena `SpajanjeLogika.cena(ostalo)`, `KonfigSpajanja.SKRACENJE` i `SEKUNDI_PO_NOVCICU`. Razlozi: `NemaNovcica`, `VecSkraceno` (`Mesto.skraceno`, atribut `TD_Skraceno`).
 - Slika samo novčića: `SlikeUI.novcic(roditelj)`; broj sa zarezima: `UIFormat.novcici(n)`.

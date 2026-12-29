@@ -65,8 +65,22 @@ local LEVO = { TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = B.mastilo
 
 local M = {}
 
--- Pozadina, sjaj nivoa i jela u ramu; popuni celog roditelja.
-local function slikaJele(roditelj: GuiObject, x: Polje, zlatni: boolean): ImageLabel
+-- ram je slika 606x318, pa se rasteže samo sredina ivica, a uglovi ostaju isti
+function M.ram(roditelj: GuiObject, zlatni: boolean): ImageLabel
+	return Stil.napravi("ImageLabel", {
+		Name = "Ram",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		Image = SlikeUI.id(if zlatni then "gl_ram_zlato" else "gl_ram"),
+		ScaleType = Enum.ScaleType.Slice,
+		SliceCenter = Rect.new(60, 60, 546, 258),
+		SliceScale = 1 / 3,
+		ZIndex = 4,
+	}, roditelj)
+end
+
+-- Pozadina, sjaj nivoa i jela u ramu; popuni celog roditelja. Koristi i NagradePrikaz (kraj runde).
+function M.slikaJele(roditelj: GuiObject, biom: string, vrsta: string, nivo: number, zlatni: boolean): ImageLabel
 	local function sloj(slika: string, red: number)
 		if slika ~= "" then
 			Stil.napravi("ImageLabel", {
@@ -78,9 +92,9 @@ local function slikaJele(roditelj: GuiObject, x: Polje, zlatni: boolean): ImageL
 			}, roditelj)
 		end
 	end
-	sloj(SlikeJela.pozadina(x.biom, x.vrsta), 1)
-	sloj(SlikeJela.sjaj(x.nivo), 2)
-	sloj(SlikeJela.jela(x.biom, x.vrsta), 3)
+	sloj(SlikeJela.pozadina(biom, vrsta), 1)
+	sloj(SlikeJela.sjaj(nivo), 2)
+	sloj(SlikeJela.jela(biom, vrsta), 3)
 	local tama = Stil.napravi("Frame", { -- da se nivo čita i preko svetle jele
 		Name = "Tama",
 		AnchorPoint = Vector2.new(0.5, 1),
@@ -91,17 +105,7 @@ local function slikaJele(roditelj: GuiObject, x: Polje, zlatni: boolean): ImageL
 		ZIndex = 3,
 	}, roditelj)
 	Stil.napravi("UIGradient", { Rotation = 90, Transparency = NumberSequence.new(1, 0.15) }, tama)
-	-- ram je slika 606x318, pa se rasteže samo sredina ivica, a uglovi ostaju isti
-	return Stil.napravi("ImageLabel", {
-		Name = "Ram",
-		BackgroundTransparency = 1,
-		Size = UDim2.fromScale(1, 1),
-		Image = SlikeUI.id(if zlatni then "gl_ram_zlato" else "gl_ram"),
-		ScaleType = Enum.ScaleType.Slice,
-		SliceCenter = Rect.new(60, 60, 546, 258),
-		SliceScale = 1 / 3,
-		ZIndex = 4,
-	}, roditelj)
+	return M.ram(roditelj, zlatni)
 end
 
 function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
@@ -163,7 +167,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 			BackgroundTransparency = 1,
 			AutoButtonColor = false,
 		}, lista) :: ImageButton
-		local ram = slikaJele(d, x, izabrano)
+		local ram = M.slikaJele(d, x.biom, x.vrsta, x.nivo, izabrano)
 		local mirna = Color3.fromRGB(215, 215, 215)
 		ram.ImageColor3 = mirna
 		Stil.slovo("Lv " .. x.nivo, { 0, POLJE - 43, POLJE - 14, 32 }, 31, d, { ZIndex = 5, TextXAlignment = Enum.TextXAlignment.Right })
@@ -191,7 +195,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 			Position = UDim2.fromOffset(26, 22),
 			Size = UDim2.fromOffset(140, 140),
 		}, desno) :: Frame
-		slikaJele(s, x, true)
+		M.slikaJele(s, x.biom, x.vrsta, x.nivo, true)
 		local function red(tekst: string, m: { number }, velicina: number, boja: Color3, desno_: boolean?): TextLabel
 			return Stil.debelo(Stil.slovo(tekst, m, velicina, desno, {
 				TextXAlignment = if desno_ then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left,

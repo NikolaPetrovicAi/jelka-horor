@@ -3,8 +3,8 @@
 	RANAC – KLIJENT  (LocalScript u StarterPlayerScripts.TillDawn.Ranac)
 
 	  - Levo na ekranu dok si tragač u šumi: "Trees 1/3" i po jedno polje sa slikom za svaku jelu.
-	  - Posle runde, kad si opet na placu: kratka poruka. Jele su tad već u rancu (server, tema Ranac) i stoje na bini.
-	Podaci: atributi igrača TD_RundaJele, TD_RundaMax i remote Ranac_Nagrada(jele, razlog, nijeStalo).
+	  - Na kraju runde: slike dobijenih jela i novčića (NagradePrikaz). Jele su tad već u rancu (server) i stoje na bini.
+	Podaci: atributi igrača TD_RundaJele, TD_RundaMax, remote Ranac_Nagrada(jele, razlog, nijeStalo) i Novcici_Nagrada(iznos).
 ]]
 
 local Players = game:GetService("Players")
@@ -21,6 +21,7 @@ local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
 local Skripte = script.Parent.Parent
 local Stil = require(Skripte:WaitForChild("UI"):WaitForChild("Stil"))
 local Hud = require(Skripte:WaitForChild("UI"):WaitForChild("Hud"))
+local NagradePrikaz = require(script.Parent:WaitForChild("NagradePrikaz"))
 
 local B = Stil.BOJE
 local LP = Players.LocalPlayer
@@ -77,37 +78,53 @@ local function osveziTorbu()
 	end
 end
 
------------------------------------------------------------------- posle runde
--- Prozora više nema: jele padnu na binu u sredini placa i tu se otvaraju (Nikola 24.12.; PlacSvet, BinaMamac).
-local TEKST = {
-	Zora = "You made it till dawn! Your trees are on your stage.",
-	Ispao = "You kept your trees. They are on your stage.",
-	Cuvar = "The Listener's share is on your stage.",
-} :: { [string]: string }
+------------------------------------------------------------------ kraj runde: slike nagrada
+-- Slike umesto teksta (Nikola 29.12.). Prozora nema: jele padnu i na binu na placu, tu se otvaraju (24.12.).
+-- Jele i novčići stižu kao dva remote-a, pa se skupe i pokažu zajedno: na ekranu pobede ili, ko je ispao ranije, na placu.
+local cekaJele: { Tipovi.Jela } = {}
+local cekaNovcici, cekaNijeStalo = 0, 0
+local ceka = 0
 
-local function pokazi(jele: { Tipovi.Jela }, razlog: string, nijeStalo: number)
-	if #jele > 0 then
-		UIDogadjaji.Poruka:Fire(TEKST[razlog] or "Your trees are on your stage.", "Nagrada", 5)
+local function smePrikaz(): boolean
+	if LP:GetAttribute("TD_Otvara") == true or LP:GetAttribute("TD_Uhvacen") == true then
+		return false
 	end
+	return RK.faza() == "Kraj" or not RK.uRundi()
+end
+
+local function najavi()
+	ceka += 1
+	local moj = ceka
+	task.wait(0.8) -- drugi remote i veliki natpis
+	while moj == ceka and not smePrikaz() do
+		task.wait(0.3)
+	end
+	if moj ~= ceka then
+		return
+	end
+	local jele, novcici, nijeStalo = cekaJele, cekaNovcici, cekaNijeStalo
+	cekaJele, cekaNovcici, cekaNijeStalo = {}, 0, 0
+	NagradePrikaz.pokazi(jele, novcici)
 	if nijeStalo > 0 then
 		UIDogadjaji.Poruka:Fire(("Your backpack is full. %d left behind."):format(nijeStalo), "Upozorenje", 6)
 	end
 end
 
-local ceka = 0
-Remotes.dogadjaj("Ranac_Nagrada").OnClientEvent:Connect(function(jele: any, razlog: any, nijeStalo: any)
-	if type(jele) ~= "table" or type(razlog) ~= "string" then
+Remotes.dogadjaj("Ranac_Nagrada").OnClientEvent:Connect(function(jele: any, _razlog: any, nijeStalo: any)
+	if type(jele) ~= "table" then
 		return
 	end
-	ceka += 1
-	local moj = ceka
-	-- stiže još u šumi (ekran pobede, zatamnjenje): sačekaj da igrač bude na placu
-	repeat
-		task.wait(0.3)
-	until moj ~= ceka or (not RK.uRundi() and LP:GetAttribute("TD_Uhvacen") ~= true)
-	task.wait(1.5)
-	if moj == ceka and not RK.uRundi() then
-		pokazi(jele, razlog, if type(nijeStalo) == "number" then nijeStalo else 0)
+	for _, j in jele do
+		table.insert(cekaJele, j)
+	end
+	cekaNijeStalo += if type(nijeStalo) == "number" then nijeStalo else 0
+	najavi()
+end)
+
+Remotes.dogadjaj("Novcici_Nagrada").OnClientEvent:Connect(function(iznos: any)
+	if type(iznos) == "number" and iznos > 0 then
+		cekaNovcici += iznos
+		najavi()
 	end
 end)
 
@@ -120,6 +137,10 @@ for _, ime in { "TD_RundaJele", "TD_RundaMax", "TD_Uloga" } do
 end
 RK.Promena:Connect(function(ime: any)
 	if ime == "TD_Runda_Faza" then
+		if RK.faza() == "Noc" then -- ko je još otvarao jele kad je krenula noć: stare nagrade se ne mešaju sa novim
+			ceka += 1
+			cekaJele, cekaNovcici, cekaNijeStalo = {}, 0, 0
+		end
 		promena()
 	end
 end)
