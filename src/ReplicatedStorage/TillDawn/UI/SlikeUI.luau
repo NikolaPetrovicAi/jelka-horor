@@ -17,6 +17,9 @@ local VRH: { [string]: string } = { Tragac = "Seeker", Cuvar = "Listener", Skin 
 local NAJVISE_KRUGOVA = 6 -- nivo 6 i više: 5 krugova
 
 local ID: { [string]: number } = {
+	Ekran_Hide = 117411713554210,
+	Ekran_Listener = 92972493336068,
+	Ekran_Zora = 106438584288949,
 	Glas_Istok = 125695659866186,
 	Glas_Jug = 95471404502199,
 	Glas_Sever = 135356519973829,
@@ -170,7 +173,7 @@ end
 function S.pripremi()
 	local slike: { string } = {}
 	for ime in ID do
-		if string.sub(ime, 1, 4) ~= "Pow_" and string.sub(ime, 1, 5) ~= "Skin_" then
+		if string.sub(ime, 1, 4) ~= "Pow_" and string.sub(ime, 1, 5) ~= "Skin_" and string.sub(ime, 1, 6) ~= "Ekran_" then
 			table.insert(slike, S.id(ime))
 		end
 	end

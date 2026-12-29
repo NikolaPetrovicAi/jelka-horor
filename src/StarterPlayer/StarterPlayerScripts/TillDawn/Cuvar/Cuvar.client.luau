@@ -107,7 +107,7 @@ local rundaGui: Instance? = nil
 local function velikiNatpis(): boolean -- veliki natpis iz RundaHud je na ekranu
 	rundaGui = rundaGui or (igrac:WaitForChild("PlayerGui") :: Instance):FindFirstChild("TillDawn_Runda")
 	local s = rundaGui and rundaGui:FindFirstChild("Sredina") :: GuiObject?
-	return s ~= nil and s.Visible
+	return s ~= nil and s.Visible or igrac:GetAttribute("TD_EkranRunde") == true
 end
 
 local function pokaziPoruku(tekst: string, sekundi: number)

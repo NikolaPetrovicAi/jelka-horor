@@ -469,7 +469,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   `Runda.preskoci()` (Studio). Signali `Pocela(biom, cuvar: Player?, tragaci)`, `Svice()`, `Zavrsena("Tragaci"|"Cuvar")`, `FazaPromenjena(faza)`.
 - workspace atributi: `TD_Runda_Faza`, `TD_Runda_FazaKraj` (kraj trenutne faze, 0 = čeka igrače), `TD_Runda_Biom`, `TD_Runda_Kraj`,
   `TD_Runda_SvitanjeOd`, `TD_Runda_Opcije` ("Sever,Jug"), `TD_Runda_Glasovi` ("3,2"), `TD_Runda_Pobednik`, `TD_Runda_Preostalo`,
-  `TD_Runda_Ukupno`, `TD_Runda_Uhvaceno` / `TD_Runda_Treba` (od 4 tragača čuvar pobeđuje kad u zoru ima bar pola uhvaćenih; ko tad stoji je ipak preživeo), `TD_Runda_Cekanje` ("1/2"), `TD_Runda_Broj`. Player: `TD_Uloga`, `TD_Glas`. Čitanje: `Runda.RundaKlijent`.
+  `TD_Runda_Ukupno`, `TD_Runda_Uhvaceno` / `TD_Runda_Treba` (od 4 tragača čuvar pobeđuje kad u zoru ima bar pola uhvaćenih; ko tad stoji je ipak preživeo), `TD_Runda_Cekanje` ("1/2"), `TD_Runda_Broj`, `TD_Runda_Ishod` (JSON spisak za ekran kraja, čita se sa `RK.ishod()`). Player: `TD_Uloga`, `TD_Glas`. Čitanje: `Runda.RundaKlijent`.
 - Preskakanje (23.12.): dugme pod tajmerom / taster K. Van runde Player atribut `TD_Preskace = true` (važi za jednu rundu, `spremni()` ga izostavi).
   U rundi "Leave round" -> signal `Runda.Preskocio(igrac)` pa `Runda.ispadni(igrac, "Preskocio")`; ta runda se ne broji u statistiku.
   Čuvar ne može da izađe osim u Studiju i vlasnika igre (tada tragači pobeđuju).

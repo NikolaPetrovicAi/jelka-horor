@@ -6,7 +6,7 @@
 	  - gore u sredini: tajmer faze ("Night falls in 0:21", "Dawn in 2:31", "Dawn is breaking 0:21"),
 	    ispod samo poruka onima koji čekaju sledeću noć (uloga, mapa i broj tragača sklonjeni 28.12., Nikola);
 	  - glasanje na placu (modul Glasanje pored ove skripte);
-	  - na početku noći veliki natpis uloge; na kraju ekran pobede;
+	  - na početku noći slika uloge, na kraju slika pobede sa spiskom igrača (modul EkraniRunde);
 	  - dugme "Skip next round" na placu, a u rundi taster K (dva pritiska; dugme se vidi samo kao
 	    pitanje posle prvog). PRE IZLASKA IGRE izbaciti izlazak iz runde (Nikola 28.12.);
 	  - zatamnjenje pri prebacivanju u šumu i nazad na plac.
@@ -28,6 +28,7 @@ local Remotes = require(TD:WaitForChild("Osnova"):WaitForChild("Remotes"))
 local Biomi = require(RS:WaitForChild("Biomi"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
 local Glasanje = require(script.Parent:WaitForChild("Glasanje"))
+local Ekrani = require(script.Parent:WaitForChild("EkraniRunde"))
 
 local B = Stil.BOJE
 local LP = Players.LocalPlayer
@@ -219,7 +220,11 @@ preskociDugme.Activated:Connect(function()
 	end
 end)
 
--- velik natpis u sredini (uloga na početku noći, pobeda na kraju)
+-- slika preko celog ekrana (uloga na početku noći, pobeda na kraju)
+local ekrani = Ekrani.napravi()
+local ULOGA_SEKUNDI = 5
+
+-- velik natpis u sredini ("Dawn is coming"; kraj runde za one koji nisu u njoj ili otvaraju jelu)
 local veliki = Stil.velikiNatpis({
 	Name = "Sredina",
 	AnchorPoint = Vector2.new(0.5, 0),
@@ -350,14 +355,9 @@ local function ulogaPromenjena()
 			if RK.uloga() ~= u then
 				return
 			end
-			if u == "Cuvar" then
-				local _, treba = RK.uhvacenoTragaca()
-				local _, ukupno = RK.preostaloTragaca()
-				local cilj = if treba > 0 and treba < ukupno then `Catch {treba} of {ukupno} before dawn.` else "Catch them all before dawn."
-				natpis("You are The Listener", "You are blind. Hunt them by sound. " .. cilj, CRVENA, 5)
-			else
-				natpis("Hide", "The Listener hunts by sound. Stay quiet and survive until dawn.", B.fenjer, 5)
-			end
+			local _, treba = RK.uhvacenoTragaca()
+			local _, ukupno = RK.preostaloTragaca()
+			ekrani.uloga(u, if treba > 0 and treba < ukupno then `Grab {treba} of {ukupno} before dawn.` else "Grab everyone before dawn.", ULOGA_SEKUNDI)
 		end)
 	elseif bila == "Tragac" or bila == "Cuvar" then
 		-- nazad na plac: crno dok ne stigneš u bazu
@@ -375,6 +375,7 @@ local function fazaPromenjena()
 	if f == "Plac" then
 		ulogaURundi = ""
 		skloniNatpis()
+		ekrani.skloni()
 	elseif f == "Kraj" then
 		local p = RK.pobednik()
 		local uhvaceno, treba = RK.uhvacenoTragaca()
@@ -394,7 +395,10 @@ local function fazaPromenjena()
 		else
 			opis = if p == "Tragaci" then "The hiders survived the night." elseif neko then "Too many hiders were caught." else "No one made it to dawn."
 		end
-		if p == "Tragaci" then
+		if ulogaURundi ~= "" and LP:GetAttribute("TD_Otvara") ~= true then
+			skloniNatpis()
+			ekrani.kraj(p or "Cuvar", opis, RK.ishod(), K.KRAJ_SEKUNDI + 0.8)
+		elseif p == "Tragaci" then
 			natpis("Dawn breaks", opis, B.pare, K.KRAJ_SEKUNDI + 1)
 		else
 			natpis("The Listener wins", opis, CRVENA, K.KRAJ_SEKUNDI + 1)

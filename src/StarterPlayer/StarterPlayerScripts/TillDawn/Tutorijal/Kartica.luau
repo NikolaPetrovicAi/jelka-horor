@@ -138,6 +138,9 @@ function M.napravi(preskoci: () -> ()): Kartica
 			end
 		end,
 		pokriven = function(): boolean
+			if Players.LocalPlayer:GetAttribute("TD_EkranRunde") == true then
+				return true -- slika uloge ili kraja preko celog ekrana
+			end
 			local runda = ekran:FindFirstChild("TillDawn_Runda")
 			local uloga = runda and runda:FindFirstChild("Sredina")
 			local glasanje = runda and runda:FindFirstChild("Glasanje", true)

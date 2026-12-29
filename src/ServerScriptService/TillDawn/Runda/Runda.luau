@@ -32,6 +32,7 @@
 	Ili Command Bar (Server): require(game.ServerScriptService.TillDawn.Runda.Runda).preskoci()
 ]]
 
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -73,6 +74,8 @@ local uloge: { [Player]: Uloga } = {} -- samo igrači koji su JOŠ u rundi
 local cuvarIgrac: Player? = nil
 local cuvarOtisao = false
 local naPocetku, ispalo, otislo = 0, 0, 0 -- tragači ove runde: ukupno, uhvaćeni, sami izašli
+-- svi iz ove runde, za ekran kraja (TD_Runda_Ishod); stanje = "" dok je igrač u rundi
+local spisak: { { igrac: Player, id: number, ime: string, stanje: string } } = {}
 local opcije: { string } = {}
 local glasovi: { [Player]: string } = {}
 local brojacMem: { [number]: number } = {} -- UserId -> runde bez čuvara (dok šema v2 nema polje)
@@ -184,10 +187,16 @@ end
 
 -- Tragač nestaje iz runde. Ko sam izađe dok stoji ne računa se nikome; ko izađe dok leži računa se kao uhvaćen.
 local function prebrojIspalog(igrac: Player, sam: boolean)
-	if sam and stanjeIgraca(igrac) ~= "Pao" then
+	local svojevoljno = sam and stanjeIgraca(igrac) ~= "Pao"
+	if svojevoljno then
 		otislo += 1
 	else
 		ispalo += 1
+	end
+	for _, x in spisak do
+		if x.igrac == igrac then
+			x.stanje = if svojevoljno then "Otisao" else "Uhvacen"
+		end
 	end
 end
 
@@ -702,6 +711,11 @@ local function fazaNoc(): boolean
 	workspace:SetAttribute("TD_Runda_SvitanjeOd", svitanjeOd)
 	workspace:SetAttribute("TD_Runda_Ukupno", #tragaci)
 	naPocetku, ispalo, otislo = #tragaci, 0, 0
+	table.clear(spisak)
+	for _, p in lista do
+		local unos = { igrac = p, id = p.UserId, ime = p.DisplayName, stanje = if p == cuvar then "Cuvar" else "" }
+		table.insert(spisak, if p == cuvar then 1 else #spisak + 1, unos)
+	end
 	workspace:SetAttribute("TD_Runda_Pobednik", "")
 	TD:SetAttribute("BrojNoci", brojRunde)
 	workspace:SetAttribute("TD_Runda_CuvarBot", cuvar ~= nil and Ucesnici.jeBot(cuvar))
@@ -809,7 +823,21 @@ local function tokNoci(): string
 	end
 end
 
+local function upisiIshod()
+	local t = {}
+	for _, x in spisak do
+		local s = x.stanje
+		if s == "" then
+			local st = stanjeIgraca(x.igrac)
+			s = if st == "Pao" or st == "Ispao" then "Uhvacen" else "Preziveo"
+		end
+		table.insert(t, { id = x.id, ime = x.ime, stanje = s })
+	end
+	workspace:SetAttribute("TD_Runda_Ishod", HttpService:JSONEncode(t))
+end
+
 local function fazaKraj(pobednik: string)
+	upisiIshod()
 	workspace:SetAttribute("TD_Runda_Pobednik", pobednik)
 	postaviFazu("Kraj", sada() + K.KRAJ_SEKUNDI)
 	Runda.Zavrsena:Fire(pobednik)

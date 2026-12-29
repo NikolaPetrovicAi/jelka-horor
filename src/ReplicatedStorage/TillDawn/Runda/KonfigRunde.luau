@@ -17,7 +17,7 @@ K.PLAC_SEKUNDI = 40 -- dan na placu između rundi: spajanje, otvaranje, izbor po
 K.GLASANJE_SEKUNDI = 15 -- glasanje za biom (ekran na placu)
 K.NOC_SEKUNDI = 180 -- cela runda u šumi, UKLJUČUJUĆI svitanje
 K.SVITANJE_SEKUNDI = 30 -- zadnjih N s runde sviće
-K.KRAJ_SEKUNDI = 5 -- ekran pobede u šumi, pa svi nazad na plac
+K.KRAJ_SEKUNDI = 7 -- ekran pobede u šumi (spisak igrača i slike nagrada), pa svi nazad na plac
 K.PRELAZ_SEKUNDI = 0.6 -- zatamnjenje pre prebacivanja (klijent ga prikazuje)
 
 ------------------------------------------------------------------ igrači

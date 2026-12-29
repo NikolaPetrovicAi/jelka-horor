@@ -18,6 +18,7 @@
 	  TD_Runda_Uhvaceno    ispali + oni koji leže      TD_Runda_Treba   koliko čuvar mora da ima u zoru da pobedi
 	  TD_Runda_Cekanje     "1/2" dok nema dovoljno igrača, inače ""
 	  TD_Runda_Broj        redni broj runde na serveru   TD_Runda_CuvarBot  true = čuvar ove runde je bot
+	  TD_Runda_Ishod       JSON spisak za ekran kraja: { { id, ime, stanje } }, čuvar prvi (piše se pred fazu "Kraj")
 	Player:
 	  TD_Uloga  "Plac" | "Tragac" | "Cuvar"      TD_Glas  biom za koji je glasao ("" = nije)
 	  TD_Preskace  true = preskače sledeću rundu (ostaje na placu)
@@ -27,13 +28,18 @@
 	  RK.faza(), RK.biom(), RK.uloga(igrac?), RK.preostalo() (do kraja faze), RK.doZore(),
 	  RK.opcije() -> { string }, RK.glasovi() -> { number }, RK.pobednik() -> string?
 	  RK.uRundi(igrac?) -> boolean (Tragac ili Cuvar)
+	  RK.ishod() -> { Ishod }  ko je preživeo rundu (važi u fazi "Kraj"); id < 0 = bot
 	  RK.Promena:Connect(fn(ime)) – kad se promeni bilo koji TD_Runda_* atribut (samo klijent/server lokalno)
 ]]
 
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 
 local Signal = require(RS:WaitForChild("TillDawn"):WaitForChild("Osnova"):WaitForChild("Signal"))
+
+-- stanje: "Cuvar" | "Preziveo" | "Uhvacen" | "Otisao"
+export type Ishod = { id: number, ime: string, stanje: string }
 
 local RK = {}
 
@@ -116,6 +122,15 @@ end
 -- (uhvaceno, treba): čuvar pobeđuje ako je u zoru uhvaceno >= treba
 function RK.uhvacenoTragaca(): (number, number)
 	return broj("TD_Runda_Uhvaceno"), broj("TD_Runda_Treba")
+end
+
+function RK.ishod(): { Ishod }
+	local tekst = str("TD_Runda_Ishod")
+	if tekst == "" then
+		return {}
+	end
+	local ok, t = pcall(HttpService.JSONDecode, HttpService, tekst)
+	return if ok and type(t) == "table" then t :: any else {}
 end
 
 function RK.uloga(igrac: Player?): string
