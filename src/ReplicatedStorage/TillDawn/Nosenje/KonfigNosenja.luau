@@ -62,11 +62,11 @@ K.FENJER_BOJA = Color3.fromRGB(255, 196, 120)
 K.FENJER_SENKE = false -- senke od svetla su skupe na telefonu
 K.FENJER_POCETNO = false -- upaljen pri ulasku u igru
 -- Gde visi vrh drške: ispred grudi (UpperTorso; desna šaka ga drži preko IK) i na desnom kuku
--- (LowerTorso, dok nosiš jelu). Ispred grudi je visoko i malo desno, da se u prvom licu vidi dole desno.
+-- (LowerTorso: na trgu, ugašen ili dok nosiš jelu). Ispred grudi je visoko i malo desno, da se u prvom licu vidi dole desno.
 K.FENJER_ISPRED_CF = CFrame.new(0.5, 1.0, -1.55) -- Nikola 22.12.: ruka više, da se fenjer (skin) bolje vidi (bilo y 0.55, z -1.45)
 K.FENJER_SKALA = 1.25 -- uvećanje uvezenog modela (Nikola 20.12.: malo veći)
 K.FENJER_NJIHANJE = 7 -- stepeni njihanja u hodu (samo izgled, klijent)
-K.FENJER_POJAS_CF = CFrame.new(0.95, 0.05, -0.1) * CFrame.Angles(0, math.rad(20), 0)
+K.FENJER_POJAS_CF = CFrame.new(0.72, 0.2, 0.72) * CFrame.Angles(0, math.rad(-35), 0) -- desno pozadi: sa strane je ulazio u šaku
 K.FENJER_TREPERENJE = 0.12 -- koliko svetlo treperi (udeo sjaja), samo na klijentu
 
 return table.freeze(K)
