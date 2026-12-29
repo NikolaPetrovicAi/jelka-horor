@@ -228,9 +228,9 @@ local function krug(m: Instance, r: number, v: number, cf: CFrame, mat: Enum.Mat
 	p.Shape = Enum.PartType.Cylinder
 end
 
--- Ograda na ±30, otvor napred |x| < 7. Zid je viši od ograde, da se ne preskače.
+-- Ograda na ±30, otvor napred |x| < 7. Zid je visok kao ograda (gornja letva ~2,8), pa se preskače običnim skokom (7,2).
 local function sudarOgrade(m: Instance, cf: CFrame)
-	local r, otvor, v = K.VELICINA / 2, 7, 12
+	local r, otvor, v = K.VELICINA / 2, 7, 3
 	local bocna = r - otvor
 	local zidovi = {
 		blok(m, Vector3.new(r * 2, v, 0.6), cf * CFrame.new(0, v / 2, r)),
