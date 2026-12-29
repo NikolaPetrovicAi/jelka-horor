@@ -123,11 +123,12 @@ function M.napravi(): Ekrani
 	}, platno) :: Frame
 
 	-- slike unapred: prva noć ne sme da počne praznim ekranom
-	task.spawn(function()
-		pcall(function()
-			ContentProvider:PreloadAsync({ SlikeUI.id("Ekran_Hide"), SlikeUI.id("Ekran_Listener"), SlikeUI.id("Ekran_Zora") } :: any)
+	local function ucitaj(slike: { string })
+		task.spawn(function()
+			pcall(ContentProvider.PreloadAsync, ContentProvider, slike :: any)
 		end)
-	end)
+	end
+	ucitaj({ SlikeUI.id("Ekran_Hide"), SlikeUI.id("Ekran_Listener"), SlikeUI.id("Ekran_Zora") })
 
 	local broj = 0
 	local vezaPU: RBXScriptConnection? = nil
@@ -216,7 +217,7 @@ function M.napravi(): Ekrani
 			Size = UDim2.fromOffset(370, visina),
 		}, kolona)
 		for i, p in pravila do
-			local t = Stil.slovo(p, { 26, 17 + (i - 1) * 30, 318, 30 }, 22, ploca, {
+			local t = Stil.slovo(p, { 26, 17 + (i - 1) * 30, 318, 30 }, 26, ploca, {
 				TextColor3 = if cuvar then B.slonovaca else B.mastilo,
 				TextXAlignment = Enum.TextXAlignment.Left,
 			}, cuvar)
@@ -238,8 +239,8 @@ function M.napravi(): Ekrani
 			Size = UDim2.fromOffset(44, 44),
 			ScaleType = Enum.ScaleType.Fit,
 		}, pPloca) :: ImageLabel
-		Stil.slovo("Your powerup", { 72, 8, 166, 18 }, 15, pPloca, { TextXAlignment = Enum.TextXAlignment.Left })
-		local ime = Stil.slovo("", { 72, 25, 166, 26 }, 22, pPloca, { TextXAlignment = Enum.TextXAlignment.Left })
+		Stil.slovo("Your powerup", { 72, 8, 166, 18 }, 17, pPloca, { TextXAlignment = Enum.TextXAlignment.Left })
+		local ime = Stil.slovo("", { 72, 25, 166, 26 }, 25, pPloca, { TextXAlignment = Enum.TextXAlignment.Left })
 		local function osvezi()
 			local p = KP.powerup(LP:GetAttribute("TD_PU"))
 			pPloca.Visible = p ~= nil
@@ -257,7 +258,7 @@ function M.napravi(): Ekrani
 		local kolona = otvori(if zora then "Ekran_Zora" else "Ekran_Listener", trajanje)
 		NagradePrikaz.postaviMesto(mestoNagrada)
 		naslov(if zora then "Dawn breaks" else "The Listener wins", if zora then 72 else 54, 72, if zora then B.pare else CRVENA, 1, kolona)
-		Stil.cist(opis, { 0, 0, SIRINA, 28 }, 23, kolona, { LayoutOrder = 2, TextXAlignment = Enum.TextXAlignment.Left })
+		Stil.cist(opis, { 0, 0, SIRINA, 28 }, 26, kolona, { LayoutOrder = 2, TextXAlignment = Enum.TextXAlignment.Left })
 		if #spisak == 0 then
 			return
 		end
@@ -272,7 +273,7 @@ function M.napravi(): Ekrani
 			Size = UDim2.fromOffset(sirina, visina),
 		}, kolona)
 		local sirinaKolone = (sirina - 48 - (kolone - 1) * 18) / kolone
-		local stanjeSirina = if kolone == 2 then 86 else 106
+		local stanjeSirina = if kolone == 2 then 86 else 116
 		for i, x in spisak do
 			if i > REDOVA * 2 then
 				break
@@ -281,12 +282,12 @@ function M.napravi(): Ekrani
 			local y = 17 + (i - 1) % REDOVA * VISINA_REDA
 			local s = STANJA[x.stanje] or STANJA.Otisao
 			local ja = x.id == LP.UserId
-			local t = Stil.slovo(if ja then "You" else x.ime, { lx, y, sirinaKolone - stanjeSirina - 6, VISINA_REDA }, if kolone == 2 then 17 else 20, ploca, {
+			local t = Stil.slovo(if ja then "You" else x.ime, { lx, y, sirinaKolone - stanjeSirina - 6, VISINA_REDA }, if kolone == 2 then 19 else 24, ploca, {
 				TextColor3 = if zora then B.mastilo elseif ja then B.zlato else B.slonovaca,
 				TextXAlignment = Enum.TextXAlignment.Left,
 				TextTruncate = Enum.TextTruncate.AtEnd,
 			}, not zora)
-			local d = Stil.slovo(s.tekst, { lx + sirinaKolone - stanjeSirina, y, stanjeSirina, VISINA_REDA }, if kolone == 2 then 15 else 20, ploca, {
+			local d = Stil.slovo(s.tekst, { lx + sirinaKolone - stanjeSirina, y, stanjeSirina, VISINA_REDA }, if kolone == 2 then 17 else 23, ploca, {
 				TextColor3 = if zora then s.papir else s.tamno,
 				TextXAlignment = Enum.TextXAlignment.Right,
 			}, not zora)
