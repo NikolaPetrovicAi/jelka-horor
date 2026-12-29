@@ -3,8 +3,8 @@
 	PROMPTI  (LocalScript u StarterPlayerScripts.TillDawn.UI) — izgled za "drži E" dugmad u svetu
 
 	Crta svaki ProximityPrompt čiji je Style = Custom (Pull out, Help up, Merge, Open, Skins ...):
-	drvena ploča, pločica sa tasterom levo, ime radnje i predmeta, a dole svetlo koje se puni dok držiš.
-	Telefon: cela ploča je dugme. Radnju i dalje vodi onaj ko je napravio prompt; ovde je samo slika.
+	providna pločica sa tasterom levo, ime radnje i predmeta bez podloge (Nikola 29.12.), a dole svetlo
+	koje se puni dok držiš. Telefon: cela površina je dugme. Radnju i dalje vodi onaj ko je napravio prompt; ovde je samo slika.
 ]]
 
 local Players = game:GetService("Players")
@@ -50,13 +50,13 @@ local function napravi(p: ProximityPrompt, unos: Enum.ProximityPromptInputType):
 	}, bb) :: Frame
 	local skala = Stil.napravi("UIScale", {}, grupa) :: UIScale
 
-	local ploca = Stil.plocaSlika("pl_koza", VISINA, { Position = UDim2.fromOffset(TASTER / 2, 3) }, grupa)
-	local radnja = Stil.slovo("", { 0, 0, 0, 0 }, 24, ploca, { TextXAlignment = Enum.TextXAlignment.Left })
-	local predmet = Stil.slovo("", { 0, 0, 0, 0 }, 17, ploca, {
+	local ploca = Stil.napravi("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(TASTER / 2, 3) }, grupa) :: Frame
+	local radnja = Stil.cist("", { 0, 0, 0, 0 }, 26, ploca, { TextXAlignment = Enum.TextXAlignment.Left })
+	local predmet = Stil.cist("", { 0, 0, 0, 0 }, 19, ploca, {
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextColor3 = Stil.BOJE.zlato,
 	})
-	local taster = Stil.slika("nisa", { 0, 2, TASTER, 66 }, grupa, { ZIndex = 2 })
+	local taster = Stil.slika("nisa", { 0, 2, TASTER, 66 }, grupa, { ZIndex = 2, ImageTransparency = 0.55 })
 	if unos == Enum.ProximityPromptInputType.Gamepad then
 		Stil.napravi("ImageLabel", {
 			BackgroundTransparency = 1,
@@ -68,13 +68,13 @@ local function napravi(p: ProximityPrompt, unos: Enum.ProximityPromptInputType):
 	else
 		local dodir = unos == Enum.ProximityPromptInputType.Touch
 		local natpis = if dodir then (if drzi then "Hold" else "Tap") else imeTastera(p.KeyboardKeyCode)
-		Stil.slovo(natpis, { 4, 6, TASTER - 8, 52 }, if #natpis > 2 then 21 else 40, taster)
+		Stil.cist(natpis, { 4, 6, TASTER - 8, 52 }, if #natpis > 2 then 21 else 40, taster)
 	end
 	local punjenje: Frame? = nil
 
 	local function osvezi()
 		local ima = p.ObjectText ~= ""
-		local slova = math.max(#p.ActionText * 12, #p.ObjectText * 9)
+		local slova = math.max(#p.ActionText * 13, #p.ObjectText * 10)
 		local sirina = math.clamp(slova + 62, 130, 300) -- ploča
 		local cela = sirina + TASTER / 2
 		grupa.Size = UDim2.fromOffset(cela, VISINA + 6)
@@ -85,9 +85,9 @@ local function napravi(p: ProximityPrompt, unos: Enum.ProximityPromptInputType):
 		radnja.Position = UDim2.fromOffset(x, if ima then 7 else 0)
 		radnja.Size = UDim2.fromOffset(w, if ima then 28 else VISINA - 2)
 		predmet.Position = UDim2.fromOffset(x, 33)
-		predmet.Size = UDim2.fromOffset(w, 20)
+		predmet.Size = UDim2.fromOffset(w, 22)
 		if drzi and not punjenje then
-			punjenje = Stil.linija({ x, VISINA - 13, w, 5 }, 0, Stil.BOJE.fenjer, ploca)
+			punjenje = Stil.linija({ x, VISINA - 7, w, 5 }, 0, Stil.BOJE.fenjer, ploca)
 		end
 		local f = Stil.faktor()
 		skala.Scale = f
