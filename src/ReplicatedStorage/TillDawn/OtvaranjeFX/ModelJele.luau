@@ -2,7 +2,7 @@
 --[[
 	MODEL JELE  (ModuleScript "ModelJele" u ReplicatedStorage.TillDawn.OtvaranjeFX)
 
-	Sklapa jelu iz runda_jele_v2 (telo i boja sjaja = biom, prstenovi i veličina = nivo; vrhovi iz v2 se ne koriste od 1.1.2027) i daje pojedinačne delove predstave.
+	Sklapa jelu iz runda_jele_v2 (telo, ukras na vrhu i boja sjaja = biom, prstenovi i veličina = nivo; vrh po biomu: MereFX.VRH) i daje pojedinačne delove predstave.
 	  MJ.napravi(biom, nivo, rast?) -> Model   PrimaryPart "Koren" (nevidljiv, na dnu grudve), sve Anchored;
 	                                                       rast = koliko je veća po zvezdici (bez njega sve iste)
 	  MJ.deo(ime) -> BasePart?                               kopija dela iz foldera Modeli, u pravoj veličini
@@ -62,7 +62,8 @@ function MJ.deo(ime: string): BasePart?
 	-- Studio ume da okrene uvezeni mesh za 180°: atribut Okret (stepeni) stoji na folderu sa modelima
 	local jele = if koren.Parent then koren.Parent:FindFirstChild("ModeliJela") else nil
 	local izvor = if jele and s:IsDescendantOf(jele) then jele else koren:FindFirstChild("Modeli")
-	d:SetAttribute("Okret", if izvor then izvor:GetAttribute("Okret") else nil)
+	-- deo uvezen drugačije od ostalih ima svoj Okret
+	d:SetAttribute("Okret", s:GetAttribute("Okret") or (if izvor then izvor:GetAttribute("Okret") else nil))
 	mirno(d)
 	return d
 end
@@ -120,6 +121,17 @@ function MJ.napravi(biom: string, nivo: number, rast: number?): Model
 			if d then
 				MJ.postavi(d, ime, CFrame.new())
 				if sufiks == "Sjaj" then
+					neon(d, bv)
+				end
+				d.Parent = m
+			end
+		end
+		local vrh = Mere.VRH[biom]
+		for _, ime in { vrh.deo, vrh.deo .. "_Sjaj" } do
+			local d = MJ.deo(ime)
+			if d then
+				MJ.postavi(d, ime, CFrame.new(v3(vrh.mesto)))
+				if ime ~= vrh.deo then
 					neon(d, bv)
 				end
 				d.Parent = m

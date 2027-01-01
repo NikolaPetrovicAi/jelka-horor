@@ -119,6 +119,8 @@ M.KUTIJE = {
 	Telo_Zapad_Deblo = { c = { 0, 1.2677, 0 }, s = { 1.257, 2.5954, 1.257 } },
 	Telo_Zapad_Iglice = { c = { -0.1788, 1.5324, 0.0926 }, s = { 2.4933, 2.8331, 2.3477 } },
 	Telo_Zapad_Sjaj = { c = { -0.2614, 1.6099, 0.0118 }, s = { 2.6259, 2.7433, 2.4532 } },
+	Vrh_Axe = { c = { 0.0968, 0.5423, -0.0712 }, s = { 0.7951, 1.2317, 0.6681 } },
+	Vrh_Axe_Sjaj = { c = { 0.2994, 0.6659, -0.1968 }, s = { 0.6034, 1.2492, 0.5699 } },
 	Vrh_Listener = { c = { 0.0144, 0.3969, 0.0248 }, s = { 0.6216, 0.8919, 0.6423 } },
 	Vrh_Listener_Sjaj = { c = { 0, 0.4702, 0 }, s = { 1.2318, 1.0102, 0.9903 } },
 	Vrh_Seeker = { c = { 0, 0.4755, 0 }, s = { 0.7404, 0.9511, 0.7404 } },
@@ -126,6 +128,14 @@ M.KUTIJE = {
 	Vrh_Wardrobe = { c = { 0, 0.4766, 0 }, s = { 0.9744, 0.8355, 0.8231 } },
 	Vrh_Wardrobe_Sjaj = { c = { 0, 0.7077, 0 }, s = { 0.9636, 1.2809, 0.8082 } },
 } :: { [string]: { c: { number }, s: { number } } }
+
+-- ukras na vrhu jele: koji deo i gde mu stoji dno (studovi od dna jele)
+M.VRH = {
+	Sever = { deo = "Vrh_Listener", mesto = { 0.05, 2.94, 0.005 } },
+	Istok = { deo = "Vrh_Seeker", mesto = { 0.06, 2.94, 0.034 } },
+	Jug = { deo = "Vrh_Axe", mesto = { 0.01, 2.94, 0.066 } },
+	Zapad = { deo = "Vrh_Wardrobe", mesto = { -0.041, 2.94, 0.039 } },
+} :: { [string]: { deo: string, mesto: { number } } }
 
 -- 34 mesta po biomu, spiralno od dna ka vrhu
 M.LAMPICE = {
