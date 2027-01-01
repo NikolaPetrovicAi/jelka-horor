@@ -665,8 +665,46 @@ end)
 ------------------------------------------------------------------ fenjer ispred sebe: šaka na dršci + njihanje
 -- Server zavari fenjer ispred grudi (weld atribut TD_Rezim = "Ruka", TD_OsnovaC0). Ovde, za sve likove u blizini:
 -- desna ruka IK-om drži dršku, a fenjer se njiše kao klatno (ubrzanje lika + korak). Samo izgled, lokalno.
-type FenjerStanje = { ik: IKControl?, ugao: Vector2, brzinaUgla: Vector2, prosla: Vector3? }
+type FenjerStanje = { ik: IKControl?, ugao: Vector2, brzinaUgla: Vector2, prosla: Vector3?, rame: { nosac: any, polje: string, cf: CFrame }? }
 local fenjeri: { [Model]: FenjerStanje } = {}
+
+-- Prvo lice (samo svoj lik, samo lokalno): rame napred da ruka dohvati fenjer koji je u kadru.
+local PL = K.FENJER_PRVO_LICE
+local function vratiRame(s: FenjerStanje)
+	local r = s.rame
+	if r then
+		s.rame = nil
+		r.nosac[r.polje] = r.cf
+	end
+end
+local function pomeriRame(lik: Model, s: FenjerStanje, pomak: Vector3)
+	if not s.rame then
+		local m = zglob(lik, "RightUpperArm", "RightShoulder")
+		local nosac: any = m and (if m:IsA("Motor6D") then m else m.Attachment0)
+		if not nosac then
+			return
+		end
+		local polje = if nosac:IsA("Motor6D") then "C0" else "CFrame"
+		s.rame = { nosac = nosac, polje = polje, cf = nosac[polje] }
+	end
+	local r = s.rame :: any
+	r.nosac[r.polje] = r.cf + pomak
+end
+local function ciljSake(f: Instance, prvo: boolean): Attachment?
+	local drska = f:FindFirstChild("TD_Drska", true)
+	if not drska or not drska:IsA("Attachment") or not prvo then
+		return drska :: Attachment?
+	end
+	local a = f:FindFirstChild("TD_DrskaPrvo", true) :: Attachment?
+	if not a then
+		local n = Instance.new("Attachment")
+		n.Name = "TD_DrskaPrvo"
+		n.CFrame = drska.CFrame * CFrame.new(PL.saka)
+		n.Parent = drska.Parent
+		a = n
+	end
+	return a
+end
 
 local function skiniFenjerIK(lik: Model)
 	local s = fenjeri[lik]
@@ -696,6 +734,7 @@ RunService.PreSimulation:Connect(function(dt)
 		if not weld or not koren or not hum or hum.Health <= 0 or (koren.Position - cam).Magnitude > 150 then
 			if s then
 				skiniFenjerIK(lik)
+				vratiRame(s)
 				fenjeri[lik] = nil
 			end
 			continue
@@ -703,22 +742,26 @@ RunService.PreSimulation:Connect(function(dt)
 		local w = weld :: Weld
 		local k = koren :: BasePart
 		if not s then
-			s = { ik = nil, ugao = Vector2.zero, brzinaUgla = Vector2.zero, prosla = nil } :: FenjerStanje
+			s = { ik = nil, ugao = Vector2.zero, brzinaUgla = Vector2.zero, prosla = nil, rame = nil } :: FenjerStanje
 			fenjeri[lik] = s
 		end
 		local st = s :: FenjerStanje
 		-- šaka na dršci (samo u ruci, i dok ruke ne drže jelu)
 		local trebaIK = uRuci and ruke[lik] == nil and hum.RigType == Enum.HumanoidRigType.R15
+		local prvo = igrac == ja
+			and trebaIK
+			and ja.CameraMode == Enum.CameraMode.LockFirstPerson
+			and ja:GetAttribute("TD_Stanje") ~= "Pao" -- oboren puzi, tu važi obično mesto
 		-- fenjer zamenjen (skin): stari cilj nestao, IK ponovo na novu dršku
 		local cilj = st.ik and st.ik.Target
 		if st.ik and (cilj == nil or not cilj:IsDescendantOf(lik)) then
 			skiniFenjerIK(lik)
 		end
 		if trebaIK and not st.ik then
-			local drska = f and f:FindFirstChild("TD_Drska", true)
+			local drska = f and ciljSake(f, prvo)
 			local nadlaktica = lik:FindFirstChild("RightUpperArm") :: BasePart?
 			local saka = lik:FindFirstChild("RightHand") :: BasePart?
-			if drska and drska:IsA("Attachment") and nadlaktica and saka then
+			if drska and nadlaktica and saka then
 				local ik = Instance.new("IKControl")
 				ik.Name = "TD_FenjerRuka"
 				ik.Type = Enum.IKControlType.Position
@@ -733,6 +776,12 @@ RunService.PreSimulation:Connect(function(dt)
 		elseif not trebaIK and st.ik then
 			skiniFenjerIK(lik)
 		end
+		if igrac == ja and st.ik and f then
+			local c = ciljSake(f, prvo)
+			if c and st.ik.Target ~= c then
+				st.ik.Target = c
+			end
+		end
 		-- klatno: ubrzanje lika u njegovim osama gura fenjer unazad/u stranu, opruga ga vraća
 		local v = k.AssemblyLinearVelocity
 		local a = if st.prosla then (v - (st.prosla :: Vector3)) / dt else Vector3.zero
@@ -745,6 +794,15 @@ RunService.PreSimulation:Connect(function(dt)
 		st.ugao += st.brzinaUgla * math.min(dt, 0.05)
 		st.ugao = Vector2.new(math.clamp(st.ugao.X, -maxUgao, maxUgao), math.clamp(st.ugao.Y, -maxUgao, maxUgao))
 		local osnova = w:GetAttribute("TD_OsnovaC0")
+		if prvo then
+			local dy = Vector3.new(0, kamera.CFrame.LookVector.Y * PL.pogled, 0)
+			local cuc = cucnjevi[lik]
+			-- u čučnju je trup nagnut napred 18 stepeni: vrati fenjer u kadar
+			osnova = CFrame.Angles(rad(18) * (if cuc then cuc.k else 0), 0, 0) * CFrame.new(PL.mesto + dy)
+			pomeriRame(lik, st, PL.rame + dy * 0.5)
+		else
+			vratiRame(st)
+		end
 		if typeof(osnova) == "CFrame" then
 			w.C0 = if uRuci then osnova * CFrame.Angles(st.ugao.X, 0, st.ugao.Y) else osnova
 		end

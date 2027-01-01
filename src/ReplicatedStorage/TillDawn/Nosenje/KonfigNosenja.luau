@@ -64,6 +64,14 @@ K.FENJER_POCETNO = false -- upaljen pri ulasku u igru
 -- Gde visi vrh drške: ispred grudi (UpperTorso; desna šaka ga drži preko IK) i na desnom kuku
 -- (LowerTorso: na trgu, ugašen ili dok nosiš jelu). Ispred grudi je visoko i malo desno, da se u prvom licu vidi dole desno.
 K.FENJER_ISPRED_CF = CFrame.new(0.5, 1.0, -1.55) -- Nikola 22.12.: ruka više, da se fenjer (skin) bolje vidi (bilo y 0.55, z -1.45)
+-- Samo na ekranu onoga ko ga nosi (prvo lice, Nikola 1.1.): fenjer i rame idu napred, da se vidi ceo fenjer a ne
+-- samo šaka. Ostali igrači ga vide na FENJER_ISPRED_CF. Sve u prostoru UpperTorso.
+K.FENJER_PRVO_LICE = {
+	mesto = Vector3.new(0.8, 1.6, -2.75), -- vrh drške
+	rame = Vector3.new(0.8, -0.4, -1.6), -- pomeraj desnog ramena (ruka inače ne dohvata)
+	saka = Vector3.new(-0.2, 0.35, -0.5), -- cilj šake u odnosu na dršku (ruka stane malo ranije, pa ispadne na dršci)
+	pogled = 0.9, -- koliko se diže/spušta kad gledaš gore/dole
+}
 K.FENJER_SKALA = 1.25 -- uvećanje uvezenog modela (Nikola 20.12.: malo veći)
 K.FENJER_NJIHANJE = 7 -- stepeni njihanja u hodu (samo izgled, klijent)
 K.FENJER_POJAS_CF = CFrame.new(0.72, 0.2, 0.72) * CFrame.Angles(0, math.rad(-35), 0) -- desno pozadi: sa strane je ulazio u šaku
