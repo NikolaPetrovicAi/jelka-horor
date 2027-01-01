@@ -212,7 +212,7 @@ function M.uzmi(igrac: Player, mesto: any, otvori: any): (Jela?, string?)
 		local m = p.mesta[tostring(n)]
 		local o = L.nova(m.jele, m.drug)
 		saDrugom = m.drug == true
-		local j: Jela = { id = HttpService:GenerateGUID(false), vrsta = o.vrsta, biom = o.biom, nivo = o.nivo, sreca = o.sreca, kupljena = o.kupljena }
+		local j: Jela = { id = HttpService:GenerateGUID(false), biom = o.biom, nivo = o.nivo, sreca = o.sreca, kupljena = o.kupljena }
 		Inventar.isprazniMesto(p, n)
 		table.insert(p.ranac, j)
 		p.statistika.spojeno += 1
@@ -306,11 +306,11 @@ local function drugStavi(igrac: Player, vlasnikId: any, jelaId: any)
 		return
 	end
 	if j.kupljena then -- Roblox: plaćene slučajne nagrade ne idu drugom igraču
-		poruka(igrac, "Shop firs can only merge with your own firs.", "Info")
+		poruka(igrac, "Shop trees can only merge with your own trees.", "Info")
 		return
 	end
 	if not L.mozeDaRaste(j.nivo) then
-		poruka(igrac, "This fir is already at the highest level.", "Info")
+		poruka(igrac, "This tree already has 4 stars.", "Info")
 		return
 	end
 	promeniPonudu(vlasnik, i, { igrac = igrac, jelaId = id, potvrdio = false })
@@ -329,8 +329,8 @@ local function spojiSaDrugom(vlasnik: Player, a: Ponuda, b: Ponuda)
 		a.potvrdio, b.potvrdio = false, false
 		prikaziDrug(vlasnik)
 	end
-	if ja.vrsta ~= jb.vrsta or ja.nivo ~= jb.nivo then
-		obojici("Both firs must be the same kind and level.")
+	if ja.biom ~= jb.biom or ja.nivo ~= jb.nivo then
+		obojici("Both trees must be the same.")
 		return
 	end
 	local ma, mb = Inventar.slobodnoMesto(pa), Inventar.slobodnoMesto(pb)
@@ -357,7 +357,7 @@ local function spojiSaDrugom(vlasnik: Player, a: Ponuda, b: Ponuda)
 	ponude[vlasnik] = nil
 	prikaziDrug(vlasnik)
 	for _, ko in { a.igrac, b.igrac } do
-		poruka(ko, `Merged with {(if ko == a.igrac then b else a).igrac.DisplayName}! A lucky Lv {ca.nivo + 1} fir is growing in your grove.`, "Nagrada")
+		poruka(ko, `Merged with {(if ko == a.igrac then b else a).igrac.DisplayName}! A lucky {ca.nivo + 1} star tree is growing in your grove.`, "Nagrada")
 	end
 end
 

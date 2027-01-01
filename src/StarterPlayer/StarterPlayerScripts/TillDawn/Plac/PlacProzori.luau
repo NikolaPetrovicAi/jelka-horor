@@ -48,7 +48,7 @@ local function imeBioma(b: string): string
 	return (Biomi.IMENA_EN :: any)[b] or b
 end
 local function imeJele(o: L.OpisJele): string
-	return ("%s  Lv %d"):format(KO.IME_JELE[o.vrsta] or o.vrsta, o.nivo)
+	return (KO.IME_JELE[o.biom] or o.biom) .. "  " .. UIFormat.zvezdice(o.nivo)
 end
 local function poruka(tekst: string, vrsta: string)
 	UIDogadjaji.Poruka:Fire(tekst, vrsta, 4)
@@ -167,7 +167,7 @@ local function okvirGaja(naslov: string)
 end
 
 local function jelaSlika(o: L.OpisJele, m: { number }, roditelj: Instance)
-	SlikeUI.jela(grupa(m, roditelj), o.biom, o.vrsta, o.nivo, KO.BOJA_JELE[o.vrsta] or B.zlato)
+	SlikeUI.jela(grupa(m, roditelj), o.biom, o.nivo, KO.BOJA_JELE[o.biom] or B.zlato)
 end
 
 -- duzina = ukupna dužina sadržaja; zadata unapred da položaj ostane isti i posle osvežavanja
@@ -203,13 +203,13 @@ end
 
 local RAZLOZI = {
 	Runda = "You can't do that during a round.",
-	RanacPun = "Your backpack is full. Open or merge some firs first.",
+	RanacPun = "Your backpack is full. Open or merge some trees first.",
 	MestoZauzeto = "That stump is taken.",
-	NemaJele = "That fir is no longer in your backpack.",
-	NajviseNivo = "This fir is already at the highest level.",
+	NemaJele = "That tree is no longer in your backpack.",
+	NajviseNivo = "This tree already has all its stars.",
 	NijeGotovo = "It's still growing.",
 	NemaNovcica = "Not enough coins. Find some in the snow at night.",
-	VecSkraceno = "Coins work once per fir.",
+	VecSkraceno = "Coins work once per tree.",
 	Zabranjeno = "This is not available for your account.",
 	Uskoro = "Coming soon.",
 	Proba = "Finish the test tutorial first.",
@@ -237,7 +237,7 @@ end
 local function spojiSve()
 	local n, razlog = zovi("Plac_SpojiSve")
 	if type(n) == "number" and not razlog then
-		poruka(if n > 0 then ("%d %s growing."):format(n, if n == 1 then "fir is" else "firs are") else "No pairs to merge, or no free stump.", "Info")
+		poruka(if n > 0 then ("%d %s growing."):format(n, if n == 1 then "tree is" else "trees are") else "No pairs to merge, or no free stump.", "Info")
 	end
 end
 
@@ -323,27 +323,19 @@ local function prikaziParove(mesto: number): Prikaz
 		local p = ProfilKlijent.pregled()
 		local ponude = if p then L.ponude(p.ranac) else {}
 		if #ponude == 0 then
-			prazno("No pairs yet", "You need 2 firs of the same kind and level.")
+			prazno("No pairs yet", "You need 2 of the same tree with the same stars.")
 			return
 		end
 		local prvo = p ~= nil and p.tutorijal[KSp.KLJUC_PRVO] ~= true
 		local lista = klizac("Parovi", { 105, 136, 945, 480 }, false, 4, #ponude * 194)
 		for i, x in ponude do
-			local boja = KO.BOJA_JELE[x.nova.vrsta] or B.zlato
+			local boja = KO.BOJA_JELE[x.nova.biom] or B.zlato
 			local f = grupa({ 0, 0, 930, 190 }, lista)
 			f.LayoutOrder = i
 			Stil.slika("red", { 0, 0, 930, 190 }, f)
-			if x.a.biom == x.b.biom then
-				jelaSlika(x.a, { 50, 0, 150, 166 }, f)
-				Stil.slovo("x2", { 196, 62, 80, 56 }, 52, f)
-			else
-				-- dva različita bioma: obe jele, da se vidi šta se troši
-				jelaSlika(x.a, { 26, 4, 130, 160 }, f)
-				jelaSlika(x.b, { 158, 4, 130, 160 }, f)
-				Stil.slovo("+", { 137, 66, 40, 48 }, 44, f)
-			end
-			local sredina = if x.a.biom == x.b.biom then 135 else 157
-			Stil.slovo("Level " .. x.a.nivo, { sredina - 75, 150, 150, 30 }, 27, f, { TextColor3 = boja })
+			jelaSlika(x.a, { 50, 0, 150, 166 }, f)
+			Stil.slovo("x2", { 196, 62, 80, 56 }, 52, f)
+			Stil.slovo(UIFormat.zvezdice(x.a.nivo), { 60, 150, 150, 30 }, 27, f, { TextColor3 = boja })
 			local strela = Stil.slika("strelica", { 288, 48, 150, 90 }, f)
 			TweenService:Create(
 				strela,
@@ -352,7 +344,7 @@ local function prikaziParove(mesto: number): Prikaz
 			):Play()
 			Stil.sjaj({ 427, -6, 200, 196 }, boja, 0.45, f)
 			jelaSlika(x.nova, { 450, -2, 154, 170 }, f)
-			Stil.slovo("Level " .. x.nova.nivo, { 452, 150, 150, 30 }, 27, f, { TextColor3 = boja })
+			Stil.slovo(UIFormat.zvezdice(x.nova.nivo), { 452, 150, 150, 30 }, 27, f, { TextColor3 = boja })
 			Stil.slovo(kratkoTrajanje(L.trajanje(x.nova.nivo, prvo)), { 596, 68, 116, 48 }, 36, f)
 			Stil.dugmeSlika("d_zeleno", { 706, 48, 190, 90 }, "Merge", 38, f, function()
 				if zovi("Plac_Spoji", mesto, x.a.id, x.b.id) == true then
@@ -385,8 +377,8 @@ local function kartica(n: number, p: Tipovi.ProfilPregled, roditelj: Instance)
 		return
 	end
 	local nova = L.nova(m.jele, m.drug)
-	local boja = KO.BOJA_JELE[nova.vrsta] or B.zlato
-	local nivo = "Lv " .. nova.nivo
+	local boja = KO.BOJA_JELE[nova.biom] or B.zlato
+	local nivo = UIFormat.zvezdice(nova.nivo)
 	local UGAO = { TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 2 }
 	if sada() >= m.kraj then
 		-- dodir jele otvara veliki prikaz (na telefonu su dugmad u niši mala)
@@ -395,7 +387,7 @@ local function kartica(n: number, p: Tipovi.ProfilPregled, roditelj: Instance)
 		end)
 		Stil.sjaj({ 0, 0, CW, 180 }, B.zlato, 0.35, k)
 		jelaSlika(nova, { 14, -4, CW - 28, 178 }, k) -- jela puni nišu (Nikola 27.12.: bile su premale)
-		Stil.slovo(nivo, { 15, 12, 70, 28 }, 26, k, UGAO).TextColor3 = B.zlato
+		Stil.slovo(nivo, { 15, 12, 120, 28 }, 26, k, UGAO).TextColor3 = B.zlato
 		Stil.dugmeSlika("d_zeleno", { 9, 160, 112, 54 }, "Open", 30, k, function()
 			uzmi(n, true)
 		end)
@@ -412,7 +404,7 @@ local function kartica(n: number, p: Tipovi.ProfilPregled, roditelj: Instance)
 	end)
 	Stil.sjaj({ 0, 0, CW, 170 }, boja, 0.55, k)
 	jelaSlika(nova, { 18, -4, CW - 36, 158 }, k)
-	Stil.slovo(nivo, { 15, 12, 70, 28 }, 26, k, UGAO).TextColor3 = boja
+	Stil.slovo(nivo, { 15, 12, 120, 28 }, 26, k, UGAO).TextColor3 = boja
 	Stil.slika("d_drvo", { 20, 172, CW - 40, 44 }, k, { ZIndex = 2 })
 	local cenaNatpis: TextLabel? = nil
 	if m.skraceno then
@@ -457,30 +449,46 @@ function M.gaj(mesto: number?)
 	end
 end
 
--- Ranac "Merge": izbor para za prvo slobodno mesto; kad su sva zauzeta, ceo Grove (tu se vidi šta raste)
-function M.spoji()
+-- Ranac "Merge": igrač je već izabrao jelu, pa dve takve odmah idu na prvi slobodan panj.
+-- Kad su svi zauzeti, otvori ceo Grove (tu se vidi šta raste).
+function M.spoji(biom: string, nivo: number)
 	local p = ProfilKlijent.pregled()
-	for n = 1, if p then p.brojMesta else 0 do
-		if p and p.mesta[tostring(n)] == nil then
-			otvori(prikaziParove(n))
+	if not p then
+		return
+	end
+	local mesto: number? = nil
+	for n = 1, p.brojMesta do
+		if p.mesta[tostring(n)] == nil then
+			mesto = n
+			break
+		end
+	end
+	if not mesto then
+		poruka("All your stumps are taken.", "Info")
+		otvori(prikaziGaj)
+		return
+	end
+	for _, x in L.ponude(p.ranac) do
+		if x.a.biom == biom and x.a.nivo == nivo then
+			if zovi("Plac_Spoji", mesto, x.a.id, x.b.id) == true then
+				poruka(imeJele(x.nova) .. " is growing.", "Nagrada")
+			end
 			return
 		end
 	end
-	poruka("All your stumps are taken.", "Info")
-	otvori(prikaziGaj)
 end
 
 -- Jela koja još raste: koliko fali, novčići jednom skrate 25 %, a celu odmah završi samo Robux.
 local function prikaziRast(n: number, p: Tipovi.ProfilPregled, m: Tipovi.Mesto)
-	okvirGaja("Your fir is growing")
+	okvirGaja("Your tree is growing")
 	local nova = L.nova(m.jele, m.drug)
-	local boja = KO.BOJA_JELE[nova.vrsta] or B.zlato
+	local boja = KO.BOJA_JELE[nova.biom] or B.zlato
 	local ostalo = m.kraj - sada()
 	Stil.slika("nisa", { 150, 145, 430, 470 }, sadrzaj)
 	Stil.sjaj({ 165, 170, 400, 420 }, boja, 0.5, sadrzaj)
 	jelaSlika(nova, { 195, 190, 340, 380 }, sadrzaj)
-	Stil.slovo(KO.IME_JELE[nova.vrsta] or nova.vrsta, { 600, 150, 400, 52 }, 46, sadrzaj, { TextColor3 = boja })
-	Stil.slovo("Level " .. nova.nivo .. (if nova.sreca then ", lucky" else ""), { 600, 202, 400, 38 }, 32, sadrzaj)
+	Stil.slovo(KO.IME_JELE[nova.biom] or nova.biom, { 600, 150, 400, 52 }, 46, sadrzaj, { TextColor3 = boja })
+	Stil.slovo(UIFormat.zvezdice(nova.nivo) .. (if nova.sreca then "  lucky" else ""), { 600, 202, 400, 38 }, 32, sadrzaj)
 	local natpis = Stil.slovo(L.vreme(ostalo), { 600, 246, 400, 66 }, 62, sadrzaj)
 	local linija = Stil.linija({ 660, 318, 280, 8 }, 1 - ostalo / math.max(1, m.kraj - m.pocetak), boja, sadrzaj)
 
@@ -494,7 +502,7 @@ local function prikaziRast(n: number, p: Tipovi.ProfilPregled, m: Tipovi.Mesto)
 	end
 	if m.skraceno then
 		Stil.slovo("Coins already sped it up", { 600, 372, 400, 40 }, 33, sadrzaj)
-		Stil.slovo("Coins work once per fir.", { 600, 414, 400, 32 }, 25, sadrzaj, { TextColor3 = B.zlato })
+		Stil.slovo("Coins work once per tree.", { 600, 414, 400, 32 }, 25, sadrzaj, { TextColor3 = B.zlato })
 	else
 		local d = Stil.dugmeSlika(if dovoljno then "d_zeleno" else "d_drvo", { 640, 332, 320, 112 }, "", 1, sadrzaj, function()
 			if imam >= L.cena(m.kraj - sada()) then
@@ -553,14 +561,14 @@ function M.uzmi(n: number)
 			prikaziRast(n, p :: Tipovi.ProfilPregled, m)
 			return
 		end
-		okvirGaja("Your fir is ready")
+		okvirGaja("Your tree is ready")
 		local nova = L.nova(m.jele, m.drug)
-		local boja = KO.BOJA_JELE[nova.vrsta] or B.zlato
+		local boja = KO.BOJA_JELE[nova.biom] or B.zlato
 		Stil.slika("nisa_zlato", { 150, 145, 430, 470 }, sadrzaj)
 		Stil.sjaj({ 165, 170, 400, 420 }, boja, 0.35, sadrzaj)
 		jelaSlika(nova, { 195, 190, 340, 380 }, sadrzaj)
-		Stil.slovo(KO.IME_JELE[nova.vrsta] or nova.vrsta, { 600, 170, 400, 52 }, 46, sadrzaj, { TextColor3 = boja })
-		Stil.slovo("Level " .. nova.nivo .. (if nova.sreca then ", lucky" else ""), { 600, 226, 400, 42 }, 36, sadrzaj)
+		Stil.slovo(KO.IME_JELE[nova.biom] or nova.biom, { 600, 170, 400, 52 }, 46, sadrzaj, { TextColor3 = boja })
+		Stil.slovo(UIFormat.zvezdice(nova.nivo) .. (if nova.sreca then "  lucky" else ""), { 600, 226, 400, 42 }, 36, sadrzaj)
 		Stil.slovo(imeBioma(nova.biom), { 600, 270, 400, 34 }, 27, sadrzaj, { TextColor3 = B.zlato })
 		Stil.dugmeSlika("d_zeleno", { 640, 335, 320, 140 }, "Open", 58, sadrzaj, function()
 			uzmi(n, true)
@@ -758,9 +766,10 @@ prikaziPowerupe = function()
 		return izlaz
 	end
 	local a, b = skupi("Tragac", p.izabraniPowerup), skupi("Cuvar", p.izabraniCuvar)
+	local nema = "Open trees to get some"
 	ormar("Powerupi", { a, b })
-	polica("Gore", 184, "When you hide", B.zlato, "Powerupi", a, ("Open a %s to get some"):format(KO.IME_JELE.Tragac))
-	polica("Dole", 389, "When you are the Listener", ROZE, "Powerupi", b, ("Open a %s to get some"):format(KO.IME_JELE.Cuvar))
+	polica("Gore", 184, "When you hide", B.zlato, "Powerupi", a, nema)
+	polica("Dole", 389, "When you are the Listener", ROZE, "Powerupi", b, nema)
 end
 
 prikaziSkinove = function()
@@ -791,7 +800,7 @@ prikaziSkinove = function()
 			end
 		end
 	end
-	local nema = ("Open a %s to get some"):format(KO.IME_JELE.Skin)
+	local nema = "Open trees to get some"
 	ormar("Skinovi", { a, b })
 	polica("Gore", 184, "When you hide", B.zlato, "Skinovi", a, nema)
 	polica("Dole", 389, "When you are the Listener", ROZE, "Skinovi", b, nema)
@@ -819,7 +828,7 @@ end
 local function opisPanja(m: Instance?): string
 	local o = if m then L.izTeksta(m:GetAttribute("TD_Jela")) else nil
 	if not m or not o then
-		return "no fir yet"
+		return "no tree yet"
 	end
 	return imeJele(o) .. (if m:GetAttribute("TD_Potvrdio") == true then "  (ready)" else "")
 end
@@ -831,13 +840,13 @@ local function nisaDruga(x: number, ime: string, m: Instance?)
 	Stil.slika(if spreman then "nisa_zlato" else "nisa", { x, 128, 232, 236 }, sadrzaj)
 	Stil.slovo(ime, { x + 14, 142, 204, 30 }, 25, sadrzaj, { TextTruncate = Enum.TextTruncate.AtEnd })
 	if o then
-		local boja = KO.BOJA_JELE[o.vrsta] or B.zlato
+		local boja = KO.BOJA_JELE[o.biom] or B.zlato
 		Stil.sjaj({ x + 20, 160, 192, 170 }, boja, 0.5, sadrzaj)
 		jelaSlika(o, { x + 36, 174, 160, 142 }, sadrzaj)
-		Stil.slovo(if spreman then "Ready" else "Level " .. o.nivo, { x, 318, 232, 30 }, 26, sadrzaj, { TextColor3 = if spreman then B.zlato else boja })
+		Stil.slovo(if spreman then "Ready" else UIFormat.zvezdice(o.nivo), { x, 318, 232, 30 }, 26, sadrzaj, { TextColor3 = if spreman then B.zlato else boja })
 	else
 		Stil.slika("panj", { x + 36, 190, 160, 122 }, sadrzaj)
-		Stil.slovo("No fir yet", { x, 318, 232, 30 }, 24, sadrzaj, { TextColor3 = B.tekstSlab })
+		Stil.slovo("No tree yet", { x, 318, 232, 30 }, 24, sadrzaj, { TextColor3 = B.tekstSlab })
 	end
 end
 
@@ -856,7 +865,7 @@ local function prikaziDruga()
 	nisaDruga(130, "You", ja)
 	Stil.slovo("+", { 362, 206, 60, 80 }, 64, sadrzaj)
 	nisaDruga(422, if type(imeDruga) == "string" then imeDruga else "Friend", on)
-	Stil.slovo("Same kind and level. You both get 1 stronger, luckier fir.", { 676, 140, 340, 70 }, 25, sadrzaj, { TextWrapped = true })
+	Stil.slovo("Same tree, same stars. You both get 1 stronger, luckier tree.", { 676, 140, 340, 70 }, 25, sadrzaj, { TextWrapped = true })
 	if stavio then
 		Stil.dugmeSlika(if potvrdio then "d_jantar" else "d_zeleno", { 726, 216, 240, 84 }, if potvrdio then "Waiting..." else "Merge", 36, sadrzaj, function()
 			Remotes.dogadjaj("Plac_DrugPotvrdi"):FireServer(id, not potvrdio)
@@ -876,7 +885,7 @@ local function prikaziDruga()
 		end
 		local k = L.uTekst(j)
 		if not videno[k] then
-			table.insert(grupe, { jela = j, odgovara = njegova == nil or (njegova.vrsta == j.vrsta and njegova.nivo == j.nivo) })
+			table.insert(grupe, { jela = j, odgovara = njegova == nil or (njegova.biom == j.biom and njegova.nivo == j.nivo) })
 		end
 		videno[k] = (videno[k] or 0) + 1
 	end
@@ -891,14 +900,14 @@ local function prikaziDruga()
 	end)
 	if #grupe == 0 then
 		Stil.slovo("Your backpack is empty", { 220, 440, 700, 48 }, 40, sadrzaj)
-		Stil.slovo("Bring some firs back from the woods.", { 220, 490, 700, 34 }, 26, sadrzaj, { TextColor3 = B.zlato })
+		Stil.slovo("Bring some trees back from the woods.", { 220, 490, 700, 34 }, 26, sadrzaj, { TextColor3 = B.zlato })
 		return
 	end
-	Stil.slovo("Place a fir from your backpack", { 130, 372, 880, 32 }, 27, sadrzaj, { TextColor3 = B.zlato })
+	Stil.slovo("Place a tree from your backpack", { 130, 372, 880, 32 }, 27, sadrzaj, { TextColor3 = B.zlato })
 	local lista = klizac("Ranac", { 116, 406, 908, 216 }, true, 4, #grupe * (CW + 4))
 	for i, g in grupe do
 		local j = g.jela
-		local boja = if g.odgovara then KO.BOJA_JELE[j.vrsta] or B.zlato else B.tekstSlab
+		local boja = if g.odgovara then KO.BOJA_JELE[j.biom] or B.zlato else B.tekstSlab
 		local d = Stil.dugmeSlika("nisa", { 0, 0, CW, 206 }, "", 1, lista, if g.odgovara
 			then function()
 				Remotes.dogadjaj("Plac_DrugStavi"):FireServer(id, j.id)
@@ -906,7 +915,7 @@ local function prikaziDruga()
 			else nil)
 		d.LayoutOrder = i
 		jelaSlika(j, { 18, 2, CW - 36, 172 }, d)
-		Stil.slovo("Lv " .. j.nivo, { 16, 12, 70, 28 }, 26, d, { TextColor3 = boja, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
+		Stil.slovo(UIFormat.zvezdice(j.nivo), { 16, 12, 120, 28 }, 26, d, { TextColor3 = boja, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 })
 		Stil.slovo("x" .. videno[L.uTekst(j)], { 0, 162, CW, 34 }, 30, d, { ZIndex = 4 })
 		if not g.odgovara then
 			-- ne odgovara drugovoj jeli: potamni celu nišu
@@ -941,9 +950,9 @@ UIDogadjaji.OtvorenProzor:Connect(function(ime: any)
 		PlacSvet.dugmad(true)
 	end
 end)
-UIDogadjaji.TraziProzor:Connect(function(ime: any)
-	if ime == "Spajanje" then
-		M.spoji()
+UIDogadjaji.TraziProzor:Connect(function(ime: any, biom: any, nivo: any)
+	if ime == "Spajanje" and type(biom) == "string" and type(nivo) == "number" then
+		M.spoji(biom, nivo)
 	end
 end)
 LP:GetAttributeChangedSignal("TD_Uloga"):Connect(function()

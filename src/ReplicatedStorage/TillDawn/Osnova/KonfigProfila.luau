@@ -14,13 +14,11 @@ K.RANAC_MAX = 30 -- najviše jela u rancu
 K.RANAC_MAX_PAS = 60 -- isto, sa Game Pass-om Big Backpack (prodavnica)
 K.MESTA_POCETNO = 3 -- otključana mesta za spajanje na novom placu
 K.MESTA_MAX = 10 -- nadogradnjom do ovoliko (KonfigPlaca.SLOTOVI ima 10 tačaka)
-K.JELA_PO_MESTU = 2 -- na mesto se stavljaju 2 jele iste vrste i istog nivoa
+K.JELA_PO_MESTU = 2 -- na mesto se stavljaju 2 iste jele (isti biom, isti nivo)
 K.SRECA_MAX = 2 -- najveći bonus sreće jele (zaštita od loših podataka)
-K.NIVO_MAX = 20 -- zaštita od loših podataka (nivo = koliko puta je jela spajana, počinje od 1)
+K.NIVO_MAX = 4 -- nivo = broj zvezdica (počinje od 1, svako spajanje +1). 4 zvezdice = 8 jela, oko 45 min igre
 
--- 3 vrste jela (odluka 4, 20.12.): za powerupe tragača, za powerupe čuvara, za skinove.
--- Izgled: telo = biom, vrh = vrsta (nit za jele). Engleska imena još nisu odlučena.
-K.VRSTE_JELA = table.freeze({ "Tragac", "Cuvar", "Skin" })
+-- 4 jele, jedna po biomu (Nikola 1.1.2027, umesto 12): svaka nosi sav loot svog bioma, powerupe i skinove.
 K.BIOMI = table.freeze({ "Sever", "Istok", "Jug", "Zapad" })
 
 ------------------------------------------------------------------ powerupi
@@ -48,7 +46,6 @@ local function skup(lista: { string }): { [string]: boolean }
 	return table.freeze(s)
 end
 
-K.JE_VRSTA = skup(K.VRSTE_JELA)
 K.JE_BIOM = skup(K.BIOMI)
 K.JE_SKIN_SLOT = skup(K.SKIN_SLOTOVI)
 

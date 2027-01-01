@@ -44,7 +44,7 @@ local NOVIH_PO_KRUGU = 3 -- toliko modela najviše po prolazu petlje, da ekran n
 type Info = {
 	znak: Model,
 	koren: BasePart,
-	vrsta: string,
+	biom: string,
 	boja: Color3,
 	vid: Model?,
 	obris: Highlight?,
@@ -110,16 +110,11 @@ end
 
 ------------------------------------------------------------------ izgled
 local function napraviVid(info: Info): Model
-	local biom = info.znak:GetAttribute("TD_Biom")
-	local m = ModelJele.napravi(if type(biom) == "string" then biom else "Sever", info.vrsta, 1)
+	local m = ModelJele.napravi(info.biom, 1)
 	if cuvarMod then
 		local siva = rgb(K.CUVAR_BOJA)
 		for _, d in m:GetDescendants() do
 			if d:IsA("BasePart") then
-				if string.sub(d.Name, 1, 3) == "Vrh" then
-					d:Destroy() -- vrh odaje vrstu
-					continue
-				end
 				d.Color = siva
 				d.Material = Enum.Material.SmoothPlastic
 				if d:IsA("MeshPart") then
@@ -227,7 +222,7 @@ local function dodajDugme(info: Info): ProximityPrompt
 	p.Name = "TD_PullOut"
 	p.Style = Enum.ProximityPromptStyle.Custom -- izgled: UI/Prompti
 	p.ActionText = "Pull out"
-	p.ObjectText = (KonfigOtvaranja.IME_JELE :: any)[info.vrsta] or "Cursed tree"
+	p.ObjectText = (KonfigOtvaranja.IME_JELE :: any)[info.biom] or "Cursed tree"
 	p.HoldDuration = K.VADJENJE_SEKUNDI + 0.6 -- završava server; ovo je samo dugme
 	p.MaxActivationDistance = K.DOMET_PROMPTA
 	p.RequiresLineOfSight = false
@@ -280,15 +275,15 @@ local function dodaj(znak: Instance): Info?
 		return nil
 	end
 	local koren = znak:FindFirstChild("Koren")
-	local vrsta = znak:GetAttribute("TD_Vrsta")
-	if not koren or not koren:IsA("BasePart") or type(vrsta) ~= "string" then
+	local biom = znak:GetAttribute("TD_Biom")
+	if not koren or not koren:IsA("BasePart") or type(biom) ~= "string" then
 		return nil -- još stiže sa servera; petlja proba ponovo
 	end
 	local info: Info = {
 		znak = znak,
 		koren = koren,
-		vrsta = vrsta,
-		boja = rgb(KonfigFX.BOJA_VRSTE[vrsta] or KonfigFX.BOJA_VRSTE.Tragac),
+		biom = biom,
+		boja = rgb(KonfigFX.BOJA_BIOMA[biom] or KonfigFX.BOJA_BIOMA.Sever),
 		vid = nil,
 		obris = nil,
 		svetlo = nil,

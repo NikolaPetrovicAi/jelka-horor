@@ -13,7 +13,7 @@
 	Ovde je samo ČUVANJE podataka; pravila spajanja, otvaranja i šanse prave niti talasa 2.
 
 	API (razlog je engleski kratak kod za log, ne tekst za igrača):
-	  Inventar.novaJela(id, vrsta, biom, nivo) -> Jela?          nil ako je nešto neispravno
+	  Inventar.novaJela(id, biom, nivo) -> Jela?                 nil ako je nešto neispravno
 	  Inventar.ispravnaJela(j: any) -> Jela?                     kopija ispravne jele ili nil
 
 	  Ranac
@@ -29,7 +29,7 @@
 	  Inventar.mestoSlobodno(p, n) -> boolean                    otključano i prazno
 	  Inventar.slobodnoMesto(p) -> number?                       prvo slobodno
 	  Inventar.otkljucajMesto(p) -> boolean                      brojMesta + 1 (do MESTA_MAX)
-	  Inventar.mozeNaMesto(p, idA, idB) -> (boolean, string?)    obe u rancu, ista vrsta i isti nivo
+	  Inventar.mozeNaMesto(p, idA, idB) -> (boolean, string?)    obe u rancu, isti biom i isti nivo
 	  Inventar.staviNaMesto(p, n, idA, idB, sada, trajanje) -> (boolean, string?)
 	                                                             premešta 2 jele iz ranca na mesto n
 	  Inventar.staviSaDrugom(p, n, mojaId, drugova, sada, trajanje) -> (boolean, string?)
@@ -83,7 +83,7 @@ function I.ispravnaJela(j: any): Jela?
 		return nil
 	end
 	local nivo = ceoBroj(j.nivo, 1, K.NIVO_MAX)
-	if not I.ispravanId(j.id) or not K.JE_VRSTA[j.vrsta] or not K.JE_BIOM[j.biom] or not nivo then
+	if not I.ispravanId(j.id) or not K.JE_BIOM[j.biom] or not nivo then
 		return nil
 	end
 	local sreca = j.sreca
@@ -92,7 +92,6 @@ function I.ispravnaJela(j: any): Jela?
 	end
 	return {
 		id = j.id,
-		vrsta = j.vrsta,
 		biom = j.biom,
 		nivo = nivo,
 		sreca = if sreca then math.min(sreca, K.SRECA_MAX) else nil,
@@ -100,8 +99,8 @@ function I.ispravnaJela(j: any): Jela?
 	}
 end
 
-function I.novaJela(id: string, vrsta: string, biom: string, nivo: number): Jela?
-	return I.ispravnaJela({ id = id, vrsta = vrsta, biom = biom, nivo = nivo })
+function I.novaJela(id: string, biom: string, nivo: number): Jela?
+	return I.ispravnaJela({ id = id, biom = biom, nivo = nivo })
 end
 
 local function kljucMesta(n: number): string?
@@ -208,8 +207,8 @@ function I.mozeNaMesto(p: Profil, idA: string, idB: string): (boolean, string?)
 	if not a or not b then
 		return false, "NemaJele"
 	end
-	if a.vrsta ~= b.vrsta then
-		return false, "RazneVrste"
+	if a.biom ~= b.biom then
+		return false, "RazniBiomi"
 	end
 	if a.nivo ~= b.nivo then
 		return false, "RazniNivoi"
@@ -249,8 +248,8 @@ function I.staviSaDrugom(p: Profil, n: number, mojaId: string, drugova: Jela, sa
 	if idPostoji(p, b.id) then
 		return false, "DupliId"
 	end
-	if a.vrsta ~= b.vrsta then
-		return false, "RazneVrste"
+	if a.biom ~= b.biom then
+		return false, "RazniBiomi"
 	end
 	if a.nivo ~= b.nivo then
 		return false, "RazniNivoi"

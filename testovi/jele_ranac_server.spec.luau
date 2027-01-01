@@ -217,7 +217,7 @@ local LAZNO: any = {
 			return { biom = b, staza = false, zona = nil }
 		end,
 	},
-	KonfigOtvaranja = { IME_JELE = { Tragac = "Seeker Fir", Cuvar = "Listener Fir", Skin = "Wardrobe Fir" } },
+	KonfigOtvaranja = { IME_JELE = { Sever = "Blackwood Tree" } },
 	Profili = {
 		dohvati = function(i)
 			return profili[i]
@@ -331,7 +331,7 @@ local function igrac(uRancu: number?): any
 	INST[i] = true
 	local p = ProfilSema.novi(1)
 	for n = 1, uRancu or 0 do
-		assert(Inventar.dodajJelu(p, Inventar.novaJela(brojac .. "_" .. n, "Tragac", "Sever", 1) :: any))
+		assert(Inventar.dodajJelu(p, Inventar.novaJela(brojac .. "_" .. n, "Sever", 1) :: any))
 	end
 	profili[i] = p
 	table.insert(igraci, i)
@@ -419,7 +419,7 @@ test("svaki igrač u svakom talasu dobije jelu blizu, bez buke za čuvara; puna 
 		end
 	end
 	for _ = 1, 3 do
-		Ranac.dodaj(b, { vrsta = "Skin", biom = "Sever" })
+		Ranac.dodaj(b, { biom = "Sever" })
 	end
 	table.clear(buke)
 	local pre = #JeleSuma.jele()
@@ -498,7 +498,7 @@ test("vađenje traje 3 s i pravi buku; pušteno ili daleko = ništa", function()
 	jednako(#izvadjene, 1)
 	local puklo = buke[#buke]
 	assert(puklo.vrsta == "Pucanje" and puklo.domet == KS.PUCANJE_DOMET and puklo.izvor == a, "jela nije pukla")
-	jednako(a:GetAttribute("TD_RundaJele"), izvadjene[1].opis.vrsta)
+	jednako(a:GetAttribute("TD_RundaJele"), izvadjene[1].opis.biom)
 	jednako(j.Parent, nil)
 	jednako(#profili[a].ranac, 0) -- tek posle runde
 end)

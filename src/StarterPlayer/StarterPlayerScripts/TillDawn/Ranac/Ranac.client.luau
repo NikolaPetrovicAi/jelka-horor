@@ -39,7 +39,7 @@ local panel = Stil.napravi("Frame", {
 }, Hud.levo) :: Frame
 Stil.napravi("UIScale", { Scale = if Stil.telefon() then 0.78 else 1 }, panel)
 local broj = Stil.cist("", { 3, 2, 180, 30 }, 23, panel, { TextXAlignment = Enum.TextXAlignment.Left })
-type Polje = { okvir: ImageLabel, jela: Frame, vrsta: string }
+type Polje = { okvir: ImageLabel, jela: Frame, biom: string }
 local polja: { Polje } = {}
 for i = 1, K.PO_RUNDI do
 	local okvir = Stil.slika("nisa", { (i - 1) * 58, 36, 55, 60 }, panel)
@@ -48,7 +48,7 @@ for i = 1, K.PO_RUNDI do
 		Size = UDim2.new(1, -8, 1, -8),
 		BackgroundTransparency = 1,
 	}, okvir) :: Frame
-	polja[i] = { okvir = okvir, jela = jela, vrsta = "" }
+	polja[i] = { okvir = okvir, jela = jela, biom = "" }
 end
 
 local function osveziTorbu()
@@ -58,22 +58,21 @@ local function osveziTorbu()
 		return
 	end
 	local tekst = LP:GetAttribute("TD_RundaJele")
-	local vrste = if type(tekst) == "string" and tekst ~= "" then string.split(tekst, ",") else {}
+	local biomi = if type(tekst) == "string" and tekst ~= "" then string.split(tekst, ",") else {}
 	local max = LP:GetAttribute("TD_RundaMax")
 	local m = if type(max) == "number" then max else K.PO_RUNDI
-	broj.Text = if m == 0 then "Backpack full" else ("Trees %d/%d"):format(#vrste, m)
-	broj.TextColor3 = if #vrste >= m then B.zlato else B.slonovaca
+	broj.Text = if m == 0 then "Backpack full" else ("Trees %d/%d"):format(#biomi, m)
+	broj.TextColor3 = if #biomi >= m then B.zlato else B.slonovaca
 	for i, p in polja do
-		local v = vrste[i] or ""
+		local v = biomi[i] or ""
 		p.okvir.Visible = i <= m
 		p.okvir.Image = SlikeUI.id(if v ~= "" then "nisa_zlato" else "nisa")
-		local kljuc = if v ~= "" then v .. RK.biom() else ""
-		if kljuc ~= p.vrsta then
-			p.vrsta = kljuc
+		if v ~= p.biom then
+			p.biom = v
 			p.jela:ClearAllChildren()
 			if v ~= "" then
-				SlikeUI.jela(p.jela, RK.biom(), v, 1, KO.BOJA_JELE[v] or B.fenjer)
-				NagradePrikaz.pripremi(RK.biom(), v)
+				SlikeUI.jela(p.jela, v, 1, KO.BOJA_JELE[v] or B.fenjer)
+				NagradePrikaz.pripremi(v)
 			end
 		end
 	end
@@ -117,7 +116,7 @@ Remotes.dogadjaj("Ranac_Nagrada").OnClientEvent:Connect(function(jele: any, _raz
 	end
 	for _, j in jele do
 		table.insert(cekaJele, j)
-		NagradePrikaz.pripremi(j.biom, j.vrsta)
+		NagradePrikaz.pripremi(j.biom)
 	end
 	cekaNijeStalo += if type(nijeStalo) == "number" then nijeStalo else 0
 	najavi()

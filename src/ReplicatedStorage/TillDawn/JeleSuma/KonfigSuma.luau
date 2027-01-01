@@ -24,11 +24,6 @@ K.TALASI = {
 K.NAJMANJE = 48 -- jela po rundi i kad je malo tragača (razlika ide u prvi talas)
 K.UDEO_U_PARU = 0.4 -- toliki deo jela nikne po dve zajedno
 
------------------------------------------------------------------- vrste (interna imena iz KonfigProfila)
--- Skin je češći duboko: ukupno oko 25 % jela u rundi. Ostatak dele Tragac i Cuvar 40 : 35.
-K.SKIN_PO_ZONI = { 0.12, 0.12, 0.4 } :: { number }
-K.TRAGAC_PREMA_CUVAR = { 40, 35 } :: { number }
-
 ------------------------------------------------------------------ gde
 -- Zone po daljini od centra mape (granice bioma su 380..1490, ulaz je kod 380)
 K.ZONE = { { 500, 785 }, { 785, 1130 }, { 1130, 1440 } } :: { { number } }
@@ -77,7 +72,7 @@ K.SAPAT_PAUZA = { 4, 9 } :: { number }
 K.MAX_SAPATA = 2
 K.NATPIS_DALJINA = 14 -- "Full (3/3)" iznad jele
 
--- Čuvar vidi jele kao slabe sive oblike, bez vrha (ne zna vrstu)
+-- Čuvar vidi jele kao slabe sive oblike
 K.CUVAR_BOJA = { 120, 126, 136 } :: { number }
 K.CUVAR_MAX_OBRISA = 12 -- pogled čuvara već troši do 215
 K.CUVAR_OBRIS_PROVIDNOST = 0.45

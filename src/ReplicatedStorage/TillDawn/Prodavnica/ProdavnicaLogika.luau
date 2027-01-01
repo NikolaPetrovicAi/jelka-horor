@@ -25,14 +25,14 @@ local L = {}
 
 function L.brojJela(kljuc: string): number
 	local x = K.PROIZVODI[kljuc]
-	return if x then #x.jele * x.komada else 0
+	return if x then x.jele else 0
 end
 
 -- Be The Listener takođe: posle runde čuvar uvek dobije 3 jele, a u njima je slučajna nagrada.
 function L.slucajno(kljuc: string): boolean
 	local x = K.PROIZVODI[kljuc]
 	-- "Finish now" takođe: plaća se da jela sa slučajnom nagradom stigne ranije
-	return x ~= nil and (x.cuvar or x.zavrsi == true or #x.jele > 0)
+	return x ~= nil and (x.cuvar or x.zavrsi == true or x.jele > 0)
 end
 
 function L.smeDaKupi(p: Stanje, kljuc: string, o: Okolnosti): string?
@@ -82,11 +82,9 @@ function L.isporuci(p: Tipovi.Profil, kljuc: string, kupovinaId: string, sada: n
 	if p.kupovine[kupovinaId] then
 		return "Vec"
 	end
-	for _, vrsta in x.jele do
-		for _ = 1, x.komada do
-			-- plaćeno se isporučuje i kad se ranac u međuvremenu napunio
-			table.insert(p.ranac, { id = noviId(), vrsta = vrsta, biom = p.prodavnicaBiom, nivo = K.NIVO, kupljena = true })
-		end
+	for _ = 1, x.jele do
+		-- plaćeno se isporučuje i kad se ranac u međuvremenu napunio
+		table.insert(p.ranac, { id = noviId(), biom = p.prodavnicaBiom, nivo = K.NIVO, kupljena = true })
 	end
 	if x.jednom then
 		p.starterKupljen = true

@@ -19,7 +19,7 @@ local Mere = require(FX:WaitForChild("MereFX"))
 local T = require(FX:WaitForChild("TokFX"))
 
 -- dole = koliki deo modela odozdo ostaje van slike (čudovište se vidi od pojasa)
-export type Opis = { jela: string?, skin: string?, zlatniFenjer: boolean?, dole: number?, biom: string, nivo: number, boja: Color3 }
+export type Opis = { jela: boolean?, skin: string?, zlatniFenjer: boolean?, dole: number?, biom: string, nivo: number, boja: Color3 }
 
 local M = {}
 
@@ -131,7 +131,7 @@ local function nadji(o: Opis): (Model?, number)
 		if not MJ.sablon(`Telo_{o.biom}_Iglice`) then
 			return nil, 0
 		end
-		local m = MJ.napravi(o.biom, o.jela, o.nivo, true)
+		local m = MJ.napravi(o.biom, o.nivo)
 		lampice(m, o.biom, o.nivo, o.boja)
 		return m, -math.rad(K.JELA_OKRET)
 	end

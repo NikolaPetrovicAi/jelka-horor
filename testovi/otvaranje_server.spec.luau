@@ -75,11 +75,12 @@ local game: any = {
 		return servisi[ime] or prazno
 	end,
 }
+local slucajan = 0
 local Random = {
 	new = function()
 		return {
 			NextNumber = function()
-				return 0
+				return slucajan
 			end,
 			NextInteger = function(_, a)
 				return a
@@ -157,7 +158,7 @@ local function jednako(a: any, b: any)
 		error("očekivano " .. tostring(b) .. ", dobijeno " .. tostring(a), 2)
 	end
 end
-local function igrac(jele: { string }, vrsta: string?): any
+local function igrac(jele: { string }): any
 	local atributi: any = { TD_Plac = 3 }
 	local i: any = { DisplayName = "Nikola", UserId = 7, atributi = atributi }
 	i.GetAttribute = function(_, ime)
@@ -165,7 +166,7 @@ local function igrac(jele: { string }, vrsta: string?): any
 	end
 	profili[i] = ProfilSema.novi(1)
 	for _, id in jele do
-		assert(Inventar.dodajJelu(profili[i], Inventar.novaJela(id, vrsta or "Tragac", "Sever", 1) :: any))
+		assert(Inventar.dodajJelu(profili[i], Inventar.novaJela(id, "Sever", 1) :: any))
 	end
 	return i
 end
@@ -173,7 +174,7 @@ local otvori = handleri.Otvaranje_Otvori
 -- jela iz koje sigurno ispada retkost (isto kao dugme u Studiju)
 local function sigurna(i: any, retkost: string): string
 	studio = true
-	handleri.Otvaranje_ProbaStudio(i, "Tragac", retkost)
+	handleri.Otvaranje_ProbaStudio(i, "Sever", retkost)
 	studio = false
 	local r = profili[i].ranac
 	return r[#r].id
@@ -184,11 +185,11 @@ test("otvaranje: jela nestaje, nagrada i pity su upisani", function()
 	local o = otvori(i, { "a" })
 	jednako(o.ok, true)
 	jednako(#o.rezultati, 1)
-	jednako(o.rezultati[1].id, "QuietHands")
+	jednako(o.rezultati[1].id, "LongReach")
 	jednako(o.rezultati[1].nov, true)
 	jednako(#profili[i].ranac, 1)
-	jednako(profili[i].powerupi.QuietHands.broj, 1)
-	jednako(profili[i].pity.Powerup_Tragac_Rare, 1)
+	jednako(profili[i].powerupi.LongReach.broj, 1)
+	jednako(profili[i].pity.Jela_Rare, 1)
 	jednako(o.rezultati[1].pity[1].preostalo, 9)
 	jednako(#poslato, 0)
 end)
@@ -199,7 +200,7 @@ test("ista jela ne može dvaput", function()
 	local o = otvori(i, { "a" })
 	jednako(o.ok, false)
 	jednako(o.razlog, "NemaJele")
-	jednako(profili[i].powerupi.QuietHands.broj, 1)
+	jednako(profili[i].powerupi.LongReach.broj, 1)
 	jednako(otvori(i, { "tudja" }).razlog, "NemaJele")
 end)
 
@@ -225,10 +226,10 @@ end)
 
 test("pun stak: jela ostaje", function()
 	local i = igrac({ "a" })
-	Inventar.dodajPowerup(profili[i], "QuietHands", 1, 999)
+	Inventar.dodajPowerup(profili[i], "LongReach", 1, 999)
 	jednako(otvori(i, { "a" }).razlog, "Pun")
 	jednako(#profili[i].ranac, 1)
-	jednako(profili[i].pity.Powerup_Tragac_Rare, nil)
+	jednako(profili[i].pity.Jela_Rare, nil)
 end)
 
 test("3 odjednom: najređa poslednja; skin duplikat puni pity duplo", function()
@@ -237,11 +238,14 @@ test("3 odjednom: najređa poslednja; skin duplikat puni pity duplo", function()
 	local o = otvori(i, { r, "a", "b" })
 	jednako(#o.rezultati, 3)
 	jednako(o.rezultati[3].retkost, "Rare")
-	local s = igrac({ "x", "y" }, "Skin")
+	local s = igrac({ "x", "y" })
+	slucajan = 0.6 -- najčešći skin (SnowshoeTracks); powerupi su ispod
 	o = otvori(s, { "x", "y" })
+	slucajan = 0
+	jednako(o.rezultati[1].tip, "Skin")
 	jednako(o.rezultati[1].nov, true)
 	jednako(o.rezultati[2].nov, false)
-	jednako(profili[s].pity.Skin_Legendary, 3)
+	jednako(profili[s].pity.Jela_Rare, 3)
 end)
 
 test("Legendary: objava tek kad je karta viđena, samo ovaj server, jednom", function()
@@ -269,7 +273,7 @@ test("Secret ide svim serverima; bez potvrde posle roka", function()
 	prodjeVreme(100)
 	jednako(#poslato, 1)
 	jednako(#objavljeno, 1)
-	jednako(objavljeno[1].poruka.i, "LastBreath")
+	jednako(objavljeno[1].poruka.i, "GingerbreadListener") -- prvi Secret po redu
 end)
 
 test("igrač izađe usred animacije: objava ide odmah", function()
@@ -283,7 +287,7 @@ end)
 
 test("prijem sa drugog servera", function()
 	primi({ Data = { s = "ja", n = "A", u = 1, t = "Powerup", i = "LastBreath" } })
-	primi({ Data = { s = "drugi", n = "A", u = 1, t = "Powerup", i = "QuietHands" } }) -- nije Secret
+	primi({ Data = { s = "drugi", n = "A", u = 1, t = "Powerup", i = "LongReach" } }) -- nije Secret
 	primi({ Data = { s = "drugi", n = "A", u = 1, t = "Skin", i = "Nema" } })
 	primi({ Data = "x" })
 	primi(nil)
@@ -296,7 +300,7 @@ end)
 
 test("probni remote ne radi van Studija", function()
 	local i = igrac({})
-	handleri.Otvaranje_ProbaStudio(i, "Tragac", "Secret")
+	handleri.Otvaranje_ProbaStudio(i, "Zapad", "Secret")
 	jednako(#profili[i].ranac, 0)
 end)
 

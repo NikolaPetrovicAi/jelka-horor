@@ -4,12 +4,13 @@
 
 	Šanse, izvlačenje i pity. Server izvlači, klijent istim funkcijama prikazuje šanse i pity traku.
 
-	  L.ishodi(vrsta, biom, nivo) -> { Ishod }            svi mogući ishodi, sansa u % (zbir 100), od najčešćeg
+	  L.ishodi(biom, nivo) -> { Ishod }                   svi mogući ishodi, sansa u % (zbir 100), od najčešćeg
+	  L.poRetkosti(ishodi) -> { { retkost, sansa } }     isto, sabrano po retkosti
 	  L.nivoSrece(jela) -> number                        nivo + jela.sreca (bonus od spajanja sa drugom), za L.ishodi
 	  L.izvuci(jela, pity, r) -> (Ishod?, boolean)        r = nasumičan broj [0,1); true = pity je odlučio
-	  L.pravila(vrsta, biom) -> { Pravilo }               pity pravila koja važe za tu jelu
+	  L.pravila(biom) -> { Pravilo }               pity pravila koja važe za tu jelu
 	  L.upisiPity(pity, jela, retkost, duplikat)          posle otvaranja (menja tabelu pity)
-	  L.stanjePity(pity, vrsta, biom) -> { StanjePity }   za traku: "Rare or better in 6 opens"
+	  L.stanjePity(pity, biom) -> { StanjePity }   za traku: "Rare or better in 6 opens"
 	  L.barem(retkost, prag) -> boolean
 	  L.najredjePoslednje(rezultati)                      sortira na mestu (stabilno)
 	  L.smePreskok(tutorijal, retkost) -> boolean
@@ -34,7 +35,7 @@ export type StanjePity = { retkost: string, prag: number, preostalo: number }
 -- jedna nagrada u odgovoru servera
 export type Rezultat = {
 	jelaId: string,
-	jela: { vrsta: string, biom: string, nivo: number },
+	jela: { biom: string, nivo: number },
 	tip: string,
 	id: string,
 	ime: string,
@@ -43,10 +44,10 @@ export type Rezultat = {
 	slot: string?,
 	nov: boolean, -- prvi put dobijen
 	pityPogodak: boolean, -- pity je odlučio
-	pity: { StanjePity }, -- stanje posle ovog otvaranja (za istu vrstu jele)
+	pity: { StanjePity }, -- stanje posle ovog otvaranja (za jelu istog bioma)
 }
 export type Odgovor = { ok: boolean, razlog: string?, rezultati: { Rezultat } }
-type Jela = { vrsta: string, biom: string, nivo: number, sreca: number? }
+type Jela = { biom: string, nivo: number, sreca: number? }
 type PityMapa = { [string]: number }
 
 local L = {}
@@ -60,13 +61,14 @@ local function tezinaNivoa(osnova: number, retkost: string, nivo: number): numbe
 	return osnova * (KO.MNOZILAC_NIVOA[retkost] or 1) ^ (n - 1)
 end
 
-local function svediNaSto(lista: { Ishod })
+-- zbir grupe = udeo (od 100)
+local function svedi(lista: { Ishod }, udeo: number)
 	local zbir = 0
 	for _, i in lista do
 		zbir += i.sansa
 	end
 	for _, i in lista do
-		i.sansa = i.sansa / zbir * 100
+		i.sansa = i.sansa / zbir * udeo
 	end
 end
 
@@ -75,48 +77,63 @@ function L.nivoSrece(jela: Jela): number
 	return jela.nivo + (jela.sreca or 0)
 end
 
-function L.ishodi(vrsta: string, biom: string, nivo: number): { Ishod }
+local function powerupi(strana: string, biom: string, nivo: number): { Ishod }
 	local lista: { Ishod } = {}
-	if vrsta == "Skin" then
-		-- težina retkosti se deli na skinove te retkosti (Secret ima dva)
-		local poRetkosti: { [string]: number } = {}
-		local moguci = {}
-		for _, s in KS.SKINOVI do
-			if (s.komplet == biom or s.komplet == "Secret") and KO.TEZINE_SKIN[s.retkost] then
-				table.insert(moguci, s)
-				poRetkosti[s.retkost] = (poRetkosti[s.retkost] or 0) + 1
-			end
-		end
-		for _, s in moguci do
+	local tezine = KO.TEZINE_POWERUP[biom]
+	for _, p in KP.POWERUPI do
+		local t = tezine and tezine[p.retkost]
+		if p.strana == strana and p.biom == biom and t then
 			table.insert(lista, {
-				tip = "Skin",
-				id = s.id,
-				ime = s.ime,
-				opis = KS.IME_SLOTA[s.slot] or s.slot,
-				retkost = s.retkost,
-				slot = s.slot,
-				sansa = tezinaNivoa(KO.TEZINE_SKIN[s.retkost], s.retkost, nivo) / poRetkosti[s.retkost],
+				tip = "Powerup",
+				id = p.id,
+				ime = p.ime,
+				opis = p.opis,
+				retkost = p.retkost,
+				slot = nil,
+				sansa = tezinaNivoa(t, p.retkost, nivo),
 			})
 		end
-	else
-		local tezine = KO.TEZINE_POWERUP[biom]
-		for _, p in KP.POWERUPI do
-			local t = tezine and tezine[p.retkost]
-			if p.strana == vrsta and p.biom == biom and t then
-				table.insert(lista, {
-					tip = "Powerup",
-					id = p.id,
-					ime = p.ime,
-					opis = p.opis,
-					retkost = p.retkost,
-					slot = nil,
-					sansa = tezinaNivoa(t, p.retkost, nivo),
-				})
-			end
+	end
+	return lista
+end
+
+local function skinovi(biom: string, nivo: number): { Ishod }
+	-- težina retkosti se deli na skinove te retkosti (Secret ima dva)
+	local poRetkosti: { [string]: number } = {}
+	local moguci = {}
+	for _, s in KS.SKINOVI do
+		if (s.komplet == biom or s.komplet == "Secret") and KO.TEZINE_SKIN[s.retkost] then
+			table.insert(moguci, s)
+			poRetkosti[s.retkost] = (poRetkosti[s.retkost] or 0) + 1
 		end
 	end
-	if #lista > 0 then
-		svediNaSto(lista)
+	local lista: { Ishod } = {}
+	for _, s in moguci do
+		table.insert(lista, {
+			tip = "Skin",
+			id = s.id,
+			ime = s.ime,
+			opis = KS.IME_SLOTA[s.slot] or s.slot,
+			retkost = s.retkost,
+			slot = s.slot,
+			sansa = tezinaNivoa(KO.TEZINE_SKIN[s.retkost], s.retkost, nivo) / poRetkosti[s.retkost],
+		})
+	end
+	return lista
+end
+
+function L.ishodi(biom: string, nivo: number): { Ishod }
+	if not KO.TEZINE_POWERUP[biom] then
+		return {}
+	end
+	local lista: { Ishod } = {}
+	for _, g in {
+		{ lista = powerupi("Tragac", biom, nivo), udeo = KO.UDEO.Tragac },
+		{ lista = powerupi("Cuvar", biom, nivo), udeo = KO.UDEO.Cuvar },
+		{ lista = skinovi(biom, nivo), udeo = KO.UDEO.Skin },
+	} do
+		svedi(g.lista, g.udeo)
+		table.move(g.lista, 1, #g.lista, #lista + 1, lista)
 	end
 	table.sort(lista, function(a: Ishod, b: Ishod): boolean
 		if a.retkost ~= b.retkost then
@@ -127,83 +144,82 @@ function L.ishodi(vrsta: string, biom: string, nivo: number): { Ishod }
 	return lista
 end
 
------------------------------------------------------------------- pity
-
-function L.pravila(vrsta: string, biom: string): { Pravilo }
-	local izlaz: { Pravilo } = {}
-	-- pravilo važi samo ako jela uopšte ima tu ili ređu nagradu osim Secret (Secret nema garanciju)
-	local najvise = 0
-	for _, i in L.ishodi(vrsta, biom, 1) do
-		if i.retkost ~= "Secret" then
-			najvise = math.max(najvise, KO.RANG[i.retkost])
-		end
-	end
-	local poslednji = 0
-	for _, p in if vrsta == "Skin" then KO.PITY_SKIN else KO.PITY_POWERUP do
-		-- Istok: "Legendary" pravilo bi garantovalo Mythic pre Mythic praga, zato se traži tačna retkost iznad Rare
-		local tacna = false
-		for _, i in L.ishodi(vrsta, biom, 1) do
-			tacna = tacna or i.retkost == p.retkost
-		end
-		if KO.RANG[p.retkost] <= najvise and (tacna or not p.poBiomu) and p.prag > poslednji then
-			poslednji = p.prag
-			table.insert(izlaz, {
-				kljuc = (if vrsta == "Skin" then "Skin" else "Powerup_" .. vrsta)
-					.. (if p.poBiomu then "_" .. biom else "")
-					.. "_"
-					.. p.retkost,
-				retkost = p.retkost,
-				prag = p.prag,
-			})
+-- Za prozore: šanse sabrane po retkosti, od najčešće.
+function L.poRetkosti(ishodi: { Ishod }): { { retkost: string, sansa: number } }
+	local izlaz: { { retkost: string, sansa: number } } = {}
+	for _, i in ishodi do
+		local zadnja = izlaz[#izlaz]
+		if zadnja and zadnja.retkost == i.retkost then
+			zadnja.sansa += i.sansa
+		else
+			table.insert(izlaz, { retkost = i.retkost, sansa = i.sansa })
 		end
 	end
 	return izlaz
 end
 
-function L.izvuci(jela: Jela, pity: PityMapa, r: number): (Ishod?, boolean)
-	local lista = L.ishodi(jela.vrsta, jela.biom, L.nivoSrece(jela))
-	if #lista == 0 then
-		return nil, false
+------------------------------------------------------------------ pity
+
+function L.pravila(biom: string): { Pravilo }
+	local izlaz: { Pravilo } = {}
+	for _, p in KO.PITY[biom] or {} do
+		table.insert(izlaz, {
+			kljuc = "Jela_" .. (if p.poBiomu then biom .. "_" else "") .. p.retkost,
+			retkost = p.retkost,
+			prag = p.prag,
+		})
 	end
-	-- najjači pity koji je na redu
-	local najmanje: string? = nil
-	for _, p in L.pravila(jela.vrsta, jela.biom) do
-		if (pity[p.kljuc] or 0) + 1 >= p.prag and (najmanje == nil or L.barem(p.retkost, najmanje)) then
-			najmanje = p.retkost
-		end
-	end
-	local moguci: { Ishod } = lista
-	if najmanje then
-		moguci = {}
-		local imaIshod = false
-		for _, i in lista do
-			if L.barem(i.retkost, najmanje) then
-				table.insert(moguci, i)
-				imaIshod = true
-			end
-		end
-		if not imaIshod then
-			moguci = lista
-			najmanje = nil
-		end
-	end
+	return izlaz
+end
+
+-- ishod i mesto unutar njega [0,1), ravnomerno i nezavisno od ishoda (da pity ne traži drugi slučajan broj)
+local function izaberi(moguci: { Ishod }, r: number): (Ishod, number)
 	local zbir = 0
 	for _, i in moguci do
 		zbir += i.sansa
 	end
 	local cilj = math.clamp(r, 0, 1) * zbir
 	for _, i in moguci do
-		cilj -= i.sansa
-		if cilj < 0 then
-			return i, najmanje ~= nil
+		if cilj < i.sansa then
+			return i, cilj / i.sansa
 		end
+		cilj -= i.sansa
 	end
-	return moguci[#moguci], najmanje ~= nil
+	return moguci[#moguci], 0
 end
 
+function L.izvuci(jela: Jela, pity: PityMapa, r: number): (Ishod?, boolean)
+	local lista = L.ishodi(jela.biom, L.nivoSrece(jela))
+	if #lista == 0 then
+		return nil, false
+	end
+	local ishod, ostatak = izaberi(lista, r)
+	-- najjači pity koji je na redu
+	local najmanje: string? = nil
+	for _, p in L.pravila(jela.biom) do
+		if (pity[p.kljuc] or 0) + 1 >= p.prag and (najmanje == nil or L.barem(p.retkost, najmanje)) then
+			najmanje = p.retkost
+		end
+	end
+	if not najmanje or L.barem(ishod.retkost, najmanje) then
+		return ishod, false -- sreća je već dala dovoljno (i Secret ostaje na svojoj šansi)
+	end
+	local moguci: { Ishod } = {}
+	for _, i in lista do
+		if L.barem(i.retkost, najmanje) and i.retkost ~= "Secret" then
+			table.insert(moguci, i)
+		end
+	end
+	if #moguci == 0 then
+		return ishod, false
+	end
+	return izaberi(moguci, ostatak), true
+end
+
+-- duplikat = skin koji igrač već ima
 function L.upisiPity(pity: PityMapa, jela: Jela, retkost: string, duplikat: boolean)
-	local za = if jela.vrsta == "Skin" and duplikat then KO.PITY_DUPLIKAT else 1
-	for _, p in L.pravila(jela.vrsta, jela.biom) do
+	local za = if duplikat then KO.PITY_DUPLIKAT else 1
+	for _, p in L.pravila(jela.biom) do
 		if L.barem(retkost, p.retkost) then
 			pity[p.kljuc] = nil
 		else
@@ -212,9 +228,9 @@ function L.upisiPity(pity: PityMapa, jela: Jela, retkost: string, duplikat: bool
 	end
 end
 
-function L.stanjePity(pity: PityMapa, vrsta: string, biom: string): { StanjePity }
+function L.stanjePity(pity: PityMapa, biom: string): { StanjePity }
 	local izlaz: { StanjePity } = {}
-	for _, p in L.pravila(vrsta, biom) do
+	for _, p in L.pravila(biom) do
 		table.insert(izlaz, {
 			retkost = p.retkost,
 			prag = p.prag,

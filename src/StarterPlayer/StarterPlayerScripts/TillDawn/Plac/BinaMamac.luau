@@ -10,7 +10,7 @@
 	  BM.kadar(mamac, blizu, daljina)                              svaki kadar; blizu = false: samo stoji (daleko od kamere);
 	                                                               daljina = studova od igrača: što bliže, jela se jače trese
 	  BM.odlozi(mamac)                                             pad počinje ispočetka, dok igrač ne gleda
-	  BM.nagrade(vrsta, biom) -> { string }                        3 slike, najređa poslednja
+	  BM.nagrade(biom) -> { string }                               3 slike, najređa poslednja
 	Sve što napravi je u modelu, pa nestane sa njim.
 ]]
 
@@ -60,31 +60,24 @@ export type Mamac = {
 
 local M = {}
 
-local SLOTOVI_SKINA = { "Ranac", "Fenjer", "ListenerTelo" } -- jasne siluete, od češće do najređe
-
-function M.nagrade(vrsta: string, biom: string): { string }
+-- Od svega iz jele: najređi powerup za skrivanje, najređi za Listener-a i ranac (jasna silueta). Poslednja ima zlatan sjaj.
+function M.nagrade(biom: string): { string }
 	local slike: { string } = {}
-	if vrsta == "Skin" then
-		for _, slot in SLOTOVI_SKINA do
-			for _, s in KS.SKINOVI do
-				if s.komplet == biom and s.slot == slot then
-					table.insert(slike, SlikeUI.skin(s.id))
-				end
+	for _, s in KS.SKINOVI do
+		if s.komplet == biom and s.slot == "Ranac" then
+			table.insert(slike, SlikeUI.skin(s.id))
+		end
+	end
+	for _, strana in { "Cuvar", "Tragac" } do
+		local najbolji: any = nil
+		for _, p in KP.POWERUPI do
+			if p.strana == strana and p.biom == biom and (not najbolji or KO.RANG[p.retkost] > KO.RANG[najbolji.retkost]) then
+				najbolji = p
 			end
 		end
-		return slike
-	end
-	local moji: { any } = {}
-	for _, p in KP.POWERUPI do
-		if p.strana == vrsta and p.biom == biom then
-			table.insert(moji, p)
+		if najbolji then
+			table.insert(slike, SlikeUI.powerup(najbolji.id))
 		end
-	end
-	table.sort(moji, function(a: any, b: any): boolean
-		return KO.RANG[a.retkost] < KO.RANG[b.retkost]
-	end)
-	for _, p in moji do
-		table.insert(slike, SlikeUI.powerup(p.id))
 	end
 	return slike
 end
@@ -127,7 +120,7 @@ end
 
 function M.napravi(model: Model, o: L.OpisJele, mesto: number, visina: number, saPadom: boolean): Mamac
 	local koren = model.PrimaryPart :: BasePart
-	local bv = FX.BOJA_VRSTE[o.vrsta]
+	local bv = FX.BOJA_BIOMA[o.biom]
 	local boja = Color3.fromRGB(bv[1], bv[2], bv[3])
 
 	local iza = tabla("Svetlo", koren, visina * 1.7, visina * 1.7, visina * 0.45, -1.6)
@@ -138,7 +131,7 @@ function M.napravi(model: Model, o: L.OpisJele, mesto: number, visina: number, s
 	-- ispred jele, ispod znaka na vrhu: iznad jele ih pokriju gornja traka i dugme Skip
 	local gui = tabla("Senke", koren, 5, 2.4, visina * 0.5, 2.5)
 	local senke: { Senka } = {}
-	local slike = M.nagrade(o.vrsta, o.biom)
+	local slike = M.nagrade(o.biom)
 	for i, id in slike do
 		local najredja = i == #slike
 		table.insert(senke, {

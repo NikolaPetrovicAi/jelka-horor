@@ -23,7 +23,6 @@ local K = require(TD:WaitForChild("Prodavnica"):WaitForChild("KonfigProdavnice")
 local L = require(TD:WaitForChild("Prodavnica"):WaitForChild("ProdavnicaLogika"))
 local KO = require(TD:WaitForChild("Otvaranje"):WaitForChild("KonfigOtvaranja"))
 local OL = require(TD:WaitForChild("Otvaranje"):WaitForChild("OtvaranjeLogika"))
-local KS = require(TD:WaitForChild("JeleSuma"):WaitForChild("KonfigSuma"))
 local RK = require(TD:WaitForChild("Runda"):WaitForChild("RundaKlijent"))
 local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
 local UIDogadjaji = require(TD:WaitForChild("UI"):WaitForChild("UIDogadjaji"))
@@ -48,7 +47,6 @@ local gui = Stil.napravi("ScreenGui", {
 
 local izabrana: string? = nil -- nil = početna strana sa karticama
 local biom = KonfigProfila.BIOMI[1] :: string
-local vrsta = "Tragac"
 local ceka = false -- zahtev je na putu do servera
 local osvezi: () -> ()
 
@@ -91,7 +89,7 @@ local RAZLOZI = {
 	Runda = "You can't shop during a night.",
 	Zabranjeno = "This is not available for your account.",
 	Ima = "You already have this.",
-	RanacPun = "Your backpack is too full. Open or merge some firs first.",
+	RanacPun = "Your backpack is too full. Open or merge some trees first.",
 	RedPun = "Too many players are waiting. Try again after the next night.",
 	Uskoro = "Coming soon.",
 	Proba = "Finish the test tutorial first.",
@@ -105,8 +103,8 @@ local function imeBioma(b: string): string
 	return (Biomi.IMENA_EN :: any)[b] or b
 end
 
--- biom u kom je slikana kartica (da nisu sve iste); klik na karticu otvara jelu iz istog bioma
-local BIOM_KARTICE = { Starter = "Sever", Tragac = "Jug", Cuvar = "Zapad", Skin = "Istok", Listener = "Sever", VelikiRanac = "Jug", VIP = "Zapad" } :: { [string]: string }
+-- biom u kom je slikana kartica koja nije jela (jela ima svoj); isti je izabran kad se kartica otvori
+local BIOM_KARTICE = { Starter = "Sever", Listener = "Sever", VelikiRanac = "Jug", VIP = "Zapad" } :: { [string]: string }
 local CRVENA = Color3.fromRGB(255, 70, 76)
 
 local function slikaStavke(s: K.Stavka, b: string): Prozor.Slika
@@ -117,8 +115,7 @@ local function slikaStavke(s: K.Stavka, b: string): Prozor.Slika
 	elseif s.id == "Listener" then
 		return { biom = b, nivo = 1, boja = CRVENA, dole = 0.42, skin = "PineListener", slika = SlikeUI.skin("PineListener") }
 	end
-	local v = if s.id == "Starter" then vrsta else s.id
-	return { jela = v, biom = b, nivo = s.nivo, boja = KO.BOJA_JELE[v] or Stil.BOJE.zlato }
+	return { jela = true, biom = b, nivo = s.nivo, boja = KO.BOJA_JELE[b] or Stil.BOJE.zlato }
 end
 
 local function vidljive(): { K.Stavka }
@@ -148,20 +145,16 @@ local function razlogZa(kljuc: string): string?
 end
 
 local function sanse(s: K.Stavka): ({ Prozor.Red }, { string })
-	if #s.sanse == 0 then
+	if not s.sanse then
 		return {}, {}
 	end
 	local redovi: { Prozor.Red } = {}
-	for _, i in OL.ishodi(vrsta, biom, s.nivo) do
+	for _, i in OL.ishodi(biom, s.nivo) do
 		table.insert(redovi, { tekst = i.ime, retkost = i.retkost, sansa = L.sansa(i.sansa) })
 	end
 	local napomene: { string } = {}
-	if s.id == "Listener" then
-		local t, c = KS.TRAGAC_PREMA_CUVAR[1], KS.TRAGAC_PREMA_CUVAR[2]
-		table.insert(napomene, ("Each fir: Seeker %d%%, Listener %d%%, Wardrobe 25%%"):format(75 * t / (t + c) + 0.5, 75 * c / (t + c) + 0.5))
-	end
 	local p = ProfilKlijent.pregled()
-	for _, x in OL.stanjePity(if p then p.pity else {}, vrsta, biom) do
+	for _, x in OL.stanjePity(if p then p.pity else {}, biom) do
 		table.insert(napomene, ("%s or better within %d %s"):format(x.retkost, x.preostalo, if x.preostalo == 1 then "open" else "opens"))
 	end
 	table.insert(napomene, "Chances are rounded.")
@@ -192,12 +185,11 @@ local function pocetnaStrana(lista: { K.Stavka })
 		return ra < rb
 	end)
 	for _, s in lista do
-		local b = BIOM_KARTICE[s.id] or biom
+		local b = s.biom or BIOM_KARTICE[s.id] or biom
 		local slike = { slikaStavke(s, b) }
 		if s.id == "Starter" then
-			slike = {}
-			for _, v in s.sanse do
-				table.insert(slike, { jela = v, biom = b, nivo = s.nivo, boja = KO.BOJA_JELE[v] })
+			for _ = 2, L.brojJela(s.kupi[1]) do
+				table.insert(slike, slikaStavke(s, b))
 			end
 		end
 		local cena, radi = cenaZa(s.kupi[1], "")
@@ -222,9 +214,6 @@ function osvezi()
 		pocetnaStrana(lista)
 		return
 	end
-	if #s.sanse > 0 and not table.find(s.sanse, vrsta) then
-		vrsta = s.sanse[1]
-	end
 
 	local opis = s.opis
 	if s.id == "Listener" then
@@ -234,13 +223,10 @@ function osvezi()
 		end
 	end
 
-	local biomi, vrste = {}, {}
-	if #s.sanse > 0 then
+	local biomi = {}
+	if s.sanse and not s.biom then
 		for _, b in KonfigProfila.BIOMI do
 			table.insert(biomi, { id = b, slika = SlikeUI.id("Glas_" .. b) })
-		end
-		for _, v in s.sanse do
-			table.insert(vrste, { id = v, ime = (string.gsub(KO.IME_JELE[v] or v, " Fir$", "")) })
 		end
 	end
 	local dugmad: { Prozor.Dugme } = {}
@@ -257,8 +243,6 @@ function osvezi()
 		biomi = biomi,
 		biom = biom,
 		biomTekst = (if s.id == "Listener" then "If you play in " else "From ") .. imeBioma(biom),
-		vrste = vrste,
-		vrsta = vrsta,
 		sanse = redovi,
 		napomene = napomene,
 		dugmad = dugmad,
@@ -296,16 +280,18 @@ prozor = Prozor.napravi(gui, {
 	-- Game Pass ima sve na kartici, pa klik odmah otvara Roblox prozor. Ostalo prvo pokaže šanse (Roblox pravilo).
 	izaberi = function(id: string)
 		for _, s in K.STAVKE do
-			if s.id == id and s.pas then
-				local _, radi = cenaZa(s.kupi[1], "")
-				if radi then
-					kupi(s.kupi[1])
+			if s.id == id then
+				if s.pas then
+					local _, radi = cenaZa(s.kupi[1], "")
+					if radi then
+						kupi(s.kupi[1])
+					end
+					return
 				end
-				return
+				biom = s.biom or BIOM_KARTICE[id] or biom
 			end
 		end
 		izabrana = id
-		biom = BIOM_KARTICE[id] or biom
 		osvezi()
 	end,
 	nazad = function()
@@ -314,10 +300,6 @@ prozor = Prozor.napravi(gui, {
 	end,
 	biom = function(b: string)
 		biom = b
-		osvezi()
-	end,
-	vrsta = function(v: string)
-		vrsta = v
 		osvezi()
 	end,
 	kupi = kupi,
@@ -339,7 +321,7 @@ task.spawn(function()
 	if Stil.telefon() then
 		local slika: Frame
 		d, slika = Hud.plocica("Shop", 6, Hud.dugmad :: Frame, klik)
-		SlikeUI.jela(slika, "Istok", "Skin", 3, KO.BOJA_JELE.Skin)
+		SlikeUI.jela(slika, "Istok", 3, KO.BOJA_JELE.Istok)
 	else
 		d = Stil.dugmeSlika("d_jantar", { 0, 0, 148, 58 }, "", 1, Hud.levo, klik)
 		d.LayoutOrder = 6
@@ -349,7 +331,7 @@ task.spawn(function()
 			Position = UDim2.fromOffset(6, 0),
 			Size = UDim2.fromOffset(42, 55),
 		}, d) :: Frame
-		SlikeUI.jela(jela, "Istok", "Skin", 1, KO.BOJA_JELE.Skin)
+		SlikeUI.jela(jela, "Istok", 1, KO.BOJA_JELE.Istok)
 		Stil.slovo("Shop", { 44, 9, 90, 38 }, 26, d)
 	end
 	d.Name = "ProdavnicaDugme"

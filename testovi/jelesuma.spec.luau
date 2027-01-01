@@ -75,27 +75,6 @@ test("mesta: zbir jela tačan, zone po talasu, oko 40 % u paru", function()
 	end
 end)
 
-test("vrste u rundi od 86: oko 40 / 35 / 25, skin češći duboko", function()
-	local rng = noviRng(8)
-	local b = { Tragac = 0, Cuvar = 0, Skin = 0 }
-	local n = 0
-	for _ = 1, 600 do
-		for talas, broj in Raspored.talasi(9) do
-			for _, m in Raspored.mesta(broj, talas, rng) do
-				for _ = 1, m.broj do
-					b[Raspored.vrsta(m.zona, rng)] += 1
-					n += 1
-				end
-			end
-		end
-	end
-	print(("  vrste: Tragac %.1f%%  Cuvar %.1f%%  Skin %.1f%%"):format(b.Tragac / n * 100, b.Cuvar / n * 100, b.Skin / n * 100))
-	assert(math.abs(b.Tragac / n - 0.4) < 0.03, "Tragac")
-	assert(math.abs(b.Cuvar / n - 0.35) < 0.03, "Cuvar")
-	assert(math.abs(b.Skin / n - 0.25) < 0.03, "Skin")
-	assert(K.SKIN_PO_ZONI[3] > K.SKIN_PO_ZONI[1])
-end)
-
 test("tačke: u svom prstenu, bar 120 studova od ulaza, većinom u svom biomu", function()
 	local rng = noviRng(3)
 	for biom in K.UGAO_BIOMA do

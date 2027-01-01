@@ -7,7 +7,7 @@
 	svako zvonce -> jela pukne -> iz panja izađe CRN model sa belim obrisom, bez svetla -> još nekoliko zvona, muk ->
 	model se otkrije, ispod njega bukne svetlo u boji retkosti.
 
-	local p = OtvaranjeFX.pusti({ jela = { vrsta = "Tragac", biom = "Sever", nivo = 1 }, brzo = false, smePreskok = true })
+	local p = OtvaranjeFX.pusti({ jela = { biom = "Sever", nivo = 1 }, brzo = false, smePreskok = true })
 	p.Krenulo:Connect(...) prvi tap: tek sad traži nagradu od servera
 	p.cekaTap              true dok predstava čeka igrača (koliko god treba)
 	p:postaviNagradu({ tip = "Powerup", id = "...", retkost = "Epic", ime = "...", opis = "...", nov = true })
@@ -47,7 +47,7 @@ local Stub = require(script.Parent:WaitForChild("StubFX"))
 local igrac = Players.LocalPlayer
 local VEZA = "TD_OtvaranjeFX"
 
-type Jela = { vrsta: string, biom: string, nivo: number }
+type Jela = { biom: string, nivo: number }
 export type Zahtev = { jela: Jela, brzo: boolean?, smePreskok: boolean?, grupa: { Jela }?, red: number?, mesto: number? }
 type Faza = string -- "Ulaz" | "Tapovi" | "Prelaz" | "Lestvica" | "Crno" | "Otkrivanje" | "Karta" | "Izlaz" | "Gotovo"
 
@@ -100,8 +100,8 @@ local function bojaNivoa(n: number): (Color3, boolean)
 	return rgb(K.BOJA_LAMPICE[K.RED[math.max(1, n)]]), false
 end
 
-local function bojaJele(vrsta: string): Color3
-	return rgb(K.BOJA_VRSTE[vrsta] or K.BOJA_VRSTE.Tragac)
+local function bojaJele(biom: string): Color3
+	return rgb(K.BOJA_BIOMA[biom] or K.BOJA_BIOMA.Sever)
 end
 
 -- svetlo ispred jele za dati naboj
@@ -163,14 +163,14 @@ local function tapni(p: Predstava)
 	if grupa then
 		for i, j in grupa do
 			s:izaberi(i)
-			s:lampiceTap(p.tapova / K.TAPOVA, j.vrsta)
+			s:lampiceTap(p.tapova / K.TAPOVA, j.biom)
 		end
 		s:izaberi(1)
 	else
-		s:lampiceTap(p.tapova / K.TAPOVA, p.zahtev.jela.vrsta)
+		s:lampiceTap(p.tapova / K.TAPOVA, p.zahtev.jela.biom)
 	end
-	Zvuk.pusti("Tap" .. p.tapova, (p.tapova - 1) * 1.5 + K.UKUS[p.zahtev.jela.vrsta].ton * 0.4)
-	Zvuk.pusti("Nota", 4 + p.tapova * 2 + K.UKUS[p.zahtev.jela.vrsta].ton, 0.9)
+	Zvuk.pusti("Tap" .. p.tapova, (p.tapova - 1) * 1.5 + K.UKUS[p.zahtev.jela.biom].ton * 0.4)
+	Zvuk.pusti("Nota", 4 + p.tapova * 2 + K.UKUS[p.zahtev.jela.biom].ton, 0.9)
 	if p.tapova == 1 then
 		p.Krenulo:Fire()
 	end
@@ -193,8 +193,8 @@ local function pukni(p: Predstava)
 	local z = p.zahtev.jela
 	p.kutija:stani()
 	s:mrak(false)
-	s:pukni(z.biom, z.vrsta, n.retkost, rgb(K.BOJA_VRSTE[z.vrsta]))
-	Zvuk.pusti("Pucanje", if z.vrsta == "Cuvar" then -4 else 0, 0.7 + 0.3 * r.udar)
+	s:pukni(z.biom, n.retkost, bojaJele(z.biom))
+	Zvuk.pusti("Pucanje", if z.biom == "Zapad" then -4 else 0, 0.7 + 0.3 * r.udar)
 	Zvuk.pusti("Zamah", -3, 0.8)
 	p.zvono = 0
 	p.odPucanja = 0
@@ -207,7 +207,7 @@ local function otkrij(p: Predstava)
 		return
 	end
 	local r = K.RETKOST[n.retkost] or K.RETKOST.Common
-	local vrsta = p.zahtev.jela.vrsta
+	local biom = p.zahtev.jela.biom
 	s:otkrijNagradu(n.retkost, (bojaNivoa(r.nivo)))
 	if n.retkost == "Legendary" then
 		Zvuk.pusti("Fanfara")
@@ -218,11 +218,11 @@ local function otkrij(p: Predstava)
 	else
 		-- trozvuk na istom zvoncu
 		for _, ton in { 7, 11, 14, 19 } do
-			Zvuk.pusti("Nota", ton + K.UKUS[vrsta].ton, 0.7)
+			Zvuk.pusti("Nota", ton + K.UKUS[biom].ton, 0.7)
 		end
 	end
 	Zvuk.pusti("Zvoncici", 0, 0.6 + 0.3 * r.udar)
-	Zvuk.pusti("DubokUdar", if vrsta == "Cuvar" then -2 else 3, 0.6 + 0.4 * r.udar)
+	Zvuk.pusti("DubokUdar", if biom == "Zapad" then -2 else 3, 0.6 + 0.4 * r.udar)
 	predji(p, "Otkrivanje")
 end
 
@@ -248,7 +248,7 @@ local function pocniLestvicu(p: Predstava)
 			for i = 1, s:broj() do
 				s:izaberi(i)
 				s:pomeriJelu(0, 0, 0, 0)
-				s:napuni(bojaJele(grupa[i].vrsta), K.NABOJ.ceka)
+				s:napuni(bojaJele(grupa[i].biom), K.NABOJ.ceka)
 			end
 			s:naRedu(p.mesto)
 		end
@@ -256,7 +256,7 @@ local function pocniLestvicu(p: Predstava)
 	p.boja = -1
 	e:popuni(n)
 	if s then
-		s:staviNagradu(n, p.zahtev.jela.vrsta) -- unapred, sakrivena ispod zemlje, da pucanje ne zastane
+		s:staviNagradu(n) -- unapred, sakrivena ispod zemlje, da pucanje ne zastane
 	end
 	predji(p, "Lestvica")
 end
@@ -311,7 +311,7 @@ local function korakLestvice(p: Predstava, s: Scena.Scena)
 		elseif n == 7 then
 			Zvuk.pusti("DubokUdar", -2, 0.7)
 		elseif n > 1 then
-			Zvuk.pusti("Nota", 7 + n + K.UKUS[p.zahtev.jela.vrsta].ton, 1)
+			Zvuk.pusti("Nota", 7 + n + K.UKUS[p.zahtev.jela.biom].ton, 1)
 		end
 	end
 	local od = 0
@@ -380,7 +380,7 @@ local function korakCrno(p: Predstava, s: Scena.Scena, e: Natpis.Natpis)
 	local drhti = muk * 0.035 * T.sum(p.ukupno * 1.6, 6) * tresenje()
 	s:pomeriNagradu(CFrame.new(drhti, (dizanje - 1) * 3.4 + 0.05 * math.sin(p.ukupno * 2) + 0.1 * math.abs(tz) - 0.1 * muk, 0)
 		* CFrame.Angles(0.06, math.rad(-22) + 0.35 * math.sin(t * 0.9) + tz * 0.35, tz * math.rad(C.okret)))
-	s:svetlo(rgb(K.UKUS[p.zahtev.jela.vrsta].svetlo), 0, 0.65 * T.glatko(t / 0.35), 0, 0)
+	s:svetlo(rgb(K.UKUS[p.zahtev.jela.biom].svetlo), 0, 0.65 * T.glatko(t / 0.35), 0, 0)
 	s:svetloDole(Color3.new(), 0, 0, 0)
 	-- svako zvonce privuče kameru za korak
 	local prisao = p.zvono - 1 + T.odskok(p.odZvona / 0.2)
@@ -436,7 +436,7 @@ local function korak(dt: number)
 	p.odPucanja += dt
 	local z = p.zahtev
 	s:vodiKameru(p.faza == "Ulaz" or p.faza == "Tapovi", dt)
-	local bojaSjaja = bojaJele(z.jela.vrsta)
+	local bojaSjaja = bojaJele(z.jela.biom)
 
 	if p.faza == "Ulaz" or p.faza == "Tapovi" then
 		-- jela padne na panj i odskoči; tap važi i pre nego što se smiri
@@ -476,7 +476,7 @@ local function korak(dt: number)
 			for i = s:broj(), 1, -1 do
 				s:izaberi(i)
 				crtajJelu(p, s, pad(math.clamp((p.ukupno - (i - 1) * 0.09) / K.ULAZ, 0, 1)), 0.4 + 0.35 * p.tapova, (i - 1) * 2.3)
-				s:napuni(bojaJele(z.grupa[i].vrsta), naboj)
+				s:napuni(bojaJele(z.grupa[i].biom), naboj)
 			end
 		else
 			crtajJelu(p, s, pad(u), 0.4 + 0.35 * p.tapova)
@@ -600,13 +600,16 @@ end
 
 function M.pusti(zahtev: Zahtev): Predstava
 	local j = zahtev.jela
-	local vrsta = if K.UKUS[j.vrsta] then j.vrsta else "Tragac"
+	local function biomJele(b: string): string
+		return if K.UKUS[b] then b else "Sever"
+	end
+	local biom = biomJele(j.biom)
 	local stara = aktivna
 	local grupa: { Jela }? = nil
 	if zahtev.grupa and #zahtev.grupa > 1 then
 		local g: { Jela } = {}
 		for _, x in zahtev.grupa do
-			table.insert(g, { vrsta = if K.UKUS[x.vrsta] then x.vrsta else "Tragac", biom = x.biom, nivo = math.clamp(x.nivo, 1, 20) })
+			table.insert(g, { biom = biomJele(x.biom), nivo = math.clamp(x.nivo, 1, 20) })
 		end
 		grupa = g
 	end
@@ -614,9 +617,9 @@ function M.pusti(zahtev: Zahtev): Predstava
 	local prviPut = scena == nil
 	local polja: Polja = {
 		Karta = Signal.novi(), Kraj = Signal.novi(), Dodir = Signal.novi(), Krenulo = Signal.novi(), cekaTap = true,
-		zahtev = { jela = { vrsta = vrsta, biom = j.biom, nivo = math.clamp(j.nivo, 1, 20) }, brzo = zahtev.brzo == true, grupa = grupa, red = red },
+		zahtev = { jela = { biom = biom, nivo = math.clamp(j.nivo, 1, 20) }, brzo = zahtev.brzo == true, grupa = grupa, red = red },
 		nagrada = nil, smePreskok = zahtev.smePreskok == true, faza = "Ulaz", t = 0, ukupno = 0, prviPut = prviPut, tapova = 0,
-		odTapa = 10, odZvona = 10, smer = 1, jacina = 0, zvono = 0, odPucanja = 0, mesto = red, kutija = Zvuk.kutija(K.UKUS[vrsta].ton), tok = nil, boja = -1, kartaJavljena = false,
+		odTapa = 10, odZvona = 10, smer = 1, jacina = 0, zvono = 0, odPucanja = 0, mesto = red, kutija = Zvuk.kutija(K.UKUS[biom].ton), tok = nil, boja = -1, kartaJavljena = false,
 	}
 	local p = setmetatable(polja, P)
 	aktivna = p
@@ -642,8 +645,8 @@ function M.pusti(zahtev: Zahtev): Predstava
 		s:staviGrupu(grupa, math.random(1, 1000))
 	else
 		e:ocisti()
-		s:staviJelu(j.biom, vrsta, p.zahtev.jela.nivo, math.random(1, 1000))
-		s:lampiceTap(0, vrsta)
+		s:staviJelu(biom, p.zahtev.jela.nivo, math.random(1, 1000))
+		s:lampiceTap(0, biom)
 	end
 	if prviPut then
 		e:zatamni(1)

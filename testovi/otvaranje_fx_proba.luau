@@ -29,47 +29,47 @@ for krug = 1, 2 do -- 1 = bez modela i zvuka (pre uvoza), 2 = sa modelima i zvuk
 		local f = L.Instance.new("Folder"); f.Name = "Skinovi"; f.Parent = L.fx
 		local m = L.Instance.new("Model"); m.Name = "SnowGlobeLantern"; m.Parent = f; for _ = 1, 3 do local d = L.Instance.new("MeshPart"); d.Parent = m; L.Instance.new("PointLight").Parent = d end
 		for _, x in { { "Powerup", "QuietHands" }, { "Skin", "SnowGlobeLantern" }, { "Skin", "StarfallSense" }, { "Skin", "NemaMe" } } do
-			local p = FX.pusti({ jela = { vrsta = "Skin", biom = "Jug", nivo = 1 } }); p:postaviNagradu(nagrada("Rare", { tip = x[1], id = x[2] })); tap(); tap(); tap()
+			local p = FX.pusti({ jela = { biom = "Jug", nivo = 1 } }); p:postaviNagradu(nagrada("Rare", { tip = x[1], id = x[2] })); tap(); tap(); tap()
 			local sc = L.workspace:FindFirstChild("TD_OtvaranjeScena"); vozi(p, function() return p.faza == "Crno" end, 10)
 			ok(sc:FindFirstChild("NagradaCrna") and sc:FindFirstChild("NagradaObris") and not sc:FindFirstChild("Nagrada"), x[2] .. ": prvo crn")
 			vozi(p, function() return p.faza == "Karta" end, 10); ok(sc:FindFirstChild("Nagrada") and not sc:FindFirstChild("NagradaCrna") and not sc:FindFirstChild("NagradaObris"), x[2] .. ": otkriven"); p:otkazi(); cisto(x[2])
 		end
 	end
 	for i, r in K.RED do
-		for _, vrsta in { "Tragac", "Cuvar", "Skin" } do
-			local p = FX.pusti({ jela = { vrsta = vrsta, biom = ({ "Sever", "Istok", "Jug", "Zapad" })[i % 4 + 1], nivo = i } })
+		for _, biom in { "Sever", "Istok", "Jug", "Zapad" } do
+			local p = FX.pusti({ jela = { biom = biom, nivo = i } })
 			local karta, kraj = 0, nil
 			p.Karta:Connect(function() karta += 1 end); p.Kraj:Connect(function(x) kraj = x end)
 			for _ = 1, 40 do L.frejm(DT) end
 			p:postaviNagradu(nagrada(r))
 			tap(); L.frejm(DT); tap(); L.frejm(DT); tap(); tap()
 			local t = vozi(p, function() return karta > 0 end, 20)
-			ok(math.abs(t - (T.tok(r).karta + K.POSLE_TAPA)) < 0.1, `{r} {vrsta}: karta posle {t} s`)
+			ok(math.abs(t - (T.tok(r).karta + K.POSLE_TAPA)) < 0.1, `{r} {biom}: karta posle {t} s`)
 			for _ = 1, 240 do L.frejm(DT) end
 			p:zatvori(); vozi(p, function() return kraj ~= nil end, 3)
 			ok(kraj == "Zatvoreno" and karta == 1, r .. ": zatvoreno"); cisto(r)
 		end
 	end
 	-- svaki tap: jače svetlo, u boji sjaja jele, i kad se skok smiri
-	for vrsta, boja in K.BOJA_VRSTE do
-		local p = FX.pusti({ jela = { vrsta = vrsta, biom = "Sever", nivo = 1 } }); for _ = 1, 90 do L.frejm(DT) end
+	for biom, boja in K.BOJA_BIOMA do
+		local p = FX.pusti({ jela = { biom = biom, nivo = 1 } }); for _ = 1, 90 do L.frejm(DT) end
 		local sv = L.workspace:FindFirstChild("TD_OtvaranjeScena"):FindFirstChild("SvetloJele"):GetChildren()[1]; local pre = sv.Brightness
 		for i = 1, 3 do
 			tap(); L.frejm(DT); local skok = sv.Brightness; for _ = 1, if i < 3 then 90 else 15 do L.frejm(DT) end
-			ok(skok > pre * 1.4 and sv.Brightness > pre * 1.25, `{vrsta}: {i}. tap jači ({pre} -> {sv.Brightness})`); pre = sv.Brightness
-			ok(math.abs(sv.Color.R - boja[1] / 255) < 0.01 and math.abs(sv.Color.B - boja[3] / 255) < 0.01, vrsta .. ": boja sjaja")
+			ok(skok > pre * 1.4 and sv.Brightness > pre * 1.25, `{biom}: {i}. tap jači ({pre} -> {sv.Brightness})`); pre = sv.Brightness
+			ok(math.abs(sv.Color.R - boja[1] / 255) < 0.01 and math.abs(sv.Color.B - boja[3] / 255) < 0.01, biom .. ": boja sjaja")
 		end
-		p:otkazi(); cisto("svetlo " .. vrsta)
+		p:otkazi(); cisto("svetlo " .. biom)
 	end
 	-- nikad se ne otvara sama, ni posle dva minuta; posle 3 tapa da
-	local p = FX.pusti({ jela = { vrsta = "Tragac", biom = "Sever", nivo = 1 } }); local krenulo = 0; p.Krenulo:Connect(function() krenulo += 1; p:postaviNagradu(nagrada("Common")) end)
+	local p = FX.pusti({ jela = { biom = "Sever", nivo = 1 } }); local krenulo = 0; p.Krenulo:Connect(function() krenulo += 1; p:postaviNagradu(nagrada("Common")) end)
 	local k = false; p.Karta:Connect(function() k = true end); vozi(p, function() return k end, 120); ok(not k and p.faza == "Tapovi" and p.cekaTap and krenulo == 0, "čeka igrača")
 	tap(); tap(); vozi(p, function() return k end, 30); ok(not k and p.cekaTap and krenulo == 1, "ni dva tapa nisu dovoljna"); tap(); ok(not p.cekaTap, "krenulo"); local t = vozi(p, function() return k end, 20); ok(k and krenulo == 1, "otvori se posle trećeg: " .. t)
 	-- Open all preko stare predstave, bez gašenja scene
 	local stara; p.Kraj:Connect(function(x) stara = x end)
 	local scena = L.workspace:FindFirstChild("TD_OtvaranjeScena")
 	for _, r in { "Rare", "Mythic" } do
-		local q = FX.pusti({ jela = { vrsta = "Skin", biom = "Jug", nivo = 2 }, brzo = true }); q:postaviNagradu(nagrada(r)); k = false; q.Karta:Connect(function() k = true end); tap(); tap(); tap()
+		local q = FX.pusti({ jela = { biom = "Jug", nivo = 2 }, brzo = true }); q:postaviNagradu(nagrada(r)); k = false; q.Karta:Connect(function() k = true end); tap(); tap(); tap()
 		vozi(q, function() return k end, 20); ok(k, "zaredom " .. r); p = q
 	end
 	ok(stara == "Zatvoreno" and L.workspace:FindFirstChild("TD_OtvaranjeScena") == scena, "scena ostaje između jela")
@@ -77,7 +77,7 @@ for krug = 1, 2 do -- 1 = bez modela i zvuka (pre uvoza), 2 = sa modelima i zvuk
 	-- tri jele jedna pored druge: tapovi tresu sve, pucaju jedna po jedna
 	for _, retkosti in { { "Common", "Rare", "Legendary" }, { "Uncommon", "Mythic", "Secret" }, { "Common", "Common" } } do
 		local g = {}
-		for i in retkosti do table.insert(g, { vrsta = ({ "Tragac", "Cuvar", "Skin" })[i], biom = ({ "Sever", "Istok", "Zapad" })[i], nivo = i }) end
+		for i in retkosti do table.insert(g, { biom = ({ "Sever", "Istok", "Zapad" })[i], nivo = i }) end
 		local function brojJela() local c = 0; for _, d in L.workspace:FindFirstChild("TD_OtvaranjeScena"):GetChildren() do if string.sub(d.Name, 1, 5) == "Jela_" then c += 1 end end; return c end
 		local pre
 		for i, r in retkosti do
@@ -102,27 +102,27 @@ for krug = 1, 2 do -- 1 = bez modela i zvuka (pre uvoza), 2 = sa modelima i zvuk
 		cisto("grupa")
 	end
 	for _, posle in { 0, 1, 4, 7, 12 } do
-		local g = { { vrsta = "Skin", biom = "Jug", nivo = 6 }, { vrsta = "Cuvar", biom = "Zapad", nivo = 1 }, { vrsta = "Tragac", biom = "Sever", nivo = 1 } }
+		local g = { { biom = "Jug", nivo = 6 }, { biom = "Zapad", nivo = 1 }, { biom = "Sever", nivo = 1 } }
 		local q = FX.pusti({ jela = g[1], grupa = g, red = 1 }); q:postaviNagradu(nagrada("Secret")); tap(); tap(); tap(); for _ = 1, posle * 60 do L.frejm(DT) end; q:otkazi(); cisto("grupa otkazi " .. posle)
 	end
 	-- otkazivanje u svakom trenutku Secret predstave
 	for _, posle in { 0, 0.1, 0.5, 1.5, 3, 5, 7.5, 9, 11, 13, 15 } do
-		local q = FX.pusti({ jela = { vrsta = "Cuvar", biom = "Zapad", nivo = 3 } }); q:postaviNagradu(nagrada("Secret")); tap(); tap(); tap()
+		local q = FX.pusti({ jela = { biom = "Zapad", nivo = 3 } }); q:postaviNagradu(nagrada("Secret")); tap(); tap(); tap()
 		for _ = 1, posle * 60 do L.frejm(DT) end
 		q:otkazi(); cisto("otkazi posle " .. posle); L.frejm(DT); q:zatvori(); cisto("posle otkazi")
 	end
 	-- preskakanje: ne sme bez dozvole, sme sa dozvolom, i podešavanjem
-	local q = FX.pusti({ jela = { vrsta = "Skin", biom = "Istok", nivo = 1 } }); q:postaviNagradu(nagrada("Legendary", { smePreskok = false })); k = false; q.Karta:Connect(function() k = true end)
+	local q = FX.pusti({ jela = { biom = "Istok", nivo = 1 } }); q:postaviNagradu(nagrada("Legendary", { smePreskok = false })); k = false; q.Karta:Connect(function() k = true end)
 	for _ = 1, 60 do L.frejm(DT) end; tap(); tap(); tap(); for _ = 1, 60 do L.frejm(DT); tap() end; ok(not k and q.faza == "Lestvica", "bez dozvole nema preskakanja"); q:otkazi()
-	q = FX.pusti({ jela = { vrsta = "Skin", biom = "Istok", nivo = 1 }, smePreskok = false }); q:postaviNagradu(nagrada("Legendary", { smePreskok = true })); q.Karta:Connect(function() k = true end)
+	q = FX.pusti({ jela = { biom = "Istok", nivo = 1 }, smePreskok = false }); q:postaviNagradu(nagrada("Legendary", { smePreskok = true })); q.Karta:Connect(function() k = true end)
 	for _ = 1, 60 do L.frejm(DT) end; tap(); tap(); tap(); for _ = 1, 50 do L.frejm(DT) end; tap(); L.frejm(DT); ok(q.faza == "Crno", "tap preskače na siluetu"); for _ = 1, 30 do L.frejm(DT) end; tap(); L.frejm(DT); ok(q.faza == "Otkrivanje", "tap otkriva"); q:zatvori(); vozi(q, function() return not FX.uToku() end, 3); cisto("preskok")
 	L.igrac:SetAttribute("TD_PreskociAnimaciju", true)
-	q = FX.pusti({ jela = { vrsta = "Skin", biom = "Istok", nivo = 1 }, smePreskok = true }); q:postaviNagradu(nagrada("Epic")); k = false; q.Karta:Connect(function() k = true end)
+	q = FX.pusti({ jela = { biom = "Istok", nivo = 1 }, smePreskok = true }); q:postaviNagradu(nagrada("Epic")); k = false; q.Karta:Connect(function() k = true end)
 	for _ = 1, 60 do L.frejm(DT) end; tap(); tap(); tap(); t = vozi(q, function() return k end, 20); ok(k and t < 2.5, "Skip animation: " .. t); q:otkazi(); L.igrac:SetAttribute("TD_PreskociAnimaciju", nil)
 	-- greška u crtanju ne zaglavi igrača
-	do local q2 = FX.pusti({ jela = { vrsta = "Tragac", biom = "Sever", nivo = 1 } }); local kr; q2.Kraj:Connect(function(x) kr = x end); L.frejm(DT); q2.smer = nil; L.ocekujem = true; for _ = 1, 90 do if not kr then L.frejm(DT) end end; ok(kr == "Otkazano", "greška otkaže predstavu"); L.ocekujem = false; cisto("greška") end
+	do local q2 = FX.pusti({ jela = { biom = "Sever", nivo = 1 } }); local kr; q2.Kraj:Connect(function(x) kr = x end); L.frejm(DT); q2.smer = nil; L.ocekujem = true; for _ = 1, 90 do if not kr then L.frejm(DT) end end; ok(kr == "Otkazano", "greška otkaže predstavu"); L.ocekujem = false; cisto("greška") end
 	-- server ne odgovori
-	q = FX.pusti({ jela = { vrsta = "Tragac", biom = "Sever", nivo = 1 } }); local kraj; q.Kraj:Connect(function(x) kraj = x end); tap(); tap(); tap(); vozi(q, function() return kraj ~= nil end, 30); ok(kraj == "Otkazano", "bez servera se otkaže"); cisto("bez servera")
+	q = FX.pusti({ jela = { biom = "Sever", nivo = 1 } }); local kraj; q.Kraj:Connect(function(x) kraj = x end); tap(); tap(); tap(); vozi(q, function() return kraj ~= nil end, 30); ok(kraj == "Otkazano", "bez servera se otkaže"); cisto("bez servera")
 	for _, r in { "Common", "Legendary", "Mythic", "Secret" } do FX.stub(L.Vector3.new(0, 0, 0), r); for _ = 1, 600 do L.frejm(DT) end; ok(L.workspace:FindFirstChild("TD_StubPlaca") == nil, "stub se ugasi") end
 	for _ = 1, 900 do L.frejm(DT) end
 	ok(#L.S.SoundService:GetChildren() == (if krug == 2 then 1 else 0), "zvuci počišćeni")

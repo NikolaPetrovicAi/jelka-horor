@@ -15,11 +15,12 @@ local TD = RS:WaitForChild("TillDawn")
 local SlikeJela = require(TD:WaitForChild("Ranac"):WaitForChild("SlikeJela"))
 local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
 local KO = require(TD:WaitForChild("Otvaranje"):WaitForChild("KonfigOtvaranja"))
+local UIFormat = require(TD:WaitForChild("UI"):WaitForChild("UIFormat"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
 
 local B = Stil.BOJE
 
-export type Polje = { kljuc: string, vrsta: string, biom: string, imeBioma: string, nivo: number, sreca: boolean, broj: number }
+export type Polje = { kljuc: string, biom: string, imeBioma: string, nivo: number, sreca: boolean, broj: number }
 export type Red = { tekst: string, retkost: string, sansa: string }
 export type Podaci = {
 	polja: { Polje },
@@ -80,7 +81,7 @@ function M.ram(roditelj: GuiObject, zlatni: boolean): ImageLabel
 end
 
 -- Pozadina, sjaj nivoa i jela u ramu; popuni celog roditelja. Koristi i NagradePrikaz (kraj runde).
-function M.slikaJele(roditelj: GuiObject, biom: string, vrsta: string, nivo: number, zlatni: boolean): ImageLabel
+function M.slikaJele(roditelj: GuiObject, biom: string, nivo: number, zlatni: boolean): ImageLabel
 	local function sloj(slika: string, red: number)
 		if slika ~= "" then
 			Stil.napravi("ImageLabel", {
@@ -92,9 +93,9 @@ function M.slikaJele(roditelj: GuiObject, biom: string, vrsta: string, nivo: num
 			}, roditelj)
 		end
 	end
-	sloj(SlikeJela.pozadina(biom, vrsta), 1)
+	sloj(SlikeJela.pozadina(biom), 1)
 	sloj(SlikeJela.sjaj(nivo), 2)
-	sloj(SlikeJela.jela(biom, vrsta), 3)
+	sloj(SlikeJela.jela(biom), 3)
 	local tama = Stil.napravi("Frame", { -- da se nivo čita i preko svetle jele
 		Name = "Tama",
 		AnchorPoint = Vector2.new(0.5, 1),
@@ -167,15 +168,15 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 			BackgroundTransparency = 1,
 			AutoButtonColor = false,
 		}, lista) :: ImageButton
-		local ram = M.slikaJele(d, x.biom, x.vrsta, x.nivo, izabrano)
+		local ram = M.slikaJele(d, x.biom, x.nivo, izabrano)
 		local mirna = Color3.fromRGB(215, 215, 215)
 		ram.ImageColor3 = mirna
-		Stil.slovo("Lv " .. x.nivo, { 0, POLJE - 43, POLJE - 14, 32 }, 31, d, { ZIndex = 5, TextXAlignment = Enum.TextXAlignment.Right })
+		Stil.slovo(UIFormat.zvezdice(x.nivo), { 0, POLJE - 43, POLJE - 14, 32 }, 29, d, { ZIndex = 5, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = B.zlato })
 		if x.broj > 1 then
 			Stil.slovo("x" .. x.broj, { 14, 10, 60, 32 }, 31, d, { ZIndex = 5, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = B.zlato })
 		end
 		if x.sreca then
-			Stil.slovo("Lucky", { 14, POLJE - 40, 60, 28 }, 23, d, { ZIndex = 5, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = B.keep })
+			Stil.slovo("Lucky", { 14, POLJE - 66, 60, 28 }, 23, d, { ZIndex = 5, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = B.keep })
 		end
 		d.MouseEnter:Connect(function()
 			ram.ImageColor3 = Color3.new(1, 1, 1)
@@ -195,20 +196,20 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 			Position = UDim2.fromOffset(26, 22),
 			Size = UDim2.fromOffset(140, 140),
 		}, desno) :: Frame
-		M.slikaJele(s, x.biom, x.vrsta, x.nivo, true)
+		M.slikaJele(s, x.biom, x.nivo, true)
 		local function red(tekst: string, m: { number }, velicina: number, boja: Color3, desno_: boolean?): TextLabel
 			return Stil.debelo(Stil.slovo(tekst, m, velicina, desno, {
 				TextXAlignment = if desno_ then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left,
 				TextColor3 = boja,
 			}, false))
 		end
-		red(KO.IME_JELE[x.vrsta] or x.vrsta, { 178, 26, 256, 42 }, 40, B.mastilo)
-		red("Level " .. x.nivo .. (if x.sreca then ", lucky" else ""), { 178, 68, 256, 34 }, 32, B.crvenilo)
+		red(KO.IME_JELE[x.biom] or x.biom, { 178, 26, 256, 42 }, 40, B.mastilo)
+		red(UIFormat.zvezdice(x.nivo) .. (if x.sreca then ", lucky" else ""), { 178, 68, 256, 34 }, 32, B.crvenilo)
 		local mesto = red(x.imeBioma, { 178, 102, 252, 62 }, 28, B.mastilo)
 		mesto.TextWrapped = true
 		mesto.TextYAlignment = Enum.TextYAlignment.Top
 
-		-- Wardrobe jela ima 7 redova, ostale manje: redovi su visoki koliko ima mesta iznad dugmadi (416)
+		-- red po retkosti, najviše 7: redovi su visoki koliko ima mesta iznad dugmadi (416)
 		local y = 168
 		red("What can be inside", { 30, y, 396, 32 }, 30, B.mastilo)
 		y += 33
@@ -271,7 +272,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 			papir(prva, p)
 		else
 			Stil.slika("panj", { 118, 120, 220, 168 }, desno)
-			Stil.slovo("No firs yet", { 0, 296, 456, 46 }, 42, desno)
+			Stil.slovo("No trees yet", { 0, 296, 456, 46 }, 42, desno)
 			Stil.slovo("Bring some back from the woods.", { 28, 344, 400, 64 }, 30, desno, { TextColor3 = B.zlato, TextWrapped = true })
 		end
 	end

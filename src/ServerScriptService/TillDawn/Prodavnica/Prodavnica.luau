@@ -121,12 +121,12 @@ local function javi(igrac: Player, kljuc: string)
 	if x and x.zavrsi then
 		local p = Profili.dohvati(igrac)
 		local ceka = p ~= nil and p.zavrsenja > 0
-		RemotesServer.poruka(igrac, if ceka then "Thank you! Your next Finish now is paid." else "Thank you! Your fir is ready.", "Nagrada", 6)
+		RemotesServer.poruka(igrac, if ceka then "Thank you! Your next Finish now is paid." else "Thank you! Your tree is ready.", "Nagrada", 6)
 	elseif x and x.cuvar then
 		RemotesServer.poruka(igrac, "Thank you! You will be The Listener soon.", "Nagrada", 6)
 	else
 		local n = L.brojJela(kljuc)
-		RemotesServer.poruka(igrac, if n == 1 then "Thank you! Your fir is in your backpack." else ("Thank you! %d firs are in your backpack."):format(n), "Nagrada", 6)
+		RemotesServer.poruka(igrac, if n == 1 then "Thank you! Your tree is in your backpack." else ("Thank you! %d trees are in your backpack."):format(n), "Nagrada", 6)
 	end
 end
 
@@ -259,7 +259,7 @@ local function kupi(igrac: Player, kljuc_: any, biom_: any): (boolean, string?)
 	if razlog then
 		return false, razlog
 	end
-	if proizvod and #proizvod.jele > 0 then
+	if proizvod and proizvod.jele > 0 then
 		Profili.izmeni(igrac, function(q)
 			q.prodavnicaBiom = biom
 		end)

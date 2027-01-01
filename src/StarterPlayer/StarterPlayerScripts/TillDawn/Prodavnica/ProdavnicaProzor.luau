@@ -8,7 +8,7 @@
 	Strana jedne stavke: ista scena preko celog prozora, desno staklena tabla sa šansama, dole staklena dugmad sa cenom.
 	Šta piše i šta dugmad rade odlučuje Prodavnica.client.luau.
 
-	  local r = ProdavnicaProzor.napravi(gui, { izaberi, nazad, biom, vrsta, kupi, zatvori })
+	  local r = ProdavnicaProzor.napravi(gui, { izaberi, nazad, biom, kupi, zatvori })
 	  r.vidljiv() ; r.pokazi(da) ; r.napuni(podaci) ; r.napuniPocetnu(kartice)
 ]]
 
@@ -21,8 +21,8 @@ local Model3D = require(script.Parent:WaitForChild("Model3D"))
 
 local B = Stil.BOJE
 
--- jela = vrsta jele; skin = id skina; slika = rezerva dok 3D modela nema
-export type Slika = { jela: string?, skin: string?, zlatniFenjer: boolean?, dole: number?, biom: string, nivo: number, boja: Color3, slika: string? }
+-- jela = jela iz `biom`; skin = id skina; slika = rezerva dok 3D modela nema
+export type Slika = { jela: boolean?, skin: string?, zlatniFenjer: boolean?, dole: number?, biom: string, nivo: number, boja: Color3, slika: string? }
 export type Red = { tekst: string, retkost: string, sansa: string }
 export type Dugme = { kljuc: string, tekst: string, radi: boolean }
 export type Podaci = {
@@ -33,8 +33,6 @@ export type Podaci = {
 	biomi: { { id: string, slika: string } }, -- {} = nema izbora
 	biom: string,
 	biomTekst: string,
-	vrste: { { id: string, ime: string } }, -- jezičci iznad šansi, samo kad ih je više
-	vrsta: string,
 	sanse: { Red },
 	napomene: { string },
 	dugmad: { Dugme },
@@ -44,7 +42,6 @@ export type Akcije = {
 	nazad: () -> (),
 	izaberi: (id: string) -> (),
 	biom: (id: string) -> (),
-	vrsta: (id: string) -> (),
 	kupi: (kljuc: string) -> (),
 	zatvori: () -> (),
 }
@@ -80,7 +77,7 @@ local function crtaj(s: Slika, m: { number }, roditelj: GuiObject, faza: number)
 		ZIndex = 2,
 	}, roditelj) :: Frame
 	if s.jela then
-		SlikeUI.jela(f, s.biom, s.jela, s.nivo, s.boja)
+		SlikeUI.jela(f, s.biom, s.nivo, s.boja)
 	elseif s.slika then
 		Stil.slika("", { 0, 0, m[3], m[4] }, f, { Image = s.slika, ScaleType = Enum.ScaleType.Fit })
 	end
@@ -319,25 +316,30 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 			}, s) :: Frame
 			Stil.uglovi(tabla, UDim.new(0, 16))
 			Stil.ivica(tabla, BELA, 2, 0.1)
-			local function red(tekst: string, m: { number }, velicina: number, boja: Color3, osobine: { [string]: any })
-				local t = Stil.stani(Stil.slovo(tekst, m, velicina, tabla, osobine))
+			local function red(tekst: string, m: { number }, velicina: number, boja: Color3, osobine: { [string]: any }, gde: Instance?)
+				local t = Stil.stani(Stil.slovo(tekst, m, velicina, gde or tabla, osobine))
 				t.TextColor3 = boja
 				t.ZIndex = 2
 			end
 			red("Chances", { 20, 8, 200, 36 }, 32, BELA, LEVO)
 			local y = 48
-			if #p.vrste > 1 then
-				local w = (DW - 32) / #p.vrste
-				for i, v in p.vrste do
-					staklo(v.ime, { 16 + (i - 1) * w + 3, y, w - 6, 36 }, 22, tabla, function()
-						akcije.vrsta(v.id)
-					end, v.id == p.vrsta)
-				end
-				y += 44
-			end
 			local NAP = 21
 			local dno = 384 - 10 - NAP * #p.napomene
-			local visina = math.min(52, math.floor((dno - 4 - y) / #p.sanse))
+			-- jela ima 13 nagrada: redovi ostaju čitljivi, lista se pomera
+			local visina = math.max(30, math.min(52, math.floor((dno - 4 - y) / #p.sanse)))
+			local lista = Stil.napravi("ScrollingFrame", {
+				Name = "Lista",
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				Position = UDim2.fromOffset(0, y),
+				Size = UDim2.fromOffset(DW - 6, dno - 4 - y),
+				ScrollBarThickness = 8,
+				ScrollBarImageColor3 = B.slonovaca,
+				ScrollingDirection = Enum.ScrollingDirection.Y,
+				CanvasSize = UDim2.fromOffset(0, visina * #p.sanse),
+				ZIndex = 2,
+			}, tabla) :: ScrollingFrame
+			y = 0
 			for i, r in p.sanse do
 				local boja = BOJA_RETKOSTI[r.retkost] or BELA
 				if i % 2 == 1 then
@@ -346,13 +348,13 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 						BackgroundTransparency = 0.91,
 						BorderSizePixel = 0,
 						Position = UDim2.fromOffset(12, y),
-						Size = UDim2.fromOffset(DW - 24, visina),
-					}, tabla)
+						Size = UDim2.fromOffset(DW - 32, visina),
+					}, lista)
 					Stil.uglovi(traka, UDim.new(0, 6))
 				end
 				local v = math.min(30, visina - 1)
-				red(r.tekst, { 22, y, 300, visina }, v, boja, LEVO)
-				red(r.sansa, { DW - 122, y, 100, visina }, v, boja, { TextXAlignment = Enum.TextXAlignment.Right })
+				red(r.tekst, { 22, y, 300, visina }, v, boja, LEVO, lista)
+				red(r.sansa, { DW - 130, y, 100, visina }, v, boja, { TextXAlignment = Enum.TextXAlignment.Right }, lista)
 				y += visina
 			end
 			for i, t in p.napomene do

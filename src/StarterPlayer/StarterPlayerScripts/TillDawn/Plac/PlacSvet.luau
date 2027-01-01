@@ -22,6 +22,7 @@ local FX = require(TD:WaitForChild("OtvaranjeFX"):WaitForChild("KonfigFX"))
 local MJ = require(TD:WaitForChild("OtvaranjeFX"):WaitForChild("ModelJele"))
 local RK = require(TD:WaitForChild("Runda"):WaitForChild("RundaKlijent"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
+local UIFormat = require(TD:WaitForChild("UI"):WaitForChild("UIFormat"))
 local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
 local BinaMamac = require(script.Parent:WaitForChild("BinaMamac"))
 
@@ -84,7 +85,12 @@ end
 
 ------------------------------------------------------------------ jele
 
-local function prostaJela(o: L.OpisJele): Model
+-- na panju jela raste sa zvezdicama; na bini su tri jedna do druge, pa tamo samo malo
+local function rast(naBini: boolean): number
+	return if naBini then FX.VELICINA_PO_NIVOU else FX.RAST_NA_PLACU
+end
+
+local function prostaJela(o: L.OpisJele, naBini: boolean): Model
 	local m = Instance.new("Model")
 	local function komad(vel: Vector3, y: number, b: Color3, mat: Enum.Material): Part
 		local p = Instance.new("Part")
@@ -102,14 +108,14 @@ local function prostaJela(o: L.OpisJele): Model
 	end
 	m.PrimaryPart = komad(Vector3.new(0.6, 1, 0.6), 0.5, Color3.fromRGB(70, 50, 38), Enum.Material.Wood)
 	komad(Vector3.new(1.9, 2, 1.9), 1.9, boja(FX.BOJA_IGLICA[o.biom]), Enum.Material.SmoothPlastic)
-	komad(Vector3.new(0.6, 0.9, 0.6), 3.3, boja(FX.BOJA_VRSTE[o.vrsta]), Enum.Material.Neon)
+	komad(Vector3.new(0.6, 0.9, 0.6), 3.3, boja(FX.BOJA_BIOMA[o.biom]), Enum.Material.Neon)
 	m.WorldPivot = CFrame.new()
-	m:ScaleTo(1 + 0.15 * (o.nivo - 1))
+	m:ScaleTo(1 + rast(naBini) * (o.nivo - 1))
 	return m
 end
 
-local function visina(o: L.OpisJele): number
-	return 4.1 * K.JELA_SKALA * (1 + 0.15 * (o.nivo - 1))
+local function visina(o: L.OpisJele, naBini: boolean): number
+	return 4.1 * K.JELA_SKALA * (1 + rast(naBini) * (o.nivo - 1))
 end
 
 -- Tajmer "Mesec u sunce" (Nikola izabrao 27.12.): mesec se puni kako vreme ide, a gotova jela ima sunce sa zracima.
@@ -127,12 +133,12 @@ local function napraviNatpis(c: Crtez, o: L.OpisJele)
 	local g = Instance.new("BillboardGui")
 	g.Name = "Tajmer"
 	g.Size = UDim2.fromScale(NATPIS, NATPIS)
-	g.StudsOffsetWorldSpace = Vector3.new(0, visina(o) - 0.3 + NATPIS * MESEC / 2, 0)
+	g.StudsOffsetWorldSpace = Vector3.new(0, visina(o, false) - 0.3 + NATPIS * MESEC / 2, 0)
 	g.MaxDistance = BLIZU
 	g.LightInfluence = 0
 	g.Adornee = c.model.PrimaryPart :: BasePart
-	-- svetlije od boje vrste: crvena se inače gubi ispred tamne šume
-	local bojaVrste = (KO.BOJA_JELE[o.vrsta] or Stil.BOJE.tekst):Lerp(Color3.new(1, 1, 1), 0.35)
+	-- svetlije od boje jele, da se čita ispred tamne šume
+	local bojaJele = (KO.BOJA_JELE[o.biom] or Stil.BOJE.tekst):Lerp(Color3.new(1, 1, 1), 0.35)
 	local function sloj(ime: string, id: string, vel: number, red: number, b: Color3, prozirnost: number): ImageLabel
 		return Stil.napravi("ImageLabel", {
 			Name = ime,
@@ -188,7 +194,7 @@ local function napraviNatpis(c: Crtez, o: L.OpisJele)
 		sat = sat,
 		vreme = vreme,
 		stotinke = stotinke,
-		nivo = red(0.575, 0.1, bojaVrste, g),
+		nivo = red(0.575, 0.1, bojaJele, g),
 		sjaj = sjaj,
 		zraci = zraci,
 		mesec = mesec,
@@ -276,7 +282,7 @@ local function nacrtaj(t: Tacka, pun: boolean)
 	end
 	ukloni(t.izvor)
 	local o = t.opis
-	local m = if pun then MJ.napravi(o.biom, o.vrsta, o.nivo) else prostaJela(o)
+	local m = if pun then MJ.napravi(o.biom, o.nivo, rast(t.ceka ~= nil)) else prostaJela(o, t.ceka ~= nil)
 	m.Name = "JelaNaPlacu"
 	m:ScaleTo(m:GetScale() * K.JELA_SKALA)
 	-- lice jele na istu stranu kao sidro, tj. ka sredini placa (modeli gledaju JELA_OKRET u stranu)
@@ -288,7 +294,7 @@ local function nacrtaj(t: Tacka, pun: boolean)
 		if pun then
 			local pada = t.mojPlac and pale[t.izvor] ~= t.ceka
 			pale[t.izvor] = t.ceka
-			novi.mamac = BinaMamac.napravi(m, o, tonumber(string.sub(t.izvor.Name, 6)) or 1, visina(o), pada)
+			novi.mamac = BinaMamac.napravi(m, o, tonumber(string.sub(t.izvor.Name, 6)) or 1, visina(o, true), pada)
 		elseif t.mojPlac and pale[t.izvor] ~= t.ceka then
 			-- pravi model stiže za tren i pada odozgo; do tada mesto ostaje prazno
 			m:PivotTo(cf + Vector3.new(0, 200, 0))
@@ -306,7 +312,7 @@ local function osveziNatpis(t: Tacka, c: Crtez)
 	end
 	local o = t.opis
 	n.sreca.Text = if o.sreca then "Lucky" else ""
-	n.nivo.Text = "Level " .. o.nivo
+	n.nivo.Text = UIFormat.zvezdice(o.nivo)
 	local kraj = t.izvor:GetAttribute("TD_Kraj")
 	local ime = t.izvor:GetAttribute("TD_Ime")
 	local prosli = c.kraj
@@ -346,7 +352,7 @@ end
 local function osveziSvetlo(c: Crtez, o: L.OpisJele, da: boolean)
 	if da and not c.svetlo then
 		local s = Instance.new("PointLight")
-		s.Color = boja(FX.BOJA_VRSTE[o.vrsta])
+		s.Color = boja(FX.BOJA_BIOMA[o.biom])
 		s.Range = 14
 		s.Brightness = 1.5
 		s.Shadows = false
@@ -419,7 +425,7 @@ local function osveziDugmad(plac: Instance, f: Instance, akcije: Akcije)
 		if m and m:IsA("Model") and m.PrimaryPart then
 			local stanje = m:GetAttribute("TD_Stanje")
 			local akcija: string? = nil
-			local predmet = "Your fir"
+			local predmet = "Your tree"
 			if stanje == "Prazno" then
 				akcija, predmet = "Merge", "Empty stump"
 			elseif gotova(m) then
@@ -430,7 +436,7 @@ local function osveziDugmad(plac: Instance, f: Instance, akcije: Akcije)
 				local cena = if type(kraj) == "number" then L.cena(kraj - workspace:GetServerTimeNow()) else 0
 				predmet = if cena == 1 then "1 coin" else cena .. " coins"
 				if m:GetAttribute("TD_Skraceno") == true then
-					akcija, predmet = "Look", "Your fir"
+					akcija, predmet = "Look", "Your tree"
 				end
 			end
 			dugme(m.PrimaryPart :: BasePart, akcija, predmet, function()
@@ -445,7 +451,7 @@ local function osveziDugmad(plac: Instance, f: Instance, akcije: Akcije)
 			local id = m:GetAttribute("TD_JelaId")
 			local o = if id and not m:GetAttribute("TD_Otvara") then L.izTeksta(m:GetAttribute("TD_Jela")) else nil
 			naBini = naBini or o ~= nil
-			local ime = if o then (KO.IME_JELE[o.vrsta] or "Cursed tree") .. (if o.nivo > 1 then `  Lv {o.nivo}` else "") else ""
+			local ime = if o then (KO.IME_JELE[o.biom] or "Cursed tree") .. "  " .. UIFormat.zvezdice(o.nivo) else ""
 			dugme(m.PrimaryPart :: BasePart, if o then "Open" else nil, ime, function()
 				local sada = m:GetAttribute("TD_JelaId")
 				if type(sada) == "string" then

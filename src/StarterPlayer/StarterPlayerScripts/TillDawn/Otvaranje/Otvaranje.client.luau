@@ -136,8 +136,8 @@ local gotovoDugme = Stil.dugmePloca("pl_koza", 50, {
 
 ------------------------------------------------------------------ jele iz ranca, grupisane
 
-type Jela = { id: string, vrsta: string, biom: string, nivo: number, sreca: number? }
-type Grupa = { kljuc: string, vrsta: string, biom: string, nivo: number, sreca: number?, ids: { string } }
+type Jela = { id: string, biom: string, nivo: number, sreca: number? }
+type Grupa = { kljuc: string, biom: string, nivo: number, sreca: number?, ids: { string } }
 
 local potrosene: { [string]: boolean } = {} -- otvorene, a novi pregled profila još nije stigao
 
@@ -155,7 +155,7 @@ local function ranac(): { Jela }
 end
 
 local function kljucGrupe(j: Jela): string
-	return j.vrsta .. "|" .. j.biom .. "|" .. j.nivo .. "|" .. (j.sreca or 0)
+	return j.biom .. "|" .. j.nivo .. "|" .. (j.sreca or 0)
 end
 
 local function grupe(): { Grupa }
@@ -165,7 +165,7 @@ local function grupe(): { Grupa }
 		local k = kljucGrupe(j)
 		local g = poKljucu[k]
 		if not g then
-			g = { kljuc = k, vrsta = j.vrsta, biom = j.biom, nivo = j.nivo, sreca = j.sreca, ids = {} }
+			g = { kljuc = k, biom = j.biom, nivo = j.nivo, sreca = j.sreca, ids = {} }
 			poKljucu[k] = g
 			table.insert(izlaz, g)
 		end
@@ -215,29 +215,28 @@ local function osvezi()
 	izabrana = if g then g.kljuc else nil
 
 	local polja: { RanacProzor.Polje } = {}
-	local parova = 0 -- jele iste vrste i nivoa kao izabrana (biom sme da bude drugi)
+	local parova = 0 -- jele iste kao izabrana (i srećne i obične)
 	for _, x in sve do
 		table.insert(polja, {
 			kljuc = x.kljuc,
-			vrsta = x.vrsta,
 			biom = x.biom,
 			imeBioma = imeBioma(x.biom),
 			nivo = x.nivo,
 			sreca = x.sreca ~= nil,
 			broj = #x.ids,
 		})
-		if g and x.vrsta == g.vrsta and x.nivo == g.nivo then
+		if g and x.biom == g.biom and x.nivo == g.nivo then
 			parova += #x.ids
 		end
 	end
 	local sanse: { RanacProzor.Red } = {}
 	local pity: { string } = {}
 	if g then
-		for _, i in L.ishodi(g.vrsta, g.biom, L.nivoSrece(g)) do
-			table.insert(sanse, { tekst = i.ime, retkost = i.retkost, sansa = L.procenat(i.sansa) })
+		for _, i in L.poRetkosti(L.ishodi(g.biom, L.nivoSrece(g))) do
+			table.insert(sanse, { tekst = i.retkost, retkost = i.retkost, sansa = L.procenat(i.sansa) })
 		end
 		local p = ProfilKlijent.pregled()
-		for _, s in L.stanjePity(if p then p.pity else {}, g.vrsta, g.biom) do
+		for _, s in L.stanjePity(if p then p.pity else {}, g.biom) do
 			table.insert(pity, pityRed(s))
 		end
 	end
@@ -511,7 +510,7 @@ local function otvori(jele: { Jela })
 	local ids: { string } = {}
 	local mesto: { [string]: number } = {}
 	for i, j in jele do
-		table.insert(grupa, { vrsta = j.vrsta, biom = j.biom, nivo = j.nivo })
+		table.insert(grupa, { biom = j.biom, nivo = j.nivo })
 		table.insert(ids, j.id)
 		mesto[j.id] = i
 	end
@@ -666,7 +665,11 @@ ranacProzor = RanacProzor.napravi(gui, {
 		otvori(jele)
 	end,
 	spoji = function()
-		UIDogadjaji.TraziProzor:Fire("Spajanje") -- PlacProzori otvori izbor para, pa se ovaj prozor sam skloni
+		for _, g in grupe() do
+			if g.kljuc == izabrana then
+				UIDogadjaji.TraziProzor:Fire("Spajanje", g.biom, g.nivo) -- PlacProzori spoji par; ovaj prozor ostaje
+			end
+		end
 	end,
 	zatvori = function()
 		prikaziProzor(false)
@@ -720,7 +723,7 @@ task.spawn(function()
 			Position = UDim2.fromOffset(6, 0),
 			Size = UDim2.fromOffset(42, 55),
 		}, d) :: Frame
-		SlikeUI.jela(jela, "Zapad", "Skin", 1, B.zlato)
+		SlikeUI.jela(jela, "Zapad", 1, B.zlato)
 		Stil.slovo("Backpack", { 42, 9, 90, 38 }, 20, d)
 		local znacka = Stil.slika("znacka", { 118, -8, 36, 36 }, d, { ZIndex = 5 })
 		levoBroj = Stil.slovo("", { 0, 0, 36, 35 }, 18, znacka, { ZIndex = 6 })
@@ -819,7 +822,7 @@ end)
 
 if RunService:IsStudio() and require(TD:WaitForChild("UI"):WaitForChild("KonfigPrikaza")).PROBA_JELA then
 	local probaRemote = Remotes.dogadjaj("Otvaranje_ProbaStudio")
-	local vrste = KonfigProfila.VRSTE_JELA
+	local biomi = KonfigProfila.BIOMI
 	local v = 1
 	local d = Stil.dugme({
 		Name = "Proba",
@@ -843,16 +846,16 @@ if RunService:IsStudio() and require(TD:WaitForChild("UI"):WaitForChild("KonfigP
 			fn(x)
 		end)
 	end
-	red(0, "Type: " .. KO.IME_JELE[vrste[v]], B.tekst, function(x)
-		v = v % #vrste + 1
-		x.Text = "Type: " .. KO.IME_JELE[vrste[v]]
+	red(0, KO.IME_JELE[biomi[v]], B.tekst, function(x)
+		v = v % #biomi + 1
+		x.Text = KO.IME_JELE[biomi[v]]
 	end)
 	red(1, "+3 random trees", B.tekst, function()
-		probaRemote:FireServer(vrste[v], "Bilo")
+		probaRemote:FireServer(biomi[v], "Bilo")
 	end)
 	for i, r in KO.RETKOSTI do
 		red(i + 1, "+1 sure " .. r, bojaRetkosti(r), function()
-			probaRemote:FireServer(vrste[v], r)
+			probaRemote:FireServer(biomi[v], r)
 		end)
 	end
 	d.Activated:Connect(function()

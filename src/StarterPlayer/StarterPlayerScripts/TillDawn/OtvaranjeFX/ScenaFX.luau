@@ -367,7 +367,7 @@ function S.nova(): Scena
 	bloom.Threshold = 1.8
 
 	local polja: Polja = {
-		folder = f, sacuvano = {}, pauzaBila = nil, kamera = nil, filter = filter, bloom = bloom, atm = nil, ukus = K.UKUS.Tragac, jela = nil,
+		folder = f, sacuvano = {}, pauzaBila = nil, kamera = nil, filter = filter, bloom = bloom, atm = nil, ukus = K.UKUS.Sever, jela = nil,
 		delovi = {}, pomaci = {}, obris = nil, lampice = {}, svetleci = {}, svetla = nil, uMraku = false, velicina = 1, seme = 1, svetloJele = svetloJele,
 		svetloPrednje = svetloPrednje, cest = cest, komadi = {}, kugle = {}, nagrada = nil, dole = napraviDole(f), stub = nil,
 		slotovi = {}, izabrana = 1, pomak = 0, razmak = 0, kamX = 0, siroko = 0, panjevi = {},
@@ -439,15 +439,15 @@ end
 
 ------------------------------------------------------------------ jela i lampice
 -- pravi jelu u poljima izabranog mesta (ne sklanja ništa)
-local function napraviJelu(self: Scena, biom: string, vrsta: string, nivo: number, seme: number)
+local function napraviJelu(self: Scena, biom: string, nivo: number, seme: number)
 	self.lampice = {}
 	self.delovi = {}
 	self.pomaci = {}
 	self.svetleci = {}
-	self.ukus = K.UKUS[vrsta] or K.UKUS.Tragac
+	self.ukus = K.UKUS[biom] or K.UKUS.Sever
 	self.seme = seme
 	self.cest.grancice.Color = ColorSequence.new(rgb(K.BOJA_IGLICA[biom] or K.BOJA_IGLICA.Sever))
-	local m = MJ.napravi(biom, vrsta, nivo, true)
+	local m = MJ.napravi(biom, nivo)
 	local mesta = Mere.LAMPICE[biom] or Mere.LAMPICE.Sever
 	local izabrane = T.izaberiLampice(#mesta, T.brojLampica(nivo))
 	local prosla: Attachment? = nil
@@ -502,7 +502,7 @@ local function napraviJelu(self: Scena, biom: string, vrsta: string, nivo: numbe
 	end
 	-- blago svetlo iza jele odozdo i od gore iza igrača; delovi idu sa jelom, pa se sve trza zajedno
 	local pravo = CFrame.Angles(0, -math.rad(K.JELA_OKRET), 0)
-	local sjajBoja = rgb(K.BOJA_VRSTE[vrsta] or K.BOJA_VRSTE.Tragac)
+	local sjajBoja = rgb(K.BOJA_BIOMA[biom] or K.BOJA_BIOMA.Sever)
 	local iza = nevidljiv("SvetloIza", Vector3.new(0.1, 0.1, 0.1), pravo * CFrame.new(0, 0.55, -1.5), m)
 	local zadnje = Instance.new("PointLight")
 	zadnje.Color = sjajBoja
@@ -554,7 +554,7 @@ local function napraviJelu(self: Scena, biom: string, vrsta: string, nivo: numbe
 	local h = Instance.new("Highlight")
 	h.Name = "Obris"
 	h.FillTransparency = 1
-	h.OutlineColor = rgb(K.BOJA_VRSTE[vrsta] or K.BOJA_VRSTE.Tragac)
+	h.OutlineColor = rgb(K.BOJA_BIOMA[biom] or K.BOJA_BIOMA.Sever)
 	h.OutlineTransparency = 0.15
 	h.DepthMode = Enum.HighlightDepthMode.Occluded
 	h.Adornee = m
@@ -642,15 +642,15 @@ local function sacuvajSlot(self: Scena, biom: string?)
 	}
 end
 
-function S.staviJelu(self: Scena, biom: string, vrsta: string, nivo: number, seme: number)
+function S.staviJelu(self: Scena, biom: string, nivo: number, seme: number)
 	self:skloniJelu()
-	napraviJelu(self, biom, vrsta, nivo, seme)
+	napraviJelu(self, biom, nivo, seme)
 	sacuvajSlot(self, biom)
 	pomeriNosace(self, false)
 end
 
 -- jele jedna pored druge, svaka na svom panju
-function S.staviGrupu(self: Scena, jele: { { vrsta: string, biom: string, nivo: number } }, seme: number)
+function S.staviGrupu(self: Scena, jele: { { biom: string, nivo: number } }, seme: number)
 	self:skloniJelu()
 	local kam = workspace.CurrentCamera
 	local uzak = kam ~= nil and kam.ViewportSize.X < kam.ViewportSize.Y * 1.3
@@ -659,7 +659,7 @@ function S.staviGrupu(self: Scena, jele: { { vrsta: string, biom: string, nivo: 
 	for i, j in jele do
 		self.izabrana = i
 		self.pomak = (i - (#jele + 1) / 2) * self.razmak
-		napraviJelu(self, j.biom, j.vrsta, j.nivo, seme + i)
+		napraviJelu(self, j.biom, j.nivo, seme + i)
 		sacuvajSlot(self, j.biom)
 		if veliki then
 			local p = veliki:Clone()
@@ -755,8 +755,8 @@ local function obojiLampicu(l: Lampica, boja: Color3?, crna: boolean)
 end
 
 -- upaljeno 0..1: koliko lampica od dna gori (tapovi), u boji sjaja jele
-function S.lampiceTap(self: Scena, upaljeno: number, vrsta: string)
-	local b = rgb(K.BOJA_VRSTE[vrsta] or K.BOJA_VRSTE.Tragac)
+function S.lampiceTap(self: Scena, upaljeno: number, biom: string)
+	local b = rgb(K.BOJA_BIOMA[biom] or K.BOJA_BIOMA.Sever)
 	for _, l in self.lampice do
 		local gori = l.mesto <= upaljeno and upaljeno > 0
 		obojiLampicu(l, if gori then b else nil, false)
@@ -953,7 +953,7 @@ function S.bojaVarnica(self: Scena, boja: Color3)
 end
 
 -- boja = sjaj jele (NE retkost: nagrada je još tajna)
-function S.pukni(self: Scena, biom: string, vrsta: string, retkost: string, boja: Color3)
+function S.pukni(self: Scena, biom: string, retkost: string, boja: Color3)
 	self:bojaVarnica(boja)
 	local r = K.RETKOST[retkost] or K.RETKOST.Common
 	if self.jela then
@@ -982,10 +982,10 @@ function S.pukni(self: Scena, biom: string, vrsta: string, retkost: string, boja
 		self.cest.pada.TimeScale = 0.35 -- sneg pada sporije
 	end
 
-	-- komadi: opšti + iz bioma + iz vrste
+	-- komadi: opšti + iz bioma
 	local vrsteKomada = table.clone(K.KOMADI.svuda)
-	for _, izvor in { biom, vrsta, biom } do
-		for _, k in K.KOMADI[izvor] or {} do
+	for _ = 1, 2 do
+		for _, k in K.KOMADI[biom] or {} do
 			table.insert(vrsteKomada, k)
 		end
 	end
@@ -1022,11 +1022,11 @@ function S.pukni(self: Scena, biom: string, vrsta: string, retkost: string, boja
 end
 
 ------------------------------------------------------------------ nagrada
-function S.staviNagradu(self: Scena, n: Nagrada.Nagrada, vrsta: string)
+function S.staviNagradu(self: Scena, n: Nagrada.Nagrada)
 	if self.nagrada then
 		self.nagrada:unisti()
 	end
-	self.nagrada = Nagrada.nova(self.folder, n, vrsta)
+	self.nagrada = Nagrada.nova(self.folder, n)
 	self:pomeriNagradu(CFrame.new(0, -60, 0))
 end
 

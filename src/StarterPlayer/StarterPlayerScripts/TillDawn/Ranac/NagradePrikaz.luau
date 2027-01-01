@@ -5,7 +5,7 @@
 	Kraj runde: red kartica sa slikama onoga što je igrač dobio (jele i novčići), bez teksta (Nikola 29.12.).
 	Nije prozor: ništa se ne pritiska, kartice iskoče jedna po jedna i same nestanu.
 
-	  NagradePrikaz.pripremi(biom, vrsta)      učitaj slike jele unapred (čim je izvađena ili dobijena)
+	  NagradePrikaz.pripremi(biom)             učitaj slike jele unapred (čim je izvađena ili dobijena)
 	  NagradePrikaz.pokazi(jele, novcici)      zameni ono što je trenutno na ekranu
 	  NagradePrikaz.postaviMesto(okvir?)       ekran kraja runde (Runda/EkraniRunde) da svoj prazan Frame: kartice se crtaju
 	                                           u njemu, po njegovoj meri. nil = opet same na ekranu; zvati PRE brisanja okvira.
@@ -18,6 +18,7 @@ local TweenService = game:GetService("TweenService")
 
 local TD = RS:WaitForChild("TillDawn")
 local Tipovi = require(TD:WaitForChild("Osnova"):WaitForChild("Tipovi"))
+local UIFormat = require(TD:WaitForChild("UI"):WaitForChild("UIFormat"))
 local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
 local SlikeJela = require(TD:WaitForChild("Ranac"):WaitForChild("SlikeJela"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
@@ -94,18 +95,17 @@ end
 
 local drzi: { [string]: { ImageLabel } } = {} -- slike se drže da ih igra ne izbaci iz memorije pre kraja runde
 
-function M.pripremi(biom: string, vrsta: string)
-	local kljuc = biom .. vrsta
-	if drzi[kljuc] then
+function M.pripremi(biom: string)
+	if drzi[biom] then
 		return
 	end
 	local slike = {}
-	for _, slika in { SlikeJela.pozadina(biom, vrsta), SlikeJela.jela(biom, vrsta) } do
+	for _, slika in { SlikeJela.pozadina(biom), SlikeJela.jela(biom) } do
 		if slika ~= "" then
 			table.insert(slike, Stil.napravi("ImageLabel", { Image = slika }, nil))
 		end
 	end
-	drzi[kljuc] = slike
+	drzi[biom] = slike
 	task.spawn(function()
 		pcall(ContentProvider.PreloadAsync, ContentProvider, slike :: any)
 	end)
@@ -189,9 +189,9 @@ function M.pokazi(jele: { Tipovi.Jela }, iznos: number)
 
 	for i, j in jele do
 		local k = kartica(i, grupa)
-		RanacProzor.slikaJele(k, j.biom, j.vrsta, j.nivo, true)
+		RanacProzor.slikaJele(k, j.biom, j.nivo, true)
 		if j.nivo > 1 then
-			Stil.slovo("Lv " .. j.nivo, { 0, KARTICA - 42, KARTICA - 14, 32 }, 30, k, { ZIndex = 5, TextXAlignment = Enum.TextXAlignment.Right })
+			Stil.slovo(UIFormat.zvezdice(j.nivo), { 0, KARTICA - 42, KARTICA - 14, 32 }, 30, k, { ZIndex = 5, TextXAlignment = Enum.TextXAlignment.Right })
 		end
 	end
 	if iznos > 0 then

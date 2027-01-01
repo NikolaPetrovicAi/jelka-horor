@@ -8,10 +8,15 @@
 	  UIFormat.faza(faza, preostalo, sumrakSekundi, zoraSekundi) -> (tekst, stanje)
 	      stanje: "Dan" | "Sumrak" | "Noc" | "PredZoru"
 	  UIFormat.novcici(1250) -> "1,250"
+	  UIFormat.zvezdice(3) -> "★★★"                         nivo jele
 	  UIFormat.poSekundi(iznos) -> "+$12/s"
 ]]
 
 local F = {}
+
+function F.zvezdice(nivo: number): string
+	return string.rep("★", nivo)
+end
 
 function F.vreme(sekundi: number): string
 	if sekundi ~= sekundi or sekundi < 0 then

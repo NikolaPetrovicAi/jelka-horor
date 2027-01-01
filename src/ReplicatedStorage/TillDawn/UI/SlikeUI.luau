@@ -6,14 +6,13 @@
 	Slike su bez teksta: tekst crta igra, font Fondamento.
 
 	  SlikeUI.id("grove") -> string                              "" ako slika nije uvezena
-	  SlikeUI.jela(roditelj, biom, vrsta, nivo, boja)            jela + krugovi nivoa preko celog roditelja (biom i vrsta kao u profilu)
+	  SlikeUI.jela(roditelj, biom, nivo, boja)                   jela + krugovi nivoa preko celog roditelja (biom kao u profilu)
 	  SlikeUI.pripremi()                                         učitaj ramove i dugmad unapred, da se prozor otvori ceo
 	  SlikeUI.powerup(id) / SlikeUI.skin(id) -> string
 ]]
 
 local ContentProvider = game:GetService("ContentProvider")
 
-local VRH: { [string]: string } = { Tragac = "Seeker", Cuvar = "Listener", Skin = "Wardrobe" }
 local NAJVISE_KRUGOVA = 6 -- nivo 6 i više: 5 krugova
 
 local ID: { [string]: number } = {
@@ -24,18 +23,10 @@ local ID: { [string]: number } = {
 	Glas_Jug = 95471404502199,
 	Glas_Sever = 135356519973829,
 	Glas_Zapad = 102550352820321,
-	Jela_IstokListener = 92801416503694,
-	Jela_IstokSeeker = 133460679877718,
-	Jela_IstokWardrobe = 92642718192752,
-	Jela_JugListener = 137990254654668,
-	Jela_JugSeeker = 104254323431566,
-	Jela_JugWardrobe = 83386610797217,
-	Jela_SeverListener = 134417880043548,
-	Jela_SeverSeeker = 96260785806339,
-	Jela_SeverWardrobe = 125387461233184,
-	Jela_ZapadListener = 83492665478746,
-	Jela_ZapadSeeker = 113593134104677,
-	Jela_ZapadWardrobe = 74606800274504,
+	Jela_Istok = 133460679877718,
+	Jela_Jug = 104254323431566,
+	Jela_Sever = 125387461233184,
+	Jela_Zapad = 83492665478746,
 	Krug_pred_2 = 71890050589346,
 	Krug_pred_3 = 70891136538027,
 	Krug_pred_4 = 119199015318519,
@@ -182,7 +173,7 @@ function S.pripremi()
 	end)
 end
 
-function S.jela(roditelj: GuiObject, biom: string, vrsta: string, nivo: number, boja: Color3)
+function S.jela(roditelj: GuiObject, biom: string, nivo: number, boja: Color3)
 	local function sloj(ime: string, red: number, b: Color3?)
 		local i = Instance.new("ImageLabel")
 		i.Name = ime
@@ -200,7 +191,7 @@ function S.jela(roditelj: GuiObject, biom: string, vrsta: string, nivo: number, 
 	if krug >= 2 then
 		sloj("Krug_zad_" .. krug, 1, boja)
 	end
-	sloj("Jela_" .. biom .. (VRH[vrsta] or "Seeker"), 2)
+	sloj("Jela_" .. biom, 2)
 	if krug >= 2 then
 		sloj("Krug_pred_" .. krug, 3, boja)
 	end

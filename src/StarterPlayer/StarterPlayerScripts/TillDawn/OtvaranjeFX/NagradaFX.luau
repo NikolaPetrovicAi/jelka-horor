@@ -3,7 +3,7 @@
 	NAGRADA FX  (ModuleScript u StarterPlayerScripts.TillDawn.OtvaranjeFX) — 3D model koji izađe iz jele
 
 	Prvo je potpuno crn sa debljim belim obrisom (igrač ne zna šta je), pa se posle udaraca zvonca otkrije.
-	  local n = NagradaFX.nova(folder, nagrada, vrstaJele)
+	  local n = NagradaFX.nova(folder, nagrada)
 	  n:pomeri(cf)          sredina modela na cf (zove se svaki frejm)
 	  n:otkrij(boja)        crna silueta -> pravi model
 	  n:posle(t, boja)      t = s od otkrivanja: beli blesak na modelu opada, obris pređe u boju retkosti
@@ -62,7 +62,7 @@ local function neon(d: BasePart, b: Color3)
 end
 
 -- pravi model nagrade; drugi izlaz = ima li posebnu ljusku za obris
-local function napravi(n: Nagrada, vrsta: string): (Model, string?)
+local function napravi(n: Nagrada): (Model, string?)
 	local m = Instance.new("Model")
 	m.Name = "Nagrada"
 	local ime = "Nag_" .. n.id
@@ -96,28 +96,14 @@ local function napravi(n: Nagrada, vrsta: string): (Model, string?)
 		end
 		return k, nil
 	end
-	-- nema modela: vrh jele iz koje je izašla
-	local ukus = K.UKUS[vrsta] or K.UKUS.Tragac
-	for _, sufiks in { "", "_Sjaj" } do
-		local v = "Vrh_" .. ukus.vrh .. sufiks
-		local d = MJ.deo(v)
-		if d then
-			MJ.postavi(d, v, CFrame.Angles(0, math.rad(K.JELA_OKRET), 0))
-			if sufiks ~= "" then
-				neon(d, rgb(K.BOJA_VRSTE[vrsta] or K.BOJA_VRSTE.Tragac))
-			end
-			d.Parent = m
-		end
-	end
-	if #m:GetChildren() == 0 then
-		local p = Instance.new("Part")
-		p.Size = Vector3.new(1.3, 1.3, 1.3)
-		p.Material = Enum.Material.SmoothPlastic
-		p.Color = Color3.fromRGB(196, 150, 90)
-		p.Anchored = true
-		p.CanCollide = false
-		p.Parent = m
-	end
+	-- nema modela: prosta kocka
+	local p = Instance.new("Part")
+	p.Size = Vector3.new(1.3, 1.3, 1.3)
+	p.Material = Enum.Material.SmoothPlastic
+	p.Color = Color3.fromRGB(196, 150, 90)
+	p.Anchored = true
+	p.CanCollide = false
+	p.Parent = m
 	return m, nil
 end
 
@@ -159,8 +145,8 @@ local function stavi(s: Skup, cf: CFrame)
 	workspace:BulkMoveTo(s.delovi, c, Enum.BulkMoveMode.FireCFrameChanged)
 end
 
-function N.nova(folder: Instance, n: Nagrada, vrsta: string): Model3D
-	local m, ljuska = napravi(n, vrsta)
+function N.nova(folder: Instance, n: Nagrada): Model3D
+	local m, ljuska = napravi(n)
 	local _, vel = m:GetBoundingBox()
 	local najveca = math.max(vel.X, vel.Y, vel.Z, 0.01)
 	local razmera = K.CRNO.velicina / najveca

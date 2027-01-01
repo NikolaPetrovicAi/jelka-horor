@@ -2,8 +2,9 @@
 --[[
 	MODEL JELE  (ModuleScript "ModelJele" u ReplicatedStorage.TillDawn.OtvaranjeFX)
 
-	Sklapa jelu iz runda_jele_v2 (telo = biom, vrh = vrsta, prstenovi = nivo) i daje pojedinačne delove predstave.
-	  MJ.napravi(biom, vrsta, nivo, bezVelicine?) -> Model   PrimaryPart "Koren" (nevidljiv, na dnu grudve), sve Anchored
+	Sklapa jelu iz runda_jele_v2 (telo i boja sjaja = biom, prstenovi i veličina = nivo; vrhovi iz v2 se ne koriste od 1.1.2027) i daje pojedinačne delove predstave.
+	  MJ.napravi(biom, nivo, rast?) -> Model   PrimaryPart "Koren" (nevidljiv, na dnu grudve), sve Anchored;
+	                                                       rast = koliko je veća po zvezdici (bez njega sve iste)
 	  MJ.deo(ime) -> BasePart?                               kopija dela iz foldera Modeli, u pravoj veličini
 	  MJ.postavi(deo, ime, osnova)                           stavi deo tako da mu je pivot modela na CFrame osnova
 
@@ -89,29 +90,24 @@ local function neon(p: BasePart, b: Color3)
 	p.CastShadow = false
 end
 
-local function prosto(m: Model, vrsta: string, biom: string)
+local function prosto(m: Model, biom: string)
 	blok("Deblo", Vector3.new(1.1, 0.8, 1.1), CFrame.new(0, 0.4, 0), Color3.fromRGB(94, 68, 46), m)
 	for i = 0, 5 do
 		local s = 2.3 - i * 0.36
 		local cf = CFrame.new(0, 0.95 + i * 0.36, 0) * CFrame.Angles(0, i * 0.7, 0)
 		blok("Iglice", Vector3.new(s, 0.3, s), cf, boja(K.BOJA_IGLICA[biom]):Lerp(Color3.new(1, 1, 1), i * 0.03), m)
 	end
-	local vrh = blok("Vrh", Vector3.new(0.45, 0.6, 0.45), CFrame.new(0, 3.2, 0), boja(K.BOJA_VRSTE[vrsta]), m)
-	neon(vrh, boja(K.BOJA_VRSTE[vrsta]))
+	local vrh = blok("Vrh", Vector3.new(0.45, 0.6, 0.45), CFrame.new(0, 3.2, 0), boja(K.BOJA_BIOMA[biom]), m)
+	neon(vrh, boja(K.BOJA_BIOMA[biom]))
 end
 
-function MJ.napravi(biom: string, vrsta: string, nivo: number, bezVelicine: boolean?): Model
+function MJ.napravi(biom: string, nivo: number, rast: number?): Model
 	if not Mere.LAMPICE[biom] then
 		biom = "Sever"
 	end
-	local ukus = K.UKUS[vrsta]
-	if not ukus then
-		vrsta = "Tragac"
-		ukus = K.UKUS.Tragac
-	end
-	local bv = boja(K.BOJA_VRSTE[vrsta])
+	local bv = boja(K.BOJA_BIOMA[biom])
 	local m = Instance.new("Model")
-	m.Name = `Jela_{biom}_{vrsta}`
+	m.Name = `Jela_{biom}`
 	local k = blok("Koren", Vector3.new(0.1, 0.1, 0.1), CFrame.new(), Color3.new(), m)
 	k.Transparency = 1
 	k.CastShadow = false
@@ -129,20 +125,8 @@ function MJ.napravi(biom: string, vrsta: string, nivo: number, bezVelicine: bool
 				d.Parent = m
 			end
 		end
-		local vrhOsnova = CFrame.new(v3(K.VRH_TACKA[biom]))
-		for _, sufiks in { "", "_Sjaj" } do
-			local ime = `Vrh_{ukus.vrh}{sufiks}`
-			local d = MJ.deo(ime)
-			if d then
-				MJ.postavi(d, ime, vrhOsnova)
-				if sufiks ~= "" then
-					neon(d, bv)
-				end
-				d.Parent = m
-			end
-		end
 	else
-		prosto(m, vrsta, biom)
+		prosto(m, biom)
 	end
 
 	for i = 1, math.min(nivo, 6) - 1 do
@@ -155,8 +139,8 @@ function MJ.napravi(biom: string, vrsta: string, nivo: number, bezVelicine: bool
 			d.Parent = m
 		end
 	end
-	if not bezVelicine and nivo > 1 then
-		m:ScaleTo(1 + 0.15 * (nivo - 1))
+	if rast and nivo > 1 then
+		m:ScaleTo(1 + rast * (nivo - 1))
 	end
 	return m
 end

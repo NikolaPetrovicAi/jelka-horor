@@ -26,17 +26,17 @@ K.PRVO_OTVARANJE = "Otvaranje_Prvo" -- piše Otvaranje
 
 export type Tekst = { naslov: string, opis: string }
 K.TEKST = table.freeze({
-	Otvori = { naslov = "Open your first fir", opis = "Follow the arrow. {otvori}" },
+	Otvori = { naslov = "Open your first tree", opis = "Follow the arrow. {otvori}" },
 	Powerup = { naslov = "Pick a powerup", opis = "It waits on the shelf in your cabin." },
 	Glasaj = { naslov = "Vote for the woods", opis = "The night falls where most vote." },
 	Cekaj = { naslov = "Get ready", opis = "The night starts when the clock hits zero." },
 	CekaNoc = { naslov = "A night is on", opis = "You join the next one." },
-	Nadji = { naslov = "Find a cursed fir", opis = "Follow the arrow. They glow." },
+	Nadji = { naslov = "Find a cursed tree", opis = "Follow the arrow. They glow." },
 	Izvadi = { naslov = "Pull it out", opis = "{drzi}" },
 	Cucni = { naslov = "Crouch to stay quiet", opis = "{cucni} Running is loud." },
-	Prezivi = { naslov = "Stay alive until dawn", opis = "You can carry 3 firs. Stay quiet." },
-	Spoji = { naslov = "Merge 2 firs", opis = "Put a pair on an empty stump. It grows stronger." },
-	Gotovo = { naslov = "You know the woods now", opis = "You got 20 coins. Use them to cut a fir's wait by 25%." },
+	Prezivi = { naslov = "Stay alive until dawn", opis = "You can carry 3 trees. Stay quiet." },
+	Spoji = { naslov = "Merge 2 trees", opis = "Put a pair on an empty stump. It grows stronger." },
+	Gotovo = { naslov = "You know the woods now", opis = "You got 20 coins. Use them to cut a tree's wait by 25%." },
 	CuvarSlusaj = { naslov = "Stand still and listen", opis = "You hear farther when you don't move." },
 	CuvarTalasi = { naslov = "Rings are sounds", opis = "Louder hiders make bigger rings." },
 	CuvarZgrabi = { naslov = "Grab them up close", opis = "{zgrabi} If you miss, you freeze for 2 seconds." },

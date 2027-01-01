@@ -43,14 +43,13 @@ export type Statistika = {
 -- Jela u rancu ili na mestu za spajanje. Nema retkost; loot iz nje ima.
 export type Jela = {
 	id: string, -- jedinstven (HttpService:GenerateGUID(false))
-	vrsta: string, -- KonfigProfila.VRSTE_JELA: "Tragac" | "Cuvar" | "Skin"
 	biom: string, -- KonfigProfila.BIOMI: "Sever" | "Istok" | "Jug" | "Zapad"
-	nivo: number, -- 1.. (koliko puta je spajana + 1)
+	nivo: number, -- broj zvezdica, 1..KonfigProfila.NIVO_MAX
 	sreca: number?, -- bonus sreće (u nivoima, samo za šanse) od spajanja sa drugom; nil = nema
 	kupljena: boolean?, -- za Robux (ili spojena od takve): ne spaja se sa drugom; nil = nije
 }
 
--- Mesto za spajanje na placu: 2 jele iste vrste i nivoa, spajanje gotovo u os.time() >= kraj (radi i offline).
+-- Mesto za spajanje na placu: 2 iste jele (biom i nivo), spajanje gotovo u os.time() >= kraj (radi i offline).
 export type Mesto = {
 	jele: { Jela },
 	pocetak: number, -- os.time()

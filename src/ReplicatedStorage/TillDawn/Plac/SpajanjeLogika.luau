@@ -8,16 +8,16 @@
 	  L.cena(ostalo) -> novčića                               za skraćenje čekanja (KonfigSpajanja.SKRACENJE)
 	  L.ubrzaj(ostalo) -> (plati, novoOstalo)                 jednom po jeli (Mesto.skraceno); novčići ne mogu da je završe
 	  L.zavrsi(mesto, sada) -> boolean                        MENJA mesto: gotova odmah (samo Robux); false = nema šta da se završi
-	  L.nova(jele, drug) -> { vrsta, biom, nivo, sreca? }      jela koja nastaje; biom = prva stavljena jela
+	  L.nova(jele, drug) -> { biom, nivo, sreca? }             jela koja nastaje (spajaju se samo dve iste)
 	  L.mozeDaRaste(nivo) -> boolean                           false = jela je već najviši nivo
-	  L.ponude(ranac) -> { Ponuda }                            parovi za izbor: po jedna za svaki mogući biom nove jele
-	  L.sviParovi(ranac, najvise) -> { { a, b } }              "Merge all pairs": najviši nivoi prvi, isti biom sa istim
+	  L.ponude(ranac) -> { Ponuda }                            parovi: po jedan za svake dve iste jele, najviši nivo prvi
+	  L.sviParovi(ranac, najvise) -> { { a, b } }              "Merge all pairs": najviši nivoi prvi
 	  L.brojMesta(statistika) -> number                        3 + ispunjeni ciljevi redom
 	  L.naBinu(ranac, stoje) -> { [1..3]: id }                 koje jele iz ranca stoje na bini
 	  L.napredak(statistika, mesto) -> (ima, treba)
 	  L.stepen(brojMesta) -> 1..4
 	  L.vreme(sekundi) -> "0:42" | "42:10" | "2:31:07"
-	  L.uTekst(jela) -> string;  L.izTeksta(string) -> OpisJele?      atribut TD_Jela: "vrsta|biom|nivo|sreca"
+	  L.uTekst(jela) -> string;  L.izTeksta(string) -> OpisJele?      atribut TD_Jela: "biom|nivo|sreca"
 ]]
 
 local Osnova = script.Parent.Parent.Osnova
@@ -26,7 +26,7 @@ local KP = require(Osnova.KonfigProfila)
 local Tipovi = require(Osnova.Tipovi)
 
 type Jela = Tipovi.Jela
-export type OpisJele = { vrsta: string, biom: string, nivo: number, sreca: number?, kupljena: boolean? }
+export type OpisJele = { biom: string, nivo: number, sreca: number?, kupljena: boolean? }
 export type Ponuda = { a: Jela, b: Jela, nova: OpisJele }
 
 local L = {}
@@ -35,7 +35,7 @@ function L.trajanje(nivoNove: number, prvo: boolean): number
 	if prvo then
 		return K.TRAJANJE_PRVO
 	end
-	return K.TRAJANJE[nivoNove] or K.TRAJANJE_VISE
+	return K.TRAJANJE[nivoNove] or K.TRAJANJE[KP.NIVO_MAX]
 end
 
 function L.cena(ostalo: number): number
@@ -64,9 +64,8 @@ function L.nova(jele: { Jela }, drug: boolean?): OpisJele
 	local a, b = jele[1], jele[2]
 	local sreca = math.max(a.sreca or 0, b.sreca or 0, if drug then K.SRECA_DRUG else 0)
 	return {
-		vrsta = a.vrsta,
 		biom = a.biom,
-		nivo = a.nivo + 1,
+		nivo = math.min(a.nivo + 1, KP.NIVO_MAX),
 		sreca = if sreca > 0 then sreca else nil,
 		kupljena = if a.kupljena or b.kupljena then true else nil,
 	}
@@ -74,86 +73,42 @@ end
 
 ------------------------------------------------------------------ parovi
 
--- ranac -> "vrsta|nivo" -> biom -> { Jela }
-type PoBiomu = { [string]: { Jela } }
-type Grupa = { vrsta: string, nivo: number, biomi: PoBiomu, broj: number }
-local function grupisi(ranac: { Jela }): { Grupa }
-	local poKljucu: { [string]: Grupa } = {}
-	local lista: { Grupa } = {}
-	for _, j in ranac do
-		if L.mozeDaRaste(j.nivo) then
-			local k = j.vrsta .. "|" .. j.nivo
-			local g = poKljucu[k]
-			if not g then
-				g = { vrsta = j.vrsta, nivo = j.nivo, biomi = {}, broj = 0 }
-				poKljucu[k] = g
-				table.insert(lista, g)
+-- Iste jele (isti biom i nivo) iz ranca; najviši nivo prvi, pa redom po KP.BIOMI. Jela na najvišem nivou se ne spaja.
+local function grupisi(ranac: { Jela }): { { Jela } }
+	local lista: { { Jela } } = {}
+	for nivo = KP.NIVO_MAX - 1, 1, -1 do
+		for _, biom in KP.BIOMI do
+			local iste: { Jela } = {}
+			for _, j in ranac do
+				if j.biom == biom and j.nivo == nivo then
+					table.insert(iste, j)
+				end
 			end
-			g.biomi[j.biom] = g.biomi[j.biom] or {}
-			table.insert(g.biomi[j.biom], j)
-			g.broj += 1
+			if #iste >= 2 then
+				table.insert(lista, iste)
+			end
 		end
 	end
-	table.sort(lista, function(a: Grupa, b: Grupa): boolean
-		if a.nivo ~= b.nivo then
-			return a.nivo > b.nivo
-		end
-		return a.vrsta < b.vrsta
-	end)
 	return lista
 end
 
 function L.ponude(ranac: { Jela }): { Ponuda }
 	local izlaz: { Ponuda } = {}
-	for _, g in grupisi(ranac) do
-		if g.broj < 2 then
-			continue
-		end
-		for _, biom in KP.BIOMI do
-			local moje = g.biomi[biom]
-			if not moje then
-				continue
-			end
-			local a = moje[1]
-			local b: Jela? = moje[2]
-			if not b then
-				-- nema para iz istog bioma: uzmi iz bioma kog ima najviše
-				local najvise = 0
-				for _, drugi in KP.BIOMI do
-					local t = g.biomi[drugi]
-					if drugi ~= biom and t and #t > najvise then
-						najvise = #t
-						b = t[1]
-					end
-				end
-			end
-			if b then
-				table.insert(izlaz, { a = a, b = b, nova = L.nova({ a, b }) })
-			end
-		end
+	for _, iste in grupisi(ranac) do
+		table.insert(izlaz, { a = iste[1], b = iste[2], nova = L.nova({ iste[1], iste[2] }) })
 	end
 	return izlaz
 end
 
 function L.sviParovi(ranac: { Jela }, najvise: number): { { a: string, b: string } }
 	local izlaz: { { a: string, b: string } } = {}
-	for _, g in grupisi(ranac) do
-		local ostaci: { Jela } = {}
-		for _, biom in KP.BIOMI do
-			local t: { Jela } = g.biomi[biom] or {}
-			for i = 1, #t - 1, 2 do
-				table.insert(izlaz, { a = t[i].id, b = t[i + 1].id })
+	for _, iste in grupisi(ranac) do
+		for i = 1, #iste - 1, 2 do
+			if #izlaz >= najvise then
+				return izlaz
 			end
-			if #t % 2 == 1 then
-				table.insert(ostaci, t[#t])
-			end
+			table.insert(izlaz, { a = iste[i].id, b = iste[i + 1].id })
 		end
-		for i = 1, #ostaci - 1, 2 do
-			table.insert(izlaz, { a = ostaci[i].id, b = ostaci[i + 1].id })
-		end
-	end
-	while #izlaz > math.max(0, najvise) do
-		table.remove(izlaz)
 	end
 	return izlaz
 end
@@ -235,7 +190,7 @@ function L.vreme(sekundi: number): string
 end
 
 function L.uTekst(j: OpisJele): string
-	return ("%s|%s|%d|%s"):format(j.vrsta, j.biom, j.nivo, tostring(j.sreca or 0))
+	return ("%s|%d|%s"):format(j.biom, j.nivo, tostring(j.sreca or 0))
 end
 
 function L.izTeksta(t: any): OpisJele?
@@ -243,11 +198,11 @@ function L.izTeksta(t: any): OpisJele?
 		return nil
 	end
 	local d = string.split(t, "|")
-	local nivo, sreca = tonumber(d[3]), tonumber(d[4])
-	if not KP.JE_VRSTA[d[1]] or not KP.JE_BIOM[d[2]] or not nivo then
+	local nivo, sreca = tonumber(d[2]), tonumber(d[3])
+	if not KP.JE_BIOM[d[1]] or not nivo then
 		return nil
 	end
-	return { vrsta = d[1], biom = d[2], nivo = nivo, sreca = if sreca and sreca > 0 then sreca else nil }
+	return { biom = d[1], nivo = nivo, sreca = if sreca and sreca > 0 then sreca else nil }
 end
 
 return table.freeze(L)

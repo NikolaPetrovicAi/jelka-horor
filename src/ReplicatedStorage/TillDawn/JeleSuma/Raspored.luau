@@ -7,7 +7,6 @@
 
 	  Raspored.talasi(brojTragaca) -> { number }            broj jela po talasu (najmanje K.NAJMANJE ukupno)
 	  Raspored.mesta(broj, talas, rng) -> { Mesto }         zone i parovi za jedan talas, izmešano
-	  Raspored.vrsta(zona, rng) -> "Tragac"|"Cuvar"|"Skin"  zona 1..3; nil = prosek (nagrada čuvara)
 	  Raspored.tacka(biom, zona, rng) -> (x, z)             ravnomerno po površini zone
 	  Raspored.zona(biom, x, z) -> number?                  1..3; nil = van mesta gde jele niču
 	  Raspored.kodIgraca(biom, x, z, rng) -> (x, z, zona)?  tačka blizu igrača (KOD_IGRACA); nil = van zona, probaj opet
@@ -85,15 +84,6 @@ function Raspored.mesta(broj: number, talas: number, rng: () -> number): { Mesto
 		izlaz[i], izlaz[j] = izlaz[j], izlaz[i]
 	end
 	return izlaz
-end
-
-function Raspored.vrsta(zona: number?, rng: () -> number): string
-	local skin = if zona then K.SKIN_PO_ZONI[zona] else 0.25
-	if rng() < skin then
-		return "Skin"
-	end
-	local t, c = K.TRAGAC_PREMA_CUVAR[1], K.TRAGAC_PREMA_CUVAR[2]
-	return if rng() * (t + c) < t then "Tragac" else "Cuvar"
 end
 
 -- Koordinate kao u Biomi: sever = -Z, istok = +X.

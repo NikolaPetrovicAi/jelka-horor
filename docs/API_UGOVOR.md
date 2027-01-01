@@ -70,7 +70,7 @@ lažnu verziju samo u svom folderu (npr. `T8` radi na lažnim podacima).
 | `KonfigCiklusa` | trajanje dana i noći, Keep/Bound/Sell/offline brojke, autosave |
 | `Ekonomija` | čiste funkcije za pare ($/s jele i gaja, offline, cena prodaje, format) |
 | `Tipovi` | tipovi `Profil`, `ProfilPregled`, `Jela`, `Mesto`, `PowerupStak`, `Skinovi`, `JelaUGaju`, `KolekcijaUnos`, `Statistika`, `Faza` |
-| `KonfigProfila` | brojke šeme v2: ranac 30, mesta 3..10, vrste jela, biomi, slotovi skinova |
+| `KonfigProfila` | brojke šeme v2: ranac 30, mesta 3..10, biomi, `NIVO_MAX` 4 (zvezdice), slotovi skinova |
 | `Inventar` | čiste funkcije za ranac, mesta za spajanje, powerupe, pity, skinove (v2) |
 | `ProfilSema` | novi profil, migracija, popravka loših podataka (koristi `Profili`) |
 | `Signal` | signal između modula iste strane |
@@ -159,7 +159,8 @@ sva v1 polja ostaju (označena NASLEĐENO u `Tipovi`, nova igra ih ne koristi), 
 DataStore isti (`TillDawn_Profili_v1`), session lock i BindToClose isti.
 
 Nova polja (`Tipovi.Profil`), brojke u `Osnova.KonfigProfila`:
-- `ranac: { Jela }` – do `RANAC_MAX` 30. `Jela = { id, vrsta "Tragac"|"Cuvar"|"Skin", biom "Sever"|"Istok"|"Jug"|"Zapad", nivo 1.., sreca? }`
+- `ranac: { Jela }` – do `RANAC_MAX` 30. `Jela = { id, biom "Sever"|"Istok"|"Jug"|"Zapad", nivo 1..4, sreca?, kupljena? }`.
+  Od 1.1.2027 (Nikola) jela nema vrstu: svaka nosi sav loot svog bioma; nivo igrač vidi kao zvezdice (`UIFormat.zvezdice`)
   (`sreca` = bonus u nivoima samo za šanse, od spajanja sa drugom).
 - `brojMesta` (3..10) i `mesta["1".."10"] = { jele = {Jela, Jela}, pocetak, kraj, drug? }` – mesta za spajanje; gotovo kad `os.time() >= kraj` (radi i offline, bez tajmera).
 - `powerupi[id] = { broj, upotrebe }` (komada + preostale upotrebe načetog), `izabraniPowerup: string?` (1 za rundu kad si tragač) i
@@ -173,7 +174,7 @@ Nova polja (`Tipovi.Profil`), brojke u `Osnova.KonfigProfila`:
 ranac `dodajJelu / ukloniJelu / nadjiJelu / imaMestaURancu / novaJela`, mesta `staviNaMesto(p, n, idA, idB, sada, trajanje) /
 mozeNaMesto / gotovo / preostalo / isprazniMesto / slobodnoMesto / otkljucajMesto`, powerupi `dodajPowerup / upotrebiPowerup /
 potrosiKomad / izaberiPowerup / brojPowerupa`, `pity / povecajPity / resetujPity`, `dodajSkin / imaSkin / obuci`. Spisak sa razlozima u zaglavlju modula.
-Pravila spajanja/otvaranja i šanse NISU ovde (talas 2); Inventar proverava samo ispravnost podataka (ista vrsta + isti nivo za mesto).
+Pravila spajanja/otvaranja i šanse NISU ovde (talas 2); Inventar proverava samo ispravnost podataka (isti biom + isti nivo za mesto).
 Migracija nikad ne briše ispravnu jelu: jele sa zaključanog ili pokvarenog mesta vraća u ranac (i preko 30).
 Spisak svih 22 skina (id = ključ u `skinovi.posedovani` i ime modela): `ReplicatedStorage.TillDawn.Skinovi.KonfigSkinova`. Studio dugme "All skins" (dole levo) prikazuje sve; modele traži po imenu = id u `ReplicatedStorage.TillDawn.Skinovi` ili `ServerStorage.TillDawn.Skinovi`.
 Klijent dobija nova polja u `ProfilPregled` (bez `brojacCuvar`). Studio test kuka: `TillDawn_TestProfil` op `"v2"` i `"v2Primer"`.
@@ -267,7 +268,7 @@ KS = klijent → server (server proverava sve), SK = server → klijent. URE = U
 | `Otvaranje_Otvori` | RF | KS | `(ids: {string}) -> { ok, razlog?, rezultati }` 1 do 3 jele iz ranca, van runde | Otvaranje |
 | `Otvaranje_Vidjeno` | RE | KS | `(jelaId: string)` karta je na ekranu (tad ide objava) | Otvaranje |
 | `Otvaranje_Objava` | RE | SK | `({ igrac, userId, retkost, ime, plac?, drugiServer })` Legendary i ređe | klijent: Otvaranje |
-| `Otvaranje_ProbaStudio` | RE | KS | `(vrsta, retkost)` samo Studio, dugme "Test trees" | Otvaranje |
+| `Otvaranje_ProbaStudio` | RE | KS | `(biom, retkost)` samo Studio, dugme "Test trees" | Otvaranje |
 
 Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom commit-u.
 
@@ -323,10 +324,10 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - U svetu je samo nevidljiv znak: Model `Jela_<n>` (deo `Koren`, pivot na dnu grudve) u `workspace.TillDawn_Jele`, atributi
   `TD_Vrsta` (`"Tragac"`/`"Cuvar"`/`"Skin"`), `TD_Biom`, `TD_Zona` 1..3, `TD_Talas` 1..4, `TD_Niklo` (server vreme),
   `TD_Vadi` (UserId onog ko je vadi, nil = niko). Pravi model (`ReplicatedStorage.TillDawn.ModeliJela`) crta svaki klijent blizu
-  sebe u `workspace.TillDawn_JeleVid`: tragač u boji vrste, čuvar siv oblik bez vrha.
+  sebe u `workspace.TillDawn_JeleVid`: tragač u boji bioma, čuvar siv oblik bez vrha.
 - Vađenje: klijent šalje `Jele_Vadi(jela, true/false)`; server meri 3 s, razdaljinu, `TD_Stanje == "Aktivan"` i mesto u torbi. Buka kao hod.
 - API: `jele()`, `slobodne()`, `uzmiBot(bot, jela) -> boolean` (bot kreće da vadi, isto kao igrač), `pusti(ko)`, `vadi(ko) -> Model?`,
-  `ukloni(jela)`. Signali: `Pojavila(jela)`, `Nestala(jela)`, `Izvadjena(ko, { vrsta, biom })`.
+  `ukloni(jela)`. Signali: `Pojavila(jela)`, `Nestala(jela)`, `Izvadjena(ko, { biom })`.
 - Bot = tabela koja glumi Player (`typeof(p) ~= "Instance"`): ima `UserId`, `Character`, `GetAttribute`. Nema profil ni ranac.
 - **Nikad ne ostavljaj ugašen Highlight u svetu: Roblox broji i ugašene, najviše 255 po igraču.**
 - Testovi (i za Ranac): `python3 testovi/pokreni_jelesuma.py <luau>`.
@@ -338,14 +339,14 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Atributi igrača u rundi: `TD_RundaJele` = `"Tragac,Skin"`, `TD_RundaMax` = koliko najviše može ove runde (uvek `PO_RUNDI`).
 - Prozor ranca (klijent): `Ranac/RanacProzor` crta polja (`SlikeJela`: pozadina, sjaj, jela) i papir; puni ga `Otvaranje.client.luau`. Spolja: `UIDogadjaji.TraziProzor:Fire("Otvaranje")`; dugme Merge šalje `TraziProzor:Fire("Spajanje")` (sluša `PlacProzori`).
 - `Ranac_Nagrada(jele: {Jela}, razlog "Zora"/"Ispao"/"Cuvar", nijeStalo)`: šta je stvarno upisano u ranac; stiže dok je igrač još u šumi.
-- API: `mozeDaUzme(igrac) -> (bool, "Pune"?)`, `dodaj(igrac, { vrsta, biom }) -> bool`, `torba(igrac)`; signal `Dodeljeno(igrac, jele, razlog)`.
+- API: `mozeDaUzme(igrac) -> (bool, "Pune"?)`, `dodaj(igrac, { biom }) -> bool`, `torba(igrac)`; signal `Dodeljeno(igrac, jele, razlog)`.
 
 ### Plac skrivalice (22.12.) – spajanje, ciljevi, bina **(kod gotov; čeka probu u Studiju)**
 - Predlog koji je Nikola odobrio: https://claude.ai/artifact/KAZoccin9evJ6Qfgssu9ng. Test: `python3 testovi/spajanje.py <luau>`.
 - Server `Plac/Spajanje` (svi zahtevi, ciljevi) i `Plac/PlacPrikaz` (čvrsti delovi i atributi). Deljeno `Plac/{KonfigSpajanja (brojke), SpajanjeLogika}`.
   Klijent `Plac/{PlacSvet (jele, tajmeri, dugmad na placu), PlacProzori, Skrivalica.client}`; dugmad levo "Grove" i "Cabin".
 - Signali: `Spajanje.Spojeno(igrac, jela, saDrugom)`, `Spajanje.MestoOtvoreno(igrac, mesto)`.
-- `Plac_N.Skriv`: `Mesto_1..10` (`TD_Mesto`, `TD_Stanje` `Prazno|Raste|Zakljucano`, `TD_Jela` = `"vrsta|biom|nivo|sreca"`, `TD_Pocetak`, `TD_Kraj` unix s),
+- `Plac_N.Skriv`: `Mesto_1..10` (`TD_Mesto`, `TD_Stanje` `Prazno|Raste|Zakljucano`, `TD_Jela` = `"biom|nivo|sreca"`, `TD_Pocetak`, `TD_Kraj` unix s),
   `Drug_1` (vlasnik), `Drug_2` (gost) (`TD_Jela`, `TD_Ime`, `TD_Potvrdio`), `Bina_1..3` (`TD_Jela`, `TD_JelaId`, `TD_Otvara`). Plac: `TD_Stepen` 0 (slobodan) do 4.
   Server ne pravi modele jela; klijent crta prave samo u blizini.
 - Modeli idu u `ServerStorage.TillDawn.Plac.Modeli`: `Plac_Stepen_1..4`, `Plac_Panj`, `Plac_Panj_Kamen`, `Plac_Zakljucano`, `Plac_Bina`,
@@ -358,7 +359,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 
 ### Novčići (25.12.) – valuta koja ubrzava spajanje **(kod gotov; čeka probu u Studiju)**
 - Nikola izabrao: sa poda u šumi + nagrada za rundu; na placu novčići skrate 25 % čekanja, jednom po jeli (Nikola 28.12.; 1 novčić = 2 s). Celu jelu odmah završi samo Robux ("Finish now").
-- Trajanje spajanja od 27.12. (Nikola: Lv 5 za oko 45 min igre): Lv 2 = 1 min, Lv 3 = 2, Lv 4 = 4, Lv 5 = 6, Lv 6+ = 10. Brojke: `KonfigSpajanja`.
+- Spajaju se samo dve iste jele (isti biom i nivo), najviše do 4 zvezdice. Trajanje: 2 zvezdice = 1 min, 3 = 2, 4 = 4. Brojke: `KonfigSpajanja`.
 - Fajlovi: deljeno `Novcici/{KonfigNovcica (brojke), NovciciLogika}`, server `Novcici/{Novcici, Pokreni.server}`, klijent `Novcici/Novcici.client`.
   Test: `python3 testovi/pokreni_novcici.py <luau>`; ubrzavanje je u `testovi/spajanje.py`.
 - `profil.novcici` (kreće od 0; stare `pare` se ne prenose). Menja se samo kroz `Profili.izmeni`. HUD gore levo = `Novcici` + `TD_RundaNovcici`.
@@ -509,7 +510,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - `Otvaranje.otvori(igrac, { jelaId, ... })`, signali `Otvaranje.Otvoreno(igrac, rezultat)` i `Otvaranje.Vidjeno(igrac, jelaId)`. Server izvuče nagradu i upiše je u profil
   **pre** animacije. Ko dodaje jele igraču: samo `Inventar.dodajJelu` u `Profili.izmeni`, UI ih sam prikaže.
 - **Šanse, sreća po nivou i pity su samo u `KonfigOtvaranja`.** Prozor pokazuje iste brojke koje server koristi.
-  Pity ključevi u profilu: `Powerup_<vrsta>_Rare`, `Powerup_<vrsta>_<biom>_Legendary|Mythic`, `Skin_Legendary`, `Skin_Mythic`.
+  Pity ključevi u profilu: `Jela_Rare` (svi biomi zajedno), `Jela_<biom>_Legendary|Mythic`.
 - `KonfigPowerupa.POWERUPI` = spisak 24 powerupa (id, ime, opis, strana, biom, retkost, pasivni, upotrebe). Efekti: odeljak "Powerupi u rundi".
 - Predstavu crta tema `OtvaranjeFX` (druga nit). Dok je nema ili ako pukne, radi `RezervnaPredstava` (prosta karta).
 - Početak runde ne prekida otvaranje (24.12.): igrač se normalno prebaci u biom, započete jele otvori do kraja, pa nastavi. Ako još nije
@@ -583,7 +584,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Fajlovi: `StarterPlayerScripts/TillDawn/OtvaranjeFX/{OtvaranjeFX, ScenaFX, NagradaFX, NatpisFX, ZvukFX, StubFX}`, deljeno
   `ReplicatedStorage/TillDawn/OtvaranjeFX/{KonfigFX, TokFX, MereFX, ModelJele}`. Testovi: `python3 testovi/pokreni_otvaranje_fx.py <luau>`.
   Uvoz modela, slika i zvuka: `izvoz/otvaranje_fx/PROCITAJ.md`. Bez uvoza radi sa prostim delovima i bez zvuka.
-- `OtvaranjeFX.pusti({ jela = {vrsta, biom, nivo}, brzo?, smePreskok? }) -> p` (bez yield-a; sme preko stare predstave, scena ostaje).
+- `OtvaranjeFX.pusti({ jela = {biom, nivo}, brzo?, smePreskok? }) -> p` (bez yield-a; sme preko stare predstave, scena ostaje).
   `p:postaviNagradu({ tip, id, retkost, ime, opis, ikona?, nov?, slot?, smePreskok? })` (važi samo prva nagrada),
   `p:zatvori()`, `p:otkazi()` (uvek, više puta), signali `p.Karta`, `p.Kraj("Zatvoreno" | "Otkazano")`.
   Bez nagrade 10 s posle trećeg tapa predstava se sama otkaže. Greška u crtanju je takođe otkazuje (warn u Output).
@@ -593,7 +594,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Više jela („Open 3“): `pusti({ jela = jele[i], grupa = jele, red = i })` redom. Koja jela puca: `nagrada.mesto` (red 1) / `mesto` u zahtevu (red > 1). Red 1: sve stoje jedna pored druge i tapovi tresu sve,
   pa puca samo prva; red > 1: kamera pređe na sledeću, bez novih tapova. `p.Dodir` = tap dok karta stoji. Svaka ima punu animaciju.
 - `OtvaranjeFX.uToku() -> boolean`, `OtvaranjeFX.stub(centarPlaca, retkost)` (Legendary, Mythic, Secret; ostale ništa).
-- `ModelJele.napravi(biom, vrsta, nivo) -> Model` pravi jelu runde (telo = biom, vrh = vrsta, prstenovi = nivo).
+- `ModelJele.napravi(biom, nivo, rast?) -> Model` pravi jelu runde (telo i boja sjaja = biom, prstenovi = nivo, rast = koliko je veća po zvezdici).
 - Scena je na `KonfigFX.SCENA`, daleko od mape, samo kod tog igrača; dok traje, `Lighting.Ciklus_Pauza = true`. Lik ostaje na placu.
 - Atributi igrača: `TD_ManjeTresenja`, `TD_PreskociAnimaciju`. ScreenGui `TillDawn_OtvaranjeFX` (90), donjih 18 % ekrana je prazno.
 

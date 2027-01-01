@@ -308,8 +308,8 @@ local function zaDataStore(t: any, put: string)
 	assert(brojevi == 0 or stringovi == 0, put .. ": mešani ključevi")
 end
 
-local function jela(id: string, vrsta: string?, nivo: number?, biom: string?): any
-	return { id = id, vrsta = vrsta or "Tragac", biom = biom or "Sever", nivo = nivo or 1 }
+local function jela(id: string, nivo: number?, biom: string?): any
+	return { id = id, biom = biom or "Sever", nivo = nivo or 1 }
 end
 
 -- Pravi profil v1 kakav je Till Dawn tycoon sačuvao (test profil 14.–20.12.).
@@ -340,14 +340,14 @@ test("v2: konfig", function()
 	jednako(K.RANAC_MAX, 30)
 	jednako(K.MESTA_POCETNO, 3)
 	jednako(K.MESTA_MAX, 10)
-	jednako(#K.VRSTE_JELA, 3)
+	jednako(K.NIVO_MAX, 4)
 	jednako(#K.BIOMI, 4)
-	assert(table.isfrozen(K) and table.isfrozen(K.VRSTE_JELA) and table.isfrozen(K.JE_SKIN_SLOT), "konfig zaključan")
+	assert(table.isfrozen(K) and table.isfrozen(K.BIOMI) and table.isfrozen(K.JE_SKIN_SLOT), "konfig zaključan")
 end)
 
 test("v2: novi profil ima polja skrivalice", function()
 	local p = ProfilSema.novi(1)
-	jednako(ProfilSema.VERZIJA, 2)
+	jednako(ProfilSema.VERZIJA, 3)
 	jednako(#p.ranac, 0)
 	jednako(p.brojMesta, K.MESTA_POCETNO)
 	jednako(next(p.mesta), nil)
@@ -365,7 +365,7 @@ end)
 
 test("v2: stari v1 profil se preseli bez gubitka", function()
 	local m = ProfilSema.migriraj(stariProfilV1(), 5000)
-	jednako(m.verzija, 2)
+	jednako(m.verzija, 3)
 	jednako(m.pare, 4321.5)
 	jednako(m.ukupnoZaradjeno, 9000)
 	jednako(m.brojSlotova, 6)
@@ -401,10 +401,10 @@ end)
 test("v2: kružni test svih novih polja", function()
 	local p = ProfilSema.novi(10)
 	p.brojMesta = 5
-	table.insert(p.ranac, jela("a", "Cuvar", 2, "Jug"))
-	table.insert(p.ranac, jela("b", "Skin", 1, "Zapad"))
+	table.insert(p.ranac, jela("a", 2, "Jug"))
+	table.insert(p.ranac, jela("b", 1, "Zapad"))
 	p.mesta["2"] = { jele = { jela("c"), jela("d") }, pocetak = 100, kraj = 400 }
-	p.mesta["5"] = { jele = { jela("e", "Skin", 3), jela("f", "Skin", 3) }, pocetak = 0, kraj = 50 }
+	p.mesta["5"] = { jele = { jela("e", 3), jela("f", 3) }, pocetak = 0, kraj = 50 }
 	p.powerupi.SilentStep = { broj = 3, upotrebe = 1 }
 	p.powerupi.CrowCall = { broj = 1, upotrebe = 4 }
 	p.izabraniPowerup = "CrowCall"
@@ -419,7 +419,7 @@ test("v2: kružni test svih novih polja", function()
 	local m = ProfilSema.migriraj(p, 1000)
 	jednako(m.brojMesta, 5)
 	jednako(#m.ranac, 2)
-	jednako(m.ranac[1].vrsta, "Cuvar")
+	jednako(m.ranac[1].biom, "Jug")
 	jednako(m.ranac[1].nivo, 2)
 	jednako(m.ranac[2].biom, "Zapad")
 	jednako(m.mesta["2"].kraj, 400)
@@ -445,12 +445,12 @@ test("v2: popravka loših podataka, nijedna ispravna jela se ne gubi", function(
 		table.insert(ranac, jela("r" .. i))
 	end
 	table.insert(ranac, jela("r1")) -- dupli id
-	table.insert(ranac, { id = "x", vrsta = "Zmaj", biom = "Sever", nivo = 1 }) -- nepoznata vrsta
-	table.insert(ranac, { id = "y", vrsta = "Tragac", biom = "Mesec", nivo = 1 }) -- nepoznat biom
-	table.insert(ranac, jela("z", "Tragac", 1.5)) -- nivo nije ceo broj
-	table.insert(ranac, jela("", "Tragac")) -- prazan id
+	table.insert(ranac, jela("x", 5)) -- preko 4 zvezdice
+	table.insert(ranac, { id = "y", biom = "Mesec", nivo = 1 }) -- nepoznat biom
+	table.insert(ranac, jela("z", 1.5)) -- nivo nije ceo broj
+	table.insert(ranac, jela("")) -- prazan id
 	local m = ProfilSema.migriraj({
-		verzija = 2,
+		verzija = 3,
 		brojMesta = 4,
 		ranac = ranac,
 		mesta = {
@@ -509,22 +509,53 @@ test("v2: popravka loših podataka, nijedna ispravna jela se ne gubi", function(
 	jednako(m.brojacCuvar, 0)
 	jednako(m.statistika.runde, 0)
 	jednako(m.statistika.pobede, 2)
-	jednako(ProfilSema.migriraj({ verzija = 2, brojMesta = 99 }, 1).brojMesta, K.MESTA_MAX)
-	jednako(ProfilSema.migriraj({ verzija = 2, brojMesta = 0 }, 1).brojMesta, K.MESTA_POCETNO)
+	jednako(ProfilSema.migriraj({ verzija = 3, brojMesta = 99 }, 1).brojMesta, K.MESTA_MAX)
+	jednako(ProfilSema.migriraj({ verzija = 3, brojMesta = 0 }, 1).brojMesta, K.MESTA_POCETNO)
 	zaDataStore(m, "popravka")
+end)
+
+test("v3: 12 jela postaje 4, ništa se ne gubi", function()
+	local function stara(id: string, vrsta: string, biom: string, nivo: number): any
+		return { id = id, vrsta = vrsta, biom = biom, nivo = nivo }
+	end
+	local m = ProfilSema.migriraj({
+		verzija = 2,
+		ranac = { stara("a", "Tragac", "Sever", 1), stara("b", "Skin", "Sever", 1), stara("c", "Cuvar", "Jug", 7) },
+		mesta = {
+			["1"] = { jele = { stara("d", "Cuvar", "Jug", 2), stara("e", "Cuvar", "Zapad", 2) }, pocetak = 5, kraj = 90 },
+			["2"] = { jele = { stara("f", "Skin", "Istok", 4), stara("g", "Skin", "Istok", 4) }, pocetak = 5, kraj = 90 },
+		},
+		pity = { Powerup_Tragac_Rare = 3, Powerup_Cuvar_Rare = 7, Powerup_Tragac_Sever_Legendary = 40, Skin_Mythic = 99 },
+	}, 1)
+	jednako(m.verzija, 3)
+	jednako(#m.ranac, 5)
+	for _, j in m.ranac do
+		jednako((j :: any).vrsta, nil)
+		assert(j.nivo <= 4)
+	end
+	jednako(Inventar.mozeNaMesto(m, "a", "b"), true, "iste jele se sad spajaju")
+	jednako(m.mesta["1"].kraj, 90, "započeto spajanje se završava")
+	jednako(m.mesta["2"], nil, "par od 4 zvezdice se vraća u ranac")
+	jednako(m.pity.Jela_Rare, 7)
+	jednako(m.pity.Jela_Sever_Legendary, 40)
+	jednako(brojKljuceva(m.pity), 2)
+	zaDataStore(m, "v2->v3")
+	local m2 = ProfilSema.migriraj(m, 2)
+	jednako(#m2.ranac, 5)
+	jednako(m2.pity.Jela_Rare, 7)
 end)
 
 test("v2: ranac", function()
 	local p = ProfilSema.novi(1)
-	jednako(Inventar.novaJela("a", "Zmaj", "Sever", 1), nil)
-	jednako(Inventar.novaJela("a", "Tragac", "Sever", 0), nil)
-	jednako(Inventar.novaJela("a", "Tragac", "Sever", K.NIVO_MAX + 1), nil)
-	jednako(Inventar.novaJela(string.rep("a", K.ID_MAX_DUZINA + 1), "Tragac", "Sever", 1), nil)
-	local ok, razlog = Inventar.dodajJelu(p, jela("los", "Zmaj"))
+	jednako(Inventar.novaJela("a", "Zmaj", 1), nil)
+	jednako(Inventar.novaJela("a", "Sever", 0), nil)
+	jednako(Inventar.novaJela("a", "Sever", K.NIVO_MAX + 1), nil)
+	jednako(Inventar.novaJela(string.rep("a", K.ID_MAX_DUZINA + 1), "Sever", 1), nil)
+	local ok, razlog = Inventar.dodajJelu(p, jela("los", 1, "Zmaj"))
 	jednako(ok, false)
 	jednako(razlog, "LosaJela")
 	for i = 1, K.RANAC_MAX do
-		jednako(Inventar.dodajJelu(p, Inventar.novaJela("j" .. i, "Cuvar", "Istok", 1) :: any), true)
+		jednako(Inventar.dodajJelu(p, Inventar.novaJela("j" .. i, "Istok", 1) :: any), true)
 	end
 	jednako(Inventar.slobodnoURancu(p), 0)
 	ok, razlog = Inventar.dodajJelu(p, jela("visak"))
@@ -550,17 +581,17 @@ end)
 
 test("v2: mesta za spajanje (offline gotovo)", function()
 	local p = ProfilSema.novi(1)
-	Inventar.dodajJelu(p, jela("a", "Tragac", 2))
-	Inventar.dodajJelu(p, jela("b", "Tragac", 2))
-	Inventar.dodajJelu(p, jela("c", "Tragac", 1))
-	Inventar.dodajJelu(p, jela("d", "Cuvar", 2))
+	Inventar.dodajJelu(p, jela("a", 2))
+	Inventar.dodajJelu(p, jela("b", 2))
+	Inventar.dodajJelu(p, jela("c", 1))
+	Inventar.dodajJelu(p, jela("d", 2, "Jug"))
 	jednako(Inventar.slobodnoMesto(p), 1)
 	jednako(Inventar.mestoSlobodno(p, 4), false, "mesto 4 nije otključano")
 	jednako(Inventar.mestoSlobodno(p, 0), false)
 	local ok, razlog = Inventar.mozeNaMesto(p, "a", "c")
 	jednako(razlog, "RazniNivoi")
 	ok, razlog = Inventar.mozeNaMesto(p, "a", "d")
-	jednako(razlog, "RazneVrste")
+	jednako(razlog, "RazniBiomi")
 	ok, razlog = Inventar.mozeNaMesto(p, "a", "a")
 	jednako(razlog, "IstaJela")
 	ok, razlog = Inventar.mozeNaMesto(p, "a", "nema")

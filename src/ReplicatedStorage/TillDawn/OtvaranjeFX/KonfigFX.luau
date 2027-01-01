@@ -134,19 +134,23 @@ K.JELA_OKRET = -38 -- stepeni: lice, kristali i testera na modelima gledaju 38°
 K.GRUPA = { razmak = 4.6, razmakUzak = 3.2, panj = 0.66, prelaz = 0.8, kamera = 5, najdalje = 20 }
 K.VELICINA_PO_NIVOU = 0.08 -- jela na panju (u šumi je +15 %, ovde manje da stane u kadar)
 
-export type Ukus = { lampica: { number }, svetlo: { number }, ambijent: { number }, magla: { number }, ton: number, vrh: string, ime: string }
--- Ukus po vrsti jele (interna imena vrsta iz KonfigProfila)
+-- jela na placu raste sa svakom zvezdicom: 4 zvezdice = duplo viša od prve (bina i otvaranje rastu manje, tamo je tesno)
+K.RAST_NA_PLACU = 1 / 3
+
+export type Ukus = { lampica: { number }, svetlo: { number }, ambijent: { number }, magla: { number }, ton: number }
+-- Ukus predstave po jeli (biomu); ton = polutonovi melodije
 K.UKUS = table.freeze({
-	Tragac = { lampica = { 255, 196, 110 }, svetlo = { 255, 186, 110 }, ambijent = { 58, 62, 82 }, magla = { 30, 36, 54 }, ton = 0, vrh = "Seeker", ime = "Seeker Fir" },
-	Cuvar = { lampica = { 150, 205, 235 }, svetlo = { 130, 175, 230 }, ambijent = { 44, 56, 78 }, magla = { 18, 28, 44 }, ton = -7, vrh = "Listener", ime = "Listener Fir" },
-	Skin = { lampica = { 255, 208, 70 }, svetlo = { 255, 205, 130 }, ambijent = { 62, 60, 78 }, magla = { 34, 32, 52 }, ton = 3, vrh = "Wardrobe", ime = "Wardrobe Fir" },
+	Sever = { lampica = { 150, 205, 235 }, svetlo = { 130, 175, 230 }, ambijent = { 44, 56, 78 }, magla = { 18, 28, 44 }, ton = 0 },
+	Istok = { lampica = { 255, 196, 110 }, svetlo = { 255, 186, 110 }, ambijent = { 58, 62, 82 }, magla = { 30, 36, 54 }, ton = -3 },
+	Jug = { lampica = { 205, 240, 120 }, svetlo = { 185, 225, 125 }, ambijent = { 54, 64, 66 }, magla = { 24, 36, 38 }, ton = 3 },
+	Zapad = { lampica = { 215, 170, 255 }, svetlo = { 185, 145, 240 }, ambijent = { 58, 52, 80 }, magla = { 32, 24, 50 }, ton = -7 },
 } :: { [string]: Ukus })
-K.BOJA_VRSTE = table.freeze({ Tragac = { 255, 190, 30 }, Cuvar = { 255, 28, 40 }, Skin = { 20, 225, 255 } }) :: { [string]: { number } }
--- jele v2 po biomu: boja iglica (grančice i komadi kad pukne) i tačka na kojoj stoji vrh (jele_runda.json)
+-- Sjaj jele: jedna jaka boja po biomu, da se jele razlikuju i izdaleka (ista je na karti glasanja; prozori: KonfigOtvaranja.BOJA_JELE)
+K.BOJA_BIOMA = table.freeze({ Sever = { 60, 200, 255 }, Istok = { 255, 140, 30 }, Jug = { 130, 230, 60 }, Zapad = { 190, 95, 255 } }) :: { [string]: { number } }
+-- jele v2 po biomu: boja iglica (grančice i komadi kad pukne)
 K.BOJA_IGLICA = table.freeze({ Sever = { 44, 44, 58 }, Istok = { 104, 52, 128 }, Jug = { 158, 78, 34 }, Zapad = { 214, 204, 184 } }) :: { [string]: { number } }
 -- blago svetlo od gore, iza igrača: boja jele, posvetljena da se tamne iglice vide
 K.BOJA_SVETLA = table.freeze({ Sever = { 140, 156, 232 }, Istok = { 190, 120, 245 }, Jug = { 255, 158, 92 }, Zapad = { 246, 234, 208 } }) :: { [string]: { number } }
-K.VRH_TACKA = table.freeze({ Sever = { 0.05, 2.94, 0.005 }, Istok = { 0.06, 2.94, 0.034 }, Jug = { 0.01, 2.94, 0.066 }, Zapad = { -0.041, 2.94, 0.039 } }) :: { [string]: { number } }
 
 ------------------------------------------------------------------ komadi kad jela pukne
 -- "Kristal" su komadi sjaja: svetle u boji retkosti
@@ -156,9 +160,6 @@ K.KOMADI = {
 	Istok = { "Kristal", "Zemlja_1" },
 	Jug = { "Iver_1", "Iver_2" },
 	Zapad = { "Kost", "Sisarka" },
-	Tragac = { "Kristal" },
-	Cuvar = { "Kost" },
-	Skin = { "Kristal" },
 } :: { [string]: { string } }
 K.GRAVITACIJA = 17
 K.OTPOR = 0.9

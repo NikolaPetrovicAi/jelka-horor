@@ -17,6 +17,7 @@
 	  1  Till Dawn tycoon (14.12.): pare, gaj, kolekcija, kupljeno, oprema...
 	  2  skrivalica (21.12.): ranac, mesta za spajanje, powerupi, izabrani powerup, pity, skinovi,
 	     brojacCuvar, statistika runde/pobede/uhvatio, novcici (25.12., kreću od 0). Polja iz v1 ostaju (NASLEĐENO), ništa se ne briše.
+	  3  4 jele umesto 12 (1.1.2027): jela više nema vrstu, samo biom i nivo 1..4; jedan pity za celu jelu.
 ]]
 
 local Tipovi = require(script.Parent.Tipovi)
@@ -29,7 +30,7 @@ type Profil = Tipovi.Profil
 
 local S = {}
 
-S.VERZIJA = 2
+S.VERZIJA = 3
 
 function S.novi(sada: number): Profil
 	return {
@@ -75,6 +76,44 @@ local KORACI_MIGRACIJE: { [number]: (any) -> any } = {
 	[1] = function(d: any): any
 		for _, ime in { "ranac", "brojMesta", "mesta", "powerupi", "izabraniPowerup", "pity", "skinovi", "brojacCuvar" } do
 			d[ime] = nil
+		end
+		return d
+	end,
+	-- 2 -> 3: vrsta jele se briše (biom ostaje), sve iznad 4 zvezdice postaje 4. Par koji bi se spojio u više od 4
+	-- vraća se u ranac (kraj = -1 popraviSkrivalicu čita kao loše mesto), da se dve najbolje jele ne stope u jednu.
+	-- Pity: za isto pravilo ostaje veći od dva stara brojača (tragač, čuvar).
+	[2] = function(d: any): any
+		local function jela(j: any)
+			if type(j) == "table" then
+				j.vrsta = nil
+				if type(j.nivo) == "number" and j.nivo > K.NIVO_MAX then
+					j.nivo = K.NIVO_MAX
+				end
+			end
+		end
+		for _, j in if type(d.ranac) == "table" then d.ranac else {} do
+			jela(j)
+		end
+		for _, m in if type(d.mesta) == "table" then d.mesta else {} do
+			if type(m) == "table" and type(m.jele) == "table" then
+				for _, j in m.jele do
+					jela(j)
+					if type(j) == "table" and j.nivo == K.NIVO_MAX then
+						m.kraj = -1
+					end
+				end
+			end
+		end
+		if type(d.pity) == "table" then
+			local novi: { [string]: number } = {}
+			for k, n in d.pity do
+				local ostatak = if type(k) == "string" then string.match(k, "^Powerup_%a-_(.+)$") else nil
+				if ostatak and type(n) == "number" and n == n then
+					local kljuc = "Jela_" .. ostatak
+					novi[kljuc] = math.max(novi[kljuc] or 0, n)
+				end
+			end
+			d.pity = novi
 		end
 		return d
 	end,

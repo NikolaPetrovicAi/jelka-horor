@@ -9,12 +9,12 @@
 
 	API:
 	  Ranac.mozeDaUzme(igrac) -> (boolean, "Pune" | nil)
-	  Ranac.dodaj(igrac, { vrsta, biom }) -> boolean        jela u torbu (zove JeleSuma)
+	  Ranac.dodaj(igrac, { biom }) -> boolean        jela u torbu (zove JeleSuma)
 	  Ranac.torba(igrac) -> { Opis }
 	  Ranac.pokreni()
 	Signal: Ranac.Dodeljeno(igrac, jele: { Jela }, razlog "Zora" | "Ispao" | "Cuvar")
 	Remote (SK): Ranac_Nagrada(jele, razlog, nijeStalo)
-	Atributi (Player): TD_RundaJele = "Tragac,Skin" (vrste u torbi), TD_RundaMax = koliko najviše može ove runde
+	Atributi (Player): TD_RundaJele = "Sever,Sever" (biom svake jele u torbi), TD_RundaMax = koliko najviše može ove runde
 ]]
 
 local Players = game:GetService("Players")
@@ -28,19 +28,17 @@ local Signal = require(Osnova:WaitForChild("Signal"))
 local Inventar = require(Osnova:WaitForChild("Inventar"))
 local Tipovi = require(Osnova:WaitForChild("Tipovi"))
 local K = require(TD:WaitForChild("Ranac"):WaitForChild("KonfigRanca"))
-local Raspored = require(TD:WaitForChild("JeleSuma"):WaitForChild("Raspored"))
 
 local TDS = SSS:WaitForChild("TillDawn")
 local Profili = require(TDS:WaitForChild("Osnova"):WaitForChild("Profili"))
 local RemotesServer = require(TDS:WaitForChild("Osnova"):WaitForChild("RemotesServer"))
 
-export type Opis = { vrsta: string, biom: string }
+export type Opis = { biom: string }
 
 local M = {}
 M.Dodeljeno = Signal.novi()
 
 local torbe: { [Player]: { Opis } } = {} -- postoji samo dok je igrač tragač u rundi
-local rnd = Random.new()
 local pokrenut = false
 
 local function upisiAtribute(igrac: Player)
@@ -50,11 +48,11 @@ local function upisiAtribute(igrac: Player)
 		igrac:SetAttribute("TD_RundaMax", nil)
 		return
 	end
-	local vrste = {}
+	local biomi = {}
 	for i, o in t do
-		vrste[i] = o.vrsta
+		biomi[i] = o.biom
 	end
-	igrac:SetAttribute("TD_RundaJele", table.concat(vrste, ","))
+	igrac:SetAttribute("TD_RundaJele", table.concat(biomi, ","))
 	igrac:SetAttribute("TD_RundaMax", K.PO_RUNDI)
 end
 
@@ -78,7 +76,7 @@ function M.dodaj(igrac: Player, opis: Opis): boolean
 	if not M.mozeDaUzme(igrac) then
 		return false
 	end
-	table.insert(torbe[igrac], { vrsta = opis.vrsta, biom = opis.biom })
+	table.insert(torbe[igrac], { biom = opis.biom })
 	upisiAtribute(igrac)
 	return true
 end
@@ -88,7 +86,7 @@ end
 local function upisi(p: Tipovi.Profil, opisi: { Opis }, nivo: number): { Tipovi.Jela }
 	local dodate: { Tipovi.Jela } = {}
 	for _, o in opisi do
-		local j = Inventar.novaJela(HttpService:GenerateGUID(false), o.vrsta, o.biom, nivo)
+		local j = Inventar.novaJela(HttpService:GenerateGUID(false), o.biom, nivo)
 		if j and Inventar.dodajJelu(p, j, true) then
 			table.insert(dodate, j)
 		end
@@ -159,12 +157,7 @@ local function poveziRundu()
 		if c and typeof(c) == "Instance" and c.Parent then
 			local opisi: { Opis } = {}
 			for i = 1, K.CUVAR_JELA do
-				opisi[i] = {
-					vrsta = Raspored.vrsta(nil, function()
-						return rnd:NextNumber()
-					end),
-					biom = biom,
-				}
+				opisi[i] = { biom = biom }
 			end
 			dodeli(c, opisi, K.CUVAR_NIVO, "Cuvar")
 		end

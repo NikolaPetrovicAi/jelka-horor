@@ -31,8 +31,8 @@ export type Stanje = {
 	glasao: boolean,
 	preskace: boolean, -- ne ide u sledeću rundu
 }
-type Jela = { vrsta: string, biom: string, nivo: number }
-export type Opis = { vrsta: string, biom: string, nivo: number }
+type Jela = { biom: string, nivo: number }
+export type Opis = { biom: string, nivo: number }
 
 local L = {}
 
@@ -120,18 +120,18 @@ function L.poklonZaPar(ranac: { Jela }): { Opis }
 	local broj: { [string]: number } = {}
 	local najbolja: Jela? = nil
 	for _, j in ranac do
-		local k = j.vrsta .. "|" .. j.nivo
+		local k = j.biom .. "|" .. j.nivo
 		broj[k] = (broj[k] or 0) + 1
 		if broj[k] >= 2 then
 			return {}
 		end
-		if j.nivo == 1 and (not najbolja or j.vrsta == "Tragac") then
+		if j.nivo == 1 and not najbolja then
 			najbolja = j
 		end
 	end
 	local uzor: Opis = if najbolja
-		then { vrsta = najbolja.vrsta, biom = najbolja.biom, nivo = 1 }
-		else { vrsta = "Tragac", biom = "Sever", nivo = 1 }
+		then { biom = najbolja.biom, nivo = 1 }
+		else { biom = "Sever", nivo = 1 }
 	return if najbolja then { uzor } else { uzor, table.clone(uzor) }
 end
 

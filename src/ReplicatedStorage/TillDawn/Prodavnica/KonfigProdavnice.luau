@@ -13,34 +13,29 @@ local K = {}
 -- false = prodavnicu vide samo Studio i vlasnik igre. Ostaje tako do kraja zatvorenog testa.
 K.UKLJUCENA = false
 
-K.NIVO = 3 -- nivo svake kupljene jele
+K.NIVO = 3 -- zvezdice svake kupljene jele; biom bira igrač (kartica jele ili izbor bioma)
 
 ------------------------------------------------------------------ proizvodi (Developer Products)
 export type Proizvod = {
 	id: number,
-	jele: { string }, -- vrste jela; svaka po `komada`
-	komada: number,
+	jele: number, -- koliko jela stiže
 	jednom: boolean, -- kupuje se samo jednom
 	cuvar: boolean, -- Be The Listener
 	zavrsi: boolean?, -- "Finish now": jela na placu je gotova odmah
 }
-local function p(id: number, jele: { string }, komada: number): Proizvod
-	return { id = id, jele = jele, komada = komada, jednom = false, cuvar = false }
+local function p(id: number, jele: number): Proizvod
+	return { id = id, jele = jele, jednom = false, cuvar = false }
 end
-local starter = p(0, { "Tragac", "Cuvar", "Skin" }, 1) -- 79
+local starter = p(0, 3) -- 79; sadržaj i cena čekaju Nikolu (od 1.1.2027 jele nemaju vrstu, pa su to 3 jele izabranog bioma)
 starter.jednom = true
-local cuvar = p(0, {}, 0) -- 99
+local cuvar = p(0, 0) -- 99
 cuvar.cuvar = true
-local zavrsi = p(0, {}, 0) -- 19; dugme je u prozoru jele koja raste (PlacProzori), ne u prodavnici
+local zavrsi = p(0, 0) -- 19; dugme je u prozoru jele koja raste (PlacProzori), ne u prodavnici
 zavrsi.zavrsi = true
 
 K.PROIZVODI = table.freeze({
-	Tragac1 = p(0, { "Tragac" }, 1), -- 39
-	Tragac5 = p(0, { "Tragac" }, 5), -- 159
-	Cuvar1 = p(0, { "Cuvar" }, 1), -- 39
-	Cuvar5 = p(0, { "Cuvar" }, 5), -- 159
-	Skin1 = p(0, { "Skin" }, 1), -- 59
-	Skin5 = p(0, { "Skin" }, 5), -- 249
+	Jela1 = p(0, 1), -- cena čeka Nikolu (ranije 39, sa skinom 59); ista za sva 4 bioma
+	Jela5 = p(0, 5), -- cena čeka Nikolu (ranije 159, sa skinom 249)
 	Starter = starter,
 	Listener = cuvar,
 	Zavrsi = zavrsi,
@@ -63,18 +58,23 @@ export type Stavka = {
 	opis: string,
 	kupi: { string }, -- ključevi iz PROIZVODI ili PASOVI; najviše 2 dugmeta
 	natpisi: { string }, -- šta piše ispred cene
-	sanse: { string }, -- vrste jela čije se šanse prikazuju; {} = nema slučajnosti
+	sanse: boolean, -- ima slučajne nagrade, pa se prikazuju sve šanse
+	biom: string?, -- kartica jele: uvek ovaj biom, bez izbora
 	nivo: number,
 	pas: boolean,
 }
+local function jela(biom: string, ime: string): Stavka
+	return { id = "Jela" .. biom, ime = ime, kratko = "3 stars. Powerups and skins!", opis = "A 3 star tree. Open it to get a powerup or a skin.", kupi = { "Jela1", "Jela5" }, natpisi = { "1 tree", "5 trees" }, sanse = true, biom = biom, nivo = K.NIVO, pas = false }
+end
 K.STAVKE = table.freeze({
-	{ id = "Tragac", ime = "Seeker Fir", kratko = "Lv 3. A powerup for hiding.", opis = "A Lv 3 fir with a powerup for hiding.", kupi = { "Tragac1", "Tragac5" }, natpisi = { "1 fir", "5 firs" }, sanse = { "Tragac" }, nivo = K.NIVO, pas = false },
-	{ id = "Cuvar", ime = "Listener Fir", kratko = "Lv 3. A powerup for The Listener.", opis = "A Lv 3 fir with a powerup for The Listener.", kupi = { "Cuvar1", "Cuvar5" }, natpisi = { "1 fir", "5 firs" }, sanse = { "Cuvar" }, nivo = K.NIVO, pas = false },
-	{ id = "Skin", ime = "Wardrobe Fir", kratko = "Lv 3. A new skin.", opis = "A Lv 3 fir with a skin. A skin you already own counts double toward your guarantee.", kupi = { "Skin1", "Skin5" }, natpisi = { "1 fir", "5 firs" }, sanse = { "Skin" }, nivo = K.NIVO, pas = false },
-	{ id = "Starter", ime = "Starter Pack", kratko = "One Lv 3 fir of each kind. One time only!", opis = "One Lv 3 fir of each kind. One time only.", kupi = { "Starter" }, natpisi = { "3 firs" }, sanse = { "Tragac", "Cuvar", "Skin" }, nivo = K.NIVO, pas = false },
-	{ id = "Listener", ime = "Be The Listener", kratko = "Be the monster for one night.", opis = "Be The Listener in one of the next nights. After it you get 3 random Lv 2 firs.", kupi = { "Listener" }, natpisi = { "1 night" }, sanse = { "Tragac", "Cuvar", "Skin" }, nivo = 2, pas = false },
-	{ id = "VelikiRanac", ime = "Big Backpack", kratko = "Carry 60 firs, not 30. Forever.", opis = "Your backpack holds 60 firs instead of 30. Forever.", kupi = { "VelikiRanac" }, natpisi = { "Forever" }, sanse = {}, nivo = 0, pas = true },
-	{ id = "VIP", ime = "VIP", kratko = "Golden name, badge and lantern. Forever.", opis = "Golden [VIP] name in chat, a VIP badge at camp and a golden lantern. Forever.", kupi = { "VIP" }, natpisi = { "Forever" }, sanse = {}, nivo = 0, pas = true },
+	jela("Sever", "Blackwood Tree"), -- imena kao KonfigOtvaranja.IME_JELE
+	jela("Istok", "Mine Tree"),
+	jela("Jug", "Sawmill Tree"),
+	jela("Zapad", "Ghost Tree"),
+	{ id = "Starter", ime = "Starter Pack", kratko = "Three 3 star trees. One time only!", opis = "Three 3 star trees. You pick the forest. One time only.", kupi = { "Starter" }, natpisi = { "3 trees" }, sanse = true, nivo = K.NIVO, pas = false },
+	{ id = "Listener", ime = "Be The Listener", kratko = "Be the monster for one night.", opis = "Be The Listener in one of the next nights. After it you get three 2 star trees.", kupi = { "Listener" }, natpisi = { "1 night" }, sanse = true, nivo = 2, pas = false },
+	{ id = "VelikiRanac", ime = "Big Backpack", kratko = "Carry 60 trees, not 30. Forever.", opis = "Your backpack holds 60 trees instead of 30. Forever.", kupi = { "VelikiRanac" }, natpisi = { "Forever" }, sanse = false, nivo = 0, pas = true },
+	{ id = "VIP", ime = "VIP", kratko = "Golden name, badge and lantern. Forever.", opis = "Golden [VIP] name in chat, a VIP badge at camp and a golden lantern. Forever.", kupi = { "VIP" }, natpisi = { "Forever" }, sanse = false, nivo = 0, pas = true },
 } :: { Stavka })
 
 return table.freeze(K)

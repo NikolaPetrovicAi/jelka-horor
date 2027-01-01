@@ -181,7 +181,7 @@ local function jednako(a: any, b: any)
 	end
 end
 local brojac = 0
-local function igrac(koliko: number, vrsta: string?, nivo: number?, prvo: boolean?): any
+local function igrac(koliko: number, biom: string?, nivo: number?, prvo: boolean?): any
 	brojac += 1
 	local atributi: any = {}
 	local koren: any = { Position = { X = 0, Z = 0 } }
@@ -217,7 +217,7 @@ local function igrac(koliko: number, vrsta: string?, nivo: number?, prvo: boolea
 		p.tutorijal.PrvoSpajanje = true
 	end
 	for n = 1, koliko do
-		assert(Inventar.dodajJelu(p, Inventar.novaJela(brojac .. "_" .. n, vrsta or "Tragac", "Sever", nivo or 1) :: any))
+		assert(Inventar.dodajJelu(p, Inventar.novaJela(brojac .. "_" .. n, biom or "Sever", nivo or 1) :: any))
 	end
 	profili[i] = p
 	table.insert(igraci, i)
@@ -286,7 +286,7 @@ test("spoji sve: puni samo slobodna mesta; najviši nivo se ne spaja", function(
 	jednako(handleri.Plac_SpojiSve(a), 3)
 	jednako(#profili[a].ranac, 4)
 	jednako(handleri.Plac_SpojiSve(a), 0)
-	local b = igrac(2, "Skin", require("./KonfigProfila").NIVO_MAX)
+	local b = igrac(2, "Zapad", require("./KonfigProfila").NIVO_MAX)
 	jednako(select(2, handleri.Plac_Spoji(b, 1, id(b, 1), id(b, 2))), "NajviseNivo")
 end)
 
@@ -296,7 +296,7 @@ test("pun ranac: To backpack ne može, Open now može za jednu preko", function(
 	profili[a].brojMesta = 4
 	handleri.Plac_SpojiSve(a)
 	while #profili[a].ranac < MAX do
-		Inventar.dodajJelu(profili[a], Inventar.novaJela("p" .. #profili[a].ranac, "Skin", "Jug", 1) :: any)
+		Inventar.dodajJelu(profili[a], Inventar.novaJela("p" .. #profili[a].ranac, "Jug", 1) :: any)
 	end
 	vreme += 60
 	jednako(select(2, handleri.Plac_Uzmi(a, 1, false)), "RanacPun")
@@ -326,8 +326,8 @@ test("spajanje sa drugom: obojica dobiju jelu sa srećom", function()
 end)
 
 test("drug: promena jele skida potvrdu, različite jele se ne spajaju", function()
-	local a, g = igrac(1), igrac(1, "Cuvar")
-	assert(Inventar.dodajJelu(profili[g], Inventar.novaJela("ista", "Tragac", "Jug", 1) :: any))
+	local a, g = igrac(1), igrac(1, "Jug")
+	assert(Inventar.dodajJelu(profili[g], Inventar.novaJela("ista", "Sever", 1) :: any))
 	handleri.Plac_DrugStavi(a, a.UserId, id(a, 1))
 	handleri.Plac_DrugStavi(g, a.UserId, "ista")
 	handleri.Plac_DrugPotvrdi(a, a.UserId, true)
@@ -385,7 +385,7 @@ end)
 
 test("bina: jedna jela u sredini, tri u redu, skidaju se jedna po jedna", function()
 	local a = igrac(0)
-	local j = { vrsta = "Skin", biom = "Jug", nivo = 1 }
+	local j = { biom = "Jug", nivo = 1 }
 	LAZNO.Otvaranje.Otvoreno:Fire(a, { jelaId = "x", jela = j })
 	korak()
 	assert(bina[2] and not bina[1])
@@ -413,7 +413,7 @@ test("bina: jele iz ranca čekaju, otvorena ostaje na svom mestu, pa dođe slede
 	local leva = id(a, 4)
 	table.remove(profili[a].ranac, 4)
 	LAZNO.Profili.Promenjen:Fire(a)
-	LAZNO.Otvaranje.Otvoreno:Fire(a, { jelaId = leva, jela = { vrsta = "Tragac", biom = "Sever", nivo = 1 } })
+	LAZNO.Otvaranje.Otvoreno:Fire(a, { jelaId = leva, jela = { biom = "Sever", nivo = 1 } })
 	korak()
 	jednako(bina[1].id, leva)
 	jednako(bina[1].otvara, true)
@@ -422,7 +422,7 @@ test("bina: jele iz ranca čekaju, otvorena ostaje na svom mestu, pa dođe slede
 	jednako(bina[1].id, id(a, 2))
 	jednako(bina[1].otvara, false)
 	-- nove jele iz runde sklanjaju stare
-	assert(Inventar.dodajJelu(profili[a], Inventar.novaJela("nova", "Skin", "Jug", 1) :: any))
+	assert(Inventar.dodajJelu(profili[a], Inventar.novaJela("nova", "Jug", 1) :: any))
 	LAZNO.Ranac.Dodeljeno:Fire(a, { profili[a].ranac[5] }, "Zora")
 	korak()
 	jednako(bina[2].id, "nova")

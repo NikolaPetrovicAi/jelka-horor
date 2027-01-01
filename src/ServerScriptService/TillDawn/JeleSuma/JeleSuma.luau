@@ -8,7 +8,7 @@
 
 	U svetu je jela samo nevidljiv znak: Model "Jela_<id>" u workspace.TillDawn_Jele sa delom "Koren" (pivot = dno
 	grudve). Pravi model crta svaki klijent sam i samo blizu (JeleSumaKlijent), pa server ne šalje 10.000 trouglova.
-	Atributi modela: TD_Vrsta ("Tragac"|"Cuvar"|"Skin"), TD_Biom, TD_Zona (1..3), TD_Talas (1..4),
+	Atributi modela: TD_Biom, TD_Zona (1..3), TD_Talas (1..4),
 	  TD_Niklo (GetServerTimeNow), TD_Vadi (UserId onog ko je vadi, nil = niko).
 
 	API:
@@ -19,7 +19,7 @@
 	  JeleSuma.pusti(ko)                       prekine vađenje (bot je krenuo dalje)
 	  JeleSuma.ukloni(jela)
 	  JeleSuma.vadi(ko) -> Model?              jela koju igrač ili bot upravo vadi (nil = gotov ili prekinut)
-	Signali: Pojavila(jela), Nestala(jela), Izvadjena(ko, { vrsta, biom })
+	Signali: Pojavila(jela), Nestala(jela), Izvadjena(ko, { biom })
 	Remote (KS): Jele_Vadi(jela, drzi)
 
 	Bot je tabela koja glumi Player (Character, UserId, GetAttribute). Nema profil ni ranac, pa se kod njega samo broji.
@@ -47,7 +47,7 @@ local RemotesServer = require(TDS:WaitForChild("Osnova"):WaitForChild("RemotesSe
 local Ranac = require(TDS:WaitForChild("Ranac"):WaitForChild("Ranac"))
 local Buka = require(TDS:WaitForChild("Buka"):WaitForChild("Buka"))
 
-export type Opis = { vrsta: string, biom: string }
+export type Opis = { biom: string }
 type Stanje = { opis: Opis, poz: Vector3, igrac: any, od: number, buka: number }
 
 local M = {}
@@ -266,7 +266,6 @@ local function stvori(opis: Opis, zona: number, talas: number, poz: Vector3)
 	m.PrimaryPart = koren
 	-- uvek kod svih klijenata (jedan mali deo): zvonce nove jele se čuje i sa daljine preko streaming-a
 	m.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
-	m:SetAttribute("TD_Vrsta", opis.vrsta)
 	m:SetAttribute("TD_Biom", opis.biom)
 	m:SetAttribute("TD_Zona", zona)
 	m:SetAttribute("TD_Talas", talas)
@@ -294,7 +293,7 @@ local function nikni(biom: string, talas: number, broj: number, moja: number)
 			continue
 		end
 		table.insert(mesta, { x = prva.X, z = prva.Z })
-		stvori({ vrsta = Raspored.vrsta(mesto.zona, rng), biom = biom }, mesto.zona, talas, prva)
+		stvori({ biom = biom }, mesto.zona, talas, prva)
 		if mesto.broj == 2 then
 			local druga = drugaUParu(biom, prva, q)
 			if not druga then
@@ -304,7 +303,7 @@ local function nikni(biom: string, talas: number, broj: number, moja: number)
 				end
 			end
 			if druga then
-				stvori({ vrsta = Raspored.vrsta(mesto.zona, rng), biom = biom }, mesto.zona, talas, druga)
+				stvori({ biom = biom }, mesto.zona, talas, druga)
 			end
 		end
 		if talas > 1 then
@@ -327,7 +326,7 @@ local function nikni(biom: string, talas: number, broj: number, moja: number)
 		end
 		if poz and zona then
 			table.insert(mesta, { x = poz.X, z = poz.Z })
-			stvori({ vrsta = Raspored.vrsta(zona, rng), biom = biom }, zona, talas, poz)
+			stvori({ biom = biom }, zona, talas, poz)
 		end
 	end
 end
@@ -439,7 +438,7 @@ local function zavrsi(ko: any, m: Model, st: Stanje)
 	if jeBot(ko) then
 		botJele[ko] = (botJele[ko] or 0) + 1
 	elseif Ranac.dodaj(ko, st.opis) then
-		local ime = (KonfigOtvaranja.IME_JELE :: any)[st.opis.vrsta] or "Cursed tree"
+		local ime = (KonfigOtvaranja.IME_JELE :: any)[st.opis.biom] or "Cursed tree"
 		RemotesServer.poruka(ko, ime .. " is in your backpack.", "Nagrada", 3)
 	else
 		prekini(m)

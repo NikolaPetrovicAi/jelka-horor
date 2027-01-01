@@ -19,7 +19,11 @@ K.RANG = table.freeze(rang)
 K.NAJVISE_ODJEDNOM = 3 -- "Open 3"
 
 ------------------------------------------------------------------ osnovne težine (jela nivoa 1)
--- Iz jele jednog bioma ispadaju tačno 3 powerupa. Težina po retkosti; zbir po biomu je 100, pa je težina = %.
+-- Jela jednog bioma nosi sav njegov loot: 3 powerupa za skrivanje, 3 za Listener-a i skinove (Nikola 1.1.2027).
+-- UDEO = koliko od 100 jela da koju grupu, isto na svim nivoima (nivo menja samo retkost unutar grupe).
+-- Odnos je isti kao ranije u šumi, kad su to bile tri posebne jele.
+K.UDEO = table.freeze({ Tragac = 40, Cuvar = 35, Skin = 25 })
+-- Powerupi jedne strane: težina po retkosti; zbir po biomu je 100.
 -- Sever/Jug: Common, Rare, Legendary. Istok: Uncommon, Epic, Mythic. Zapad: Uncommon, Epic, Secret.
 K.TEZINE_POWERUP = table.freeze({
 	Sever = table.freeze({ Common = 72, Rare = 25, Legendary = 3 }),
@@ -28,7 +32,7 @@ K.TEZINE_POWERUP = table.freeze({
 	Zapad = table.freeze({ Uncommon = 73, Epic = 26.5, Secret = 0.5 }),
 } :: { [string]: { [string]: number } })
 
--- Skin jela: komplet bioma + 2 Secret skina. Predlog skinova (55/25/12/6/1,7/0,3, Secret 1/2000);
+-- Skinovi: komplet bioma + 2 Secret skina. Predlog skinova (55/25/12/6/1,7/0,3, Secret 1/2000);
 -- Epic više nema skin (jakne izbačene 22.12.), pa je njegovih 6% prešlo u Rare.
 K.TEZINE_SKIN = table.freeze({
 	Common = 55,
@@ -50,21 +54,20 @@ K.MNOZILAC_NIVOA = table.freeze({
 	Mythic = 3,
 	Secret = 3,
 } :: { [string]: number })
-K.NIVO_MAX_SRECA = 8 -- iznad ovog nivoa sreća više ne raste
+K.NIVO_MAX_SRECA = 5 -- 4 zvezdice + bonus od druga; iznad ovoga sreća više ne raste
 
 ------------------------------------------------------------------ pity
 -- "najmanje ova retkost najkasnije u N-tom otvaranju". Secret nema pity (samo čista sreća).
 -- Pity za najređe je po biomu, da se ne skuplja u lakšem biomu pa potroši u težem.
 export type Pity = { retkost: string, prag: number, poBiomu: boolean }
-K.PITY_POWERUP = table.freeze({
-	{ retkost = "Rare", prag = 10, poBiomu = false },
-	{ retkost = "Legendary", prag = 60, poBiomu = true },
-	{ retkost = "Mythic", prag = 100, poBiomu = true },
-} :: { Pity })
-K.PITY_SKIN = table.freeze({
-	{ retkost = "Legendary", prag = 40, poBiomu = false },
-	{ retkost = "Mythic", prag = 150, poBiomu = false },
-} :: { Pity })
+local RARE: Pity = { retkost = "Rare", prag = 10, poBiomu = false }
+local LEGENDARY: Pity = { retkost = "Legendary", prag = 60, poBiomu = true }
+K.PITY = table.freeze({
+	Sever = { RARE, LEGENDARY },
+	Jug = { RARE, LEGENDARY },
+	Istok = { RARE, { retkost = "Mythic", prag = 100, poBiomu = true } }, -- najređi powerup je Mythic
+	Zapad = { RARE, LEGENDARY }, -- najređi powerup je Secret, pa garancija daje retki skin
+} :: { [string]: { Pity } })
 K.PITY_DUPLIKAT = 2 -- skin koji već imaš puni pity duplo
 
 ------------------------------------------------------------------ objave
@@ -76,21 +79,19 @@ K.TEMA_PORUKA = "TillDawn_RetkoOtvaranje" -- MessagingService
 ------------------------------------------------------------------ preskakanje (Skip Animation)
 K.PRESKOK_TEK_VIDJENO_OD = "Legendary" -- ove retkosti mogu da se preskoče tek kad su jednom viđene
 
------------------------------------------------------------------- tekst (engleski). Imena jela su predlog (runda_jele_v1)
+------------------------------------------------------------------ jela bioma: ime (engleski) i boja
+-- Boja je ista svuda gde se jela vidi: karta bioma na glasanju, sjaj jele, prozori. Boja samog sjaja: KonfigFX.BOJA_BIOMA.
 K.IME_JELE = table.freeze({
-	Tragac = "Seeker Fir",
-	Cuvar = "Listener Fir",
-	Skin = "Wardrobe Fir",
-} :: { [string]: string })
-K.OPIS_JELE = table.freeze({
-	Tragac = "Powerups for hiding",
-	Cuvar = "Powerups for The Listener",
-	Skin = "Skins",
+	Sever = "Blackwood Tree",
+	Istok = "Mine Tree",
+	Jug = "Sawmill Tree",
+	Zapad = "Ghost Tree",
 } :: { [string]: string })
 K.BOJA_JELE = table.freeze({
-	Tragac = Color3.fromRGB(255, 196, 70),
-	Cuvar = Color3.fromRGB(235, 55, 60),
-	Skin = Color3.fromRGB(70, 225, 215),
+	Sever = Color3.fromRGB(90, 200, 255),
+	Istok = Color3.fromRGB(255, 160, 60),
+	Jug = Color3.fromRGB(145, 225, 85),
+	Zapad = Color3.fromRGB(195, 125, 255),
 } :: { [string]: Color3 })
 
 return table.freeze(K)

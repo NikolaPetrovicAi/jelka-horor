@@ -45,7 +45,7 @@ local ulogaOd: { [Player]: number } = {} -- os.clock() poslednje promene uloge
 local izasao: { [Player]: boolean } = {} -- sam je izašao iz ove runde (Leave round): ne računa se
 
 local function dodaj(p: Profil, o: L.Opis): boolean
-	local j = Inventar.novaJela(HttpService:GenerateGUID(false), o.vrsta, o.biom, o.nivo)
+	local j = Inventar.novaJela(HttpService:GenerateGUID(false), o.biom, o.nivo)
 	return j ~= nil and Inventar.dodajJelu(p, j)
 end
 
@@ -64,7 +64,7 @@ local function ucitan(igrac: Player)
 	Profili.izmeni(igrac, function(q)
 		if nov then
 			q.tutorijal[K.POKLON] = true
-			dodaj(q, { vrsta = "Tragac", biom = KonfigProfila.BIOMI[rnd:NextInteger(1, #KonfigProfila.BIOMI)], nivo = 1 })
+			dodaj(q, { biom = KonfigProfila.BIOMI[rnd:NextInteger(1, #KonfigProfila.BIOMI)], nivo = 1 })
 		else
 			zavrsi(q) -- igrao je pre tutorijala
 		end
@@ -89,7 +89,7 @@ local function prvaRundaGotova(igrac: Player)
 		end
 	end)
 	if poklona > 0 then
-		RemotesServer.poruka(igrac, if poklona == 1 then "A gift: 1 more fir. Now you have a pair." else "A gift: 2 firs of the same kind.", "Nagrada", 7)
+		RemotesServer.poruka(igrac, if poklona == 1 then "A gift: 1 more tree. Now you have a pair." else "A gift: 2 trees that are the same.", "Nagrada", 7)
 	end
 end
 

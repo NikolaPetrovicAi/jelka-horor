@@ -15,8 +15,8 @@
 	ne oda nagradu pre animacije; ako ne javi, posle OBJAVA_NAJKASNIJE ili kad igrač izađe.
 	Legendary i Mythic vidi ovaj server, Secret vide SVI serveri (MessagingService).
 
-	Samo Studio: remote Otvaranje_ProbaStudio(vrsta, retkost) da jelu iz koje sigurno ispada ta retkost
-	("Bilo" = 3 obične nasumične jele).
+	Samo Studio: remote Otvaranje_ProbaStudio(biom, retkost) da jelu iz koje sigurno ispada ta retkost
+	(ako je taj biom nema, jelu iz prvog koji je ima; "Bilo" = 3 jele tog bioma).
 ]]
 
 local HttpService = game:GetService("HttpService")
@@ -166,7 +166,7 @@ local function izvuci(jela: Tipovi.Jela, pity: { [string]: number }): (L.Ishod?,
 	local f = forsirano[jela.id]
 	if f then
 		forsirano[jela.id] = nil
-		for _, i in L.ishodi(jela.vrsta, jela.biom, jela.nivo) do
+		for _, i in L.ishodi(jela.biom, jela.nivo) do
 			if i.retkost == f then
 				return i, false
 			end
@@ -200,7 +200,7 @@ local function otvoriJednu(p: Tipovi.Profil, id: string): (Rezultat?, string?)
 	L.upisiPity(p.pity, jela, ishod.retkost, ishod.tip == "Skin" and not nov)
 	return {
 		jelaId = jela.id,
-		jela = { vrsta = jela.vrsta, biom = jela.biom, nivo = jela.nivo },
+		jela = { biom = jela.biom, nivo = jela.nivo },
 		tip = ishod.tip,
 		id = ishod.id,
 		ime = ishod.ime,
@@ -209,7 +209,7 @@ local function otvoriJednu(p: Tipovi.Profil, id: string): (Rezultat?, string?)
 		slot = ishod.slot,
 		nov = nov,
 		pityPogodak = pityPogodak,
-		pity = L.stanjePity(p.pity, jela.vrsta, jela.biom),
+		pity = L.stanjePity(p.pity, jela.biom),
 	},
 		nil
 end
@@ -306,30 +306,31 @@ end
 
 ------------------------------------------------------------------ Studio proba
 
-local BIOM_ZA_RETKOST = {
-	Common = "Sever",
-	Uncommon = "Istok",
-	Rare = "Sever",
-	Epic = "Istok",
-	Legendary = "Sever",
-	Mythic = "Istok",
-	Secret = "Zapad",
-} :: { [string]: string }
+local function biomSa(retkost: string, prvo: string): string?
+	local redom = { prvo, table.unpack(KonfigProfila.BIOMI) }
+	for _, b in redom do
+		for _, i in L.ishodi(b, 1) do
+			if i.retkost == retkost then
+				return b
+			end
+		end
+	end
+	return nil
+end
 
-local function proba(igrac: Player, vrsta: any, retkost: any)
+local function proba(igrac: Player, biom_: any, retkost: any)
 	if not RunService:IsStudio() then
 		return
 	end
-	local v = Provera.izbor(vrsta, KonfigProfila.VRSTE_JELA :: any)
-	if not v then
+	local biom = Provera.izbor(biom_, KonfigProfila.BIOMI :: any)
+	if not biom then
 		return
 	end
-	local biom = if type(retkost) == "string" then BIOM_ZA_RETKOST[retkost] else nil
+	local sigurna = if type(retkost) == "string" then biomSa(retkost, biom) else nil
 	Profili.izmeni(igrac, function(p)
-		for _ = 1, if biom then 1 else 3 do
-			local b = biom or KonfigProfila.BIOMI[rng:NextInteger(1, #KonfigProfila.BIOMI)]
-			local j = Inventar.novaJela(HttpService:GenerateGUID(false), v, b, if biom then 1 else rng:NextInteger(1, 4))
-			if j and Inventar.dodajJelu(p, j) and biom then
+		for _ = 1, if sigurna then 1 else 3 do
+			local j = Inventar.novaJela(HttpService:GenerateGUID(false), sigurna or biom, if sigurna then 1 else rng:NextInteger(1, KonfigProfila.NIVO_MAX))
+			if j and Inventar.dodajJelu(p, j) and sigurna then
 				forsirano[j.id] = retkost
 			end
 		end

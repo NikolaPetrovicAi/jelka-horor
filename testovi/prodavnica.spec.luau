@@ -182,7 +182,7 @@ test("svaka stavka ima proizvod ili pas, i natpis za svako dugme", function()
 		jednako(#s.kupi, #s.natpisi, s.id)
 		for _, k in s.kupi do
 			assert(if s.pas then K.PASOVI[k] else K.PROIZVODI[k], k)
-			jednako(L.slucajno(k), #s.sanse > 0, k .. ": šanse se prikazuju tačno kad ima sreće")
+			jednako(L.slucajno(k), s.sanse, k .. ": šanse se prikazuju tačno kad ima sreće")
 		end
 	end
 end)
@@ -191,16 +191,16 @@ test("isporuka: jele u izabranom biomu, isti račun samo jednom", function()
 	igraci = {}
 	local a = igrac(1)
 	jednako(a.atr.TD_Shop, true, "vlasnik vidi")
-	jednako(handler(a, "Skin5", "Zapad"), true)
-	jednako(promptovi[#promptovi][2], K.PROIZVODI.Skin5.id)
+	jednako(handler(a, "Jela5", "Zapad"), true)
+	jednako(promptovi[#promptovi][2], K.PROIZVODI.Jela5.id)
 	jednako(#profili[a].ranac, 0, "ništa pre plaćanja")
-	jednako(racun(a, "Skin5", "r1"), "DA")
-	jednako(racun(a, "Skin5", "r1"), "DA")
+	jednako(racun(a, "Jela5", "r1"), "DA")
+	jednako(racun(a, "Jela5", "r1"), "DA")
 	jednako(#profili[a].ranac, 5)
 	for _, j in profili[a].ranac do
-		jednako(j.vrsta .. j.biom .. j.nivo .. tostring(j.kupljena), "SkinZapad3true")
+		jednako(j.biom .. j.nivo .. tostring(j.kupljena), "Zapad3true")
 	end
-	jednako(racun(a, "Skin5", "r2"), "DA")
+	jednako(racun(a, "Jela5", "r2"), "DA")
 	jednako(#profili[a].ranac, 10)
 end)
 
@@ -208,12 +208,12 @@ test("čuvanje ne uspe: Roblox javlja ponovo, jele nisu duple", function()
 	igraci = {}
 	local a = igrac(1)
 	cuvanjeRadi = false
-	jednako(racun(a, "Tragac1", "x"), "JOS")
+	jednako(racun(a, "Jela1", "x"), "JOS")
 	cuvanjeRadi = true
-	jednako(racun(a, "Tragac1", "x"), "DA")
+	jednako(racun(a, "Jela1", "x"), "DA")
 	jednako(#profili[a].ranac, 1)
 	proba = true
-	jednako(racun(a, "Tragac1", "y"), "JOS", "probni profil")
+	jednako(racun(a, "Jela1", "y"), "JOS", "probni profil")
 	proba = false
 	jednako(#profili[a].ranac, 1)
 	jednako(MPS.ProcessReceipt({ PlayerId = 99, ProductId = 101, PurchaseId = "z" }), "JOS", "nema igrača")
@@ -224,21 +224,21 @@ test("ko ne sme: prekidač, Roblox zabrana, runda, loši podaci", function()
 	igraci = {}
 	local b = igrac(2)
 	jednako(b.atr.TD_Shop, false, "prodavnica isključena za igrače")
-	jednako(handler(b, "Tragac1", "Sever"), false)
+	jednako(handler(b, "Jela1", "Sever"), false)
 	zabranjeno = true
 	local a = igrac(1)
 	zabranjeno = false
 	jednako(a.atr.TD_ShopSreca, false)
-	for _, k in { "Tragac1", "Starter", "Listener" } do
+	for _, k in { "Jela1", "Starter", "Listener" } do
 		jednako(select(2, handler(a, k, "Sever")), "Zabranjeno", k)
 	end
 	jednako(handler(a, "VIP", "Sever"), true, "Game Pass sme")
 	a:SetAttribute("TD_ShopSreca", true)
-	jednako(select(2, handler(a, "Tragac1", "Mars")), "Zahtev")
+	jednako(select(2, handler(a, "Jela1", "Mars")), "Zahtev")
 	jednako(select(2, handler(a, "Nesto", "Sever")), "Zahtev")
 	jednako(select(2, handler(a, 5, "Sever")), "Zahtev")
 	a:SetAttribute("TD_Uloga", "Tragac")
-	jednako(select(2, handler(a, "Tragac1", "Sever")), "Runda")
+	jednako(select(2, handler(a, "Jela1", "Sever")), "Runda")
 end)
 
 test("Starter jednom, pun ranac, Big Backpack", function()
@@ -248,17 +248,17 @@ test("Starter jednom, pun ranac, Big Backpack", function()
 	jednako(#profili[a].ranac, 3)
 	jednako(select(2, handler(a, "Starter", "Sever")), "Ima")
 	for i = 4, KP.RANAC_MAX - 4 do
-		table.insert(profili[a].ranac, { id = "n" .. i, vrsta = "Skin", biom = "Sever", nivo = 1 })
+		table.insert(profili[a].ranac, { id = "n" .. i, biom = "Sever", nivo = 1 })
 	end
-	jednako(select(2, handler(a, "Skin5", "Sever")), "RanacPun")
-	jednako(handler(a, "Skin1", "Sever"), true)
+	jednako(select(2, handler(a, "Jela5", "Sever")), "RanacPun")
+	jednako(handler(a, "Jela1", "Sever"), true)
 	-- lažna poruka klijenta da je kupio pas ne važi
 	MPS.PromptGamePassPurchaseFinished:Fire(a, 901, true)
 	jednako(profili[a].velikiRanac, false)
 	pasovi[901], pasovi[902] = true, true
 	MPS.PromptGamePassPurchaseFinished:Fire(a, 901, true)
 	jednako(profili[a].velikiRanac, true)
-	jednako(handler(a, "Skin5", "Sever"), true)
+	jednako(handler(a, "Jela5", "Sever"), true)
 	jednako(select(2, handler(a, "VelikiRanac", "Sever")), "Ima")
 	local c = igrac(3)
 	jednako(c.atr.TD_VIP, true, "pas se proveri na ulasku")
@@ -338,7 +338,7 @@ test("profil: polja prodavnice prežive čuvanje, oznaka kupljene i posle spajan
 	end)
 	p.velikiRanac, p.cuvarZeton, p.prodavnicaBiom = true, 77, "Jug"
 	for i = 1, 40 do
-		table.insert(p.ranac, { id = "m" .. i, vrsta = "Tragac", biom = "Sever", nivo = 3 })
+		table.insert(p.ranac, { id = "m" .. i, biom = "Sever", nivo = 3 })
 	end
 	local m = ProfilSema.migriraj(p, 2)
 	jednako(#m.ranac, 43)
