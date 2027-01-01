@@ -446,7 +446,10 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 			-- nagrade kao pločice sa slikom, 3 u redu (Nikola 1.1.2027: da se vidi šta se dobija); lista se pomera
 			local NAP = 21
 			local dno = 384 - 10 - NAP * #p.napomene
-			local KOL, PW, PH = 3, 137, 130
+			local KOL, PW, PH, SLOVA = 3, 137, 130, 21
+			if Stil.telefon() then -- mali ekran: 2 u redu, krupnija slova
+				KOL, PW, PH, SLOVA = 2, 208, 144, 31
+			end
 			local lista = Stil.napravi("ScrollingFrame", {
 				Name = "Lista",
 				BackgroundTransparency = 1,
@@ -487,8 +490,8 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 				end
 				Stil.slika("fx_sjaj", { PW / 2 - 52, -12, 104, 104 }, f, { ImageTransparency = 0.45, ZIndex = 2 })
 				Stil.slika("Slika", { PW / 2 - 39, 3, 78, 78 }, f, { Image = r.slika, ScaleType = Enum.ScaleType.Fit, ZIndex = 3 })
-				red(r.tekst, { 5, 79, PW - 10, 24 }, 20, BELA, {}, f)
-				red(r.sansa, { 5, 101, PW - 10, 26 }, 24, Color3.fromRGB(255, 232, 110), {}, f)
+				red(r.tekst, { 5, 79, PW - 10, SLOVA + 3 }, SLOVA, BELA, {}, f)
+				red(r.sansa, { 5, 80 + SLOVA, PW - 10, PH - 82 - SLOVA }, SLOVA + 3, Color3.fromRGB(255, 232, 110), {}, f)
 			end
 			for i, t in p.napomene do
 				red(t, { 20, dno + (i - 1) * NAP, DW - 40, NAP }, 18, B.slonovaca, LEVO)
