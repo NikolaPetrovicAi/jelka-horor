@@ -35,7 +35,7 @@ local cuvar = p(0, 0) -- 99
 cuvar.cuvar = true
 local zavrsi = p(0, 0) -- 19; dugme je u prozoru jele koja raste (PlacProzori), ne u prodavnici
 zavrsi.zavrsi = true
--- novčići (Nikola 1.1.2027: kupuju se u prodavnici); količine i cene su predlog, dobra runda daje oko 50, svi ukrasi za plac zajedno 2870
+-- novčići (Nikola 1.1.2027: kupuju se u prodavnici); količine i cene su predlog, dobra runda daje oko 50, skinovi koštaju 50 do 2500 (KonfigSkinova.CENA)
 local novciciMalo = p(0, 0) -- 49
 novciciMalo.novcici = 300
 local novciciMnogo = p(0, 0) -- 199
@@ -74,14 +74,14 @@ export type Stavka = {
 	pas: boolean,
 }
 local function jela(biom: string, ime: string): Stavka
-	return { id = "Jela" .. biom, ime = ime, kratko = "3 stars. Powerups and skins!", opis = "A 3 star tree. Open it to get a powerup or a skin.", kupi = { "Jela1", "Jela5" }, natpisi = { "1 tree", "5 trees" }, sanse = true, biom = biom, nivo = K.NIVO, pas = false }
+	return { id = "Jela" .. biom, ime = ime, kratko = "3 stars. A powerup inside!", opis = "A 3 star tree. Open it to get a powerup.", kupi = { "Jela1", "Jela5" }, natpisi = { "1 tree", "5 trees" }, sanse = true, biom = biom, nivo = K.NIVO, pas = false }
 end
 K.STAVKE = table.freeze({
 	jela("Sever", "Blackwood Tree"), -- imena kao KonfigOtvaranja.IME_JELE
 	jela("Istok", "Mine Tree"),
 	jela("Jug", "Sawmill Tree"),
 	jela("Zapad", "Ghost Tree"),
-	{ id = "Novcici", ime = "Coins", kratko = "Make your trees ready faster!", opis = "Use coins to make your trees ready faster.", kupi = { "NovciciMalo", "NovciciMnogo" }, natpisi = { "300 coins", "1,500 coins" }, sanse = false, nivo = 0, pas = false },
+	{ id = "Novcici", ime = "Coins", kratko = "Buy cool skins!", opis = "Buy skins with coins! Coins also make your trees ready faster.", kupi = { "NovciciMalo", "NovciciMnogo" }, natpisi = { "300 coins", "1,500 coins" }, sanse = false, nivo = 0, pas = false },
 	{ id = "Starter", ime = "Starter Pack", kratko = "12 trees! 3 of each. One time only!", opis = "12 trees with 3 stars! Tap a picture to see what is inside. One time only.", kupi = { "Starter" }, natpisi = { "12 trees" }, sanse = true, nivo = K.NIVO, pas = false },
 	{ id = "Listener", ime = "Be The Listener", kratko = "Be the monster for one night.", opis = "Be The Listener in one of the next nights. After it you get three 2 star trees.", kupi = { "Listener" }, natpisi = { "1 night" }, sanse = true, nivo = 2, pas = false },
 	{ id = "VelikiRanac", ime = "Big Backpack", kratko = "Carry 60 trees, not 30. Forever.", opis = "Your backpack holds 60 trees instead of 30. Forever.", kupi = { "VelikiRanac" }, natpisi = { "Forever" }, sanse = false, nivo = 0, pas = true },
