@@ -25,7 +25,7 @@ K.EFEKTI = {
 	JingleCurse = { traje = 6, hladjenje = 5, brzina = 0.88, jacina = 0.6 }, -- 6 s (lista)
 	DeafeningBell = { traje = 2, hladjenje = 20, krug = 40, omama = 3, jacina = 1, svakih = 0.5, domet = 3000 }, -- 40, 3 s, 2 s (lista)
 	LightFeet = {},
-	GraveWhisper = { traje = 8, hladjenje = 5, krug = 60 }, -- (lista)
+	GraveWhisper = { traje = 8, hladjenje = 5, krug = 250 }, -- 8 s (lista); bilo 60: tu skoro nikad nema jele. Najviše KonfigSuma.MODEL_DALJINA
 	LastBreath = { najvise = 1, daljina = 50, bezTrka = 10 }, -- (lista)
 
 	------------------------------------------------------------------ čuvar

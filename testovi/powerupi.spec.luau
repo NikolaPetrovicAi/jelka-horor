@@ -673,6 +673,17 @@ test("Deafening Bell: omami čuvara do 40 studova, svi čuju gde je 2 s", functi
 	jednako(LAZNO.Cuvar.omamljen[c], nil)
 end)
 
+test("Grave Whisper: u krugu su u proseku bar 3 mesta sa jelom, a model jele postoji dotle", function()
+	local KS = require("./KonfigSuma")
+	local krug = K.EFEKTI.GraveWhisper.krug
+	local r1, r2 = KS.ZONE[1][1], KS.ZONE[#KS.ZONE][2]
+	local povrsina = math.pi * (r2 * r2 - r1 * r1) * KS.POLA_SEKTORA * 2 / 360
+	local mesta = KS.NAJMANJE * (1 - KS.UDEO_U_PARU / 2) -- par je jedno mesto
+	local uKrugu = mesta * math.pi * krug * krug / povrsina
+	assert(uKrugu >= 3, ("samo %.2f mesta u krugu"):format(uKrugu))
+	assert(krug <= KS.MODEL_DALJINA, "dalje od toga se jela ne crta")
+end)
+
 test("upotreba tragača se ne javlja čuvaru", function()
 	for _, id in { "NotMe", "DeadAir", "QuickFeet", "JingleCurse", "MinersEar", "GraveWhisper" } do
 		table.clear(igraci)

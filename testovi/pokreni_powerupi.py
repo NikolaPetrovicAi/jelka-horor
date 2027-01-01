@@ -10,7 +10,7 @@ RS = os.path.join(KOREN, "src", "ReplicatedStorage", "TillDawn")
 SSS = os.path.join(KOREN, "src", "ServerScriptService", "TillDawn", "Powerupi")
 MODULI = {
     "KonfigPowerupa": "Powerupi", "KonfigEfekata": "Powerupi", "PowerupLogika": "Powerupi",
-    "KonfigBuke": "Buka", "BukaLogika": "Buka",
+    "KonfigSuma": "JeleSuma", "KonfigBuke": "Buka", "BukaLogika": "Buka",
     "Tipovi": "Osnova", "KonfigProfila": "Osnova", "KonfigJela": "Osnova", "KonfigCiklusa": "Osnova",
     "Inventar": "Osnova", "ProfilSema": "Osnova",
 }

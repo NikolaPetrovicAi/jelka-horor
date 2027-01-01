@@ -468,7 +468,7 @@ local function osvezi()
 			dodajObris(info, v)
 			if info.obris then
 				info.obris.DepthMode = if krozSve then Enum.HighlightDepthMode.AlwaysOnTop else Enum.HighlightDepthMode.Occluded
-				info.obris.FillTransparency = if krozSve then 0.6 else 1
+				info.obris.FillTransparency = if krozSve then 0.25 else 1 -- puna boja, da se vidi i mala jela u daljini
 				info.obris.FillColor = info.boja
 			end
 		else
