@@ -806,7 +806,7 @@ prikaziPowerupe = function()
 		local d = Stil.dugmePloca(if da then "pl_zlatna" else "pl_tamna", 70, {
 			Position = UDim2.fromOffset(if i == 1 then 70 else 580, 128),
 			Size = UDim2.fromOffset(490, 70),
-		}, t[2], 34, sadrzaj, function()
+		}, t[2], 31, sadrzaj, function()
 			stranaPowerupa = t[1]
 			osvezi()
 		end)
@@ -814,7 +814,7 @@ prikaziPowerupe = function()
 			Stil.natpisDugmeta(d).TextColor3 = Color3.fromRGB(181, 170, 164)
 		end
 		if (if i == 1 then p.izabraniPowerup else p.izabraniCuvar) then
-			Stil.slika("fx_kvacica", { 438, 14, 38, 38 }, d, { ZIndex = 3 }) -- za ovu stranu je već nešto izabrano
+			Stil.slika("fx_kvacica", { 444, 17, 34, 34 }, d, { ZIndex = 3 }) -- za ovu stranu je već nešto izabrano
 		end
 	end
 
@@ -867,7 +867,6 @@ prikaziPowerupe = function()
 				TextColor3 = if da then B.slonovaca else naPapiru,
 				TextXAlignment = Enum.TextXAlignment.Left,
 			}, da)
-			Stil.stani(t)
 			if not da then
 				Stil.debelo(t)
 			end
