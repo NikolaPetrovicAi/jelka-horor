@@ -22,16 +22,24 @@ export type Proizvod = {
 	jednom: boolean, -- kupuje se samo jednom
 	cuvar: boolean, -- Be The Listener
 	zavrsi: boolean?, -- "Finish now": jela na placu je gotova odmah
+	sviBiomi: boolean?, -- jele su podjednako iz sva 4 bioma (izbor bioma se ne gleda)
+	novcici: number?, -- koliko novčića stiže
 }
 local function p(id: number, jele: number): Proizvod
 	return { id = id, jele = jele, jednom = false, cuvar = false }
 end
-local starter = p(0, 3) -- 79; sadržaj i cena čekaju Nikolu (od 1.1.2027 jele nemaju vrstu, pa su to 3 jele izabranog bioma)
+local starter = p(0, 12) -- 149 (predlog); Nikola 1.1.2027: sve 4 jele po 3 komada, mnogo jeftinije nego pojedinačno (12 x 39 = 468)
 starter.jednom = true
+starter.sviBiomi = true
 local cuvar = p(0, 0) -- 99
 cuvar.cuvar = true
 local zavrsi = p(0, 0) -- 19; dugme je u prozoru jele koja raste (PlacProzori), ne u prodavnici
 zavrsi.zavrsi = true
+-- novčići (Nikola 1.1.2027: kupuju se u prodavnici); količine i cene su predlog, dobra runda daje oko 50
+local novciciMalo = p(0, 0) -- 49
+novciciMalo.novcici = 500
+local novciciMnogo = p(0, 0) -- 199
+novciciMnogo.novcici = 2500
 
 K.PROIZVODI = table.freeze({
 	Jela1 = p(0, 1), -- cena čeka Nikolu (ranije 39, sa skinom 59); ista za sva 4 bioma
@@ -39,6 +47,8 @@ K.PROIZVODI = table.freeze({
 	Starter = starter,
 	Listener = cuvar,
 	Zavrsi = zavrsi,
+	NovciciMalo = novciciMalo,
+	NovciciMnogo = novciciMnogo,
 }) :: { [string]: Proizvod }
 
 ------------------------------------------------------------------ Game Pass-ovi
@@ -71,7 +81,8 @@ K.STAVKE = table.freeze({
 	jela("Istok", "Mine Tree"),
 	jela("Jug", "Sawmill Tree"),
 	jela("Zapad", "Ghost Tree"),
-	{ id = "Starter", ime = "Starter Pack", kratko = "Three 3 star trees. One time only!", opis = "Three 3 star trees. You pick the forest. One time only.", kupi = { "Starter" }, natpisi = { "3 trees" }, sanse = true, nivo = K.NIVO, pas = false },
+	{ id = "Novcici", ime = "Coins", kratko = "Make your trees ready faster!", opis = "Use coins to make your trees ready faster.", kupi = { "NovciciMalo", "NovciciMnogo" }, natpisi = { "500 coins", "2,500 coins" }, sanse = false, nivo = 0, pas = false },
+	{ id = "Starter", ime = "Starter Pack", kratko = "12 trees! 3 of each. One time only!", opis = "12 trees with 3 stars! Tap a picture to see what is inside. One time only.", kupi = { "Starter" }, natpisi = { "12 trees" }, sanse = true, nivo = K.NIVO, pas = false },
 	{ id = "Listener", ime = "Be The Listener", kratko = "Be the monster for one night.", opis = "Be The Listener in one of the next nights. After it you get three 2 star trees.", kupi = { "Listener" }, natpisi = { "1 night" }, sanse = true, nivo = 2, pas = false },
 	{ id = "VelikiRanac", ime = "Big Backpack", kratko = "Carry 60 trees, not 30. Forever.", opis = "Your backpack holds 60 trees instead of 30. Forever.", kupi = { "VelikiRanac" }, natpisi = { "Forever" }, sanse = false, nivo = 0, pas = true },
 	{ id = "VIP", ime = "VIP", kratko = "Golden name, badge and lantern. Forever.", opis = "Golden [VIP] name in chat, a VIP badge at camp and a golden lantern. Forever.", kupi = { "VIP" }, natpisi = { "Forever" }, sanse = false, nivo = 0, pas = true },

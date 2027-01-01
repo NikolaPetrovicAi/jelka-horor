@@ -124,6 +124,8 @@ local function javi(igrac: Player, kljuc: string)
 		RemotesServer.poruka(igrac, if ceka then "Thank you! Your next Finish now is paid." else "Thank you! Your tree is ready.", "Nagrada", 6)
 	elseif x and x.cuvar then
 		RemotesServer.poruka(igrac, "Thank you! You will be The Listener soon.", "Nagrada", 6)
+	elseif x and x.novcici then
+		RemotesServer.poruka(igrac, ("Thank you! You got %d coins."):format(x.novcici), "Nagrada", 6)
 	else
 		local n = L.brojJela(kljuc)
 		RemotesServer.poruka(igrac, if n == 1 then "Thank you! Your tree is in your backpack." else ("Thank you! %d trees are in your backpack."):format(n), "Nagrada", 6)

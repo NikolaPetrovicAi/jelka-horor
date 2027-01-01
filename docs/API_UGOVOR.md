@@ -645,6 +645,8 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Kupljena jela ima `kupljena = true`: otvara se i spaja kao svaka, ali ne sa drugom. Oznaka ostaje i posle spajanja.
 - Profil: `kupovine, starterKupljen, velikiRanac, cuvarZeton, prodavnicaBiom`. Veličinu ranca UVEK čitati sa `Inventar.ranacMax(profil)` (30, sa Big Backpack 60).
 - `Profili.sacuvajSada` vraća true samo ako je stvarno upisano.
+- Starter Pack (Nikola 1.1.2027): 12 jela, po 3 iz svakog bioma (`sviBiomi`), jednom. Predlog cene 149.
+- Novčići (Nikola 1.1.2027): `NovciciMalo` 500 i `NovciciMnogo` 2500, idu u `profil.novcici`. Predlog cena 49 i 199. Ne nude se ako `TD_ShopSreca` nije true, jer ubrzavaju jele sa slučajnom nagradom.
 - Be The Listener: `cuvarZeton` = vreme kupovine. `Runda` pita `Prodavnica.uzmiCuvara(lista)`; ne ide dve noći zaredom, prva noć novog igrača ostaje tragač.
 - Atributi igrača: `TD_Shop` (vidi dugme), `TD_ShopSreca` (Roblox mu dozvoljava plaćenu sreću), `TD_VIP`, `TD_CuvarRed`. Na workspace: `TD_CuvarCeka`.
 - `TextChatService.OnIncomingMessage` koristi klijent prodavnice ([VIP]); drugi neka dopune tu funkciju, ne nov callback.

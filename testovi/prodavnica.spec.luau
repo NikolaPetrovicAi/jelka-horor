@@ -182,7 +182,11 @@ test("svaka stavka ima proizvod ili pas, i natpis za svako dugme", function()
 		jednako(#s.kupi, #s.natpisi, s.id)
 		for _, k in s.kupi do
 			assert(if s.pas then K.PASOVI[k] else K.PROIZVODI[k], k)
-			jednako(L.slucajno(k), s.sanse, k .. ": šanse se prikazuju tačno kad ima sreće")
+			if s.id == "Novcici" then
+				assert(L.slucajno(k), "novčići ubrzavaju jele, pa važi ista Roblox zabrana")
+			else
+				jednako(L.slucajno(k), s.sanse, k .. ": šanse se prikazuju tačno kad ima sreće")
+			end
 		end
 	end
 end)
@@ -229,7 +233,7 @@ test("ko ne sme: prekidač, Roblox zabrana, runda, loši podaci", function()
 	local a = igrac(1)
 	zabranjeno = false
 	jednako(a.atr.TD_ShopSreca, false)
-	for _, k in { "Jela1", "Starter", "Listener" } do
+	for _, k in { "Jela1", "Starter", "Listener", "NovciciMalo" } do
 		jednako(select(2, handler(a, k, "Sever")), "Zabranjeno", k)
 	end
 	jednako(handler(a, "VIP", "Sever"), true, "Game Pass sme")
@@ -245,9 +249,17 @@ test("Starter jednom, pun ranac, Big Backpack", function()
 	igraci = {}
 	local a = igrac(1)
 	jednako(racun(a, "Starter", "s"), "DA")
-	jednako(#profili[a].ranac, 3)
+	jednako(#profili[a].ranac, 12)
+	local poBiomu: { [string]: number } = {}
+	for _, j in profili[a].ranac do
+		jednako(j.nivo, K.NIVO)
+		poBiomu[j.biom] = (poBiomu[j.biom] or 0) + 1
+	end
+	for _, b in KP.BIOMI do
+		jednako(poBiomu[b], 3, b)
+	end
 	jednako(select(2, handler(a, "Starter", "Sever")), "Ima")
-	for i = 4, KP.RANAC_MAX - 4 do
+	for i = 13, KP.RANAC_MAX - 4 do
 		table.insert(profili[a].ranac, { id = "n" .. i, biom = "Sever", nivo = 1 })
 	end
 	jednako(select(2, handler(a, "Jela5", "Sever")), "RanacPun")
@@ -263,6 +275,26 @@ test("Starter jednom, pun ranac, Big Backpack", function()
 	local c = igrac(3)
 	jednako(c.atr.TD_VIP, true, "pas se proveri na ulasku")
 	pasovi = {}
+end)
+
+test("novčići: jednom po računu, i sa punim rancem, do granice", function()
+	igraci = {}
+	local a = igrac(1)
+	local pre = profili[a].novcici
+	for i = 1, KP.RANAC_MAX + 2 do
+		table.insert(profili[a].ranac, { id = "n" .. i, biom = "Sever", nivo = 1 })
+	end
+	jednako(handler(a, "NovciciMalo", "Sever"), true)
+	jednako(profili[a].novcici, pre, "ništa pre plaćanja")
+	jednako(racun(a, "NovciciMalo", "c1"), "DA")
+	jednako(racun(a, "NovciciMalo", "c1"), "DA")
+	jednako(profili[a].novcici, pre + 500)
+	jednako(racun(a, "NovciciMnogo", "c2"), "DA")
+	jednako(profili[a].novcici, pre + 3000)
+	profili[a].novcici = KP.NOVCICA_MAX - 1
+	jednako(racun(a, "NovciciMalo", "c3"), "DA")
+	jednako(profili[a].novcici, KP.NOVCICA_MAX)
+	jednako(#profili[a].ranac, KP.RANAC_MAX + 2, "ranac isti")
 end)
 
 test("Be The Listener: red po vremenu, svaka druga noć, novajlija čeka", function()
@@ -341,16 +373,16 @@ test("profil: polja prodavnice prežive čuvanje, oznaka kupljene i posle spajan
 		table.insert(p.ranac, { id = "m" .. i, biom = "Sever", nivo = 3 })
 	end
 	local m = ProfilSema.migriraj(p, 2)
-	jednako(#m.ranac, 43)
+	jednako(#m.ranac, 52)
 	jednako(m.ranac[1].kupljena, true)
 	jednako(m.kupovine.k1, 50)
 	jednako(m.starterKupljen, true)
 	jednako(m.velikiRanac, true)
 	jednako(m.cuvarZeton, 77)
 	jednako(m.prodavnicaBiom, "Jug")
-	jednako(Inventar.slobodnoURancu(m), KP.RANAC_MAX_PAS - 43)
-	jednako(SP.nova({ m.ranac[1], m.ranac[10] }, false).kupljena, true)
-	jednako(SP.nova({ m.ranac[10], m.ranac[11] }, false).kupljena, nil)
+	jednako(Inventar.slobodnoURancu(m), KP.RANAC_MAX_PAS - 52)
+	jednako(SP.nova({ m.ranac[1], m.ranac[20] }, false).kupljena, true)
+	jednako(SP.nova({ m.ranac[20], m.ranac[21] }, false).kupljena, nil)
 	local stari = ProfilSema.migriraj({ verzija = 2, kupovine = 5, velikiRanac = "da", cuvarZeton = -3, prodavnicaBiom = "Mars" }, 1)
 	jednako(stari.velikiRanac, false)
 	jednako(stari.cuvarZeton, 0)

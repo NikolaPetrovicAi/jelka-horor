@@ -32,7 +32,8 @@ end
 function L.slucajno(kljuc: string): boolean
 	local x = K.PROIZVODI[kljuc]
 	-- "Finish now" takođe: plaća se da jela sa slučajnom nagradom stigne ranije
-	return x ~= nil and (x.cuvar or x.zavrsi == true or x.jele > 0)
+	-- novčići takođe: njima se ubrzavaju iste te jele
+	return x ~= nil and (x.cuvar or x.zavrsi == true or x.novcici ~= nil or x.jele > 0)
 end
 
 function L.smeDaKupi(p: Stanje, kljuc: string, o: Okolnosti): string?
@@ -52,7 +53,7 @@ function L.smeDaKupi(p: Stanje, kljuc: string, o: Okolnosti): string?
 	if x.cuvar and o.uRedu >= K.RED_NAJVISE then
 		return "RedPun"
 	end
-	if #p.ranac + L.brojJela(kljuc) > Inventar.ranacMax(p) then
+	if x.jele > 0 and #p.ranac + x.jele > Inventar.ranacMax(p) then
 		return "RanacPun"
 	end
 	return nil
@@ -82,9 +83,13 @@ function L.isporuci(p: Tipovi.Profil, kljuc: string, kupovinaId: string, sada: n
 	if p.kupovine[kupovinaId] then
 		return "Vec"
 	end
-	for _ = 1, x.jele do
+	for i = 1, x.jele do
+		local biom = if x.sviBiomi then KP.BIOMI[(i - 1) % #KP.BIOMI + 1] else p.prodavnicaBiom
 		-- plaćeno se isporučuje i kad se ranac u međuvremenu napunio
-		table.insert(p.ranac, { id = noviId(), biom = p.prodavnicaBiom, nivo = K.NIVO, kupljena = true })
+		table.insert(p.ranac, { id = noviId(), biom = biom, nivo = K.NIVO, kupljena = true })
+	end
+	if x.novcici then
+		p.novcici = math.min(KP.NOVCICA_MAX, p.novcici + x.novcici)
 	end
 	if x.jednom then
 		p.starterKupljen = true

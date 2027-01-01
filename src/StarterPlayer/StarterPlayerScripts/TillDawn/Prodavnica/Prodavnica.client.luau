@@ -104,7 +104,7 @@ local function imeBioma(b: string): string
 end
 
 -- biom u kom je slikana kartica koja nije jela (jela ima svoj); isti je izabran kad se kartica otvori
-local BIOM_KARTICE = { Starter = "Sever", Listener = "Sever", VelikiRanac = "Jug", VIP = "Zapad" } :: { [string]: string }
+local BIOM_KARTICE = { Novcici = "Istok", Starter = "Sever", Listener = "Sever", VelikiRanac = "Jug", VIP = "Zapad" } :: { [string]: string }
 local CRVENA = Color3.fromRGB(255, 70, 76)
 
 local function slikaStavke(s: K.Stavka, b: string): Prozor.Slika
@@ -114,6 +114,8 @@ local function slikaStavke(s: K.Stavka, b: string): Prozor.Slika
 		return { biom = b, nivo = 1, boja = Stil.BOJE.zlato, skin = "StarjarLantern", zlatniFenjer = true, slika = SlikeUI.skin("StarjarLantern") }
 	elseif s.id == "Listener" then
 		return { biom = b, nivo = 1, boja = CRVENA, dole = 0.42, skin = "PineListener", slika = SlikeUI.skin("PineListener") }
+	elseif s.id == "Novcici" then
+		return { novcic = true, biom = b, nivo = 1, boja = Stil.BOJE.zlato }
 	end
 	return { jela = true, biom = b, nivo = s.nivo, boja = KO.BOJA_JELE[b] or Stil.BOJE.zlato }
 end
@@ -191,12 +193,13 @@ local function pocetnaStrana(lista: { K.Stavka })
 		local b = s.biom or BIOM_KARTICE[s.id] or biom
 		local slike = { slikaStavke(s, b) }
 		if s.id == "Starter" then
-			for _ = 2, L.brojJela(s.kupi[1]) do
-				table.insert(slike, slikaStavke(s, b))
+			slike = {} -- po jedna od svake jele koja stiže
+			for _, x in KonfigProfila.BIOMI do
+				table.insert(slike, slikaStavke(s, x))
 			end
 		end
 		local cena, radi = cenaZa(s.kupi[1], "")
-		table.insert(kartice, { id = s.id, ime = s.ime, kratko = s.kratko, pozadina = SlikeUI.id("Glas_" .. b), slike = slike, cena = cena, radi = radi, traka = s.id == "Starter" })
+		table.insert(kartice, { id = s.id, ime = s.ime, kratko = s.kratko, pozadina = SlikeUI.id("Glas_" .. b), slike = slike, cena = cena, radi = radi, traka = s.id == "Starter", puta = if s.id == "Starter" then L.brojJela("Starter") // #KonfigProfila.BIOMI else nil })
 	end
 	prozor.napuniPocetnu(kartice)
 end
@@ -245,7 +248,9 @@ function osvezi()
 		pozadina = SlikeUI.id("Glas_" .. biom),
 		biomi = biomi,
 		biom = biom,
-		biomTekst = (if s.id == "Listener" then "If you play in " else "From ") .. imeBioma(biom),
+		biomTekst = if s.id == "Starter"
+			then `{L.brojJela("Starter") // #KonfigProfila.BIOMI} x {(KO.IME_JELE :: any)[biom] or biom}`
+			else "If you play in " .. imeBioma(biom),
 		sanse = redovi,
 		napomene = napomene,
 		dugmad = dugmad,

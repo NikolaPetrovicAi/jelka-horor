@@ -23,8 +23,8 @@ local Efekti = require(script.Parent:WaitForChild("Efekti"))
 
 local B = Stil.BOJE
 
--- jela = jela iz `biom`; skin = id skina; slika = rezerva dok 3D modela nema
-export type Slika = { jela: boolean?, skin: string?, zlatniFenjer: boolean?, dole: number?, biom: string, nivo: number, boja: Color3, slika: string? }
+-- jela = jela iz `biom`; novcic = novčići koji se okreću; skin = id skina; slika = rezerva dok 3D modela nema
+export type Slika = { jela: boolean?, novcic: boolean?, skin: string?, zlatniFenjer: boolean?, dole: number?, biom: string, nivo: number, boja: Color3, slika: string? }
 export type Red = { tekst: string, retkost: string, sansa: string, slika: string }
 export type Dugme = { kljuc: string, tekst: string, radi: boolean }
 export type Podaci = {
@@ -39,7 +39,7 @@ export type Podaci = {
 	napomene: { string },
 	dugmad: { Dugme },
 }
-export type Kartica = { id: string, ime: string, kratko: string, pozadina: string, slike: { Slika }, cena: string, radi: boolean, traka: boolean }
+export type Kartica = { id: string, ime: string, kratko: string, pozadina: string, slike: { Slika }, cena: string, radi: boolean, traka: boolean, puta: number? } -- puta = koliko komada svake jele sa slike
 export type Akcije = {
 	nazad: () -> (),
 	izaberi: (id: string) -> (),
@@ -75,8 +75,28 @@ local LEVO_GORE = { TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = 
 
 local M = {}
 
+-- tri novčića koji se okreću oko svoje ose (slika se sužava i širi)
+local function novcici(m: { number }, roditelj: GuiObject, faza: number)
+	local d = math.min(m[3] * 0.62, m[4] * 0.55)
+	local cx, cy = m[1] + m[3] / 2, m[2] + m[4] / 2
+	for i, x in { { -0.5, 0.28, 0.8 }, { 0.5, 0.3, 0.8 }, { 0, -0.16, 1.1 } } do
+		local n = SlikeUI.novcic(roditelj, 2 + i)
+		local w = d * x[3]
+		n.AnchorPoint = Vector2.new(0.5, 0.5)
+		n.Position = UDim2.fromOffset(cx + x[1] * d, cy + x[2] * d)
+		n.Size = UDim2.fromOffset(w, w)
+		Efekti.dodaj(n, function(t)
+			n.Size = UDim2.fromOffset(w * math.max(0.12, math.abs(math.cos(t * 1.3 + faza + i * 0.9))), w)
+		end)
+	end
+end
+
 -- 3D model, a ako ga nema, stara slika
 local function crtaj(s: Slika, m: { number }, roditelj: GuiObject, faza: number)
+	if s.novcic then
+		novcici(m, roditelj, faza)
+		return
+	end
 	if Model3D.napravi(roditelj, m, s, faza) then
 		return
 	end
@@ -99,7 +119,7 @@ end
 
 -- čestice i boje okvira po stavci
 local function cesticeZa(s: Slika): string
-	if s.zlatniFenjer then
+	if s.zlatniFenjer or s.novcic then
 		return "Zlato"
 	elseif s.dole then
 		return "Zar"
@@ -295,7 +315,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 		end
 		local w, h = m[3], m[4]
 		local n = #k.slike
-		local mw = if n > 1 then 190 else 256
+		local mw = if n > 3 then 142 elseif n > 1 then 190 else 256
 		local zraci = {}
 		for i = 1, n do
 			table.insert(zraci, { w - 6 - (n - i + 0.5) * mw, h / 2, h * 1.7 })
@@ -313,6 +333,11 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 		end)
 		for i, s in k.slike do
 			crtaj(s, { w - 6 - (n - i + 1) * mw, 5, mw, h - 10 }, d, red * 0.37 + i * 0.21)
+			if k.puta then
+				local x = Stil.cist(`x{k.puta}`, { w - 6 - (n - i) * mw - 62, h - 52, 56, 42 }, 38, d)
+				x.ZIndex = 6
+				x.TextColor3 = BELA
+			end
 		end
 		Efekti.iskrice(d, { w - 6 - n * mw, 5, n * mw, h - 10 }, n * 2 + 2, k.slike[1].boja:Lerp(BELA, 0.5))
 		local W = if k.traka then (if n > 1 then 340 else 560) else 226
@@ -386,7 +411,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 		local L = if imaSanse then 456 else 910 -- leva polovina: ime, opis, model, biomi
 		local mh = if #p.biomi > 0 then 306 else 372
 		local s = scena(p.pozadina, p.slika, { 0, 0, 946, 486 }, 20, { { L / 2 + 9, 92 + mh / 2, 620 } }, 26, false, strana)
-		crtaj(p.slika, { 18, 92, L - 18, mh }, s, 0)
+		crtaj(p.slika, { 18, 92, L - 18, if p.slika.novcic then 310 else mh }, s, 0)
 		Efekti.iskrice(s, { 60, 92, L - 100, mh }, 7, p.slika.boja:Lerp(BELA, 0.5))
 		dugme("Back", { 16, 14, 108, 46 }, 27, s, akcije.nazad, DUGME.plavo).Name = "Nazad"
 		if p.slika.jela then
