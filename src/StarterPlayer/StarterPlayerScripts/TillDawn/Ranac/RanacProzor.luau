@@ -233,12 +233,12 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 				Stil.napravi("ImageLabel", {
 					BackgroundTransparency = 1,
 					Position = UDim2.fromOffset(lx, y),
-					Size = UDim2.fromOffset(60, 60),
+					Size = UDim2.fromOffset(52, 60),
 					ScaleType = Enum.ScaleType.Fit,
 					Image = j.slika,
 				}, desno)
-				red(j.ime, { lx + 64, y, 136, 30 }, if #j.ime > 11 then 19 else 23, B.crvenilo) -- "Murder of Crows" staje u red
-				local opis = red(j.kratko, { lx + 64, y + 27, 134, 42 }, 20, B.mastilo)
+				red(j.ime, { lx + 55, y, 142, 30 }, if #j.ime > 11 then 20 else 25, B.crvenilo) -- "Murder of Crows" staje u red
+				local opis = red(j.kratko, { lx + 55, y + 27, 142, 44 }, 22, B.mastilo)
 				opis.TextWrapped = true
 				opis.TextYAlignment = Enum.TextYAlignment.Top
 			end
