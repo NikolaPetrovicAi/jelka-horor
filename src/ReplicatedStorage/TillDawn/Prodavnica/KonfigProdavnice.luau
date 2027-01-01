@@ -60,7 +60,6 @@ export type Stavka = {
 	id: string,
 	ime: string,
 	kratko: string, -- na kartici na početnoj strani
-	boja: string, -- ploča kartice (Stil: pl_...)
 	opis: string,
 	kupi: { string }, -- ključevi iz PROIZVODI ili PASOVI; najviše 2 dugmeta
 	natpisi: { string }, -- šta piše ispred cene
@@ -69,13 +68,13 @@ export type Stavka = {
 	pas: boolean,
 }
 K.STAVKE = table.freeze({
-	{ id = "Tragac", ime = "Seeker Fir", kratko = "Lv 3. A powerup for hiding.", boja = "pl_zlatna", opis = "A Lv 3 fir with a powerup for hiding.", kupi = { "Tragac1", "Tragac5" }, natpisi = { "1 fir", "5 firs" }, sanse = { "Tragac" }, nivo = K.NIVO, pas = false },
-	{ id = "Cuvar", ime = "Listener Fir", kratko = "Lv 3. A powerup for The Listener.", boja = "pl_crvena", opis = "A Lv 3 fir with a powerup for The Listener.", kupi = { "Cuvar1", "Cuvar5" }, natpisi = { "1 fir", "5 firs" }, sanse = { "Cuvar" }, nivo = K.NIVO, pas = false },
-	{ id = "Skin", ime = "Wardrobe Fir", kratko = "Lv 3. A new skin.", boja = "pl_plava", opis = "A Lv 3 fir with a skin. A skin you already own counts double toward your guarantee.", kupi = { "Skin1", "Skin5" }, natpisi = { "1 fir", "5 firs" }, sanse = { "Skin" }, nivo = K.NIVO, pas = false },
-	{ id = "Starter", ime = "Starter Pack", kratko = "One Lv 3 fir of each kind. One time only!", boja = "pl_koza", opis = "One Lv 3 fir of each kind. One time only.", kupi = { "Starter" }, natpisi = { "3 firs" }, sanse = { "Tragac", "Cuvar", "Skin" }, nivo = K.NIVO, pas = false },
-	{ id = "Listener", ime = "Be The Listener", kratko = "Be the monster for one night.", boja = "pl_tamna", opis = "Be The Listener in one of the next nights. After it you get 3 random Lv 2 firs.", kupi = { "Listener" }, natpisi = { "1 night" }, sanse = { "Tragac", "Cuvar", "Skin" }, nivo = 2, pas = false },
-	{ id = "VelikiRanac", ime = "Big Backpack", kratko = "Carry 60 firs, not 30. Forever.", boja = "pl_koza", opis = "Your backpack holds 60 firs instead of 30. Forever.", kupi = { "VelikiRanac" }, natpisi = { "Forever" }, sanse = {}, nivo = 0, pas = true },
-	{ id = "VIP", ime = "VIP", kratko = "Golden name, badge and lantern. Forever.", boja = "pl_zlatna", opis = "Golden [VIP] name in chat, a VIP badge at camp and a golden lantern. Forever.", kupi = { "VIP" }, natpisi = { "Forever" }, sanse = {}, nivo = 0, pas = true },
+	{ id = "Tragac", ime = "Seeker Fir", kratko = "Lv 3. A powerup for hiding.", opis = "A Lv 3 fir with a powerup for hiding.", kupi = { "Tragac1", "Tragac5" }, natpisi = { "1 fir", "5 firs" }, sanse = { "Tragac" }, nivo = K.NIVO, pas = false },
+	{ id = "Cuvar", ime = "Listener Fir", kratko = "Lv 3. A powerup for The Listener.", opis = "A Lv 3 fir with a powerup for The Listener.", kupi = { "Cuvar1", "Cuvar5" }, natpisi = { "1 fir", "5 firs" }, sanse = { "Cuvar" }, nivo = K.NIVO, pas = false },
+	{ id = "Skin", ime = "Wardrobe Fir", kratko = "Lv 3. A new skin.", opis = "A Lv 3 fir with a skin. A skin you already own counts double toward your guarantee.", kupi = { "Skin1", "Skin5" }, natpisi = { "1 fir", "5 firs" }, sanse = { "Skin" }, nivo = K.NIVO, pas = false },
+	{ id = "Starter", ime = "Starter Pack", kratko = "One Lv 3 fir of each kind. One time only!", opis = "One Lv 3 fir of each kind. One time only.", kupi = { "Starter" }, natpisi = { "3 firs" }, sanse = { "Tragac", "Cuvar", "Skin" }, nivo = K.NIVO, pas = false },
+	{ id = "Listener", ime = "Be The Listener", kratko = "Be the monster for one night.", opis = "Be The Listener in one of the next nights. After it you get 3 random Lv 2 firs.", kupi = { "Listener" }, natpisi = { "1 night" }, sanse = { "Tragac", "Cuvar", "Skin" }, nivo = 2, pas = false },
+	{ id = "VelikiRanac", ime = "Big Backpack", kratko = "Carry 60 firs, not 30. Forever.", opis = "Your backpack holds 60 firs instead of 30. Forever.", kupi = { "VelikiRanac" }, natpisi = { "Forever" }, sanse = {}, nivo = 0, pas = true },
+	{ id = "VIP", ime = "VIP", kratko = "Golden name, badge and lantern. Forever.", opis = "Golden [VIP] name in chat, a VIP badge at camp and a golden lantern. Forever.", kupi = { "VIP" }, natpisi = { "Forever" }, sanse = {}, nivo = 0, pas = true },
 } :: { Stavka })
 
 return table.freeze(K)

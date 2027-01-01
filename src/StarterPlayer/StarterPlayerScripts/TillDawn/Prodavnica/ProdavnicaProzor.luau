@@ -2,13 +2,14 @@
 --[[
 	PRODAVNICA PROZOR  (ModuleScript "ProdavnicaProzor" u StarterPlayerScripts.TillDawn.Prodavnica) — klijent, samo izgled
 
-	Početna strana: gore velika traka (Starter Pack), ispod kartice 3 u redu, na svakoj slika, ime i cena
-	(raspored kao u gotovim Roblox prodavnicama; Nikola 29.12.: mora lako da se pregleda).
-	Strana jedne stavke: papir sa opisom, izborom bioma, šansama za svaku nagradu i dugmadima sa cenom.
+	Izgled po Nikolinom predlogu od 1.1.2027:
+	Početna strana: kartice 2 u redu (Starter Pack preko celog reda), lista se pomera. Svaka kartica je scena za sebe:
+	slika bioma, velika 3D jela ili skin koji se njiše i svetli (Model3D), stakleno dugme sa belim okvirom.
+	Strana jedne stavke: ista scena preko celog prozora, desno staklena tabla sa šansama, dole staklena dugmad sa cenom.
 	Šta piše i šta dugmad rade odlučuje Prodavnica.client.luau.
 
 	  local r = ProdavnicaProzor.napravi(gui, { izaberi, nazad, biom, vrsta, kupi, zatvori })
-	  r.vidljiv() ; r.pokazi(da) ; r.napuni(podaci)
+	  r.vidljiv() ; r.pokazi(da) ; r.napuni(podaci) ; r.napuniPocetnu(kartice)
 ]]
 
 local RS = game:GetService("ReplicatedStorage")
@@ -16,15 +17,19 @@ local TD = RS:WaitForChild("TillDawn")
 local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
 
+local Model3D = require(script.Parent:WaitForChild("Model3D"))
+
 local B = Stil.BOJE
 
-export type Slika = { jela: string?, biom: string, nivo: number, boja: Color3, slika: string? } -- jela = vrsta jele, inače gotova slika
+-- jela = vrsta jele; skin = id skina; slika = rezerva dok 3D modela nema
+export type Slika = { jela: string?, skin: string?, zlatniFenjer: boolean?, biom: string, nivo: number, boja: Color3, slika: string? }
 export type Red = { tekst: string, retkost: string, sansa: string }
 export type Dugme = { kljuc: string, tekst: string, radi: boolean }
 export type Podaci = {
 	ime: string,
 	opis: string,
 	slika: Slika,
+	pozadina: string,
 	biomi: { { id: string, slika: string } }, -- {} = nema izbora
 	biom: string,
 	biomTekst: string,
@@ -34,7 +39,7 @@ export type Podaci = {
 	napomene: { string },
 	dugmad: { Dugme },
 }
-export type Kartica = { id: string, ime: string, kratko: string, boja: string, slike: { Slika }, cena: string, radi: boolean, traka: boolean }
+export type Kartica = { id: string, ime: string, kratko: string, pozadina: string, slike: { Slika }, cena: string, radi: boolean, traka: boolean }
 export type Akcije = {
 	nazad: () -> (),
 	izaberi: (id: string) -> (),
@@ -46,19 +51,28 @@ export type Akcije = {
 
 local SIRINA, VISINA = 1140, 690 -- kao RanacProzor
 
-local BOJA_NA_PAPIRU = { -- iste kao u RanacProzor
-	Common = Color3.fromRGB(92, 102, 112),
-	Uncommon = Color3.fromRGB(47, 122, 60),
-	Rare = Color3.fromRGB(42, 90, 168),
-	Epic = Color3.fromRGB(109, 59, 176),
-	Legendary = Color3.fromRGB(160, 92, 8),
-	Mythic = Color3.fromRGB(165, 30, 34),
-	Secret = Color3.fromRGB(30, 28, 38),
+local BELA = Color3.new(1, 1, 1)
+local TAMNO = Color3.fromRGB(8, 9, 16)
+local BOJA_RETKOSTI = { -- svetle, za tamno staklo
+	Common = Color3.fromRGB(214, 220, 226),
+	Uncommon = Color3.fromRGB(128, 226, 142),
+	Rare = Color3.fromRGB(118, 182, 255),
+	Epic = Color3.fromRGB(204, 150, 255),
+	Legendary = Color3.fromRGB(255, 196, 84),
+	Mythic = Color3.fromRGB(255, 112, 112),
+	Secret = Color3.fromRGB(255, 255, 255),
 } :: { [string]: Color3 }
+
+local LEVO = { TextXAlignment = Enum.TextXAlignment.Left }
+local LEVO_GORE = { TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true }
 
 local M = {}
 
-local function crtaj(s: Slika, m: { number }, roditelj: Instance)
+-- 3D model, a ako ga nema, stara slika
+local function crtaj(s: Slika, m: { number }, roditelj: GuiObject, faza: number)
+	if Model3D.napravi(roditelj, m, s, faza) then
+		return
+	end
 	local f = Stil.napravi("Frame", {
 		BackgroundTransparency = 1,
 		Position = UDim2.fromOffset(m[1], m[2]),
@@ -70,6 +84,83 @@ local function crtaj(s: Slika, m: { number }, roditelj: Instance)
 	elseif s.slika then
 		Stil.slika("", { 0, 0, m[3], m[4] }, f, { Image = s.slika, ScaleType = Enum.ScaleType.Fit })
 	end
+end
+
+local function preliv(o: Instance, ugao: number, od: number, do_: number)
+	Stil.napravi("UIGradient", { Rotation = ugao, Transparency = NumberSequence.new(od, do_) }, o)
+end
+
+-- slika bioma sa zaobljenim uglovima: tamnija levo (tekst) i dole, ivica u boji jele
+local function scena(slika: string, boja: Color3, m: { number }, ugao: number, roditelj: Instance): ImageButton
+	local f = Stil.napravi("ImageButton", {
+		BackgroundColor3 = TAMNO,
+		AutoButtonColor = false,
+		Position = UDim2.fromOffset(m[1], m[2]),
+		Size = UDim2.fromOffset(m[3], m[4]),
+		Image = slika,
+		ImageColor3 = Color3.fromRGB(205, 205, 212),
+		ScaleType = Enum.ScaleType.Crop,
+		ClipsDescendants = true,
+	}, roditelj) :: ImageButton
+	Stil.uglovi(f, UDim.new(0, ugao))
+	for _, r in { { 0, 0.12, 1 }, { 90, 1, 0.35 } } do
+		local s = Stil.napravi("Frame", { BackgroundColor3 = TAMNO, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 1 }, f) :: Frame
+		Stil.uglovi(s, UDim.new(0, ugao))
+		preliv(s, r[1], r[2], r[3])
+	end
+	Stil.ivica(f, boja:Lerp(BELA, 0.15), 3, 0.1)
+	return f
+end
+
+-- stakleno dugme: providno, svetliji gornji rub, beli okvir. fn = nil: ne može da se klikne
+local function staklo(tekst: string, m: { number }, velicina: number, roditelj: Instance, fn: (() -> ())?, izabrano: boolean?): ImageButton
+	local mirno = if izabrano then 0.5 elseif fn then 0.76 else 0.88
+	local d = Stil.napravi("ImageButton", {
+		AutoButtonColor = false,
+		BackgroundColor3 = BELA,
+		BackgroundTransparency = mirno,
+		Position = UDim2.fromOffset(m[1], m[2]),
+		Size = UDim2.fromOffset(m[3], m[4]),
+		ZIndex = 6,
+	}, roditelj) :: ImageButton
+	local r = UDim.new(0, math.min(14, math.floor(m[4] / 3.5)))
+	Stil.uglovi(d, r)
+	local okvir = Stil.ivica(d, BELA, if fn then 2.5 else 1.5, if fn then 0 else 0.45)
+	local odsjaj = Stil.napravi("Frame", {
+		BackgroundColor3 = BELA,
+		BorderSizePixel = 0,
+		Position = UDim2.fromOffset(4, 3),
+		Size = UDim2.new(1, -8, 0.46, 0),
+	}, d) :: Frame
+	Stil.uglovi(odsjaj, r)
+	preliv(odsjaj, 90, 0.55, 0.96)
+	local t = Stil.stani(Stil.cist(tekst, { 10, 2, m[3] - 20, m[4] - 4 }, velicina, d, { Name = "Natpis", ZIndex = 2 }))
+	t.TextColor3 = if fn then BELA else B.tekstSlab
+	if fn then
+		d.MouseEnter:Connect(function()
+			d.BackgroundTransparency = mirno - 0.18
+			okvir.Thickness = 3.5
+		end)
+		d.MouseLeave:Connect(function()
+			d.BackgroundTransparency = mirno
+			okvir.Thickness = 2.5
+		end)
+		d.Activated:Connect(fn)
+	end
+	return d
+end
+
+-- isti sadržaj se ne crta ponovo (3D modeli bi trepnuli, lista bi skočila na vrh)
+local function otisak(x: any): string
+	if type(x) ~= "table" then
+		return tostring(x)
+	end
+	local k: { string } = {}
+	for i, v in x do
+		table.insert(k, `{i}={otisak(v)}`)
+	end
+	table.sort(k)
+	return "{" .. table.concat(k, ";") .. "}"
 end
 
 function M.napravi(gui: ScreenGui, akcije: Akcije)
@@ -98,173 +189,186 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 	pecat.ZIndex = 20
 	pecat.Modal = true -- u prvom licu oslobodi miš dok je prozor otvoren
 
-	local pocetna = Stil.napravi("Frame", {
+	local pocetna = Stil.napravi("ScrollingFrame", {
 		Name = "Pocetna",
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Position = UDim2.fromOffset(92, 130),
+		Size = UDim2.fromOffset(964, 494),
+		ScrollBarThickness = 8,
+		ScrollBarImageColor3 = B.slonovaca,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		CanvasSize = UDim2.new(),
+	}, prozor) :: ScrollingFrame
+	local strana = Stil.napravi("Frame", {
+		Name = "Strana",
 		BackgroundTransparency = 1,
 		Position = UDim2.fromOffset(98, 134),
 		Size = UDim2.fromOffset(946, 486),
+		Visible = false,
 	}, prozor) :: Frame
-	local nazad = Stil.dugmeSlika("d_drvo", { 98, 134, 150, 60 }, "Back", 28, prozor, akcije.nazad)
-	nazad.Name = "Nazad"
-	local papir = Stil.plocaSlika("pl_papir", 490, {
-		Name = "Papir",
-		Position = UDim2.fromOffset(259, 128),
-		Size = UDim2.fromOffset(624, 492),
-	}, prozor)
-	papir.SliceScale = 0.6
 
-	local function red(tekst: string, m: { number }, velicina: number, boja: Color3?, osobine: { [string]: any }?): TextLabel
-		local o: { [string]: any } = { TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = boja or B.mastilo }
-		for k, v in osobine or {} do
-			o[k] = v
-		end
-		return Stil.debelo(Stil.stani(Stil.slovo(tekst, m, velicina, papir, o, false)), 0.5)
-	end
-	local USRED = { TextXAlignment = Enum.TextXAlignment.Center }
-	local VISE_REDOVA = { TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top }
-
-	-- m = mesto kartice na početnoj strani
-	local function kartica(k: Kartica, m: { number })
+	-- m = mesto kartice u listi; cela kartica je dugme
+	local function kartica(k: Kartica, m: { number }, red: number)
 		local function klik()
 			akcije.izaberi(k.id)
 		end
 		local w, h = m[3], m[4]
-		local d = Stil.dugmePloca(k.boja, 84, { -- tanji okvir nego za celu visinu
-			Name = k.id,
-			Position = UDim2.fromOffset(m[1], m[2]),
-			Size = UDim2.fromOffset(w, h),
-		}, "", 1, pocetna, klik)
-		local slikaW = if k.traka then 96 else 104
-		local slikaH = if k.traka then h - 24 else h - 78
+		local d = scena(k.pozadina, k.slike[1].boja, m, 16, pocetna)
+		d.Name = k.id
+		d.Activated:Connect(klik)
+		local n = #k.slike
+		local mw = if n > 1 then 196 else 230
 		for i, s in k.slike do
-			crtaj(s, { 18 + (i - 1) * (slikaW - 6), if k.traka then 12 else 16, slikaW, slikaH }, d)
+			crtaj(s, { w - 6 - (n - i + 1) * mw, 5, mw, h - 10 }, d, red * 0.37 + i * 0.21)
 		end
-		local x = 18 + #k.slike * (slikaW - 6) + (if k.traka then 18 else 10)
-		local W = w - x - (if k.traka then 260 else 20)
-		local LEVO = { TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true }
-		Stil.stani(Stil.slovo(k.ime, { x, if k.traka then 20 else 18, W, 34 }, if k.traka then 36 else 29, d, { TextXAlignment = Enum.TextXAlignment.Left }))
-		Stil.stani(Stil.slovo(k.kratko, { x, if k.traka then 60 else 52, W, if k.traka then 32 else 50 }, if k.traka then 25 else 21, d, LEVO))
-		local bm = if k.traka then { w - 246, h / 2 - 33, 226, 66 } else { w / 2 - 105, h - 68, 210, 54 }
-		local b = Stil.dugmeSlika(if k.radi then "d_zeleno" else "d_drvo", bm, k.cena, if k.traka then 32 else 26, d, klik)
+		local W = if k.traka then 330 else 226
+		local ime = Stil.cist(k.ime, { 20, 16, W, 42 }, if k.traka then 42 else 34, d, LEVO)
+		ime.ZIndex = 6
+		Stil.stani(ime)
+		local kratko = Stil.cist(k.kratko, { 20, 62, if k.traka then W else 200, 78 }, 24, d, LEVO_GORE)
+		kratko.ZIndex = 6
+		local b = staklo(k.cena, { 20, h - 72, if k.traka then 220 else 176, 54 }, 30, d, if k.radi then klik else nil)
 		b.Name = "Cena"
-		if not k.radi then
-			Stil.natpisDugmeta(b).TextColor3 = B.tekstSlab
-		end
 	end
 
+	local staraPocetna, staraStrana = "", ""
 	local function napuniPocetnu(kartice: { Kartica })
-		pocetna:ClearAllChildren()
 		pocetna.Visible = true
-		nazad.Visible = false
-		papir.Visible = false
-		local male: { Kartica } = {}
-		local y = 0
-		for _, k in kartice do
+		strana.Visible = false
+		local o = otisak(kartice)
+		if o == staraPocetna then
+			return
+		end
+		staraPocetna = o
+		pocetna:ClearAllChildren()
+		local W, H, RAZMAK = 467, 222, 12
+		local y, kol = 6, 0
+		for i, k in kartice do
 			if k.traka then
-				kartica(k, { 0, 0, 946, 122 })
-				y = 130
+				kartica(k, { 6, y, W * 2 + RAZMAK, H }, i)
+				y += H + RAZMAK
 			else
-				table.insert(male, k)
+				kartica(k, { 6 + kol * (W + RAZMAK), y, W, H }, i)
+				if kol == 1 then
+					y += H + RAZMAK
+				end
+				kol = 1 - kol
 			end
 		end
-		local uRedu = math.min(3, #male)
-		local w = if uRedu == 3 then 310 else 380
-		local x0 = (946 - uRedu * w - (uRedu - 1) * 8) / 2
-		if #male <= 3 then
-			y = (486 - 174) / 2 -- samo Game Pass-ovi: na sredini
-		end
-		for i, k in male do
-			local red, kol = (i - 1) // 3, (i - 1) % 3
-			kartica(k, { x0 + kol * (w + 8), y + red * 182, w, 174 })
-		end
+		pocetna.CanvasSize = UDim2.fromOffset(0, if kol == 1 then y + H + 6 else y - RAZMAK + 6)
 	end
 
 	local function napuni(p: Podaci)
 		pocetna.Visible = false
-		nazad.Visible = true
-		papir.Visible = true
-		for _, o in papir:GetChildren() do
-			o:Destroy()
+		strana.Visible = true
+		local o = otisak(p)
+		if o == staraStrana then
+			return
 		end
+		staraStrana = o
+		strana:ClearAllChildren()
 
+		local s = scena(p.pozadina, p.slika.boja, { 0, 0, 946, 486 }, 18, strana)
+		s.Active = false
 		local imaSanse = #p.sanse > 0
-		-- leva kolona papira (bez šansi: preko celog papira)
-		local W = if imaSanse then 262 else 568
-		red(p.ime, { 28, 20, W, 42 }, 38, nil, if imaSanse then nil else USRED)
-		crtaj(p.slika, { 28 + W / 2 - 75, 66, 150, 140 }, papir)
-		red(p.opis, { 28, 212, W, 104 }, if imaSanse then 24 else 30, B.crvenilo, VISE_REDOVA)
+		local L = if imaSanse then 456 else 910 -- leva polovina: ime, opis, model, biomi
+		crtaj(p.slika, { 18, 92, L - 18, if #p.biomi > 0 then 306 else 380 }, s, 0)
+		staklo("Back", { 16, 14, 104, 44 }, 25, s, akcije.nazad).Name = "Nazad"
+		local function pisi(tekst: string, m: { number }, velicina: number, osobine: { [string]: any }): TextLabel
+			local t = Stil.stani(Stil.cist(tekst, m, velicina, s, osobine))
+			t.ZIndex = 6
+			return t
+		end
+		pisi(p.ime, { 136, 12, L - 136, 48 }, 42, LEVO)
+		pisi(p.opis, { 20, 64, L - 20, 54 }, 23, LEVO_GORE)
 		if #p.biomi > 0 then
-			red(p.biomTekst, { 28, 318, W, 26 }, 23)
+			pisi(p.biomTekst, { 20, 378, L - 20, 28 }, 24, LEVO)
+			local w = (L - 20 - 3 * 10) / 4
 			for i, b in p.biomi do
 				local da = b.id == p.biom
 				local d = Stil.napravi("ImageButton", {
 					Name = b.id,
 					AutoButtonColor = true,
-					BackgroundColor3 = B.mastilo,
-					Position = UDim2.fromOffset(28 + (i - 1) * 66, 348),
-					Size = UDim2.fromOffset(62, 50),
+					BackgroundColor3 = TAMNO,
+					Position = UDim2.fromOffset(20 + (i - 1) * (w + 10), 412),
+					Size = UDim2.fromOffset(w, 58),
 					Image = b.slika,
 					ScaleType = Enum.ScaleType.Crop,
-					ImageColor3 = if da then Color3.new(1, 1, 1) else Color3.fromRGB(140, 140, 140),
-				}, papir) :: ImageButton
-				Stil.uglovi(d, UDim.new(0, 6))
-				Stil.ivica(d, if da then B.crvenilo else B.mastilo, if da then 4 else 1, 0)
+					ImageColor3 = if da then BELA else Color3.fromRGB(150, 150, 150),
+					ZIndex = 6,
+				}, s) :: ImageButton
+				Stil.uglovi(d, UDim.new(0, 10))
+				Stil.ivica(d, BELA, if da then 4 else 1.5, if da then 0 else 0.45)
 				d.Activated:Connect(function()
 					akcije.biom(b.id)
 				end)
 			end
 		end
 
-		-- desna kolona: šanse
+		-- desno: staklena tabla sa šansama
+		local X, DW = 478, 452
 		if imaSanse then
-			local X, DW = 310, 288
-			red("Chances", { X, 20, DW, 34 }, 30)
-			local y = 58
+			local tabla = Stil.napravi("Frame", {
+				Name = "Sanse",
+				BackgroundColor3 = TAMNO,
+				BackgroundTransparency = 0.32,
+				Position = UDim2.fromOffset(X, 16),
+				Size = UDim2.fromOffset(DW, 384),
+				ZIndex = 6,
+			}, s) :: Frame
+			Stil.uglovi(tabla, UDim.new(0, 16))
+			Stil.ivica(tabla, BELA, 2, 0.1)
+			local function red(tekst: string, m: { number }, velicina: number, boja: Color3, osobine: { [string]: any })
+				local t = Stil.stani(Stil.slovo(tekst, m, velicina, tabla, osobine))
+				t.TextColor3 = boja
+				t.ZIndex = 2
+			end
+			red("Chances", { 20, 8, 200, 36 }, 32, BELA, LEVO)
+			local y = 48
 			if #p.vrste > 1 then
-				local w = DW / #p.vrste
+				local w = (DW - 32) / #p.vrste
 				for i, v in p.vrste do
-					Stil.dugmePloca(if v.id == p.vrsta then "pl_zlatna" else "pl_koza", 36, {
-						Position = UDim2.fromOffset(X + (i - 1) * w, y),
-						Size = UDim2.fromOffset(w - 4, 36),
-					}, v.ime, 19, papir, function()
+					staklo(v.ime, { 16 + (i - 1) * w + 3, y, w - 6, 36 }, 22, tabla, function()
 						akcije.vrsta(v.id)
-					end)
+					end, v.id == p.vrsta)
 				end
-				y += 42
+				y += 44
 			end
-			local NAP = 20
-			local ukupno = 0
-			for _, t in p.napomene do
-				ukupno += NAP * (if #t > 38 then 2 else 1)
-			end
-			local visina = math.min(38, math.floor((406 - y - ukupno) / #p.sanse))
-			for _, r in p.sanse do
-				local boja = BOJA_NA_PAPIRU[r.retkost] or B.mastilo
-				local v = math.min(23, visina - 2)
-				red(r.tekst, { X, y, 208, visina }, v, boja)
-				red(r.sansa, { X + 208, y, DW - 208, visina }, v, boja, { TextXAlignment = Enum.TextXAlignment.Right })
+			local NAP = 21
+			local dno = 384 - 10 - NAP * #p.napomene
+			local visina = math.min(40, math.floor((dno - 4 - y) / #p.sanse))
+			for i, r in p.sanse do
+				local boja = BOJA_RETKOSTI[r.retkost] or BELA
+				if i % 2 == 1 then
+					local traka = Stil.napravi("Frame", {
+						BackgroundColor3 = BELA,
+						BackgroundTransparency = 0.91,
+						BorderSizePixel = 0,
+						Position = UDim2.fromOffset(12, y),
+						Size = UDim2.fromOffset(DW - 24, visina),
+					}, tabla)
+					Stil.uglovi(traka, UDim.new(0, 6))
+				end
+				local v = math.min(26, visina - 1)
+				red(r.tekst, { 22, y, 300, visina }, v, boja, LEVO)
+				red(r.sansa, { DW - 122, y, 100, visina }, v, boja, { TextXAlignment = Enum.TextXAlignment.Right })
 				y += visina
 			end
-			for _, t in p.napomene do
-				local h = NAP * (if #t > 38 then 2 else 1)
-				red(t, { X, y, DW, h }, 17, nil, VISE_REDOVA)
-				y += h
+			for i, t in p.napomene do
+				red(t, { 20, dno + (i - 1) * NAP, DW - 40, NAP }, 18, B.slonovaca, LEVO)
 			end
 		end
 
 		local n = #p.dugmad
-		local w = if n > 1 then 270 else 330
-		local x0 = 312 - (n * w + (n - 1) * 12) / 2
+		local w = (DW - (n - 1) * 12) / math.max(1, n)
 		for i, d in p.dugmad do
-			local b = Stil.dugmeSlika(if d.radi then "d_zeleno" else "d_drvo", { x0 + (i - 1) * (w + 12), 410, w, 68 }, d.tekst, 29, papir, if d.radi
+			local b = staklo(d.tekst, { X + (i - 1) * (w + 12), 412, w, 58 }, 31, s, if d.radi
 				then function()
 					akcije.kupi(d.kljuc)
 				end
 				else nil)
 			b.Name = d.kljuc
-			if not d.radi then
-				Stil.natpisDugmeta(b).TextColor3 = B.tekstSlab
-			end
 		end
 	end
 

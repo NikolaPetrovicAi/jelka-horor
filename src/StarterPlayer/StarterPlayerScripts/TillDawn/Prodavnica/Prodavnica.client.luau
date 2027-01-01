@@ -105,16 +105,20 @@ local function imeBioma(b: string): string
 	return (Biomi.IMENA_EN :: any)[b] or b
 end
 
-local function slikaStavke(s: K.Stavka): Prozor.Slika
-	local boja = KO.BOJA_JELE[s.id] or Stil.BOJE.zlato
+-- biom u kom je slikana kartica (da nisu sve iste); klik na karticu otvara jelu iz istog bioma
+local BIOM_KARTICE = { Starter = "Sever", Tragac = "Jug", Cuvar = "Zapad", Skin = "Istok", Listener = "Sever", VelikiRanac = "Jug", VIP = "Zapad" } :: { [string]: string }
+local CRVENA = Color3.fromRGB(255, 70, 76)
+
+local function slikaStavke(s: K.Stavka, b: string): Prozor.Slika
 	if s.id == "VelikiRanac" then
-		return { biom = biom, nivo = 1, boja = boja, slika = SlikeUI.skin("HollowLogPack") }
+		return { biom = b, nivo = 1, boja = Color3.fromRGB(255, 176, 96), skin = "LogCarrierPack", slika = SlikeUI.skin("LogCarrierPack") }
 	elseif s.id == "VIP" then
-		return { biom = biom, nivo = 1, boja = boja, slika = SlikeUI.skin("StarjarLantern") }
+		return { biom = b, nivo = 1, boja = Stil.BOJE.zlato, skin = "StarjarLantern", zlatniFenjer = true, slika = SlikeUI.skin("StarjarLantern") }
 	elseif s.id == "Listener" then
-		return { biom = biom, nivo = 1, boja = boja, slika = SlikeUI.skin("PineListener") }
+		return { biom = b, nivo = 1, boja = CRVENA, skin = "PineListener", slika = SlikeUI.skin("PineListener") }
 	end
-	return { jela = if s.id == "Starter" then "Skin" else s.id, biom = biom, nivo = s.nivo, boja = KO.BOJA_JELE[if s.id == "Starter" then "Skin" else s.id] or boja }
+	local v = if s.id == "Starter" then vrsta else s.id
+	return { jela = v, biom = b, nivo = s.nivo, boja = KO.BOJA_JELE[v] or Stil.BOJE.zlato }
 end
 
 local function vidljive(): { K.Stavka }
@@ -182,16 +186,22 @@ end
 
 local function pocetnaStrana(lista: { K.Stavka })
 	local kartice: { Prozor.Kartica } = {}
+	lista = table.clone(lista)
+	table.sort(lista, function(a, b) -- Starter Pack prvi, ostalo istim redom
+		local ra, rb = if a.id == "Starter" then 0 else table.find(K.STAVKE, a) or 99, if b.id == "Starter" then 0 else table.find(K.STAVKE, b) or 99
+		return ra < rb
+	end)
 	for _, s in lista do
-		local slike = { slikaStavke(s) }
+		local b = BIOM_KARTICE[s.id] or biom
+		local slike = { slikaStavke(s, b) }
 		if s.id == "Starter" then
 			slike = {}
 			for _, v in s.sanse do
-				table.insert(slike, { jela = v, biom = biom, nivo = s.nivo, boja = KO.BOJA_JELE[v] })
+				table.insert(slike, { jela = v, biom = b, nivo = s.nivo, boja = KO.BOJA_JELE[v] })
 			end
 		end
 		local cena, radi = cenaZa(s.kupi[1], "")
-		table.insert(kartice, { id = s.id, ime = s.ime, kratko = s.kratko, boja = s.boja, slike = slike, cena = cena, radi = radi, traka = s.id == "Starter" })
+		table.insert(kartice, { id = s.id, ime = s.ime, kratko = s.kratko, pozadina = SlikeUI.id("Glas_" .. b), slike = slike, cena = cena, radi = radi, traka = s.id == "Starter" })
 	end
 	prozor.napuniPocetnu(kartice)
 end
@@ -242,7 +252,8 @@ function osvezi()
 	prozor.napuni({
 		ime = s.ime,
 		opis = opis,
-		slika = slikaStavke(s),
+		slika = slikaStavke(s, biom),
+		pozadina = SlikeUI.id("Glas_" .. biom),
 		biomi = biomi,
 		biom = biom,
 		biomTekst = (if s.id == "Listener" then "If you play in " else "From ") .. imeBioma(biom),
@@ -294,6 +305,7 @@ prozor = Prozor.napravi(gui, {
 			end
 		end
 		izabrana = id
+		biom = BIOM_KARTICE[id] or biom
 		osvezi()
 	end,
 	nazad = function()
