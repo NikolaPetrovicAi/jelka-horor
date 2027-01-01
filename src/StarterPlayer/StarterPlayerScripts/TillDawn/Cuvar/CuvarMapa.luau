@@ -184,11 +184,20 @@ local mini = Stil.napravi("Frame", {
 	Visible = false,
 }, gui) :: Frame
 Stil.dodajSkalu(mini)
-local miniSjaj = Stil.sjaj({ 0, 0, 0, 0 }, ALARM_BOJA, 1, mini)
-miniSjaj.AnchorPoint = Vector2.new(0.5, 0.5)
-miniSjaj.Position = UDim2.fromScale(0.5, 0.5)
-miniSjaj.Size = UDim2.fromScale(1.6, 1.9)
-miniSjaj.Visible = false
+-- alarm: crveni okviri koji se šire od mape ka spolja (meki sjaj se u crnoj šumi nije video, proba 1.1.)
+local ALARM_SIRI = 46
+local alarmOkviri: { { f: Frame, rub: UIStroke } } = {}
+for i = 1, 2 do
+	local f = Stil.napravi("Frame", {
+		Name = "Alarm" .. i,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		BackgroundTransparency = 1,
+		Visible = false,
+	}, mini) :: Frame
+	Stil.uglovi(f, UDim.new(0, 12))
+	alarmOkviri[i] = { f = f, rub = Stil.napravi("UIStroke", { Color = ALARM_BOJA, Thickness = 5 }, f) :: UIStroke }
+end
 local miniSlika = Stil.napravi("ImageButton", {
 	Name = "Slika",
 	AnchorPoint = Vector2.new(0.5, 0.5),
@@ -365,12 +374,16 @@ local function kadarMini(sada: number, s: number)
 	end
 	local proslo = sada - alarmOd
 	local alarm = proslo < K.MAPA.ALARM
-	miniSjaj.Visible = alarm
+	for i, o in alarmOkviri do
+		o.f.Visible = alarm
+		local faza = (proslo * 0.9 + (i - 1) * 0.5) % 1
+		o.f.Size = UDim2.new(1, ALARM_SIRI * faza, 1, ALARM_SIRI * faza)
+		o.rub.Transparency = 0.1 + 0.9 * faza
+	end
 	if alarm then
 		local puls = 0.5 + 0.5 * math.cos(proslo * 2 * math.pi * 1.2) -- kreće od najjačeg
 		miniRub.Color = ALARM_BOJA
-		miniRub.Thickness = 4 + 4 * puls
-		miniSjaj.ImageTransparency = 0.55 - 0.5 * puls
+		miniRub.Thickness = 5 + 4 * puls
 		miniTekst.Text = ALARM_TEKST[alarmVrsta] or ""
 		miniTekst.TextColor3 = Color3.fromRGB(255, 120, 95)
 	else
