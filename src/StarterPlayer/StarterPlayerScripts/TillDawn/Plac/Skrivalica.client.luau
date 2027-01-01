@@ -71,7 +71,7 @@ if Stil.telefon() then
 	-- telefon: male pločice u jednom redu, da se vidi igra (Nikola 27.12.)
 	local slika: Frame
 	gaj, slika = Hud.plocica("Grove", 4, Hud.dugmad :: Frame, otvoriGaj)
-	SlikeUI.jela(slika, "Sever", "Tragac", 1, Stil.BOJE.zlato)
+	SlikeUI.jela(slika, "Sever", 1, Stil.BOJE.zlato)
 	znacka = Stil.slika("znacka", { 38, -7, 28, 28 }, gaj, { ZIndex = 5 })
 	broj = Stil.slovo("", { 0, 0, 28, 27 }, 16, znacka, { ZIndex = 6 })
 	koliba, slika = Hud.plocica("Cabin", 5, Hud.dugmad :: Frame, otvoriKolibu)
@@ -86,7 +86,7 @@ else
 		Position = UDim2.fromOffset(4, 2),
 		Size = UDim2.fromOffset(62, 82),
 	}, gaj) :: Frame
-	SlikeUI.jela(jela, "Sever", "Tragac", 1, Stil.BOJE.zlato)
+	SlikeUI.jela(jela, "Sever", 1, Stil.BOJE.zlato)
 	znacka = Stil.slika("znacka", { 118, 0, 36, 36 }, gaj, { ZIndex = 5 })
 	broj = Stil.slovo("", { 0, 0, 36, 35 }, 18, znacka, { ZIndex = 6 })
 	koliba = dugme(5, "dcabin", "Cabin", { 51, 34, 80, 36 }, otvoriKolibu)
