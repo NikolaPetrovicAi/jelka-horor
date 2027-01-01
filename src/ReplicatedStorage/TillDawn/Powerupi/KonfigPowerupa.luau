@@ -74,6 +74,16 @@ K.POWERUPI = table.freeze({
 	p("Cuvar", "Zapad", "Secret", "PhantomTwin", "Phantom Twin", false, "A copy of you hunts the nearest sound for 10 seconds."),
 } :: { Powerup })
 
+-- sekcija u kolibi, da izbor bude pregledan (Nikola 1.1.2027); nov powerup mora da dobije red i ovde
+K.GRUPA = table.freeze({
+	QuietHands = "Zvuk", LightFeet = "Zvuk", DeadAir = "Zvuk", PineconeDecoy = "Zvuk", NotMe = "Zvuk", JingleCurse = "Zvuk",
+	MinersEar = "Vid", GraveWhisper = "Vid",
+	QuickFeet = "Beg", LostPath = "Beg", DeafeningBell = "Beg", LastBreath = "Beg",
+	CrowWatch = "Trazi", OpenEyes = "Trazi", EchoPulse = "Trazi", Scent = "Trazi", MurderOfCrows = "Trazi", ListenClose = "Trazi",
+	LongReach = "Juri", Rush = "Juri", Burrow = "Juri", PhantomTwin = "Juri",
+	Snare = "Zamke", GraspingRoots = "Zamke",
+} :: { [string]: string })
+
 local poId: { [string]: Powerup } = {}
 for _, x in K.POWERUPI do
 	poId[x.id] = x

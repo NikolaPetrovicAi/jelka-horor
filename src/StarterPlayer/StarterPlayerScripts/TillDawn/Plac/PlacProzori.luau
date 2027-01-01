@@ -658,13 +658,13 @@ local function tegla(x: Predmet, red: number, tab: string, roditelj: Instance)
 	end)
 end
 
-local function polica(ime: string, y: number, tekst: string, boja: Color3, tab: string, predmeti: { Predmet }, kadNema: string)
+local function polica(ime: string, y: number, tekst: string, boja: Color3, tab: string, predmeti: { Predmet }, kadNema: string, x0: number) -- levo od x0 stoje dugmad sekcija
 	Stil.slovo(tekst, { 118, y - 3, 640, 32 }, 30, sadrzaj, { TextColor3 = boja, TextXAlignment = Enum.TextXAlignment.Left })
 	if #predmeti == 0 then
-		Stil.slovo(kadNema, { 118, y + 80, 660, 40 }, 32, sadrzaj, { TextColor3 = B.tekstSlab })
+		Stil.slovo(kadNema, { x0 + 14, y + 80, 764 - x0, 40 }, 32, sadrzaj, { TextColor3 = B.tekstSlab })
 		return
 	end
-	local k = klizac(ime, { 104, y + 24, 692, 181 }, true, 14, 22 + #predmeti * 164)
+	local k = klizac(ime, { x0, y + 24, 796 - x0, 181 }, true, 14, 22 + #predmeti * 164)
 	Stil.napravi("UIPadding", { PaddingLeft = UDim.new(0, 18), PaddingRight = UDim.new(0, 18), PaddingTop = UDim.new(0, 4) }, k)
 	for i, x in predmeti do
 		tegla(x, i, tab, k)
@@ -734,16 +734,93 @@ end
 
 local ROZE = Color3.fromRGB(240, 144, 138)
 
+-- Sekcije na polici (Nikola 1.1.2027): na polici stoje samo predmeti jedne vrste, levo su dugmad vrsta.
+type Sekcija = { id: string, ime: string }
+local SEKCIJE: { [string]: { [string]: { Sekcija } } } = {
+	Powerupi = { -- id = KP.GRUPA
+		Gore = { { id = "Zvuk", ime = "Sound" }, { id = "Vid", ime = "See" }, { id = "Beg", ime = "Escape" } },
+		Dole = { { id = "Trazi", ime = "Find" }, { id = "Juri", ime = "Chase" }, { id = "Zamke", ime = "Traps" } },
+	},
+	Skinovi = { -- id = slot skina
+		Gore = { { id = "Otisci", ime = "Footprints" }, { id = "Ranac", ime = "Backpacks" }, { id = "Fenjer", ime = "Lanterns" } },
+		Dole = { { id = "ListenerTelo", ime = "Skins" }, { id = "ListenerCulo", ime = "Senses" } },
+	},
+}
+local izabranaSekcija: { [string]: string } = {} -- tab + polica -> id sekcije
+
+local function prviZaPapir(lista: { Predmet }): string?
+	for _, x in lista do
+		if x.uzet then
+			return x.id
+		end
+	end
+	return if lista[1] then lista[1].id else nil
+end
+
+-- cela koliba: skupi(polica, sekcija) vraća predmete koje igrač ima
+local function kolibaPoSekcijama(tab: string, skupi: (string, string) -> { Predmet })
+	local police = { Gore = {}, Dole = {} } :: { [string]: { [string]: { Predmet } } }
+	local otvorene: { [string]: string } = {}
+	for ime, sekcije in SEKCIJE[tab] do
+		local saIzabranim: string? = nil
+		local puna: string? = nil
+		for _, sek in sekcije do
+			local lista = skupi(ime, sek.id)
+			police[ime][sek.id] = lista
+			if #lista > 0 then
+				puna = puna or sek.id
+			end
+			for _, x in lista do
+				if x.uzet then
+					saIzabranim = saIzabranim or sek.id
+				end
+			end
+		end
+		-- dok igrač ne izabere sekciju, otvorena je ona sa izabranim predmetom, inače prva u kojoj ima nešto
+		local sada = izabranaSekcija[tab .. ime] or saIzabranim or puna or sekcije[1].id
+		if puna then
+			izabranaSekcija[tab .. ime] = sada -- ostaje ista i kad igrač skine predmet
+		end
+		otvorene[ime] = sada
+	end
+	ormar(tab, { police.Gore[otvorene.Gore], police.Dole[otvorene.Dole] })
+	for ime, sekcije in SEKCIJE[tab] do
+		local y = if ime == "Gore" then 184 else 389
+		local naslov = if ime == "Gore" then "When you hide" else "When you are the Listener"
+		local boja = if ime == "Gore" then B.zlato else ROZE
+		polica(ime .. "_" .. otvorene[ime], y, naslov, boja, tab, police[ime][otvorene[ime]], "Open trees to get some", 290)
+		for i, sek in sekcije do
+			local lista = police[ime][sek.id]
+			local da = sek.id == otvorene[ime]
+			local d = Stil.dugmeSlika(if da then "tab_da" else "tab_ne", { 116, y + 29 + (i - 1) * 55, 164, 52 }, sek.ime, 29, sadrzaj, function()
+				izabranaSekcija[tab .. ime] = sek.id
+				otvorena[tab] = prviZaPapir(lista) :: any -- papir desno odmah pokaže predmet iz nove sekcije
+				osvezi()
+			end)
+			local n = d:FindFirstChild("Natpis") :: TextLabel
+			n.TextColor3 = if da then B.zlato elseif #lista > 0 then B.slonovaca else Color3.fromRGB(135, 126, 121)
+			for _, x in lista do
+				if x.uzet then -- ovde je ono što igrač nosi
+					Stil.slika("fx_kvacica", { 138, -6, 32, 32 }, d, { ZIndex = 3 })
+					break
+				end
+			end
+		end
+	end
+end
+
 prikaziPowerupe = function()
 	local p = ProfilKlijent.pregled()
 	if not p then
 		return
 	end
-	local function skupi(strana: string, izabran: string?): { Predmet }
+	kolibaPoSekcijama("Powerupi", function(ime: string, grupa_: string): { Predmet }
+		local strana = if ime == "Gore" then "Tragac" else "Cuvar"
+		local izabran = if ime == "Gore" then p.izabraniPowerup else p.izabraniCuvar
 		local izlaz: { Predmet } = {}
 		for _, x in KP.POWERUPI do
 			local stak = p.powerupi[x.id]
-			if x.strana == strana and stak then
+			if x.strana == strana and KP.GRUPA[x.id] == grupa_ and stak then
 				local jeste = izabran == x.id
 				local upotreba = stak.upotrebe + (stak.broj - 1) * x.upotrebe
 				table.insert(izlaz, {
@@ -764,12 +841,7 @@ prikaziPowerupe = function()
 			end
 		end
 		return izlaz
-	end
-	local a, b = skupi("Tragac", p.izabraniPowerup), skupi("Cuvar", p.izabraniCuvar)
-	local nema = "Open trees to get some"
-	ormar("Powerupi", { a, b })
-	polica("Gore", 184, "When you hide", B.zlato, "Powerupi", a, nema)
-	polica("Dole", 389, "When you are the Listener", ROZE, "Powerupi", b, nema)
+	end)
 end
 
 prikaziSkinove = function()
@@ -777,13 +849,13 @@ prikaziSkinove = function()
 	if not p then
 		return
 	end
-	local a: { Predmet }, b: { Predmet } = {}, {}
-	for _, slot in KonfigProfila.SKIN_SLOTOVI do
+	kolibaPoSekcijama("Skinovi", function(_ime: string, slot: string): { Predmet }
+		local izlaz: { Predmet } = {}
 		for _, x in KS.SKINOVI do
 			if x.slot == slot and (p.skinovi.posedovani[x.id] or 0) > 0 then
 				local jeste = p.skinovi.obuceni[slot] == x.id
 				local slika = SlikeUI.skin(x.id)
-				table.insert(if string.sub(slot, 1, 8) == "Listener" then b else a, {
+				table.insert(izlaz, {
 					id = x.id,
 					ime = x.ime,
 					retkost = x.retkost,
@@ -799,11 +871,8 @@ prikaziSkinove = function()
 				})
 			end
 		end
-	end
-	local nema = "Open trees to get some"
-	ormar("Skinovi", { a, b })
-	polica("Gore", 184, "When you hide", B.zlato, "Skinovi", a, nema)
-	polica("Dole", 389, "When you are the Listener", ROZE, "Skinovi", b, nema)
+		return izlaz
+	end)
 end
 
 function M.koliba(tab: string)
