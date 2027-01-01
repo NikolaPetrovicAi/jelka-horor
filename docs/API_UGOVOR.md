@@ -571,7 +571,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
     ide kroz `Buka.filter` (Dead Air, Not Me). Signal `PomocCuvara.Trag(cuvar, pozicija)` za bota.
   - Ko računa šta čuvar čuje zove `Buka.cuje(cuvar, pozCuvara, pozicija, jacina, domet?)`, ne `BukaLogika.cuje`.
 - **Juriš preko mape** (`Jurnjava`, Nikola 27.12., kao Jason; važi i za bot čuvara; brojke `KonfigCuvara.JURI`, `MAPA`):
-  - Klijent: M / strelica gore / dugme Map otvori mapu bioma (`CuvarMapa`); na njoj je čuvar i ono što je već čuo. Dodir mesta -> `Cuvar_Juri(x, z)`.
+  - Klijent: mini mapa je uvek na ekranu (računar dole levo, na dodir gore levo); klik na nju / M / strelica gore otvori veliku mapu bioma (`CuvarMapa`). `Cuvar_Znak` pali crven okvir mini mape (`MAPA.ALARM` s); na njoj je čuvar i ono što je već čuo. Dodir mesta -> `Cuvar_Juri(x, z)`.
   - Server: `Jurnjava.spremna(igrac)`, `Jurnjava.kreni(igrac, x, z) -> (ok, razlog?)`, signali `Pocela(igrac, trajanje)`, `Stigao(igrac)`.
     Traži slobodno tlo do 40 studova oko mesta, usidri koren i vodi ga po tlu (~230 studova/s, 1,4–6 s), kroz drveće.
   - Dok juri: atribut lika `TD_Juri`, nevidljiv, ne hvata (još 1 s po dolasku), ne troši powerup, granica ga ne vraća. Deafening Bell ga zaustavi.

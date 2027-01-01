@@ -11,7 +11,7 @@
 	  - CuvarBoja: u trećem licu je samo njegov model (skin) u boji, sve ostalo ostaje sivo,
 	  - preko toga 2D linije: talasi zvuka (remote BukaTalas, šalje tema Buka) koji brzo nestanu,
 	  - znaci (remote Cuvar_Znak): pucanje jele i trag posle tišine, krug koji se vidi i izdaleka i uz ivicu ekrana,
-	  - CuvarMapa + CuvarJuris: mapa bioma (M) i juriš na izabrano mesto iz prvog lica (server Jurnjava),
+	  - CuvarMapa + CuvarJuris: mini mapa (uvek na ekranu, crven okvir kad nešto oseti), velika mapa bioma (M ili klik) i juriš na izabrano mesto iz prvog lica (server Jurnjava),
 	  - "Listening" dok stoji i čuje dalje (atribut TD_Slusa, server PomocCuvara),
 	  - dugme Grab (E, klik, R2, dugme na telefonu) -> remote Cuvar_Zgrabi. Server odlučuje o svemu.
 
@@ -430,7 +430,7 @@ local function ukljuci()
 	Mapa.ukljuci()
 	CAS:BindAction(AKCIJA, zgrabi, false, Enum.KeyCode.E, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
 	igrac:SetAttribute("TD_CuvarLovi", true)
-	pokaziPoruku("You are " .. K.IME .. ". You see the forest, but not the people. Follow the sounds.\nStand still to hear farther. " .. (if UIS.TouchEnabled and not UIS.KeyboardEnabled then "Tap Grab to catch them, Map to rush far away." else "Grab: E / Click.  Map: M"), 7)
+	pokaziPoruku("You are " .. K.IME .. ". You see the forest, but not the people. Follow the sounds.\nStand still to hear farther. " .. (if UIS.TouchEnabled and not UIS.KeyboardEnabled then "Tap Grab to catch them, tap the map to rush far away." else "Grab: E / Click.  Map: M"), 7)
 end
 
 local function iskljuci()

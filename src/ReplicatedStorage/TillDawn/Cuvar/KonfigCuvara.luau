@@ -161,6 +161,7 @@ K.MAPA = {
 	DO = 1560, -- na gornjoj
 	PAMTI = 20, -- s koliko dugo znak (pucanje jele, trag) stoji na mapi
 	PAMTI_ZVUK = 8, -- s običan zvuk
+	ALARM = 8, -- s koliko okvir mini mape svetli crveno kad čuvar nešto oseti (Nikola 1.1.)
 	ZVUKOVA = 24, -- najviše običnih zvukova odjednom
 }
 
