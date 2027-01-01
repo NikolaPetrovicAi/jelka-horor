@@ -3,20 +3,20 @@
 	MODEL 3D  (ModuleScript u StarterPlayerScripts.TillDawn.Prodavnica) — klijent
 
 	Jela ili skin kao pravi 3D model u prozoru (ViewportFrame): blago se njiše levo-desno i svetli kao pri otvaranju.
-	U ViewportFrame-u nema pravih svetala ni sjaja, zato su oreol i zraci slike iza modela, a lampice i kristali trepere.
+	U ViewportFrame-u nema pravih svetala ni sjaja, zato je oreol slika iza modela (zraci i čestice: Efekti), a lampice i kristali trepere.
 
 	  Model3D.napravi(roditelj, mere, { jela | skin | zlatniFenjer, biom, nivo, boja }, faza) -> uspelo
 	false = modela nema (pozivalac nacrta sliku). Model radi samo dok se vidi; gasi se sam kad se roditelj obriše.
 ]]
 
 local RS = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local TD = RS:WaitForChild("TillDawn")
 local FX = TD:WaitForChild("OtvaranjeFX")
 local K = require(FX:WaitForChild("KonfigFX"))
 local MJ = require(FX:WaitForChild("ModelJele"))
 local Mere = require(FX:WaitForChild("MereFX"))
 local T = require(FX:WaitForChild("TokFX"))
+local Efekti = require(script.Parent:WaitForChild("Efekti"))
 
 -- dole = koliki deo modela odozdo ostaje van slike (čudovište se vidi od pojasa)
 export type Opis = { jela: boolean?, skin: string?, zlatniFenjer: boolean?, dole: number?, biom: string, nivo: number, boja: Color3 }
@@ -28,7 +28,6 @@ local ZLATO = Color3.fromRGB(255, 190, 70) -- kao VIP fenjer u igri (Nosenje)
 local VIDNO_POLJE = 24
 local NJIHANJE = math.rad(32)
 local PERIOD = 7 -- s, levo pa desno
-local PO_SEKUNDI = 30
 
 type Zivo = {
 	okvir: ViewportFrame,
@@ -38,33 +37,13 @@ type Zivo = {
 	okret: number,
 	faza: number,
 	oreol: ImageLabel,
-	zraci: ImageLabel,
 	sjaj: ImageLabel,
 	slabije: number, -- skin: manje svetla preko modela, da se vidi tekstura
 	neon: { { deo: BasePart, boja: Color3, seme: number, belo: number } },
 }
-local zivi: { Zivo } = {}
-local veza: RBXScriptConnection? = nil
 
 local function rgb(t: { number }): Color3
 	return Color3.fromRGB(t[1], t[2], t[3])
-end
-
-local function vidiSe(z: Zivo): boolean
-	local o: Instance? = z.okvir
-	while o and o:IsA("GuiObject") do
-		if not o.Visible then
-			return false
-		end
-		if o:IsA("ScrollingFrame") then
-			local a, b = z.okvir.AbsolutePosition.Y, o.AbsolutePosition.Y
-			if a + z.okvir.AbsoluteSize.Y < b or a > b + o.AbsoluteSize.Y then
-				return false
-			end
-		end
-		o = o.Parent
-	end
-	return true
 end
 
 local function pomeri(z: Zivo, t: number)
@@ -76,32 +55,10 @@ local function pomeri(z: Zivo, t: number)
 	z.okvir.LightDirection = smer:VectorToWorldSpace(Vector3.new(-0.45, -0.75, -0.8))
 	local dah = 0.5 + 0.5 * math.sin(t * 1.9 + z.faza * 9)
 	z.oreol.ImageTransparency = 0.3 + 0.22 * dah
-	z.zraci.ImageTransparency = 0.5 + 0.25 * (1 - dah)
 	z.sjaj.ImageTransparency = 0.72 + 0.12 * dah + z.slabije
 	for _, n in z.neon do
 		local s = 0.5 + 0.5 * math.sin(t * 2.6 + n.seme)
 		n.deo.Color = n.boja:Lerp(BELA, 0.05 + n.belo * s * s)
-	end
-end
-
-local proslo = 0
-local function korak()
-	local t = os.clock()
-	if t - proslo < 1 / PO_SEKUNDI then
-		return
-	end
-	proslo = t
-	for i = #zivi, 1, -1 do
-		local z = zivi[i]
-		if not z.okvir:IsDescendantOf(game) then
-			table.remove(zivi, i)
-		elseif vidiSe(z) then
-			pomeri(z, t)
-		end
-	end
-	if #zivi == 0 and veza then
-		veza:Disconnect()
-		veza = nil
 	end
 end
 
@@ -185,7 +142,6 @@ function M.napravi(roditelj: GuiObject, mere: { number }, o: Opis, faza: number)
 	local osnova = roditelj.ZIndex
 	local strana = visina * 1.25
 	local oreol = slika("Cest_Sjaj", o.boja, strana * 1.15, sredina, osnova, roditelj)
-	local zraci = slika("Zraci", o.boja:Lerp(BELA, 0.35), strana, sredina, osnova, roditelj)
 
 	local v = Instance.new("ViewportFrame")
 	v.Name = "Model"
@@ -248,16 +204,14 @@ function M.napravi(roditelj: GuiObject, mere: { number }, o: Opis, faza: number)
 		okret = okret,
 		faza = faza,
 		oreol = oreol,
-		zraci = zraci,
 		sjaj = sjaj,
 		slabije = if o.jela then 0 else 0.12,
 		neon = neon,
 	}
-	table.insert(zivi, z)
 	pomeri(z, os.clock())
-	if not veza then
-		veza = RunService.RenderStepped:Connect(korak)
-	end
+	Efekti.dodaj(v, function(t)
+		pomeri(z, t)
+	end)
 	return true
 end
 
