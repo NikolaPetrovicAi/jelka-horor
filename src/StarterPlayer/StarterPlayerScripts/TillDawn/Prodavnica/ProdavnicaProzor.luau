@@ -25,7 +25,7 @@ local B = Stil.BOJE
 
 -- jela = jela iz `biom`; skin = id skina; slika = rezerva dok 3D modela nema
 export type Slika = { jela: boolean?, skin: string?, zlatniFenjer: boolean?, dole: number?, biom: string, nivo: number, boja: Color3, slika: string? }
-export type Red = { tekst: string, retkost: string, sansa: string }
+export type Red = { tekst: string, retkost: string, sansa: string, slika: string }
 export type Dugme = { kljuc: string, tekst: string, radi: boolean }
 export type Podaci = {
 	ime: string,
@@ -52,7 +52,7 @@ local SIRINA, VISINA = 1140, 690 -- kao RanacProzor
 
 local BELA = Color3.new(1, 1, 1)
 local TAMNO = Color3.fromRGB(8, 9, 16)
-local BOJA_RETKOSTI = { -- traka iza svake nagrade
+local BOJA_RETKOSTI = { -- pločica iza svake nagrade
 	Common = Color3.fromRGB(128, 146, 166),
 	Uncommon = Color3.fromRGB(52, 178, 74),
 	Rare = Color3.fromRGB(36, 128, 240),
@@ -439,53 +439,56 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 			local function red(tekst: string, m: { number }, velicina: number, boja: Color3, osobine: { [string]: any }, gde: Instance?)
 				local t = Stil.stani(Stil.slovo(tekst, m, velicina, gde or tabla, osobine))
 				t.TextColor3 = boja
-				t.ZIndex = 2
+				t.ZIndex = 4
 			end
 			red("Chances", { 20, 7, 300, 38 }, 36, Color3.fromRGB(255, 226, 90), LEVO)
-			local y = 48
+			red("Chances are rounded.", { DW - 210, 14, 190, 24 }, 18, B.slonovaca, { TextXAlignment = Enum.TextXAlignment.Right })
+			-- nagrade kao pločice sa slikom, 3 u redu (Nikola 1.1.2027: da se vidi šta se dobija); lista se pomera
 			local NAP = 21
 			local dno = 384 - 10 - NAP * #p.napomene
-			-- jela ima 13 nagrada: redovi ostaju čitljivi, lista se pomera
-			local visina = math.max(34, math.min(54, math.floor((dno - 4 - y) / #p.sanse)))
+			local KOL, PW, PH = 3, 137, 130
 			local lista = Stil.napravi("ScrollingFrame", {
 				Name = "Lista",
 				BackgroundTransparency = 1,
 				BorderSizePixel = 0,
-				Position = UDim2.fromOffset(0, y),
-				Size = UDim2.fromOffset(DW - 6, dno - 4 - y),
+				Position = UDim2.fromOffset(6, 48),
+				Size = UDim2.fromOffset(DW - 12, dno - 4 - 48),
 				ScrollBarThickness = 8,
 				ScrollBarImageColor3 = B.slonovaca,
 				ScrollingDirection = Enum.ScrollingDirection.Y,
-				CanvasSize = UDim2.fromOffset(0, visina * #p.sanse),
+				CanvasSize = UDim2.fromOffset(0, math.ceil(#p.sanse / KOL) * (PH + 6) + 4),
 				ZIndex = 2,
 			}, tabla) :: ScrollingFrame
-			y = 0
 			for i, r in p.sanse do
 				local boja = BOJA_RETKOSTI[r.retkost] or BELA
-				local traka = Stil.napravi("Frame", {
+				local f = Stil.napravi("Frame", {
+					Name = r.tekst,
 					BackgroundColor3 = BELA,
 					BorderSizePixel = 0,
-					Position = UDim2.fromOffset(12, y + 2),
-					Size = UDim2.fromOffset(DW - 34, visina - 4),
+					Position = UDim2.fromOffset(4 + (i - 1) % KOL * (PW + 5), 4 + (i - 1) // KOL * (PH + 6)),
+					Size = UDim2.fromOffset(PW, PH),
 				}, lista) :: Frame
-				Stil.uglovi(traka, UDim.new(0, 9))
-				local g = Stil.napravi("UIGradient", { Color = ColorSequence.new(boja, boja:Lerp(CRNA, 0.35)) }, traka) :: UIGradient
+				local ugao = UDim.new(0, 12)
+				Stil.uglovi(f, ugao)
+				Stil.ivica(f, boja:Lerp(BELA, 0.45), 2, 0)
+				local g = Stil.napravi("UIGradient", { Rotation = 90, Color = ColorSequence.new(boja:Lerp(BELA, 0.15), boja:Lerp(CRNA, 0.45)) }, f) :: UIGradient
 				if r.retkost == "Secret" then -- duga koja teče
 					local k = {}
 					for j = 0, 5 do
 						table.insert(k, ColorSequenceKeypoint.new(j / 5, Color3.fromHSV(j / 5, 0.75, 0.9)))
 					end
 					g.Color = ColorSequence.new(k)
-					Efekti.dodaj(traka, function(t)
+					g.Rotation = 30
+					Efekti.dodaj(f, function(t)
 						g.Offset = Vector2.new(0.35 * math.sin(t * 1.5), 0)
 					end)
 				elseif r.retkost == "Mythic" or r.retkost == "Legendary" then
-					Efekti.odsjaj(traka, UDim.new(0, 9))
+					Efekti.odsjaj(f, ugao)
 				end
-				local v = math.min(30, visina - 8)
-				red(r.tekst, { 24, y, 296, visina }, v, BELA, LEVO, lista)
-				red(r.sansa, { DW - 134, y, 100, visina }, v, BELA, { TextXAlignment = Enum.TextXAlignment.Right }, lista)
-				y += visina
+				Stil.slika("fx_sjaj", { PW / 2 - 52, -12, 104, 104 }, f, { ImageTransparency = 0.45, ZIndex = 2 })
+				Stil.slika("Slika", { PW / 2 - 39, 3, 78, 78 }, f, { Image = r.slika, ScaleType = Enum.ScaleType.Fit, ZIndex = 3 })
+				red(r.tekst, { 5, 79, PW - 10, 24 }, 20, BELA, {}, f)
+				red(r.sansa, { 5, 101, PW - 10, 26 }, 24, Color3.fromRGB(255, 232, 110), {}, f)
 			end
 			for i, t in p.napomene do
 				red(t, { 20, dno + (i - 1) * NAP, DW - 40, NAP }, 18, B.slonovaca, LEVO)

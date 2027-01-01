@@ -150,14 +150,17 @@ local function sanse(s: K.Stavka): ({ Prozor.Red }, { string })
 	end
 	local redovi: { Prozor.Red } = {}
 	for _, i in OL.ishodi(biom, s.nivo) do
-		table.insert(redovi, { tekst = i.ime, retkost = i.retkost, sansa = L.sansa(i.sansa) })
+		local slika = if i.tip == "Skin" then SlikeUI.skin(i.id) else SlikeUI.powerup(i.id)
+		if slika == "" then
+			slika = SlikeUI.powerup(i.id) -- čula Listener-a su skinovi, a slika im je među powerupima
+		end
+		table.insert(redovi, { tekst = i.ime, retkost = i.retkost, sansa = L.sansa(i.sansa), slika = slika })
 	end
 	local napomene: { string } = {}
 	local p = ProfilKlijent.pregled()
 	for _, x in OL.stanjePity(if p then p.pity else {}, biom) do
 		table.insert(napomene, ("%s or better within %d %s"):format(x.retkost, x.preostalo, if x.preostalo == 1 then "open" else "opens"))
 	end
-	table.insert(napomene, "Chances are rounded.")
 	return redovi, napomene
 end
 
