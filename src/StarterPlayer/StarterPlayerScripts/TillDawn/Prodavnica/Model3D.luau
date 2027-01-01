@@ -18,7 +18,8 @@ local MJ = require(FX:WaitForChild("ModelJele"))
 local Mere = require(FX:WaitForChild("MereFX"))
 local T = require(FX:WaitForChild("TokFX"))
 
-export type Opis = { jela: string?, skin: string?, zlatniFenjer: boolean?, biom: string, nivo: number, boja: Color3 }
+-- dole = koliki deo modela odozdo ostaje van slike (čudovište se vidi od pojasa)
+export type Opis = { jela: string?, skin: string?, zlatniFenjer: boolean?, dole: number?, biom: string, nivo: number, boja: Color3 }
 
 local M = {}
 
@@ -39,7 +40,8 @@ type Zivo = {
 	oreol: ImageLabel,
 	zraci: ImageLabel,
 	sjaj: ImageLabel,
-	neon: { { deo: BasePart, boja: Color3, seme: number } },
+	slabije: number, -- skin: manje svetla preko modela, da se vidi tekstura
+	neon: { { deo: BasePart, boja: Color3, seme: number, belo: number } },
 }
 local zivi: { Zivo } = {}
 local veza: RBXScriptConnection? = nil
@@ -75,10 +77,10 @@ local function pomeri(z: Zivo, t: number)
 	local dah = 0.5 + 0.5 * math.sin(t * 1.9 + z.faza * 9)
 	z.oreol.ImageTransparency = 0.3 + 0.22 * dah
 	z.zraci.ImageTransparency = 0.5 + 0.25 * (1 - dah)
-	z.sjaj.ImageTransparency = 0.72 + 0.12 * dah
+	z.sjaj.ImageTransparency = 0.72 + 0.12 * dah + z.slabije
 	for _, n in z.neon do
 		local s = 0.5 + 0.5 * math.sin(t * 2.6 + n.seme)
-		n.deo.Color = n.boja:Lerp(BELA, 0.05 + 0.5 * s * s)
+		n.deo.Color = n.boja:Lerp(BELA, 0.05 + n.belo * s * s)
 	end
 end
 
@@ -113,6 +115,7 @@ local function lampice(m: Model, biom: string, nivo: number, boja: Color3)
 			p += napolje.Unit * 0.05
 		end
 		local l = Instance.new("Part")
+		l.Name = "Lampica"
 		l.Shape = Enum.PartType.Ball
 		l.Size = Vector3.one * (0.14 + 0.04 * T.kocka(i, 7))
 		l.CFrame = CFrame.new(p - Vector3.new(0, 0.1, 0))
@@ -189,7 +192,9 @@ function M.napravi(roditelj: GuiObject, mere: { number }, o: Opis, faza: number)
 	v.BackgroundTransparency = 1
 	v.Position = UDim2.fromOffset(mere[1], mere[2])
 	v.Size = UDim2.fromOffset(sirina, visina)
-	v.Ambient = Color3.fromRGB(150, 150, 165):Lerp(o.boja, 0.18)
+	v.Ambient = if o.dole then Color3.fromRGB(72, 72, 88)
+		elseif o.zlatniFenjer then Color3.fromRGB(255, 226, 170)
+		else Color3.fromRGB(150, 150, 165):Lerp(o.boja, 0.18)
 	v.LightColor = rgb(K.BOJA_SVETLA[o.biom] or K.BOJA_SVETLA.Sever):Lerp(BELA, 0.45)
 	v.ZIndex = osnova + 1
 	local svet = Instance.new("WorldModel")
@@ -210,6 +215,9 @@ function M.napravi(roditelj: GuiObject, mere: { number }, o: Opis, faza: number)
 			najvece = najvece:Max(c.Position + e)
 		end
 	end
+	if o.dole then
+		najmanje += Vector3.new(0, (najvece.Y - najmanje.Y) * o.dole, 0)
+	end
 	local mera = najvece - najmanje
 	local precnik = math.max(mera.X, mera.Z)
 	local tan = math.tan(math.rad(VIDNO_POLJE / 2))
@@ -224,19 +232,20 @@ function M.napravi(roditelj: GuiObject, mere: { number }, o: Opis, faza: number)
 	local neon = {}
 	for _, d in m:GetDescendants() do
 		if d:IsA("BasePart") and d.Material == Enum.Material.Neon then
-			table.insert(neon, { deo = d, boja = d.Color, seme = #neon * 2.4 })
+			table.insert(neon, { deo = d, boja = d.Color, seme = #neon * 2.4, belo = if d.Name == "Lampica" then 0.6 else 0.22 })
 		end
 	end
 	local z: Zivo = {
 		okvir = v,
 		kamera = kamera,
 		sredina = (najmanje + najvece) / 2,
-		daljina = math.max(mera.Y * 1.06 / 2 / tan, precnik * 1.04 / 2 / (tan * sirina / visina)) + precnik * 0.3,
+		daljina = math.max(mera.Y * 1.06 / 2 / tan, precnik * 1.04 / 2 / (tan * sirina / visina)) + precnik * (if o.dole then 0 else 0.22),
 		okret = okret,
 		faza = faza,
 		oreol = oreol,
 		zraci = zraci,
 		sjaj = sjaj,
+		slabije = if o.jela then 0 else 0.12,
 		neon = neon,
 	}
 	table.insert(zivi, z)

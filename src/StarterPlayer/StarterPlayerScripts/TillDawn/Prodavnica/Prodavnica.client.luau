@@ -115,7 +115,7 @@ local function slikaStavke(s: K.Stavka, b: string): Prozor.Slika
 	elseif s.id == "VIP" then
 		return { biom = b, nivo = 1, boja = Stil.BOJE.zlato, skin = "StarjarLantern", zlatniFenjer = true, slika = SlikeUI.skin("StarjarLantern") }
 	elseif s.id == "Listener" then
-		return { biom = b, nivo = 1, boja = CRVENA, skin = "PineListener", slika = SlikeUI.skin("PineListener") }
+		return { biom = b, nivo = 1, boja = CRVENA, dole = 0.42, skin = "PineListener", slika = SlikeUI.skin("PineListener") }
 	end
 	local v = if s.id == "Starter" then vrsta else s.id
 	return { jela = v, biom = b, nivo = s.nivo, boja = KO.BOJA_JELE[v] or Stil.BOJE.zlato }

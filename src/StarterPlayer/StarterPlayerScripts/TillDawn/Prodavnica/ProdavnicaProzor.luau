@@ -22,7 +22,7 @@ local Model3D = require(script.Parent:WaitForChild("Model3D"))
 local B = Stil.BOJE
 
 -- jela = vrsta jele; skin = id skina; slika = rezerva dok 3D modela nema
-export type Slika = { jela: string?, skin: string?, zlatniFenjer: boolean?, biom: string, nivo: number, boja: Color3, slika: string? }
+export type Slika = { jela: string?, skin: string?, zlatniFenjer: boolean?, dole: number?, biom: string, nivo: number, boja: Color3, slika: string? }
 export type Red = { tekst: string, retkost: string, sansa: string }
 export type Dugme = { kljuc: string, tekst: string, radi: boolean }
 export type Podaci = {
@@ -98,12 +98,12 @@ local function scena(slika: string, boja: Color3, m: { number }, ugao: number, r
 		Position = UDim2.fromOffset(m[1], m[2]),
 		Size = UDim2.fromOffset(m[3], m[4]),
 		Image = slika,
-		ImageColor3 = Color3.fromRGB(205, 205, 212),
+		ImageColor3 = Color3.fromRGB(235, 235, 240),
 		ScaleType = Enum.ScaleType.Crop,
 		ClipsDescendants = true,
 	}, roditelj) :: ImageButton
 	Stil.uglovi(f, UDim.new(0, ugao))
-	for _, r in { { 0, 0.12, 1 }, { 90, 1, 0.35 } } do
+	for _, r in { { 0, 0.3, 1 }, { 90, 1, 0.6 } } do
 		local s = Stil.napravi("Frame", { BackgroundColor3 = TAMNO, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 1 }, f) :: Frame
 		Stil.uglovi(s, UDim.new(0, ugao))
 		preliv(s, r[1], r[2], r[3])
@@ -218,17 +218,17 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 		d.Name = k.id
 		d.Activated:Connect(klik)
 		local n = #k.slike
-		local mw = if n > 1 then 196 else 230
+		local mw = if n > 1 then 190 else 256
 		for i, s in k.slike do
 			crtaj(s, { w - 6 - (n - i + 1) * mw, 5, mw, h - 10 }, d, red * 0.37 + i * 0.21)
 		end
-		local W = if k.traka then 330 else 226
+		local W = if k.traka then 330 else 220
 		local ime = Stil.cist(k.ime, { 20, 16, W, 42 }, if k.traka then 42 else 34, d, LEVO)
 		ime.ZIndex = 6
 		Stil.stani(ime)
-		local kratko = Stil.cist(k.kratko, { 20, 62, if k.traka then W else 200, 78 }, 24, d, LEVO_GORE)
+		local kratko = Stil.cist(k.kratko, { 20, 62, if k.traka then W else 190, 84 }, 24, d, LEVO_GORE)
 		kratko.ZIndex = 6
-		local b = staklo(k.cena, { 20, h - 72, if k.traka then 220 else 176, 54 }, 30, d, if k.radi then klik else nil)
+		local b = staklo(k.cena, { 20, h - 70, if k.traka then 220 else 176, 54 }, 30, d, if k.radi then klik else nil)
 		b.Name = "Cena"
 	end
 
@@ -242,12 +242,12 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 		end
 		staraPocetna = o
 		pocetna:ClearAllChildren()
-		local W, H, RAZMAK = 467, 222, 12
+		local W, H, TRAKA, RAZMAK = 467, 274, 186, 12
 		local y, kol = 6, 0
 		for i, k in kartice do
 			if k.traka then
-				kartica(k, { 6, y, W * 2 + RAZMAK, H }, i)
-				y += H + RAZMAK
+				kartica(k, { 6, y, W * 2 + RAZMAK, TRAKA }, i)
+				y += TRAKA + RAZMAK
 			else
 				kartica(k, { 6 + kol * (W + RAZMAK), y, W, H }, i)
 				if kol == 1 then
