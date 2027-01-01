@@ -67,9 +67,9 @@ K.FENJER_ISPRED_CF = CFrame.new(0.5, 1.0, -1.55) -- Nikola 22.12.: ruka više, d
 -- Samo na ekranu onoga ko ga nosi (prvo lice, Nikola 1.1.): fenjer i rame idu napred, da se vidi ceo fenjer a ne
 -- samo šaka. Ostali igrači ga vide na FENJER_ISPRED_CF. Sve u prostoru UpperTorso.
 K.FENJER_PRVO_LICE = {
-	mesto = Vector3.new(0.8, 1.6, -2.75), -- vrh drške
-	rame = Vector3.new(0.8, -0.4, -1.6), -- pomeraj desnog ramena (ruka inače ne dohvata)
-	saka = Vector3.new(-0.2, 0.35, -0.5), -- cilj šake u odnosu na dršku (ruka stane malo ranije, pa ispadne na dršci)
+	mesto = Vector3.new(0.8, 1.75, -2.75), -- vrh drške
+	rame = Vector3.new(0.8, -0.3, -1.6), -- pomeraj desnog ramena (ruka inače ne dohvata)
+	saka = Vector3.new(-0.2, 0.15, -0.5), -- cilj šake u odnosu na dršku (ruka stane malo ranije, pa ispadne na dršci)
 	pogled = 0.9, -- koliko se diže/spušta kad gledaš gore/dole
 }
 K.FENJER_SKALA = 1.25 -- uvećanje uvezenog modela (Nikola 20.12.: malo veći)
