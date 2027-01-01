@@ -5,9 +5,9 @@
 	Prozori placa, svi rade i preko dugmadi levo na ekranu (na telefonu ne mora da se hoda):
 	  gaj(n?)      "Your grove": svih 10 mesta, tajmeri, "Merge all pairs"; sa n = odmah izbor para za prazno mesto n
 	  uzmi(n)      gotova jela: "Open now" / "To backpack"; jela koja još raste: novčići skrate 25 %, Robux je završi
-	  koliba(tab)  "Powerups" (po jedan za skrivanje i za Listener-a) i "Skins"
+	  koliba(tab)  "Powerups" (po jedan za skrivanje i za Listener-a) i "Skins" (3D kartice, kupovina novčićima)
 	  drug(id)     spajanje sa drugom na placu vlasnika id
-	Izgled je sa odobrene skice (23.12.): Grove je kameni ram sa nišama, Cabin je ormar sa teglama. Sve mere su
+	Izgled je sa odobrene skice (23.12.): Grove je kameni ram sa nišama, Cabin je drvena tabla sa karticama. Sve mere su
 	pikseli skice (tabla 1140x690), a ceo prozor se skalira na ekran. Slike: SlikeUI.
 	Samo šalje zahteve; server (Spajanje, Skinovi) proverava i menja profil. Tekst je engleski.
 ]]
@@ -38,6 +38,7 @@ local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"
 local UIFormat = require(TD:WaitForChild("UI"):WaitForChild("UIFormat"))
 local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
 local PlacSvet = require(script.Parent:WaitForChild("PlacSvet"))
+local SkinKartica = require(script.Parent:WaitForChild("SkinKartica"))
 
 local B = Stil.BOJE
 local LP = Players.LocalPlayer
@@ -631,7 +632,7 @@ function M.uzmi(n: number)
 	end)
 end
 
------------------------------------------------------------------- koliba: ormar sa teglama
+------------------------------------------------------------------ koliba: powerupi i skinovi
 
 -- Boje retkosti tamnije od KS.BOJA_RETKOSTI, za tekst na papiru.
 local BOJA_NA_PAPIRU = {
@@ -644,116 +645,8 @@ local BOJA_NA_PAPIRU = {
 	Secret = Color3.fromRGB(30, 28, 38),
 } :: { [string]: Color3 }
 
-type Predmet = {
-	id: string,
-	ime: string,
-	retkost: string,
-	slika: string,
-	opis: string,
-	uzet: boolean,
-	uzmi: string, -- tekst dugmeta kad nije uzet
-	jeste: string, -- tekst dugmeta kad jeste
-	akcija: () -> (),
-	cena: number?, -- skin koji igrač još nema: cena u novčićima
-}
-local otvorena: { [string]: string } = {} -- tab -> id tegle čiji je papir otvoren
-
 local prikaziPowerupe: Prikaz
 local prikaziSkinove: Prikaz
-
-local ETIKETA = { 18, 111, 114, 44 }
-local imeStil = { ZIndex = 4, TextColor3 = B.mastilo, TextWrapped = true }
-local function tegla(x: Predmet, red: number, tab: string, roditelj: Instance)
-	local g = Stil.napravi("ImageButton", {
-		LayoutOrder = red,
-		Size = UDim2.fromOffset(150, 175),
-		BackgroundTransparency = 1,
-		AutoButtonColor = false,
-	}, roditelj) :: ImageButton
-	if x.uzet then
-		local s = Stil.sjaj({ -26, -10, 202, 200 }, Color3.fromRGB(255, 175, 80), 0.3, g)
-		TweenService:Create(
-			s,
-			TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-			{ ImageTransparency = 0.55 }
-		):Play()
-	end
-	Stil.napravi("ImageLabel", {
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(33, 34),
-		Size = UDim2.fromOffset(84, 74),
-		ScaleType = Enum.ScaleType.Fit,
-		Image = x.slika,
-		ZIndex = 2,
-	}, g)
-	Stil.slika("j_" .. x.retkost, { 0, 0, 150, 175 }, g, { ZIndex = 3 })
-	-- ime u dva reda da bude čitljivo i na telefonu; retkost kaže prsten tegle i papir
-	Stil.debelo(Stil.stani(Stil.slovo(x.ime, ETIKETA, 23, g, imeStil, false)))
-	if x.cena then
-		local c = Stil.napravi("Frame", {
-			Name = "Cena",
-			Position = UDim2.fromOffset(22, 2),
-			Size = UDim2.fromOffset(106, 32),
-			BackgroundColor3 = Color3.fromRGB(12, 10, 14),
-			BackgroundTransparency = 0.15,
-			BorderSizePixel = 0,
-			ZIndex = 5,
-		}, g)
-		Stil.uglovi(c, UDim.new(0, 12))
-		cenaRed(x.cena, { 0, 3, 106, 26 }, 25, c)
-	end
-	if x.uzet then
-		Stil.slika("fx_kvacica", { 4, 30, 44, 44 }, g, { ZIndex = 5 })
-	end
-	g.Activated:Connect(function()
-		otvorena[tab] = x.id
-		osvezi()
-	end)
-end
-
-local function polica(ime: string, y: number, tekst: string, boja: Color3, tab: string, predmeti: { Predmet }, kadNema: string, x0: number) -- levo od x0 stoje dugmad sekcija
-	Stil.slovo(tekst, { 118, y - 3, 640, 32 }, 30, sadrzaj, { TextColor3 = boja, TextXAlignment = Enum.TextXAlignment.Left })
-	if #predmeti == 0 then
-		Stil.slovo(kadNema, { x0 + 14, y + 80, 764 - x0, 40 }, 32, sadrzaj, { TextColor3 = B.tekstSlab })
-		return
-	end
-	local k = klizac(ime, { x0, y + 24, 796 - x0, 181 }, true, 14, 22 + #predmeti * 164)
-	Stil.napravi("UIPadding", { PaddingLeft = UDim.new(0, 18), PaddingRight = UDim.new(0, 18), PaddingTop = UDim.new(0, 4) }, k)
-	for i, x in predmeti do
-		tegla(x, i, tab, k)
-	end
-end
-
-local function mojiNovcici(): number
-	local p = ProfilKlijent.pregled()
-	return if p then p.novcici else 0
-end
-
-local function papir(x: Predmet)
-	local f = grupa({ 794, 146, 268, 476 }, sadrzaj) -- preko ivica ormara, da slova budu krupna
-	f.ZIndex = 3
-	f.Rotation = 1
-	Stil.slika("papir", { 0, 0, 268, 476 }, f)
-	Stil.napravi("ImageLabel", {
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(34, 36),
-		Size = UDim2.fromOffset(200, 180),
-		ScaleType = Enum.ScaleType.Fit,
-		Image = x.slika,
-	}, f)
-	Stil.debelo(Stil.stani(Stil.slovo(x.ime, { 28, 226, 212, 42 }, 35, f, { TextColor3 = B.mastilo }, false)), 0.9)
-	Stil.debelo(Stil.slovo(x.retkost, { 16, 266, 236, 30 }, 28, f, { TextColor3 = BOJA_NA_PAPIRU[x.retkost] }, false))
-	Stil.debelo(Stil.stani(Stil.slovo(x.opis, { 24, 298, 220, 34 }, 28, f, { TextColor3 = B.mastilo, TextWrapped = true }, false)))
-	if x.cena then
-		-- kupovina: dugme je cena, zeleno kad igrač ima dovoljno
-		local dovoljno = mojiNovcici() >= x.cena
-		local d = Stil.dugmeSlika(if dovoljno then "d_zeleno" else "d_drvo", { 30, 376, 208, 84 }, "", 1, f, x.akcija)
-		Stil.slovo("Buy", { 0, 10, 208, 34 }, 31, d, { ZIndex = 3 })
-		cenaRed(x.cena, { 0, 43, 208, 30 }, 28, d)
-		return
-	end
-	Stil.dugmeSlika(if x.uzet then "d_zeleno" else "d_drvo", { 30, 384, 208, 72 }, if x.uzet then x.jeste else x.uzmi, 34, f, x.akcija)
-end
 
 local function zaglavljeKolibe(tab: string)
 	-- na telefonu levi gornji ugao pokrivaju Roblox dugmad (meni, chat, mikrofon): kartice idu udesno
@@ -770,103 +663,6 @@ local function zaglavljeKolibe(tab: string)
 		n.TextColor3 = if da then B.slonovaca else Color3.fromRGB(181, 170, 164)
 	end
 	zatvoriDugme.Position = UDim2.fromOffset(1044, 74)
-end
-
-local function ormar(tab: string, police: { { Predmet } })
-	zaglavljeKolibe(tab)
-	Stil.slika("orman", { 20, 84, 1100, 600 }, sadrzaj)
-	-- papir: tegla koju je igrač dodirnuo, inače izabrana, inače prva
-	local prva: Predmet? = nil
-	local izabrana: Predmet? = nil
-	local dodirnuta: Predmet? = nil
-	for _, lista in police do
-		for _, x in lista do
-			prva = prva or x
-			if x.uzet then
-				izabrana = izabrana or x
-			end
-			if x.id == otvorena[tab] then
-				dodirnuta = x
-			end
-		end
-	end
-	local x = dodirnuta or izabrana or prva
-	if x then
-		papir(x)
-	end
-end
-
-local ROZE = Color3.fromRGB(240, 144, 138)
-
--- Skinovi po sekcijama (Nikola 1.1.2027): na polici stoje samo predmeti jedne vrste, levo su dugmad vrsta.
-type Sekcija = { id: string, ime: string }
-local SEKCIJE: { [string]: { [string]: { Sekcija } } } = {
-	Skinovi = { -- id = slot skina
-		Gore = { { id = "Otisci", ime = "Footprints" }, { id = "Ranac", ime = "Backpacks" }, { id = "Fenjer", ime = "Lanterns" } },
-		Dole = { { id = "ListenerTelo", ime = "Skins" }, { id = "ListenerCulo", ime = "Senses" } },
-	},
-}
-local izabranaSekcija: { [string]: string } = {} -- tab + polica -> id sekcije
-
-local function prviZaPapir(lista: { Predmet }): string?
-	for _, x in lista do
-		if x.uzet then
-			return x.id
-		end
-	end
-	return if lista[1] then lista[1].id else nil
-end
-
--- cela koliba: skupi(polica, sekcija) vraća predmete na toj polici
-local function kolibaPoSekcijama(tab: string, skupi: (string, string) -> { Predmet })
-	local police = { Gore = {}, Dole = {} } :: { [string]: { [string]: { Predmet } } }
-	local otvorene: { [string]: string } = {}
-	for ime, sekcije in SEKCIJE[tab] do
-		local saIzabranim: string? = nil
-		local puna: string? = nil
-		for _, sek in sekcije do
-			local lista = skupi(ime, sek.id)
-			police[ime][sek.id] = lista
-			if #lista > 0 then
-				puna = puna or sek.id
-			end
-			for _, x in lista do
-				if x.uzet then
-					saIzabranim = saIzabranim or sek.id
-				end
-			end
-		end
-		-- dok igrač ne izabere sekciju, otvorena je ona sa izabranim predmetom, inače prva u kojoj ima nešto
-		local sada = izabranaSekcija[tab .. ime] or saIzabranim or puna or sekcije[1].id
-		if puna then
-			izabranaSekcija[tab .. ime] = sada -- ostaje ista i kad igrač skine predmet
-		end
-		otvorene[ime] = sada
-	end
-	ormar(tab, { police.Gore[otvorene.Gore], police.Dole[otvorene.Dole] })
-	for ime, sekcije in SEKCIJE[tab] do
-		local y = if ime == "Gore" then 184 else 389
-		local naslov = if ime == "Gore" then "When you hide" else "When you are the Listener"
-		local boja = if ime == "Gore" then B.zlato else ROZE
-		polica(ime .. "_" .. otvorene[ime], y, naslov, boja, tab, police[ime][otvorene[ime]], "Coming soon", 290)
-		for i, sek in sekcije do
-			local lista = police[ime][sek.id]
-			local da = sek.id == otvorene[ime]
-			local d = Stil.dugmeSlika(if da then "tab_da" else "tab_ne", { 116, y + 29 + (i - 1) * 55, 164, 52 }, sek.ime, 29, sadrzaj, function()
-				izabranaSekcija[tab .. ime] = sek.id
-				otvorena[tab] = prviZaPapir(lista) :: any -- papir desno odmah pokaže predmet iz nove sekcije
-				osvezi()
-			end)
-			local n = d:FindFirstChild("Natpis") :: TextLabel
-			n.TextColor3 = if da then B.zlato elseif #lista > 0 then B.slonovaca else Color3.fromRGB(135, 126, 121)
-			for _, x in lista do
-				if x.uzet then -- ovde je ono što igrač nosi
-					Stil.slika("fx_kvacica", { 138, -6, 32, 32 }, d, { ZIndex = 3 })
-					break
-				end
-			end
-		end
-	end
 end
 
 -- Powerupi kao kartice (Nikola 1.1.2027: pregledniji izbor, drugačije od skinova): jedna strana odjednom,
@@ -960,47 +756,92 @@ prikaziPowerupe = function()
 	end
 end
 
+-- Skinovi kao 3D kartice, jedna vrsta odjednom; levo su dugmad vrsta (Nikola 1.1.2027).
+-- Kupuju se novčićima: tu su svi koji se prodaju i oni koje igrač već ima.
+local SEKCIJE = {
+	{ naslov = "When you hide", vrste = { { slot = "Otisci", ime = "Footprints" }, { slot = "Ranac", ime = "Backpacks" }, { slot = "Fenjer", ime = "Lanterns" } } },
+	{ naslov = "As the Listener", vrste = { { slot = "ListenerTelo", ime = "Skins" }, { slot = "ListenerCulo", ime = "Senses" } } },
+}
+local otvorenSlot = "Fenjer"
+
 prikaziSkinove = function()
 	local p = ProfilKlijent.pregled()
 	if not p then
 		return
 	end
-	-- svi skinovi koji se prodaju, i oni koje igrač već ima (Nikola 1.1.2027: kupuju se novčićima)
-	kolibaPoSekcijama("Skinovi", function(_ime: string, slot: string): { Predmet }
-		local izlaz: { Predmet } = {}
-		for _, x in KS.SKINOVI do
-			local ima = (p.skinovi.posedovani[x.id] or 0) > 0
-			local cena = if ima then nil else KS.cena(x)
-			if x.slot == slot and (ima or cena) then
-				local jeste = p.skinovi.obuceni[slot] == x.id
-				local slika = SlikeUI.skin(x.id)
-				table.insert(izlaz, {
-					id = x.id,
-					ime = x.ime,
-					retkost = x.retkost,
-					slika = if slika ~= "" then slika else SlikeUI.powerup(x.id), -- čula su među powerup slikama
-					opis = KS.IME_SLOTA[slot] or slot,
-					uzet = jeste,
-					uzmi = "Wear",
-					jeste = "Wearing",
-					cena = cena,
-					akcija = function()
-						if cena then
-							if zovi("Skin_Kupi", x.id) == true then
-								otvorena.Skinovi = x.id
-								poruka(x.ime .. " is yours!", "Nagrada")
-							end
-							return
-						end
-						Remotes.dogadjaj("Skin_Obuci"):FireServer(slot, if jeste then "" else x.id)
-					end,
-				})
+	zaglavljeKolibe("Skinovi")
+	Stil.slika("pl_tabla", { 20, 84, 1100, 596 }, sadrzaj)
+
+	local y = 130
+	for i, sekcija in SEKCIJE do
+		Stil.slovo(sekcija.naslov, { 72, y, 200, 32 }, 27, sadrzaj, { TextColor3 = if i == 1 then B.zlato else Color3.fromRGB(240, 144, 138) })
+		y += 36
+		for _, v in sekcija.vrste do
+			local da = v.slot == otvorenSlot
+			local d = Stil.dugmePloca(if da then "pl_zlatna" else "pl_tamna", 62, {
+				Position = UDim2.fromOffset(72, y),
+				Size = UDim2.fromOffset(200, 62),
+			}, v.ime, 30, sadrzaj, function()
+				otvorenSlot = v.slot
+				osvezi()
+			end)
+			if not da then
+				Stil.natpisDugmeta(d).TextColor3 = Color3.fromRGB(200, 189, 182)
 			end
+			if p.skinovi.obuceni[v.slot] then -- ovde igrač nešto nosi
+				Stil.slika("fx_kvacica", { 172, -8, 34, 34 }, d, { ZIndex = 3 })
+			end
+			y += 66
 		end
-		return izlaz
-	end)
-	Stil.slovo("You have", { 500, 181, 130, 32 }, 27, sadrzaj, { TextXAlignment = Enum.TextXAlignment.Right })
-	cenaRed(p.novcici, { 636, 181, 140, 32 }, 30, sadrzaj)
+		y += 12
+	end
+	Stil.slovo("You have", { 72, y, 200, 28 }, 25, sadrzaj)
+	cenaRed(p.novcici, { 72, y + 28, 200, 36 }, 32, sadrzaj)
+
+	local lista = {}
+	for _, x in KS.SKINOVI do
+		local moj = (p.skinovi.posedovani[x.id] or 0) > 0
+		if x.slot == otvorenSlot and (moj or KS.cena(x)) then
+			table.insert(lista, { skin = x, moj = moj })
+		end
+	end
+	if #lista == 0 then
+		Stil.slovo("Coming soon", { 290, 350, 780, 50 }, 42, sadrzaj, { TextColor3 = B.tekstSlab })
+		return
+	end
+	local W, H, RAZMAK = 384, 238, 12 -- peti skin viri odozdo, da se vidi da lista ide dalje
+	local k = Stil.napravi("ScrollingFrame", {
+		Name = "Skinovi",
+		Position = UDim2.fromOffset(284, 124),
+		Size = UDim2.fromOffset(800, 518),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 8,
+		ScrollBarImageColor3 = B.zlato,
+		CanvasSize = UDim2.fromOffset(0, 8 + math.ceil(#lista / 2) * (H + RAZMAK)),
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+	}, sadrzaj) :: ScrollingFrame
+	klizaci["Skinovi_" .. otvorenSlot] = k
+	for i, s in lista do
+		local x = s.skin
+		local nosi = p.skinovi.obuceni[x.slot] == x.id
+		local cena = if s.moj then nil else KS.cena(x)
+		local dovoljno = cena ~= nil and p.novcici >= cena
+		local mere = { 6 + (i - 1) % 2 * (W + RAZMAK), 6 + (i - 1) // 2 * (H + RAZMAK), W, H }
+		local d = SkinKartica.napravi(k, mere, x, { nosi = nosi, moj = s.moj }, if nosi or dovoljno then "d_zeleno" else "d_drvo", i * 0.21, function()
+			if not cena then
+				Remotes.dogadjaj("Skin_Obuci"):FireServer(x.slot, if nosi then "" else x.id)
+			elseif zovi("Skin_Kupi", x.id) == true then
+				poruka(x.ime .. " is yours!", "Nagrada")
+			end
+		end)
+		if cena then
+			Stil.slovo("Buy", { 0, 7, 184, 32 }, 29, d, { ZIndex = 3 })
+			cenaRed(cena, { 0, 38, 184, 28 }, 27, d)
+		else
+			Stil.natpisDugmeta(d).Text = if nosi then "Wearing" else "Wear"
+		end
+	end
 end
 
 function M.koliba(tab: string)
