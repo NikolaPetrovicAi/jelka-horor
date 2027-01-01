@@ -3,6 +3,8 @@
 	PORUKE  (ModuleScript u StarterPlayerScripts.TillDawn.UI)
 
 	Poruke na ekranu ispod tajmera (najviše 3 odjednom, najnovija gore).
+	Dok je otvoren veliki prozor (koliba, Grove, Shop, ranac) poruka ide preko dna prozora, na tamnoj pločici:
+	inače bi bila iza njega i "Not enough coins" se ne bi videlo.
 	Izvori: remote "Poruka" (tekst, vrsta, trajanje?) sa servera i UIDogadjaji.Poruka (lokalno).
 	Vrste: "Info" | "Upozorenje" | "Server" | "Nagrada" (Remotes.VRSTE_PORUKA). Tekst je engleski (šalje ga server).
 ]]
@@ -24,8 +26,22 @@ local BOJA: { [string]: Color3 } = {
 }
 
 local lista: Frame? = nil
+local listaProzor: Frame? = nil -- preko otvorenog prozora
+local PROZORI = { "TillDawn_Plac", "TillDawn_Prodavnica", "TillDawn_Otvaranje" } -- svaki ima dete "Prozor"
 local redni = 0
 local aktivne: { Frame } = {}
+
+local function prozorOtvoren(): boolean
+	local gui = (listaProzor :: Frame).Parent :: Instance
+	for _, ime in PROZORI do
+		local g = (gui.Parent :: Instance):FindFirstChild(ime)
+		local f = g and g:FindFirstChild("Prozor")
+		if f and f:IsA("GuiObject") and f.Visible then
+			return true
+		end
+	end
+	return false
+end
 
 local function ukloni(f: Frame)
 	local i = table.find(aktivne, f)
@@ -43,10 +59,11 @@ local function ukloni(f: Frame)
 end
 
 function M.prikazi(tekst: string, vrsta: string?, trajanje: number?)
-	local roditelj = lista
-	if not roditelj or type(tekst) ~= "string" or tekst == "" then
+	if not lista or type(tekst) ~= "string" or tekst == "" then
 		return
 	end
+	local prekoProzora = prozorOtvoren()
+	local roditelj = if prekoProzora then listaProzor else lista
 	tekst = string.sub(tekst, 1, 200)
 	local v = if type(vrsta) == "string" and Stil.BOJA_PORUKE[vrsta] then vrsta else "Info"
 	local t = if type(trajanje) == "number" and trajanje == trajanje then math.clamp(trajanje, 1.5, 15) else PODRAZUMEVANO_TRAJANJE
@@ -60,7 +77,8 @@ function M.prikazi(tekst: string, vrsta: string?, trajanje: number?)
 		LayoutOrder = -redni, -- najnovija gore
 	}, roditelj) :: Frame
 	local grupa = Stil.napravi("CanvasGroup", {
-		BackgroundTransparency = 1,
+		BackgroundColor3 = Color3.fromRGB(12, 10, 14),
+		BackgroundTransparency = if prekoProzora then 0.15 else 1,
 		GroupTransparency = 1,
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
@@ -71,6 +89,9 @@ function M.prikazi(tekst: string, vrsta: string?, trajanje: number?)
 		PaddingTop = UDim.new(0, 3),
 		PaddingBottom = UDim.new(0, 3),
 	}, grupa)
+	if prekoProzora then
+		Stil.uglovi(grupa, UDim.new(0, 10))
+	end
 	Stil.cist(tekst, { 0, 0, 0, 0 }, 20, grupa, {
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
@@ -122,6 +143,28 @@ function M.pokreni(gui: ScreenGui, roditelj: Frame?)
 		Stil.dodajSkalu(l)
 	end
 	lista = l
+
+	local g2 = Stil.napravi("ScreenGui", {
+		Name = "TillDawn_PorukeProzor",
+		DisplayOrder = 95, -- iznad prozora (40, ranac 91), ispod hvatanja (100)
+		IgnoreGuiInset = true,
+		ResetOnSpawn = false,
+	}, gui.Parent) :: ScreenGui
+	local dole = Stil.napravi("Frame", {
+		Name = "Lista",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -10),
+		Size = UDim2.fromOffset(400, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+	}, g2) :: Frame
+	Stil.napravi("UIListLayout", {
+		Padding = UDim.new(0, 4),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+	}, dole)
+	Stil.dodajSkalu(dole)
+	listaProzor = dole
 	if roditelj then
 		task.spawn(drziIspodRunde, gui, roditelj)
 	end
