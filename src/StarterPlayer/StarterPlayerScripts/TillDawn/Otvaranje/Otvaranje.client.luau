@@ -37,6 +37,7 @@ local Hud = require(TDK:WaitForChild("UI"):WaitForChild("Hud"))
 local RanacProzor = require(TDK:WaitForChild("Ranac"):WaitForChild("RanacProzor"))
 local SP = require(TD:WaitForChild("Plac"):WaitForChild("SpajanjeLogika"))
 local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
+local KP = require(TD:WaitForChild("Powerupi"):WaitForChild("KonfigPowerupa"))
 local Rezerva = require(script.Parent:WaitForChild("RezervnaPredstava"))
 
 local B = Stil.BOJE
@@ -231,7 +232,15 @@ local function osvezi()
 	end
 	local sanse: { RanacProzor.Red } = {}
 	local pity: { string } = {}
+	local jaki: { RanacProzor.Jak } = {}
+	local lestvica: { string } = {}
 	if g then
+		for _, x in L.jaki(g.biom) do
+			table.insert(jaki, { ime = x.ime, kratko = KP.KRATKO[x.id], slika = SlikeUI.powerup(x.id) })
+		end
+		for n = 1, KonfigProfila.NIVO_MAX do -- izabrana jela sa svojim bonusom od druga
+			lestvica[n] = L.kratko(L.sansaJakih(g.biom, if n == g.nivo then L.nivoSrece(g) else n))
+		end
 		for _, i in L.poRetkosti(L.ishodi(g.biom, L.nivoSrece(g))) do
 			table.insert(sanse, { tekst = i.retkost, retkost = i.retkost, sansa = L.procenat(i.sansa) })
 		end
@@ -248,6 +257,8 @@ local function osvezi()
 		najvise = if profil then Inventar.ranacMax(profil) else KonfigProfila.RANAC_MAX,
 		sanse = sanse,
 		pity = pity,
+		jaki = jaki,
+		lestvica = lestvica,
 		vise = math.min(broj, KO.NAJVISE_ODJEDNOM),
 		spajanje = g ~= nil and parova >= 2 and SP.mozeDaRaste(g.nivo),
 	})

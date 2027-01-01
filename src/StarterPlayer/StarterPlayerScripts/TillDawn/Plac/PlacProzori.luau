@@ -28,6 +28,7 @@ local KSp = require(TD:WaitForChild("Plac"):WaitForChild("KonfigSpajanja"))
 local L = require(TD:WaitForChild("Plac"):WaitForChild("SpajanjeLogika"))
 local KProd = require(TD:WaitForChild("Prodavnica"):WaitForChild("KonfigProdavnice"))
 local KO = require(TD:WaitForChild("Otvaranje"):WaitForChild("KonfigOtvaranja"))
+local OL = require(TD:WaitForChild("Otvaranje"):WaitForChild("OtvaranjeLogika"))
 local KP = require(TD:WaitForChild("Powerupi"):WaitForChild("KonfigPowerupa"))
 local KS = require(TD:WaitForChild("Skinovi"):WaitForChild("KonfigSkinova"))
 local RK = require(TD:WaitForChild("Runda"):WaitForChild("RundaKlijent"))
@@ -317,6 +318,53 @@ local function kratkoTrajanje(s: number): string
 	return if s >= 3600 and s % 3600 == 0 then (s // 3600) .. "h" else L.vreme(s)
 end
 
+------------------------------------------------------------------ zašto se spaja (Nikola 1.1.2027): šta jače ispada i koliko češće
+
+local ZELENA = Color3.fromRGB(150, 232, 120)
+
+local function slikaPowerupa(id: string, m: { number }, roditelj: Instance)
+	Stil.slika("Pow_" .. id, m, roditelj, { ScaleType = Enum.ScaleType.Fit, ZIndex = 3 })
+end
+
+local function puta(stara: L.OpisJele, nova: L.OpisJele): string
+	return ("%dx"):format(OL.putaBolje(nova.biom, OL.nivoSrece(stara), OL.nivoSrece(nova)))
+end
+
+-- Red ispod para: "4x more often:" i dva najjača powerupa te jele sa kratkim opisom.
+local function redJakih(stara: L.OpisJele, nova: L.OpisJele, y: number, roditelj: Instance)
+	local LEVO = { TextXAlignment = Enum.TextXAlignment.Left }
+	Stil.slovo(puta(stara, nova), { 44, y, 84, 62 }, 56, roditelj, { TextColor3 = ZELENA })
+	Stil.slovo("better chance", { 130, y + 3, 170, 30 }, 27, roditelj, LEVO)
+	Stil.slovo("for the best", { 130, y + 31, 170, 30 }, 27, roditelj, LEVO)
+	for i, x in OL.jaki(nova.biom) do
+		local lx = 300 + (i - 1) * 286
+		slikaPowerupa(x.id, { lx, y - 2, 66, 66 }, roditelj)
+		Stil.slovo(x.ime, { lx + 72, y + 2, 214, 32 }, 28, roditelj, LEVO).TextColor3 = B.zlato
+		Stil.slovo(KP.KRATKO[x.id], { lx + 72, y + 33, 214, 28 }, 23, roditelj, LEVO)
+	end
+end
+
+-- Isto, preko dna velike slike jele (raste / gotova je).
+local function trakaJakih(stara: L.OpisJele, nova: L.OpisJele)
+	local f = Stil.napravi("Frame", {
+		Name = "Jaki",
+		Position = UDim2.fromOffset(170, 478),
+		Size = UDim2.fromOffset(390, 118),
+		BackgroundColor3 = Color3.fromRGB(12, 10, 14),
+		BackgroundTransparency = 0.25,
+		BorderSizePixel = 0,
+		ZIndex = 3,
+	}, sadrzaj) :: Frame
+	Stil.uglovi(f, UDim.new(0, 18))
+	Stil.slovo(puta(stara, nova) .. " better chance", { 0, 6, 390, 36 }, 32, f, { TextColor3 = ZELENA })
+	for i, x in OL.jaki(nova.biom) do
+		local lx = 8 + (i - 1) * 190
+		slikaPowerupa(x.id, { lx, 46, 62, 62 }, f)
+		Stil.slovo(x.ime, { lx + 64, 48, 122, 58 }, 25, f, { TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, TextColor3 = B.zlato })
+	end
+end
+
+local RED_PARA = 260
 local function prikaziParove(mesto: number): Prikaz
 	return function()
 		okvirGaja("Pick a pair")
@@ -327,12 +375,12 @@ local function prikaziParove(mesto: number): Prikaz
 			return
 		end
 		local prvo = p ~= nil and p.tutorijal[KSp.KLJUC_PRVO] ~= true
-		local lista = klizac("Parovi", { 105, 136, 945, 480 }, false, 4, #ponude * 194)
+		local lista = klizac("Parovi", { 105, 136, 945, 480 }, false, 4, #ponude * (RED_PARA + 4))
 		for i, x in ponude do
 			local boja = KO.BOJA_JELE[x.nova.biom] or B.zlato
-			local f = grupa({ 0, 0, 930, 190 }, lista)
+			local f = grupa({ 0, 0, 930, RED_PARA }, lista)
 			f.LayoutOrder = i
-			Stil.slika("red", { 0, 0, 930, 190 }, f)
+			Stil.slika("red", { 0, 0, 930, RED_PARA }, f)
 			jelaSlika(x.a, { 50, 0, 150, 166 }, f)
 			Stil.slovo("x2", { 196, 62, 80, 56 }, 52, f)
 			Stil.slovo(UIFormat.zvezdice(x.a.nivo), { 60, 150, 150, 30 }, 27, f, { TextColor3 = boja })
@@ -351,6 +399,7 @@ local function prikaziParove(mesto: number): Prikaz
 					zatvori()
 				end
 			end)
+			redJakih(x.a, x.nova, 182, f)
 		end
 	end
 end
@@ -471,7 +520,7 @@ function M.spoji(biom: string, nivo: number)
 	for _, x in L.ponude(p.ranac) do
 		if x.a.biom == biom and x.a.nivo == nivo then
 			if zovi("Plac_Spoji", mesto, x.a.id, x.b.id) == true then
-				poruka(imeJele(x.nova) .. " is growing.", "Nagrada")
+				poruka(("%s is growing. %s better chance for strong powerups!"):format(imeJele(x.nova), puta(x.a, x.nova)), "Nagrada")
 			end
 			return
 		end
@@ -486,7 +535,8 @@ local function prikaziRast(n: number, p: Tipovi.ProfilPregled, m: Tipovi.Mesto)
 	local ostalo = m.kraj - sada()
 	Stil.slika("nisa", { 150, 145, 430, 470 }, sadrzaj)
 	Stil.sjaj({ 165, 170, 400, 420 }, boja, 0.5, sadrzaj)
-	jelaSlika(nova, { 195, 190, 340, 380 }, sadrzaj)
+	jelaSlika(nova, { 210, 158, 310, 330 }, sadrzaj)
+	trakaJakih(m.jele[1], nova)
 	Stil.slovo(KO.IME_JELE[nova.biom] or nova.biom, { 600, 150, 400, 52 }, 46, sadrzaj, { TextColor3 = boja })
 	Stil.slovo(UIFormat.zvezdice(nova.nivo) .. (if nova.sreca then "  lucky" else ""), { 600, 202, 400, 38 }, 32, sadrzaj)
 	local natpis = Stil.slovo(L.vreme(ostalo), { 600, 246, 400, 66 }, 62, sadrzaj)
@@ -566,7 +616,8 @@ function M.uzmi(n: number)
 		local boja = KO.BOJA_JELE[nova.biom] or B.zlato
 		Stil.slika("nisa_zlato", { 150, 145, 430, 470 }, sadrzaj)
 		Stil.sjaj({ 165, 170, 400, 420 }, boja, 0.35, sadrzaj)
-		jelaSlika(nova, { 195, 190, 340, 380 }, sadrzaj)
+		jelaSlika(nova, { 210, 158, 310, 330 }, sadrzaj)
+		trakaJakih(m.jele[1], nova)
 		Stil.slovo(KO.IME_JELE[nova.biom] or nova.biom, { 600, 170, 400, 52 }, 46, sadrzaj, { TextColor3 = boja })
 		Stil.slovo(UIFormat.zvezdice(nova.nivo) .. (if nova.sreca then "  lucky" else ""), { 600, 226, 400, 42 }, 36, sadrzaj)
 		Stil.slovo(imeBioma(nova.biom), { 600, 270, 400, 34 }, 27, sadrzaj, { TextColor3 = B.zlato })

@@ -23,14 +23,23 @@ K.NAJVISE_ODJEDNOM = 3 -- "Open 3"
 -- UDEO = koliko od 100 jela da koju grupu, isto na svim nivoima (nivo menja samo retkost unutar grupe).
 -- Odnos je isti kao ranije u šumi, kad su to bile tri posebne jele.
 K.UDEO = table.freeze({ Tragac = 40, Cuvar = 35, Skin = 25 })
--- Powerupi jedne strane: težina po retkosti; zbir po biomu je 100.
--- Sever/Jug: Common, Rare, Legendary. Istok: Uncommon, Epic, Mythic. Zapad: Uncommon, Epic, Secret.
+-- Powerupi jedne strane, po zvezdicama jele (red 1 = jedna zvezdica): { slab, srednji, jak }, zbir reda je 100.
+-- Nikola 1.1.2027: spajanje mora da daje DOSTA veću šansu za jake powerupe. Svako spajanje (2 jele -> 1) bar duplo
+-- diže šansu za jak powerup, pa se uvek više isplati spojiti nego otvoriti obe; slabih na 4 zvezdice skoro da nema.
+-- Peti red je samo za bonus od druga (4 zvezdice + 0,5 = na pola puta do njega).
+local OBICAN = { { 72, 25, 3 }, { 50, 38, 12 }, { 25, 45, 30 }, { 5, 33, 62 }, { 2, 23, 75 } }
 K.TEZINE_POWERUP = table.freeze({
-	Sever = table.freeze({ Common = 72, Rare = 25, Legendary = 3 }),
-	Jug = table.freeze({ Common = 72, Rare = 25, Legendary = 3 }),
-	Istok = table.freeze({ Uncommon = 72.5, Epic = 26, Mythic = 1.5 }),
-	Zapad = table.freeze({ Uncommon = 73, Epic = 26.5, Secret = 0.5 }),
-} :: { [string]: { [string]: number } })
+	Sever = { retkosti = { "Common", "Rare", "Legendary" }, poNivou = OBICAN },
+	Jug = { retkosti = { "Common", "Rare", "Legendary" }, poNivou = OBICAN },
+	Istok = {
+		retkosti = { "Uncommon", "Epic", "Mythic" },
+		poNivou = { { 72.5, 26, 1.5 }, { 54, 40, 6 }, { 34, 50, 16 }, { 12, 53, 35 }, { 6, 44, 50 } },
+	},
+	Zapad = {
+		retkosti = { "Uncommon", "Epic", "Secret" },
+		poNivou = { { 73, 26.5, 0.5 }, { 58, 40, 2 }, { 39, 55, 6 }, { 15, 70, 15 }, { 9, 66, 25 } },
+	},
+} :: { [string]: { retkosti: { string }, poNivou: { { number } } } })
 
 -- Skinovi: komplet bioma + 2 Secret skina. Predlog skinova (55/25/12/6/1,7/0,3, Secret 1/2000);
 -- Epic više nema skin (jakne izbačene 22.12.), pa je njegovih 6% prešlo u Rare.
@@ -43,13 +52,11 @@ K.TEZINE_SKIN = table.freeze({
 	Secret = 0.05,
 } :: { [string]: number })
 
--- Svaki nivo iznad 1 množi težinu retkosti ovim brojem (pa se sve svede na 100%).
--- Najređe ×3: jedna spojena jela ima veću šansu za najređe nego dve obične zajedno, pa se čekanje isplati.
+-- SAMO SKINOVI: svaki nivo iznad 1 množi težinu retkosti ovim brojem (pa se sve svede na 100%).
 K.MNOZILAC_NIVOA = table.freeze({
 	Common = 1,
 	Uncommon = 1.1,
 	Rare = 1.5,
-	Epic = 1.6,
 	Legendary = 3,
 	Mythic = 3,
 	Secret = 3,

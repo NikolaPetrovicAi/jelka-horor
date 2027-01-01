@@ -360,6 +360,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 ### Novčići (25.12.) – valuta koja ubrzava spajanje **(kod gotov; čeka probu u Studiju)**
 - Nikola izabrao: sa poda u šumi + nagrada za rundu; na placu novčići skrate 25 % čekanja, jednom po jeli (Nikola 28.12.; 1 novčić = 2 s). Celu jelu odmah završi samo Robux ("Finish now").
 - Spajaju se samo dve iste jele (isti biom i nivo), najviše do 4 zvezdice. Trajanje: 2 zvezdice = 1 min, 3 = 2, 4 = 4. Brojke: `KonfigSpajanja`.
+- Šansa za jake powerupe raste sa zvezdicama (bar duplo po spajanju): `KonfigOtvaranja.TEZINE_POWERUP[biom].poNivou`. Prikaz igraču računa isto: `OtvaranjeLogika.jaki / sansaJakih / putaBolje`.
 - Fajlovi: deljeno `Novcici/{KonfigNovcica (brojke), NovciciLogika}`, server `Novcici/{Novcici, Pokreni.server}`, klijent `Novcici/Novcici.client`.
   Test: `python3 testovi/pokreni_novcici.py <luau>`; ubrzavanje je u `testovi/spajanje.py`.
 - `profil.novcici` (kreće od 0; stare `pare` se ne prenose). Menja se samo kroz `Profili.izmeni`. HUD gore levo = `Novcici` + `TD_RundaNovcici`.

@@ -21,7 +21,7 @@ K.SKRACENJE = 0.25 -- deo čekanja koje je ostalo; jednom po jeli
 K.SEKUNDI_PO_NOVCICU = 2 -- na početku: 2 zvezdice = 8 novčića, 3 = 15, 4 = 30 (dobra runda daje oko 50)
 
 ------------------------------------------------------------------ spajanje sa drugom
--- Bonus sreće nove jele, u nivoima, samo za šanse (0,5 = oko 1,7 puta veća šansa za najređe). Ne sabira se.
+-- Bonus sreće nove jele, u nivoima, samo za šanse (0,5 = oko 1,2 do 2 puta veća šansa za jak powerup). Ne sabira se.
 K.SRECA_DRUG = 0.5
 K.DRUG_RUB = 6 -- studova preko ivice placa dok se ponuda gosta još računa
 

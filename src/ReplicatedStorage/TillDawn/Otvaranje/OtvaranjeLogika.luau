@@ -6,6 +6,10 @@
 
 	  L.ishodi(biom, nivo) -> { Ishod }                   svi mogući ishodi, sansa u % (zbir 100), od najčešćeg
 	  L.poRetkosti(ishodi) -> { { retkost, sansa } }     isto, sabrano po retkosti
+	  L.jaki(biom) -> { Powerup }                        najjači powerup za skrivanje, pa najjači za Listener-a
+	  L.sansaJakih(biom, nivo) -> number                 % da iz jele ispadne jedan od ta dva
+	  L.putaBolje(biom, od, do_) -> number               koliko puta je ta šansa veća (ceo broj, za "4x")
+	  L.kratko(sansa) -> string                          "47%", "4.5%", "0.4%" (L.procenat je tačniji)
 	  L.nivoSrece(jela) -> number                        nivo + jela.sreca (bonus od spajanja sa drugom), za L.ishodi
 	  L.izvuci(jela, pity, r) -> (Ishod?, boolean)        r = nasumičan broj [0,1); true = pity je odlučio
 	  L.pravila(biom) -> { Pravilo }               pity pravila koja važe za tu jelu
@@ -77,12 +81,25 @@ function L.nivoSrece(jela: Jela): number
 	return jela.nivo + (jela.sreca or 0)
 end
 
+-- težina powerupa date retkosti; između dve zvezdice (bonus od druga) ide pravom linijom
+local function tezinaPowerupa(biom: string, retkost: string, nivo: number): number?
+	local t = KO.TEZINE_POWERUP[biom]
+	local i = t and table.find(t.retkosti, retkost)
+	if not i then
+		return nil
+	end
+	local n = math.clamp(nivo, 1, KO.NIVO_MAX_SRECA)
+	local dole = math.floor(n)
+	local a = t.poNivou[dole][i]
+	local b = t.poNivou[math.min(dole + 1, #t.poNivou)][i]
+	return a + (b - a) * (n - dole)
+end
+
 local function powerupi(strana: string, biom: string, nivo: number): { Ishod }
 	local lista: { Ishod } = {}
-	local tezine = KO.TEZINE_POWERUP[biom]
 	for _, p in KP.POWERUPI do
-		local t = tezine and tezine[p.retkost]
-		if p.strana == strana and p.biom == biom and t then
+		local t = if p.strana == strana and p.biom == biom then tezinaPowerupa(biom, p.retkost, nivo) else nil
+		if t then
 			table.insert(lista, {
 				tip = "Powerup",
 				id = p.id,
@@ -90,7 +107,7 @@ local function powerupi(strana: string, biom: string, nivo: number): { Ishod }
 				opis = p.opis,
 				retkost = p.retkost,
 				slot = nil,
-				sansa = tezinaNivoa(t, p.retkost, nivo),
+				sansa = t,
 			})
 		end
 	end
@@ -156,6 +173,43 @@ function L.poRetkosti(ishodi: { Ishod }): { { retkost: string, sansa: number } }
 		end
 	end
 	return izlaz
+end
+
+------------------------------------------------------------------ jaki powerupi: zašto se spaja
+
+function L.jaki(biom: string): { KP.Powerup }
+	local izlaz: { KP.Powerup } = {}
+	local t = KO.TEZINE_POWERUP[biom]
+	for _, strana in { "Tragac", "Cuvar" } do
+		for _, p in KP.POWERUPI do
+			if t and p.biom == biom and p.strana == strana and p.retkost == t.retkosti[#t.retkosti] then
+				table.insert(izlaz, p)
+			end
+		end
+	end
+	return izlaz
+end
+
+function L.sansaJakih(biom: string, nivo: number): number
+	local zbir = 0
+	local jaki = L.jaki(biom)
+	for _, i in L.ishodi(biom, nivo) do
+		for _, p in jaki do
+			zbir += if i.tip == "Powerup" and i.id == p.id then i.sansa else 0
+		end
+	end
+	return zbir
+end
+
+function L.putaBolje(biom: string, od: number, do_: number): number
+	return math.floor(L.sansaJakih(biom, do_) / L.sansaJakih(biom, od) + 0.5)
+end
+
+function L.kratko(sansa: number): string
+	if sansa >= 9.95 then
+		return ("%.0f%%"):format(sansa)
+	end
+	return (string.gsub(("%.1f"):format(sansa), "%.0$", "")) .. "%"
 end
 
 ------------------------------------------------------------------ pity

@@ -70,18 +70,33 @@ test("nivo 1 daje brojke iz konfiga puta udeo", function()
 	jednako(L.procenat(sansa("Jug", 1, "Rush")), "25%")
 end)
 
-test("viši nivo nikad nije lošiji; spajanje daje više nego 2 jele odvojeno", function()
+test("spajanje se uvek isplati: jak powerup bar duplo češći, slab sve ređi", function()
 	for _, b in BIOMI do
-		local l = L.ishodi(b, 1)
-		local id = l[#l].id
-		for n = 1, 3 do
-			local pre, posle = sansa(b, n, id) / 100, sansa(b, n + 1, id) / 100
-			assert(posle > pre, b .. n)
-			if n < 3 then
-				assert(posle > 1 - (1 - pre) ^ 2, ("%s nivo %d"):format(b, n))
-			end
+		local t = KO.TEZINE_POWERUP[b]
+		jednako(#t.poNivou, KO.NIVO_MAX_SRECA)
+		for n, r in t.poNivou do
+			assert(math.abs(r[1] + r[2] + r[3] - 100) < 1e-9, b .. n)
 		end
+		local jaki = L.jaki(b)
+		jednako(#jaki, 2)
+		jednako(jaki[1].strana, "Tragac")
+		jednako(jaki[2].strana, "Cuvar")
+		for n = 1, 3 do
+			for _, p in jaki do
+				assert(sansa(b, n + 1, p.id) >= 2 * sansa(b, n, p.id), ("%s nivo %d"):format(b, n))
+			end
+			assert(t.poNivou[n + 1][1] < t.poNivou[n][1], "slab " .. b .. n)
+			assert(L.putaBolje(b, n, n + 1) >= 2)
+			local pola = L.sansaJakih(b, n + 0.5) -- bonus od druga je između dve zvezdice
+			assert(pola > L.sansaJakih(b, n) and pola < L.sansaJakih(b, n + 1))
+		end
+		assert(L.sansaJakih(b, 4.5) > L.sansaJakih(b, 4))
 	end
+	jednako(L.putaBolje("Sever", 1, 2), 4)
+	jednako(L.kratko(L.sansaJakih("Sever", 1)), "2.2%")
+	jednako(L.kratko(L.sansaJakih("Sever", 2)), "9%")
+	jednako(L.kratko(L.sansaJakih("Sever", 4)), "46%")
+	jednako(#L.jaki("Mars"), 0)
 end)
 
 test("izvlačenje prati šanse", function()

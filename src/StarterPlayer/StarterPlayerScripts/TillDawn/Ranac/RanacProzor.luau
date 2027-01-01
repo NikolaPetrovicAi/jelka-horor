@@ -22,6 +22,7 @@ local B = Stil.BOJE
 
 export type Polje = { kljuc: string, biom: string, imeBioma: string, nivo: number, sreca: boolean, broj: number }
 export type Red = { tekst: string, retkost: string, sansa: string }
+export type Jak = { ime: string, kratko: string, slika: string }
 export type Podaci = {
 	polja: { Polje },
 	izabrana: string?,
@@ -29,6 +30,8 @@ export type Podaci = {
 	najvise: number, -- koliko staje u ranac
 	sanse: { Red },
 	pity: { string },
+	jaki: { Jak }, -- najjači powerupi izabrane jele
+	lestvica: { string }, -- šansa za njih po broju zvezdica ("2.3%", "9%"...)
 	vise: number, -- koliko jela otvara drugo dugme; ispod 2 dugmeta nema
 	spajanje: boolean, -- izabrana jela ima par
 }
@@ -189,6 +192,10 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 		end)
 	end
 
+	local sveSanse = false -- papir pokazuje sve šanse umesto najjačih powerupa
+	local zadnji: Podaci? = nil
+	local napuni: (Podaci) -> ()
+
 	local function papir(x: Polje, p: Podaci)
 		Stil.slika("papir", { -10, -4, 476, 504 }, desno)
 		local s = Stil.napravi("Frame", {
@@ -203,7 +210,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 				TextColor3 = boja,
 			}, false))
 		end
-		red(KO.IME_JELE[x.biom] or x.biom, { 178, 26, 256, 42 }, 40, B.mastilo)
+		red(KO.IME_JELE[x.biom] or x.biom, { 178, 26, 256, 42 }, 36, B.mastilo)
 		red(UIFormat.zvezdice(x.nivo) .. (if x.sreca then ", lucky" else ""), { 178, 68, 256, 34 }, 32, B.crvenilo)
 		local mesto = red(x.imeBioma, { 178, 102, 252, 62 }, 28, B.mastilo)
 		mesto.TextWrapped = true
@@ -211,18 +218,62 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 
 		-- red po retkosti, najviše 7: redovi su visoki koliko ima mesta iznad dugmadi (416)
 		local y = 168
-		red("What can be inside", { 30, y, 396, 32 }, 30, B.mastilo)
-		y += 33
+		red(if sveSanse then "All chances" else "Best inside", { 30, y, 270, 32 }, 30, B.mastilo)
+		Stil.dugmeSlika("d_drvo", { 296, y - 6, 134, 42 }, if sveSanse then "Back" else "All chances", 22, desno, function()
+			sveSanse = not sveSanse
+			if zadnji then
+				napuni(zadnji)
+			end
+		end)
+		y += 37
+		if not sveSanse then
+			-- zašto se spaja: najjači powerupi ove jele i koliko šansa raste sa svakom zvezdicom (Nikola 1.1.2027)
+			for i, j in p.jaki do
+				local lx = 28 + (i - 1) * 196
+				Stil.napravi("ImageLabel", {
+					BackgroundTransparency = 1,
+					Position = UDim2.fromOffset(lx, y),
+					Size = UDim2.fromOffset(60, 60),
+					ScaleType = Enum.ScaleType.Fit,
+					Image = j.slika,
+				}, desno)
+				red(j.ime, { lx + 64, y, 136, 30 }, if #j.ime > 11 then 19 else 23, B.crvenilo) -- "Murder of Crows" staje u red
+				local opis = red(j.kratko, { lx + 64, y + 27, 134, 42 }, 20, B.mastilo)
+				opis.TextWrapped = true
+				opis.TextYAlignment = Enum.TextYAlignment.Top
+			end
+			y += 72
+			red("More stars, better chance", { 30, y, 396, 30 }, 27, B.mastilo)
+			y += 32
+			for n, sansa in p.lestvica do
+				local ova = n == x.nivo
+				local c = Stil.napravi("Frame", {
+					Name = "Zvezdice" .. n,
+					Position = UDim2.fromOffset(28 + (n - 1) * 101, y),
+					Size = UDim2.fromOffset(97, 70),
+					BackgroundColor3 = if ova then Color3.fromRGB(122, 74, 20) else Color3.fromRGB(70, 48, 30),
+					BackgroundTransparency = if ova then 0 else 0.82,
+					BorderSizePixel = 0,
+				}, desno) :: Frame
+				Stil.uglovi(c, UDim.new(0, 12))
+				Stil.debelo(Stil.slovo(UIFormat.zvezdice(n), { 0, 5, 97, 24 }, 22, c, { TextColor3 = if ova then B.zlato else B.mastilo }, false))
+				Stil.debelo(Stil.slovo(sansa, { 0, 29, 97, 36 }, 32, c, { TextColor3 = if ova then B.slonovaca else B.mastilo }, false))
+			end
+			y += 74
+			if p.pity[1] then
+				red(p.pity[1], { 30, y, 396, 28 }, 24, B.mastilo)
+			end
+		end
 		local PITY = if #p.sanse <= 4 then 30 else 24
 		local visina = math.min(44, math.floor((416 - y - PITY * #p.pity) / math.max(1, #p.sanse)))
 		local velicina = math.min(34, visina)
-		for _, r in p.sanse do
+		for _, r in if sveSanse then p.sanse else {} do
 			local boja = BOJA_NA_PAPIRU[r.retkost] or B.mastilo
 			red(r.tekst, { 30, y, 290, visina }, velicina, boja)
 			red(r.sansa, { 320, y, 106, visina }, velicina, boja, true)
 			y += visina
 		end
-		for _, t in p.pity do
+		for _, t in if sveSanse then p.pity else {} do
 			red(t, { 30, y, 396, PITY }, PITY - 2, B.mastilo)
 			y += PITY
 		end
@@ -247,7 +298,8 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 		end
 	end
 
-	local function napuni(p: Podaci)
+	napuni = function(p: Podaci)
+		zadnji = p
 		naslov.Text = ("Backpack  %d/%d"):format(p.broj, p.najvise)
 		for _, d in lista:GetChildren() do
 			if d:IsA("GuiObject") then
