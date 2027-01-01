@@ -91,17 +91,16 @@ local function preliv(o: Instance, ugao: number, od: number, do_: number)
 end
 
 -- slika bioma sa zaobljenim uglovima: tamnija levo (tekst) i dole, ivica u boji jele
-local function scena(slika: string, boja: Color3, m: { number }, ugao: number, roditelj: Instance): ImageButton
-	local f = Stil.napravi("ImageButton", {
+local function scena(slika: string, boja: Color3, m: { number }, ugao: number, roditelj: Instance): ImageLabel
+	local f = Stil.napravi("ImageLabel", {
 		BackgroundColor3 = TAMNO,
-		AutoButtonColor = false,
 		Position = UDim2.fromOffset(m[1], m[2]),
 		Size = UDim2.fromOffset(m[3], m[4]),
 		Image = slika,
 		ImageColor3 = Color3.fromRGB(235, 235, 240),
 		ScaleType = Enum.ScaleType.Crop,
 		ClipsDescendants = true,
-	}, roditelj) :: ImageButton
+	}, roditelj) :: ImageLabel
 	Stil.uglovi(f, UDim.new(0, ugao))
 	for _, r in { { 0, 0.3, 1 }, { 90, 1, 0.6 } } do
 		local s = Stil.napravi("Frame", { BackgroundColor3 = TAMNO, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 1 }, f) :: Frame
@@ -216,7 +215,9 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 		local w, h = m[3], m[4]
 		local d = scena(k.pozadina, k.slike[1].boja, m, 16, pocetna)
 		d.Name = k.id
-		d.Activated:Connect(klik)
+		-- providno dugme preko cele kartice, ispod staklenog dugmeta
+		local preko = Stil.napravi("TextButton", { Name = "Klik", Text = "", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 5 }, d) :: TextButton
+		preko.Activated:Connect(klik)
 		local n = #k.slike
 		local mw = if n > 1 then 190 else 256
 		for i, s in k.slike do
@@ -270,7 +271,6 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 		strana:ClearAllChildren()
 
 		local s = scena(p.pozadina, p.slika.boja, { 0, 0, 946, 486 }, 18, strana)
-		s.Active = false
 		local imaSanse = #p.sanse > 0
 		local L = if imaSanse then 456 else 910 -- leva polovina: ime, opis, model, biomi
 		crtaj(p.slika, { 18, 92, L - 18, if #p.biomi > 0 then 306 else 380 }, s, 0)
@@ -337,7 +337,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 			end
 			local NAP = 21
 			local dno = 384 - 10 - NAP * #p.napomene
-			local visina = math.min(40, math.floor((dno - 4 - y) / #p.sanse))
+			local visina = math.min(52, math.floor((dno - 4 - y) / #p.sanse))
 			for i, r in p.sanse do
 				local boja = BOJA_RETKOSTI[r.retkost] or BELA
 				if i % 2 == 1 then
@@ -350,7 +350,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 					}, tabla)
 					Stil.uglovi(traka, UDim.new(0, 6))
 				end
-				local v = math.min(26, visina - 1)
+				local v = math.min(30, visina - 1)
 				red(r.tekst, { 22, y, 300, visina }, v, boja, LEVO)
 				red(r.sansa, { DW - 122, y, 100, visina }, v, boja, { TextXAlignment = Enum.TextXAlignment.Right })
 				y += visina
