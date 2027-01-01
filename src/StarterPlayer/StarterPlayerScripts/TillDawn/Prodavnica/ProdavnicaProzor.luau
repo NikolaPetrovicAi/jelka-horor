@@ -243,6 +243,9 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 		local W, H, TRAKA, RAZMAK = 467, 274, 186, 12
 		local y, kol = 6, 0
 		for i, k in kartice do
+			if i == #kartice and i > 1 and kol == 0 then
+				k.traka = true -- poslednja bi ostala sama u redu: ide preko celog
+			end
 			if k.traka then
 				kartica(k, { 6, y, W * 2 + RAZMAK, TRAKA }, i)
 				y += TRAKA + RAZMAK
