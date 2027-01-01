@@ -597,8 +597,6 @@ type Predmet = {
 	ime: string,
 	retkost: string,
 	slika: string,
-	dole: string, -- crveni red na tegli ("5 uses left" / retkost)
-	broj: number?, -- upotreba ukupno, za pečat
 	opis: string,
 	uzet: boolean,
 	uzmi: string, -- tekst dugmeta kad nije uzet
@@ -609,10 +607,6 @@ local otvorena: { [string]: string } = {} -- tab -> id tegle čiji je papir otvo
 
 local prikaziPowerupe: Prikaz
 local prikaziSkinove: Prikaz
-
-local function brojUpotreba(n: number): string
-	return if n == 1 then "1 use left" else n .. " uses left"
-end
 
 local ETIKETA = { 18, 111, 114, 44 }
 local imeStil = { ZIndex = 4, TextColor3 = B.mastilo, TextWrapped = true }
@@ -640,15 +634,8 @@ local function tegla(x: Predmet, red: number, tab: string, roditelj: Instance)
 		ZIndex = 2,
 	}, g)
 	Stil.slika("j_" .. x.retkost, { 0, 0, 150, 175 }, g, { ZIndex = 3 })
-	if x.dole == x.retkost then
-		-- skin: ime u dva reda da bude čitljivo i na telefonu; retkost kaže prsten tegle i papir
-		Stil.debelo(Stil.stani(Stil.slovo(x.ime, ETIKETA, 23, g, imeStil, false)))
-	else
-		-- ime dobija celu etiketu, a broj upotreba je na pečatu (kao tegla u rundi)
-		Stil.debelo(Stil.stani(Stil.slovo(x.ime, ETIKETA, 24, g, imeStil, false)))
-		local pecat = Stil.slika("znacka", { 104, -4, 50, 50 }, g, { ZIndex = 6 })
-		Stil.slovo(tostring(x.broj or 0), { 0, 0, 50, 48 }, 28, pecat, { ZIndex = 7 })
-	end
+	-- ime u dva reda da bude čitljivo i na telefonu; retkost kaže prsten tegle i papir
+	Stil.debelo(Stil.stani(Stil.slovo(x.ime, ETIKETA, 23, g, imeStil, false)))
 	if x.uzet then
 		Stil.slika("fx_kvacica", { 4, 30, 44, 44 }, g, { ZIndex = 5 })
 	end
@@ -676,26 +663,20 @@ local function papir(x: Predmet)
 	f.ZIndex = 3
 	f.Rotation = 1
 	Stil.slika("papir", { 0, 0, 268, 476 }, f)
-	-- skin nema opis ni upotrebe, zato mu je slika veća, a tekst niže
-	local skin = x.dole == x.retkost
-	local y = if skin then 104 else 0
 	Stil.napravi("ImageLabel", {
 		BackgroundTransparency = 1,
-		Position = if skin then UDim2.fromOffset(34, 36) else UDim2.fromOffset(84, 32),
-		Size = if skin then UDim2.fromOffset(200, 180) else UDim2.fromOffset(100, 88),
+		Position = UDim2.fromOffset(34, 36),
+		Size = UDim2.fromOffset(200, 180),
 		ScaleType = Enum.ScaleType.Fit,
 		Image = x.slika,
 	}, f)
-	Stil.debelo(Stil.stani(Stil.slovo(x.ime, { 28, 122 + y, 212, 42 }, 35, f, { TextColor3 = B.mastilo }, false)), 0.9)
-	Stil.debelo(Stil.slovo(x.retkost, { 16, 162 + y, 236, 30 }, 28, f, { TextColor3 = BOJA_NA_PAPIRU[x.retkost] }, false))
-	Stil.debelo(Stil.stani(Stil.slovo(x.opis, { 24, 194 + y, 220, if skin then 34 else 150 }, 28, f, { TextColor3 = B.mastilo, TextWrapped = true }, false)))
-	if not skin then
-		Stil.debelo(Stil.slovo(x.dole, { 16, 346, 236, 38 }, 34, f, { TextColor3 = B.crvenilo }, false))
-	end
+	Stil.debelo(Stil.stani(Stil.slovo(x.ime, { 28, 226, 212, 42 }, 35, f, { TextColor3 = B.mastilo }, false)), 0.9)
+	Stil.debelo(Stil.slovo(x.retkost, { 16, 266, 236, 30 }, 28, f, { TextColor3 = BOJA_NA_PAPIRU[x.retkost] }, false))
+	Stil.debelo(Stil.stani(Stil.slovo(x.opis, { 24, 298, 220, 34 }, 28, f, { TextColor3 = B.mastilo, TextWrapped = true }, false)))
 	Stil.dugmeSlika(if x.uzet then "d_zeleno" else "d_drvo", { 30, 384, 208, 72 }, if x.uzet then x.jeste else x.uzmi, 34, f, x.akcija)
 end
 
-local function ormar(tab: string, police: { { Predmet } })
+local function zaglavljeKolibe(tab: string)
 	-- na telefonu levi gornji ugao pokrivaju Roblox dugmad (meni, chat, mikrofon): kartice idu udesno
 	local tel = Stil.telefon()
 	local natpis = if tel then { 744, 300 } else { 560, 420 }
@@ -709,8 +690,12 @@ local function ormar(tab: string, police: { { Predmet } })
 		local n = d:FindFirstChild("Natpis") :: TextLabel
 		n.TextColor3 = if da then B.slonovaca else Color3.fromRGB(181, 170, 164)
 	end
-	Stil.slika("orman", { 20, 84, 1100, 600 }, sadrzaj)
 	zatvoriDugme.Position = UDim2.fromOffset(1044, 74)
+end
+
+local function ormar(tab: string, police: { { Predmet } })
+	zaglavljeKolibe(tab)
+	Stil.slika("orman", { 20, 84, 1100, 600 }, sadrzaj)
 	-- papir: tegla koju je igrač dodirnuo, inače izabrana, inače prva
 	local prva: Predmet? = nil
 	local izabrana: Predmet? = nil
@@ -734,13 +719,9 @@ end
 
 local ROZE = Color3.fromRGB(240, 144, 138)
 
--- Sekcije na polici (Nikola 1.1.2027): na polici stoje samo predmeti jedne vrste, levo su dugmad vrsta.
+-- Skinovi po sekcijama (Nikola 1.1.2027): na polici stoje samo predmeti jedne vrste, levo su dugmad vrsta.
 type Sekcija = { id: string, ime: string }
 local SEKCIJE: { [string]: { [string]: { Sekcija } } } = {
-	Powerupi = { -- id = KP.GRUPA
-		Gore = { { id = "Zvuk", ime = "Sound" }, { id = "Vid", ime = "See" }, { id = "Beg", ime = "Escape" } },
-		Dole = { { id = "Trazi", ime = "Find" }, { id = "Juri", ime = "Chase" }, { id = "Zamke", ime = "Traps" } },
-	},
 	Skinovi = { -- id = slot skina
 		Gore = { { id = "Otisci", ime = "Footprints" }, { id = "Ranac", ime = "Backpacks" }, { id = "Fenjer", ime = "Lanterns" } },
 		Dole = { { id = "ListenerTelo", ime = "Skins" }, { id = "ListenerCulo", ime = "Senses" } },
@@ -809,39 +790,96 @@ local function kolibaPoSekcijama(tab: string, skupi: (string, string) -> { Predm
 	end
 end
 
+-- Powerupi kao kartice (Nikola 1.1.2027: pregledniji izbor, drugačije od skinova): jedna strana odjednom,
+-- na kartici slika, ime, čemu služi i koliko upotreba ima. Dodir = uzmi, ponovni dodir = ostavi.
+local stranaPowerupa = "Tragac"
+
 prikaziPowerupe = function()
 	local p = ProfilKlijent.pregled()
 	if not p then
 		return
 	end
-	kolibaPoSekcijama("Powerupi", function(ime: string, grupa_: string): { Predmet }
-		local strana = if ime == "Gore" then "Tragac" else "Cuvar"
-		local izabran = if ime == "Gore" then p.izabraniPowerup else p.izabraniCuvar
-		local izlaz: { Predmet } = {}
-		for _, x in KP.POWERUPI do
-			local stak = p.powerupi[x.id]
-			if x.strana == strana and KP.GRUPA[x.id] == grupa_ and stak then
-				local jeste = izabran == x.id
-				local upotreba = stak.upotrebe + (stak.broj - 1) * x.upotrebe
-				table.insert(izlaz, {
-					id = x.id,
-					ime = x.ime,
-					retkost = x.retkost,
-					slika = SlikeUI.powerup(x.id),
-					dole = brojUpotreba(upotreba),
-					broj = upotreba,
-					opis = x.opis,
-					uzet = jeste,
-					uzmi = "Take",
-					jeste = "Selected",
-					akcija = function()
-						Remotes.dogadjaj("Plac_Powerup"):FireServer(strana, if jeste then "" else x.id)
-					end,
-				})
+	zaglavljeKolibe("Powerupi")
+	Stil.slika("pl_tabla", { 20, 84, 1100, 596 }, sadrzaj)
+	for i, t in { { "Tragac", "When you hide" }, { "Cuvar", "When you are the Listener" } } do
+		local da = stranaPowerupa == t[1]
+		local d = Stil.dugmePloca(if da then "pl_zlatna" else "pl_tamna", 70, {
+			Position = UDim2.fromOffset(if i == 1 then 70 else 580, 128),
+			Size = UDim2.fromOffset(490, 70),
+		}, t[2], 34, sadrzaj, function()
+			stranaPowerupa = t[1]
+			osvezi()
+		end)
+		if not da then
+			Stil.natpisDugmeta(d).TextColor3 = Color3.fromRGB(181, 170, 164)
+		end
+		if (if i == 1 then p.izabraniPowerup else p.izabraniCuvar) then
+			Stil.slika("fx_kvacica", { 438, 14, 38, 38 }, d, { ZIndex = 3 }) -- za ovu stranu je već nešto izabrano
+		end
+	end
+
+	local strana = stranaPowerupa
+	local izabran = if strana == "Tragac" then p.izabraniPowerup else p.izabraniCuvar
+	local ima = {}
+	for _, x in KP.POWERUPI do
+		if x.strana == strana and p.powerupi[x.id] then
+			table.insert(ima, x)
+		end
+	end
+	if #ima == 0 then
+		prazno("No powerups yet", "Open trees to get some")
+		return
+	end
+	local redova = math.ceil(#ima / 2)
+	local k = Stil.napravi("ScrollingFrame", {
+		Name = "Kartice",
+		Position = UDim2.fromOffset(62, 204),
+		Size = UDim2.fromOffset(1018, 434),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 8,
+		ScrollBarImageColor3 = B.zlato,
+		CanvasSize = UDim2.fromOffset(0, 8 + redova * 106),
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+	}, sadrzaj) :: ScrollingFrame
+	klizaci["Kartice_" .. strana] = k
+	Stil.napravi("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingTop = UDim.new(0, 8) }, k)
+	Stil.napravi("UIGridLayout", {
+		CellSize = UDim2.fromOffset(495, 98),
+		CellPadding = UDim2.fromOffset(10, 8),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	}, k)
+	for i, x in ima do
+		local stak = p.powerupi[x.id]
+		local da = izabran == x.id
+		local g = Stil.dugmePloca(if da then "pl_zlatna" else "pl_papir", 98, { Name = x.id, LayoutOrder = i }, "", 1, k, function()
+			Remotes.dogadjaj("Plac_Powerup"):FireServer(strana, if da then "" else x.id)
+		end)
+		Stil.napravi("ImageLabel", {
+			BackgroundTransparency = 1,
+			Position = UDim2.fromOffset(18, 9),
+			Size = UDim2.fromOffset(80, 80),
+			ScaleType = Enum.ScaleType.Fit,
+			Image = SlikeUI.powerup(x.id),
+		}, g)
+		local function red(tekst: string, y: number, visina: number, velicina: number, naPapiru: Color3)
+			local t = Stil.slovo(tekst, { 112, y, 306, visina }, velicina, g, {
+				TextColor3 = if da then B.slonovaca else naPapiru,
+				TextXAlignment = Enum.TextXAlignment.Left,
+			}, da)
+			Stil.stani(t)
+			if not da then
+				Stil.debelo(t)
 			end
 		end
-		return izlaz
-	end)
+		red(x.ime, 12, 38, 34, BOJA_NA_PAPIRU[x.retkost])
+		red(KP.KRATKO[x.id] or x.opis, 50, 34, 28, B.mastilo)
+		local pecat = Stil.slika("znacka", { 426, 22, 54, 54 }, g)
+		Stil.slovo(tostring(stak.upotrebe + (stak.broj - 1) * x.upotrebe), { 0, 0, 54, 52 }, 30, pecat)
+		if da then
+			Stil.slika("fx_kvacica", { -8, -8, 44, 44 }, g, { ZIndex = 3 })
+		end
+	end
 end
 
 prikaziSkinove = function()
@@ -860,7 +898,6 @@ prikaziSkinove = function()
 					ime = x.ime,
 					retkost = x.retkost,
 					slika = if slika ~= "" then slika else SlikeUI.powerup(x.id), -- čula su među powerup slikama
-					dole = x.retkost,
 					opis = KS.IME_SLOTA[slot] or slot,
 					uzet = jeste,
 					uzmi = "Wear",

@@ -74,14 +74,32 @@ K.POWERUPI = table.freeze({
 	p("Cuvar", "Zapad", "Secret", "PhantomTwin", "Phantom Twin", false, "A copy of you hunts the nearest sound for 10 seconds."),
 } :: { Powerup })
 
--- sekcija u kolibi, da izbor bude pregledan (Nikola 1.1.2027); nov powerup mora da dobije red i ovde
-K.GRUPA = table.freeze({
-	QuietHands = "Zvuk", LightFeet = "Zvuk", DeadAir = "Zvuk", PineconeDecoy = "Zvuk", NotMe = "Zvuk", JingleCurse = "Zvuk",
-	MinersEar = "Vid", GraveWhisper = "Vid",
-	QuickFeet = "Beg", LostPath = "Beg", DeafeningBell = "Beg", LastBreath = "Beg",
-	CrowWatch = "Trazi", OpenEyes = "Trazi", EchoPulse = "Trazi", Scent = "Trazi", MurderOfCrows = "Trazi", ListenClose = "Trazi",
-	LongReach = "Juri", Rush = "Juri", Burrow = "Juri", PhantomTwin = "Juri",
-	Snare = "Zamke", GraspingRoots = "Zamke",
+-- kratko na kartici u kolibi, da se odmah vidi čemu služi (Nikola 1.1.2027); nov powerup mora da dobije red i ovde
+K.KRATKO = table.freeze({
+	QuietHands = "Pull trees silently",
+	PineconeDecoy = "Throw fake footsteps",
+	LostPath = "Teleport away",
+	MinersEar = "See The Listener",
+	NotMe = "Blame another player",
+	DeadAir = "Total silence",
+	QuickFeet = "Run fast and quiet",
+	JingleCurse = "Make a player jingle",
+	DeafeningBell = "Stun The Listener",
+	LightFeet = "Silent branches",
+	GraveWhisper = "See every tree",
+	LastBreath = "Escape one grab",
+	LongReach = "Longer arms",
+	CrowWatch = "Crow alarm",
+	OpenEyes = "See everyone",
+	Snare = "Set a noisy trap",
+	EchoPulse = "Hear who moves",
+	Burrow = "Move underground",
+	Rush = "Run faster",
+	Scent = "See their trails",
+	MurderOfCrows = "Six crows watch",
+	ListenClose = "Hear sneaking players",
+	GraspingRoots = "Set three traps",
+	PhantomTwin = "A copy hunts with you",
 } :: { [string]: string })
 
 local poId: { [string]: Powerup } = {}
