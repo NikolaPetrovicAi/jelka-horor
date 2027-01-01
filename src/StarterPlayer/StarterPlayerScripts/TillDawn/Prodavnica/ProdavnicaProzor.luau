@@ -227,7 +227,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 		local ime = Stil.cist(k.ime, { 20, 16, W, 42 }, if k.traka then 42 else 34, d, LEVO)
 		ime.ZIndex = 6
 		Stil.stani(ime)
-		local kratko = Stil.cist(k.kratko, { 20, 62, if k.traka then W else 190, 84 }, 24, d, LEVO_GORE)
+		local kratko = Stil.cist(k.kratko, { 20, 62, if k.traka then W else 200, 96 }, 27, d, LEVO_GORE)
 		kratko.ZIndex = 6
 		local b = staklo(k.cena, { 20, h - 70, if k.traka then 220 else 176, 54 }, 30, d, if k.radi then klik else nil)
 		b.Name = "Cena"
@@ -281,7 +281,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 			return t
 		end
 		pisi(p.ime, { 136, 12, L - 136, 48 }, 42, LEVO)
-		pisi(p.opis, { 20, 64, L - 20, 54 }, 23, LEVO_GORE)
+		pisi(p.opis, { 20, 64, L - 20, 54 }, 25, LEVO_GORE)
 		if #p.biomi > 0 then
 			pisi(p.biomTekst, { 20, 378, L - 20, 28 }, 24, LEVO)
 			local w = (L - 20 - 3 * 10) / 4
