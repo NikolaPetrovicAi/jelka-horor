@@ -133,7 +133,7 @@ local function napraviNatpis(c: Crtez, o: L.OpisJele)
 	local g = Instance.new("BillboardGui")
 	g.Name = "Tajmer"
 	g.Size = UDim2.fromScale(NATPIS, NATPIS)
-	g.StudsOffsetWorldSpace = Vector3.new(0, visina(o, false) - 0.3 + NATPIS * MESEC / 2, 0)
+	g.StudsOffsetWorldSpace = Vector3.new(0, visina(o, false) + 0.4 + NATPIS * MESEC / 2, 0)
 	g.MaxDistance = BLIZU
 	g.LightInfluence = 0
 	g.Adornee = c.model.PrimaryPart :: BasePart

@@ -1,5 +1,6 @@
 # Ukras na vrhu 4 jele (1.1.2027)
 Sever: glava Listenera, Istok: fenjer, Jug: sekira (nova), Zapad: kaput. Boja sjaja = biom. Koji vrh ide gde: `MereFX.VRH`.
+UVEZENO 1.1. (v373, Okret 180), id-jevi u asset_ids.json.
 Prva tri vrha su već u Studiju (`ReplicatedStorage.TillDawn.ModeliJela`), nova je samo sekira.
 
 1. Uvezi `Vrh_Axe.fbx` u `ServerStorage.Uvoz_JeleRunda` (Folder), imena delova ne menjati. Atlas je isti, nema novih tekstura.
