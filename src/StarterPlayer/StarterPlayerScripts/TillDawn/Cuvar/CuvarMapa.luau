@@ -177,13 +177,20 @@ Stil.napravi("UIStroke", { Color = CRVENA, Thickness = 4 }, nisan)
 local mini = Stil.napravi("Frame", {
 	Name = "Mini",
 	AnchorPoint = if naDodir then Vector2.zero else Vector2.new(0, 1),
-	-- na dodir je levi donji ugao za palac, pa stoji gore, ispod Roblox dugmadi
-	Position = if naDodir then UDim2.new(0, 14, 0, 56) else UDim2.new(0, 20, 1, -20),
+	Position = UDim2.new(0, 20, 1, -20),
 	Size = UDim2.fromOffset(MINI.X, MINI.Y),
 	BackgroundTransparency = 1,
 	Visible = false,
 }, gui) :: Frame
 Stil.dodajSkalu(mini)
+-- Na dodir je levi donji ugao za palac, pa stoji gore levo, ispod novčića (Hud "Pare": 66 px od vrha, pa njegova visina).
+if naDodir then
+	local function namestiMini()
+		mini.Position = UDim2.fromOffset(14, 74 + (if Stil.telefon() then 60 else 80) * Stil.faktor())
+	end
+	namestiMini()
+	Stil.Promenjeno:Connect(namestiMini)
+end
 -- alarm: crveni okviri koji se šire od mape ka spolja (meki sjaj se u crnoj šumi nije video, proba 1.1.)
 local ALARM_SIRI = 46
 local alarmOkviri: { { f: Frame, rub: UIStroke } } = {}
