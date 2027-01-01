@@ -97,15 +97,15 @@ local function prosto(m: Model, biom: string)
 		local cf = CFrame.new(0, 0.95 + i * 0.36, 0) * CFrame.Angles(0, i * 0.7, 0)
 		blok("Iglice", Vector3.new(s, 0.3, s), cf, boja(K.BOJA_IGLICA[biom]):Lerp(Color3.new(1, 1, 1), i * 0.03), m)
 	end
-	local vrh = blok("Vrh", Vector3.new(0.45, 0.6, 0.45), CFrame.new(0, 3.2, 0), boja(K.BOJA_BIOMA[biom]), m)
-	neon(vrh, boja(K.BOJA_BIOMA[biom]))
+	local vrh = blok("Vrh", Vector3.new(0.45, 0.6, 0.45), CFrame.new(0, 3.2, 0), boja(K.BOJA_NEONA[biom]), m)
+	neon(vrh, boja(K.BOJA_NEONA[biom]))
 end
 
 function MJ.napravi(biom: string, nivo: number, rast: number?): Model
 	if not Mere.LAMPICE[biom] then
 		biom = "Sever"
 	end
-	local bv = boja(K.BOJA_BIOMA[biom])
+	local bv = boja(K.BOJA_NEONA[biom])
 	local m = Instance.new("Model")
 	m.Name = `Jela_{biom}`
 	local k = blok("Koren", Vector3.new(0.1, 0.1, 0.1), CFrame.new(), Color3.new(), m)

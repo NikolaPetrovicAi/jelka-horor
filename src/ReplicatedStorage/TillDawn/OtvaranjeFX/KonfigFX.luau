@@ -147,6 +147,8 @@ K.UKUS = table.freeze({
 } :: { [string]: Ukus })
 -- Sjaj jele: jedna jaka boja po biomu, da se jele razlikuju i izdaleka (ista je na karti glasanja; prozori: KonfigOtvaranja.BOJA_JELE)
 K.BOJA_BIOMA = table.freeze({ Sever = { 60, 200, 255 }, Istok = { 255, 140, 30 }, Jug = { 130, 230, 60 }, Zapad = { 190, 95, 255 } }) :: { [string]: { number } }
+-- Materijal Neon posvetli boju (narandžasta ispadne žuta), zato je za njega tamnija i zasićenija
+K.BOJA_NEONA = table.freeze({ Sever = { 45, 165, 255 }, Istok = { 250, 100, 10 }, Jug = { 80, 205, 30 }, Zapad = { 145, 60, 245 } }) :: { [string]: { number } }
 -- jele v2 po biomu: boja iglica (grančice i komadi kad pukne)
 K.BOJA_IGLICA = table.freeze({ Sever = { 44, 44, 58 }, Istok = { 104, 52, 128 }, Jug = { 158, 78, 34 }, Zapad = { 214, 204, 184 } }) :: { [string]: { number } }
 -- blago svetlo od gore, iza igrača: boja jele, posvetljena da se tamne iglice vide

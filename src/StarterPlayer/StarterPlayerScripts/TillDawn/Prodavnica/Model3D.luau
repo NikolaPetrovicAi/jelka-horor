@@ -232,7 +232,12 @@ function M.napravi(roditelj: GuiObject, mere: { number }, o: Opis, faza: number)
 	local neon = {}
 	for _, d in m:GetDescendants() do
 		if d:IsA("BasePart") and d.Material == Enum.Material.Neon then
-			table.insert(neon, { deo = d, boja = d.Color, seme = #neon * 2.4, belo = if d.Name == "Lampica" then 0.6 else 0.22 })
+			table.insert(neon, {
+				deo = d,
+				boja = if o.jela and d.Name ~= "Lampica" then d.Color:Lerp(Color3.new(), 0.2) else d.Color, -- ovde Neon sija još jače nego u svetu
+				seme = #neon * 2.4,
+				belo = if d.Name == "Lampica" then 0.6 elseif o.jela then 0.08 else 0.22,
+			})
 		end
 	end
 	local z: Zivo = {
