@@ -59,6 +59,11 @@ local function faza(): string
 	return if type(f) == "string" then f else ""
 end
 
+local function naPocetku(): number
+	local n = workspace:GetAttribute("TD_Runda_Ukupno")
+	return if type(n) == "number" then n else 0
+end
+
 local function broj(igrac: Player, ime: string): number
 	local v = igrac:GetAttribute(ime)
 	return if type(v) == "number" then v else 0
@@ -174,7 +179,7 @@ local function zavrsi(igrac: Player, s: Juris)
 			tragaca += 1
 		end
 	end
-	igrac:SetAttribute("TD_JuriSpremno", sada() + L.juriHladjenje(tragaca, J))
+	igrac:SetAttribute("TD_JuriSpremno", sada() + L.juriHladjenje(tragaca, J, naPocetku()))
 	Cuvar.juri(igrac, false, J.HVATA_POSLE)
 	s.lik:SetAttribute("TD_KorakZvuk", nil)
 	M.Stigao:Fire(igrac)
@@ -272,7 +277,7 @@ function M.pokreni()
 		local f = faza()
 		for _, p in Ucesnici.svi() do
 			if f == "Noc" and p:GetAttribute("TD_Uloga") == "Cuvar" then
-				p:SetAttribute("TD_JuriSpremno", sada() + J.PRVI)
+				p:SetAttribute("TD_JuriSpremno", sada() + L.juriPrvi(J, naPocetku()))
 			elseif f == "Kraj" and jurisi[p] then
 				zavrsi(p, jurisi[p])
 			end

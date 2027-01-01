@@ -106,6 +106,11 @@ LAZNO.BotKretanje = { naTlu = function(x, z, y)
 end }
 -- pomoć čuvaru: ista pravila kao PomocCuvara (CuvarLogika), bez Roblox-a
 local BEZ_POMOCI = false
+local TRAGACA = 1 -- na početku runde
+local DT = 0.125
+local workspace = { GetAttribute = function(_, ime)
+	return if ime == "TD_Runda_Ukupno" then TRAGACA else nil
+end }
 local pomoc = CL.pomocNova(0)
 LAZNO.PomocCuvara = { Trag = signal() }
 LAZNO.Buka = { Zvuk = signal() }
@@ -126,10 +131,6 @@ local function korakPomoci(c)
 			tragaca += 1
 		end
 	end
-	local _, trag = CL.pomocKorak(pomoc, c.brz, c.koren.Anchored, sat, KC, tragaca)
-	if not trag or BEZ_POMOCI then
-		return
-	end
 	local naj, nd = nil, math.huge
 	for _, p in igraci do
 		if p.a.TD_Uloga == "Tragac" and p.a.TD_Stanje == "Aktivan" then
@@ -139,7 +140,9 @@ local function korakPomoci(c)
 			end
 		end
 	end
-	if naj then
+	CL.tragUspori(pomoc, DT, naj ~= nil and naj.a.TD_Cucanj == true and naj.brz <= KB.CUCANJ_MAX_BRZINA, KC, TRAGACA)
+	local _, trag = CL.pomocKorak(pomoc, c.brz, c.koren.Anchored, sat, KC, tragaca, TRAGACA)
+	if naj and trag and not BEZ_POMOCI then
 		local x, z = CL.tragOko(naj.koren.Position.X, naj.koren.Position.Z, math.random, KC)
 		pomoc.tragOd = sat
 		stat.trag += 1
@@ -195,7 +198,6 @@ end
 local BEZ_JURISA = false
 -- grubo: svaki treći tragač ima Dead Air, Quiet Hands ili Last Breath, čuvar Open Eyes
 local POWERUPI = false
-local TRAGACA = 1
 LAZNO.Jurnjava = {
 	spremna = function(c)
 		return not BEZ_JURISA and not c.juri and not c.koren.Anchored and sat >= c.juriOd
@@ -274,7 +276,6 @@ local function noviKretac(p)
 	return k
 end
 
-local DT = 0.125
 local function noc(biom, tragaca, seme)
 	math.randomseed(seme)
 	sat = 0
@@ -289,8 +290,8 @@ local function noc(biom, tragaca, seme)
 		table.insert(jeleSveta, j)
 	end
 	local c = noviUcesnik(1, "Cuvar", osa[1] * KRunde.CUVAR_R, osa[2] * KRunde.CUVAR_R)
-	c.juriOd = KC.JURI.PRVI
 	TRAGACA = tragaca
+	c.juriOd = CL.juriPrvi(KC.JURI, TRAGACA)
 	local kc = noviKretac(c)
 	local mc, krajC = BotCuvar.novi(c, kc, biom)
 	local mozgovi = { { p = c, k = kc, m = mc } }
@@ -314,7 +315,7 @@ local function noc(biom, tragaca, seme)
 			c.koren.Position = v3(j.x, 0, j.z)
 			c.koren.Anchored, c.juri = false, nil
 			c.sledeci = math.max(c.sledeci or 0, sat + KC.JURI.HVATA_POSLE)
-			c.juriOd = sat + CL.juriHladjenje(TRAGACA, KC.JURI)
+			c.juriOd = sat + CL.juriHladjenje(TRAGACA, KC.JURI, TRAGACA)
 		end
 		korakPomoci(c)
 		-- Open Eyes: vidi najbližeg tačno, odmah posle toga može da juri do njega
@@ -406,11 +407,11 @@ local function noc(biom, tragaca, seme)
 	return pobednik, sat
 end
 
-for _, nacin in { "bez pomoći", "pomoć bez juriša", "pomoć i juriš", "pomoć, juriš i powerupi" } do
+for _, nacin in { "bez pomoći", "pomoć bez juriša", "pomoć i juriš", "pomoć, juriš i powerupi" } do --@NACINI@
 BEZ_POMOCI, BEZ_JURISA = nacin == "bez pomoći", nacin == "pomoć bez juriša"
 POWERUPI = nacin == "pomoć, juriš i powerupi"
 print("-- " .. nacin)
-for _, n in { 2, 5, 9 } do
+for _, n in { 2, 3, 5, 9 } do
 	stat = { oboreno = 0, dignuto = 0, promasaj = 0, izvadjeno = 0, trag = 0, jurisa = 0, ispalo = 0 } :: any
 	local cuvar, trajanje = 0, 0
 	local N = 80

@@ -7,6 +7,7 @@
 	     Zvuk sa zadatim dometom (vrana, pucanje jele) se ne množi.
 	  2. Pucanje jele: tema JeleSuma prijavi Buka "Pucanje" kad jela izađe iz zemlje (KonfigSuma.PUCANJE_DOMET).
 	  3. Trag: na svakih CuvarLogika.tragPauza s (manje tragača = duže) znak blizu najbližeg tragača, nikad tačno na njemu.
+	     Runda sa 1-3 tragača: dok se najbliži šunja (TD_Cucanj), vreme do znaka teče sporije.
 	     Powerupi tragača (Dead Air, Not Me) važe i ovde, preko Buka.filter.
 	Brojke: KonfigCuvara (SLUSA_*, TRAG_*), pravila: CuvarLogika (pomocNova, pomocKorak, tragPauza, tragOko).
 
@@ -24,6 +25,7 @@ local TDS = SSS:WaitForChild("TillDawn")
 local Signal = require(TD:WaitForChild("Osnova"):WaitForChild("Signal"))
 local K = require(TD:WaitForChild("Cuvar"):WaitForChild("KonfigCuvara"))
 local L = require(TD:WaitForChild("Cuvar"):WaitForChild("CuvarLogika"))
+local KB = require(TD:WaitForChild("Buka"):WaitForChild("KonfigBuke"))
 local Ucesnici = require(TD:WaitForChild("Botovi"):WaitForChild("Ucesnici"))
 local RemotesServer = require(TDS:WaitForChild("Osnova"):WaitForChild("RemotesServer"))
 local Buka = require(TDS:WaitForChild("Buka"):WaitForChild("Buka"))
@@ -50,9 +52,11 @@ local function noc(): boolean
 	return f == "Noc" or f == "Svitanje"
 end
 
--- Mesto blizu najbližeg tragača na nogama; nil = nema nikoga koga bi mogao da oseti.
-local function mestoTraga(cuvar: Player, ja: Vector3): Vector3?
-	local lista: { { p: Player, poz: Vector3, d: number } } = {}
+type Meta = { p: Player, poz: Vector3, d: number }
+
+-- Tragači na nogama, najbliži prvi.
+local function najblizi(cuvar: Player, ja: Vector3): { Meta }
+	local lista: { Meta } = {}
 	for _, p in Ucesnici.svi() do
 		if p ~= cuvar and p:GetAttribute("TD_Uloga") == "Tragac" and p:GetAttribute("TD_Stanje") == "Aktivan" then
 			local k = koren(p)
@@ -64,6 +68,11 @@ local function mestoTraga(cuvar: Player, ja: Vector3): Vector3?
 	table.sort(lista, function(a: { d: number }, b: { d: number }): boolean
 		return a.d < b.d
 	end)
+	return lista
+end
+
+-- Mesto blizu najbližeg tragača na nogama; nil = nema nikoga koga bi mogao da oseti.
+local function mestoTraga(lista: { Meta }): Vector3?
 	local filter = Buka.filter
 	for _, x in lista do
 		local poz: Vector3? = x.poz
@@ -80,6 +89,8 @@ end
 
 local function korak(dt: number)
 	local sada = os.clock()
+	local ukupno = workspace:GetAttribute("TD_Runda_Ukupno")
+	local naPocetku = if type(ukupno) == "number" then ukupno else 0
 	local tragaca = 0
 	for _, p in Ucesnici.svi() do
 		if p:GetAttribute("TD_Uloga") == "Tragac" then
@@ -114,12 +125,17 @@ local function korak(dt: number)
 		if not noc() then
 			s.p.tragOd = sada -- pauza se broji samo u rundi
 		end
-		local slusa, vremeZaTrag = L.pomocKorak(s.p, brzina, ometen, sada, K, tragaca)
+		local lista = najblizi(p, poz)
+		local prvi = lista[1]
+		-- čučanj važi samo ako zaista ide sporo (isto kao u Buka)
+		local sunjaSe = prvi ~= nil and prvi.p:GetAttribute("TD_Cucanj") == true and Buka.brzina(prvi.p) <= KB.CUCANJ_MAX_BRZINA
+		L.tragUspori(s.p, dt, sunjaSe, K, naPocetku)
+		local slusa, vremeZaTrag = L.pomocKorak(s.p, brzina, ometen, sada, K, tragaca, naPocetku)
 		if (p:GetAttribute("TD_Slusa") == true) ~= slusa then
 			p:SetAttribute("TD_Slusa", if slusa then true else nil)
 		end
 		if vremeZaTrag then
-			local mesto = mestoTraga(p, poz)
+			local mesto = mestoTraga(lista)
 			if mesto then
 				s.p.tragOd = sada
 				M.Trag:Fire(p, mesto)

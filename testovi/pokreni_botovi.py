@@ -38,6 +38,14 @@ with tempfile.TemporaryDirectory() as tmp:
 
     spec = citaj(KOREN, "testovi", "botovi_noc.spec.luau")
     spec = spec.replace("--@TRAGAC@", mozak("BotTragac")).replace("--@CUVAR@", mozak("BotCuvar"))
-    open(os.path.join(tmp, "noc.luau"), "w", encoding="utf-8").write(spec)
-    kod |= subprocess.run([luau, "noc.luau"], cwd=tmp).returncode
+    red = re.search(r"for _, nacin in \{ (.*) \} do --@NACINI@", spec)
+    # svaki način je zaseban proces, svi u isto vreme
+    procesi = []
+    for i, nacin in enumerate(re.findall(r'"[^"]+"', red.group(1))):
+        ime = f"noc{i}.luau"
+        open(os.path.join(tmp, ime), "w", encoding="utf-8").write(spec.replace(red.group(0), "for _, nacin in { " + nacin + " } do"))
+        procesi.append(subprocess.Popen([luau, ime], cwd=tmp, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True))
+    for p in procesi:
+        print(p.communicate()[0], end="")
+        kod |= p.returncode
     sys.exit(kod)

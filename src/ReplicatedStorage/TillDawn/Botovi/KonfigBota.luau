@@ -90,6 +90,7 @@ K.CUVAR = {
 	POSLE_DALJINA = 130,
 	-- obilazak: mapa je ogromna, pa ponekad krene otprilike ka nekom tragaču (ne tačno)
 	NAGOVESTAJ_SANSA = 0.8,
+	NAGOVESTAJ_SANSA_MALO = 0.3, -- runda sa 1-3 tragača: ređe pogodi gde su (Nikola 1.1.)
 	NAGOVESTAJ_MIN = 30,
 	NAGOVESTAJ_MAX = 90,
 	OBILAZAK_NAJDUZE = 40, -- s za jedan cilj

@@ -191,6 +191,24 @@ test("trag: manje tragača = duže čekanje, do najmanjeg", function()
 	jednako(L.tragPauza(50, K), K.TRAG_NAJMANJE)
 end)
 
+test("malo tragača na početku runde: ređi znak i juriš, šunjanje ih još odloži", function()
+	for n = 1, 3 do
+		jednako(L.tragPauza(1, K, n), K.TRAG_MALO[n])
+		jednako(L.juriHladjenje(1, K.JURI, n), K.JURI.HLADJENJE_MALO[n])
+		assert(L.tragPauza(n, K, n) > L.tragPauza(n, K) and L.juriHladjenje(n, K.JURI, n) > L.juriHladjenje(n, K.JURI))
+	end
+	-- runda sa 5 u kojoj je ostalo dvoje nije "malo igrača"
+	jednako(L.tragPauza(2, K, 5), L.tragPauza(2, K))
+	jednako(L.juriHladjenje(2, K.JURI, 5), L.juriHladjenje(2, K.JURI))
+	assert(L.juriPrvi(K.JURI, 2) > L.juriPrvi(K.JURI, 5))
+	local p = L.pomocNova(0)
+	L.tragUspori(p, 10, true, K, 2)
+	jednako(p.tragOd, 10 * (1 - K.TRAG_SUNJANJE))
+	L.tragUspori(p, 10, false, K, 2)
+	L.tragUspori(p, 10, true, K, 5)
+	jednako(p.tragOd, 10 * (1 - K.TRAG_SUNJANJE))
+end)
+
 test("trag nikad nije tačno na tragaču", function()
 	for _ = 1, 200 do
 		local x, z = L.tragOko(100, -50, math.random, K)

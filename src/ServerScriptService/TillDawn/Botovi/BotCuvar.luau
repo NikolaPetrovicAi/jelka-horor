@@ -130,6 +130,11 @@ function M.novi(bot: Player, kretac: BotKretanje.Kretac, biom: string): ((dt: nu
 		return t
 	end
 
+	local function nagovestaj(): number
+		local n = workspace:GetAttribute("TD_Runda_Ukupno")
+		return if type(n) == "number" and KC.TRAG_MALO[n] then C.NAGOVESTAJ_SANSA_MALO else C.NAGOVESTAJ_SANSA
+	end
+
 	local function noviObilazak(poz: Vector3)
 		local lista = tragaci()
 		local x, z
@@ -137,7 +142,7 @@ function M.novi(bot: Player, kretac: BotKretanje.Kretac, biom: string): ((dt: nu
 		if trazi > 0 and pz then
 			trazi -= 1
 			x, z = L.okoTacke(osa, pz.X, pz.Z, C.PRETRAGA_MIN, C.PRETRAGA_MAX, rnd, K)
-		elseif #lista > 0 and rnd() < C.NAGOVESTAJ_SANSA then
+		elseif #lista > 0 and rnd() < nagovestaj() then
 			local m = lista[rng:NextInteger(1, #lista)]
 			x, z = L.okoTacke(osa, m.X, m.Z, C.NAGOVESTAJ_MIN, C.NAGOVESTAJ_MAX, rnd, K)
 		else

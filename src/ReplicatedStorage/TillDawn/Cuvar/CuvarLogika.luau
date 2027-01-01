@@ -7,11 +7,13 @@
 	  CuvarLogika.izaberiMetu(cuvar, kandidati, k) -> indeks?   koga zgrabi (najbliži ispred, u dometu)
 	  CuvarLogika.animacija(brzina, cuci, k) -> (ime, brzinaPustanja)
 	  CuvarLogika.talasPoluprecnik(jacina, starost, k) -> poluprecnik?, providnost?   (nil = talas je gotov)
-	  CuvarLogika.pomocNova(sada) -> Pomoc;  CuvarLogika.pomocKorak(pomoc, brzina, ometen, sada, k, tragaca) -> slusa, vremeZaTrag
-	  CuvarLogika.tragPauza(tragaca, k) -> s   razmak između dva traga: manje tragača = duže
+	  CuvarLogika.pomocNova(sada) -> Pomoc;  CuvarLogika.pomocKorak(pomoc, brzina, ometen, sada, k, tragaca, ukupno?) -> slusa, vremeZaTrag
+	  CuvarLogika.tragPauza(tragaca, k, ukupno?) -> s   razmak između dva traga: manje tragača = duže
+	      ukupno = tragača na početku runde (1-3: TRAG_MALO / HLADJENJE_MALO); tragaca = koliko ih je još u rundi
+	  CuvarLogika.tragUspori(pomoc, dt, sunjaSe, k, ukupno)   najbliži tragač se šunja: znak stiže kasnije
 	  CuvarLogika.tragOko(x, z, rnd, k) -> x, z   mesto blizu tragača (TRAG_MIN..TRAG_MAX)
 	  CuvarLogika.uzIvicu(x, y, iza, sirina, visina, ivica) -> x, y   tačka na ekranu, ili uz ivicu ako se ne vidi
-	  CuvarLogika.juriTrajanje(daljina, k.JURI), juriHladjenje(tragaca, k.JURI), juriDeo(t) -> 0..1   juriš preko mape
+	  CuvarLogika.juriTrajanje(daljina, k.JURI), juriHladjenje(tragaca, k.JURI, ukupno?), juriPrvi(k.JURI, ukupno?), juriDeo(t) -> 0..1   juriš preko mape
 	  CuvarLogika.uglacaj(visine) -> visine   putanja juriša: preko brda, bez trzaja
 	  CuvarLogika.osaBioma(x, z, ose) -> biom;  CuvarLogika.naMapu(osa, x, z, k.MAPA) -> u, v (0..1);  CuvarLogika.saMape(osa, u, v, k.MAPA) -> x, z
 	  CuvarLogika.izaberiObrise(kandidati, najvise, radijus) -> granica   (sortira i skrati listu)
@@ -96,11 +98,11 @@ function L.pomocNova(sada: number): Pomoc
 	return { stojiOd = nil, tisinaOd = sada, tragOd = sada, slusa = false }
 end
 
-function L.tragPauza(tragaca: number, k: any): number
-	return math.max(k.TRAG_NAJMANJE, k.TRAG_PAUZA - k.TRAG_PO_TRAGACU * math.max(0, tragaca - 1))
+function L.tragPauza(tragaca: number, k: any, ukupno: number?): number
+	return k.TRAG_MALO[ukupno or 0] or math.max(k.TRAG_NAJMANJE, k.TRAG_PAUZA - k.TRAG_PO_TRAGACU * math.max(0, tragaca - 1))
 end
 
-function L.pomocKorak(p: Pomoc, brzina: number, ometen: boolean, sada: number, k: any, tragaca: number): (boolean, boolean)
+function L.pomocKorak(p: Pomoc, brzina: number, ometen: boolean, sada: number, k: any, tragaca: number, ukupno: number?): (boolean, boolean)
 	if ometen or brzina >= k.SLUSA_BRZINA then
 		p.stojiOd = nil
 	elseif not p.stojiOd then
@@ -108,8 +110,14 @@ function L.pomocKorak(p: Pomoc, brzina: number, ometen: boolean, sada: number, k
 	end
 	local od = p.stojiOd
 	p.slusa = od ~= nil and sada - od >= k.SLUSA_POSLE
-	local preko = sada - p.tragOd - L.tragPauza(tragaca, k)
+	local preko = sada - p.tragOd - L.tragPauza(tragaca, k, ukupno)
 	return p.slusa, preko >= 0 and (sada - p.tisinaOd >= k.TRAG_TISINA or preko >= k.TRAG_KASNI)
+end
+
+function L.tragUspori(p: Pomoc, dt: number, sunjaSe: boolean, k: any, ukupno: number)
+	if sunjaSe and k.TRAG_MALO[ukupno] then
+		p.tragOd += dt * (1 - k.TRAG_SUNJANJE)
+	end
 end
 
 function L.tragOko(x: number, z: number, rnd: () -> number, k: any): (number, number)
@@ -137,8 +145,12 @@ function L.juriTrajanje(daljina: number, j: any): number
 	return ogranici(daljina / j.BRZINA, j.NAJKRACE, j.NAJDUZE)
 end
 
-function L.juriHladjenje(tragaca: number, j: any): number
-	return math.max(j.HLADJENJE_NAJMANJE, j.HLADJENJE - j.HLADJENJE_PO_TRAGACU * math.max(0, tragaca - 1))
+function L.juriHladjenje(tragaca: number, j: any, ukupno: number?): number
+	return j.HLADJENJE_MALO[ukupno or 0] or math.max(j.HLADJENJE_NAJMANJE, j.HLADJENJE - j.HLADJENJE_PO_TRAGACU * math.max(0, tragaca - 1))
+end
+
+function L.juriPrvi(j: any, ukupno: number?): number
+	return if j.HLADJENJE_MALO[ukupno or 0] then j.PRVI_MALO else j.PRVI
 end
 
 -- Pređeni deo puta u delu vremena t (0..1): ubrza u prvoj petini, uspori u poslednjoj.
