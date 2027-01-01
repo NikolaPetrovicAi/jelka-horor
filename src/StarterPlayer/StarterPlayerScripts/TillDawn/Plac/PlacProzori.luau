@@ -809,11 +809,11 @@ prikaziSkinove = function()
 		Stil.slovo("Coming soon", { 290, 350, 780, 50 }, 42, sadrzaj, { TextColor3 = B.tekstSlab })
 		return
 	end
-	local W, H, RAZMAK = 384, 238, 12 -- peti skin viri odozdo, da se vidi da lista ide dalje
+	local W, H, RAZMAK = 374, 238, 12 -- peti skin viri odozdo, da se vidi da lista ide dalje
 	local k = Stil.napravi("ScrollingFrame", {
 		Name = "Skinovi",
 		Position = UDim2.fromOffset(284, 124),
-		Size = UDim2.fromOffset(800, 518),
+		Size = UDim2.fromOffset(780, 518),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 8,
@@ -836,8 +836,8 @@ prikaziSkinove = function()
 			end
 		end)
 		if cena then
-			Stil.slovo("Buy", { 0, 7, 184, 32 }, 29, d, { ZIndex = 3 })
-			cenaRed(cena, { 0, 38, 184, 28 }, 27, d)
+			Stil.slovo("Buy", { 0, 7, 166, 34 }, 32, d, { ZIndex = 3 })
+			cenaRed(cena, { 0, 40, 166, 30 }, 30, d)
 		else
 			Stil.natpisDugmeta(d).Text = if nosi then "Wearing" else "Wear"
 		end

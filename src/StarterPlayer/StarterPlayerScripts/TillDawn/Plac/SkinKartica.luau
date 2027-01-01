@@ -6,7 +6,7 @@
 	igrač poželi da ga kupi; slično Shop-u za Robux, ali mirnije: bez zraka, konfeta i šarenih okvira).
 	Šta piše na dugmetu i šta dugme radi odlučuje PlacProzori.
 
-	  SkinKartica.napravi(roditelj, mere, skin, { nosi, moj }, faza, naDodir) -> dugme (bez natpisa)
+	  SkinKartica.napravi(roditelj, mere, skin, { nosi, moj }, dugmeSlika, faza, naDodir) -> dugme (bez natpisa)
 ]]
 
 local RS = game:GetService("ReplicatedStorage")
@@ -52,7 +52,7 @@ function M.napravi(roditelj: Instance, m: { number }, skin: KS.Skin, stanje: Sta
 	}, preko)
 	Stil.ivica(f, if stanje.nosi then Color3.fromRGB(255, 205, 90) else boja:Lerp(CRNA, 0.3), if stanje.nosi then 6 else 3, 0)
 
-	local mesto = { w - 216, 6, 210, h - 12 }
+	local mesto = { w - 194, 6, 190, h - 12 } -- levo od ovoga su ime i dugme, da ih širok model ne dodiruje
 	local opis = {
 		skin = skin.id,
 		dole = if skin.slot == "ListenerTelo" then 0.42 else nil, -- čudovište od pojasa naviše, da se vidi lice
@@ -69,14 +69,14 @@ function M.napravi(roditelj: Instance, m: { number }, skin: KS.Skin, stanje: Sta
 		})
 	end
 
-	local ime = Stil.cist(skin.ime, { 18, 14, 200, 76 }, 33, f, {
+	local ime = Stil.cist(skin.ime, { 16, 12, 164, 80 }, 34, f, {
 		ZIndex = 6,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Top,
 		TextWrapped = true,
 	})
 	ime.TextColor3 = BELA
-	local retkost = Stil.cist(skin.retkost, { 18, 92, 180, 30 }, 27, f, { ZIndex = 6, TextXAlignment = Enum.TextXAlignment.Left })
+	local retkost = Stil.cist(skin.retkost, { 16, 94, 164, 32 }, 29, f, { ZIndex = 6, TextXAlignment = Enum.TextXAlignment.Left })
 	retkost.TextColor3 = if skin.retkost == "Secret" then BOJA_SECRET else KS.BOJA_RETKOSTI[skin.retkost]:Lerp(BELA, 0.3)
 
 	if stanje.moj then -- svoj skin: cela kartica oblači i skida; kupovina ide samo preko dugmeta
@@ -92,7 +92,7 @@ function M.napravi(roditelj: Instance, m: { number }, skin: KS.Skin, stanje: Sta
 	if stanje.nosi then
 		Stil.slika("fx_kvacica", { w - 48, 6, 42, 42 }, f, { ZIndex = 8 })
 	end
-	local d = Stil.dugmeSlika(dugmeSlika, { 14, h - 88, 184, 76 }, "", 32, f, naDodir)
+	local d = Stil.dugmeSlika(dugmeSlika, { 12, h - 90, 166, 80 }, "", 34, f, naDodir)
 	d.ZIndex = 8
 	return d
 end
