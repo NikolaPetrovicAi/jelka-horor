@@ -142,7 +142,7 @@ local function primiObjavu(poruka: any)
 	end
 	local ime = Provera.string(d.n, 40)
 	local userId = Provera.ceoBroj(d.u)
-	local nagrada: any = if d.t == "Skin" then KS.skin(d.i) else KP.powerup(d.i)
+	local nagrada: any = KP.powerup(d.i)
 	if not ime or not userId or not nagrada or not L.barem(nagrada.retkost, KO.OBJAVA_SVI_SERVERI_OD) then
 		return
 	end
@@ -185,19 +185,13 @@ local function otvoriJednu(p: Tipovi.Profil, id: string): (Rezultat?, string?)
 	if not ishod then
 		return nil, "NemaJele"
 	end
-	local nov: boolean
-	if ishod.tip == "Skin" then
-		nov = not Inventar.imaSkin(p, ishod.id)
-		Inventar.dodajSkin(p, ishod.id)
-	else
-		local konfig = KP.powerup(ishod.id)
-		nov = Inventar.brojPowerupa(p, ishod.id) == 0
-		if not konfig or not Inventar.dodajPowerup(p, ishod.id, konfig.upotrebe) then
-			return nil, "Pun"
-		end
+	local konfig = KP.powerup(ishod.id)
+	local nov = Inventar.brojPowerupa(p, ishod.id) == 0
+	if not konfig or not Inventar.dodajPowerup(p, ishod.id, konfig.upotrebe) then
+		return nil, "Pun"
 	end
 	Inventar.ukloniJelu(p, id)
-	L.upisiPity(p.pity, jela, ishod.retkost, ishod.tip == "Skin" and not nov)
+	L.upisiPity(p.pity, jela, ishod.retkost)
 	return {
 		jelaId = jela.id,
 		jela = { biom = jela.biom, nivo = jela.nivo },
@@ -206,7 +200,6 @@ local function otvoriJednu(p: Tipovi.Profil, id: string): (Rezultat?, string?)
 		ime = ishod.ime,
 		opis = ishod.opis,
 		retkost = ishod.retkost,
-		slot = ishod.slot,
 		nov = nov,
 		pityPogodak = pityPogodak,
 		pity = L.stanjePity(p.pity, jela.biom),
@@ -339,7 +332,7 @@ end
 
 ------------------------------------------------------------------ pokretanje
 
--- Predstava (klijent) prikazuje pravi 3D model skina, a ServerStorage ne vidi: kopija bez skripti ide u ReplicatedStorage.
+-- Prodavnica (klijent) prikazuje pravi 3D model skina, a ServerStorage ne vidi: kopija bez skripti ide u ReplicatedStorage.
 local function kopirajSkinove()
 	local td = ServerStorage:FindFirstChild("TillDawn")
 	local izvor = td and td:FindFirstChild("Skinovi")

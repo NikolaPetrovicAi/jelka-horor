@@ -247,6 +247,7 @@ KS = klijent → server (server proverava sve), SK = server → klijent. URE = U
 | `Plac_DrugStavi` | RE | KS | `(vlasnikUserId, jelaId \| "")` jela na panj kod ulaza / skini | Spajanje |
 | `Plac_DrugPotvrdi` | RE | KS | `(vlasnikUserId, potvrda: boolean)` | Spajanje |
 | `Plac_Powerup` | RE | KS | `(strana "Tragac"/"Cuvar", id \| "")` | Spajanje |
+| `Skin_Kupi` | RF | KS | `(id) -> (ok, razlog?)` skin za novčiće, van runde; odmah ga i obuče. Razlozi: `NemaNovcica`, `Imas`, `Runda`, `Zahtev` | Skinovi |
 | `Skin_Obuci` | RE | KS | `(slot, id \| "")` samo posedovan skin, van runde | Skinovi |
 | `Oprema_Opremi` | RE | KS | `(opremaId: string)` | T7 |
 | `Cuvar_Smer` | URE | SK | `(cuvar: string, ugaoStepeni: number?)` nil = nema; **svetski** ugao igrač→čuvar, 0 = sever (−Z), 90 = istok (+X): `UI.Kompas.svetskiUgao(igracPoz, cuvarPoz)` | klijent: T8 (šalju T10/T11) |
@@ -368,6 +369,8 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   Nađeno ide u profil kad igrač izađe iz runde; `Novcici_Nagrada(iznos)` javi klijentu koliko je upisano (kartica na kraju runde). Botovi ne skupljaju, Listener ih ne vidi.
 - Nagrada: svako 10, preživeo +15, Listener do +40 po udelu uhvaćenih i +15 za sve. Ko sam izađe dobija samo nađeno.
 - `Plac_Ubrzaj(mesto) -> (ok, razlog?)`; cena `SpajanjeLogika.cena(ostalo)`, `KonfigSpajanja.SKRACENJE` i `SEKUNDI_PO_NOVCICU`. Razlozi: `NemaNovcica`, `VecSkraceno` (`Mesto.skraceno`, atribut `TD_Skraceno`).
+- **Skinovi se kupuju novčićima, iz jela više ne ispadaju (Nikola 1.1.2027).** Jela daje samo powerupe (`KonfigOtvaranja.UDEO` 53/47). Cene po retkosti: `KonfigSkinova.CENA`,
+  `K.cena(skin)` je nil za ono što se ne prodaje (`NIJE_NA_PRODAJU`: Listener Sense, dok ga pogled čuvara ne crta). Skine i upiše `Inventar.kupiSkin`. Prozor: koliba, kartica Skins.
 - Slika samo novčića: `SlikeUI.novcic(roditelj)`; broj sa zarezima: `UIFormat.novcici(n)`.
 
 ### Tutorijal (25.12.) – nov igrač uči dok igra **(čeka probu u Studiju)**

@@ -13,6 +13,7 @@
 	Izvor atributa:
 	  - profil.skinovi.obuceni pri učitavanju profila i posle remote-a Skin_Obuci(slot, id | "") iz kolibe na placu
 	    (server proverava da igrač ima skin; ne u rundi);
+	  - Skin_Kupi(id): skin za novčiće (KonfigSkinova.cena), van runde; kupljen skin se odmah obuče;
 	  - SAMO U STUDIJU: remote Skin_Probaj(slot, id | "") iz panela "All skins" (bez provere posedovanja,
 	    ne upisuje se u profil).
 ]]
@@ -191,6 +192,26 @@ task.spawn(function()
 			igrac:SetAttribute(atribut(slot), if id == "" then nil else id)
 		end
 	end, { poSekundi = 4, rafal = 8 })
+	RemotesServer.odgovaraj("Skin_Kupi", function(igrac: Player, id: any): (boolean, string?)
+		local uloga = igrac:GetAttribute("TD_Uloga")
+		if uloga == "Tragac" or uloga == "Cuvar" then
+			return false, "Runda"
+		end
+		local skin = K.skin(id)
+		local cena = skin and K.cena(skin)
+		if not skin or not cena then
+			return false, "Zahtev"
+		end
+		local ok, razlog = false, nil :: string?
+		Profili.izmeni(igrac, function(p)
+			ok, razlog = Inventar.kupiSkin(p, skin.id, skin.slot, cena)
+		end)
+		if ok then
+			igrac:SetAttribute(atribut(skin.slot), skin.id)
+			task.spawn(Profili.sacuvajSada, igrac) -- kupovina ne čeka autosave
+		end
+		return ok, razlog
+	end, { poSekundi = 2, rafal = 4 })
 	Profili.Ucitan:Connect(primeni)
 	for _, p in Players:GetPlayers() do
 		local profil = Profili.dohvati(p)

@@ -232,20 +232,12 @@ test("pun stak: jela ostaje", function()
 	jednako(profili[i].pity.Jela_Rare, nil)
 end)
 
-test("3 odjednom: najređa poslednja; skin duplikat puni pity duplo", function()
+test("3 odjednom: najređa poslednja", function()
 	local i = igrac({ "a", "b" })
 	local r = sigurna(i, "Rare")
 	local o = otvori(i, { r, "a", "b" })
 	jednako(#o.rezultati, 3)
 	jednako(o.rezultati[3].retkost, "Rare")
-	local s = igrac({ "x", "y" })
-	slucajan = 0.6 -- najčešći skin (SnowshoeTracks); powerupi su ispod
-	o = otvori(s, { "x", "y" })
-	slucajan = 0
-	jednako(o.rezultati[1].tip, "Skin")
-	jednako(o.rezultati[1].nov, true)
-	jednako(o.rezultati[2].nov, false)
-	jednako(profili[s].pity.Jela_Rare, 3)
 end)
 
 test("Legendary: objava tek kad je karta viđena, samo ovaj server, jednom", function()
@@ -273,7 +265,7 @@ test("Secret ide svim serverima; bez potvrde posle roka", function()
 	prodjeVreme(100)
 	jednako(#poslato, 1)
 	jednako(#objavljeno, 1)
-	jednako(objavljeno[1].poruka.i, "GingerbreadListener") -- prvi Secret po redu
+	jednako(objavljeno[1].poruka.i, "LastBreath") -- prvi Secret po redu
 end)
 
 test("igrač izađe usred animacije: objava ide odmah", function()
@@ -292,10 +284,10 @@ test("prijem sa drugog servera", function()
 	primi({ Data = "x" })
 	primi(nil)
 	jednako(#poslato, 0)
-	primi({ Data = { s = "drugi", n = "A", u = 1, t = "Skin", i = "SnowGlobeLantern" } })
+	primi({ Data = { s = "drugi", n = "A", u = 1, t = "Powerup", i = "LastBreath" } })
 	jednako(#poslato, 1)
 	jednako(poslato[1].drugiServer, true)
-	jednako(poslato[1].ime, "Snow Globe Lantern")
+	jednako(poslato[1].ime, "Last Breath")
 end)
 
 test("probni remote ne radi van Studija", function()

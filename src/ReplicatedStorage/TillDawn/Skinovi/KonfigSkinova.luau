@@ -6,7 +6,8 @@
 	4 kompleta po biomu × 5 (Otisci, Ranac, Fenjer, Listener čulo, Listener telo) + 2 Secret = 22.
 	id = ključ u profilu (profil.skinovi.posedovani[id]) i ime modela u Studiju.
 	slot = KonfigProfila.SKIN_SLOTOVI. ime = engleski, igrač ga vidi.
-	Šanse i spajanje NISU ovde (nit za otvaranje, talas 2).
+	Skinovi se kupuju novčićima (Nikola 1.1.2027): cena zavisi samo od retkosti. Iz jela ne ispadaju.
+	  K.cena(skin) -> number?    nil = još nije na prodaju
 ]]
 
 export type Skin = {
@@ -38,6 +39,18 @@ K.BOJA_RETKOSTI = table.freeze({
 	Mythic = Color3.fromRGB(225, 60, 60),
 	Secret = Color3.fromRGB(20, 20, 24),
 } :: { [string]: Color3 })
+
+-- novčića; dobra noć daje oko 50
+K.CENA = table.freeze({
+	Common = 50,
+	Uncommon = 150,
+	Rare = 300,
+	Legendary = 800,
+	Mythic = 1500,
+	Secret = 2500,
+} :: { [string]: number })
+-- Listener Sense se još nigde ne crta (Skinovi.server), pa ne sme da se naplati. Kad proradi: obriši red.
+K.NIJE_NA_PRODAJU = table.freeze({ ListenerCulo = true } :: { [string]: boolean })
 
 K.IME_SLOTA = table.freeze({
 	Otisci = "Footprints",
@@ -102,6 +115,10 @@ end
 
 function K.skin(id: any): Skin?
 	return if type(id) == "string" then poId[id] else nil
+end
+
+function K.cena(skin: Skin): number?
+	return if K.NIJE_NA_PRODAJU[skin.slot] then nil else K.CENA[skin.retkost]
 end
 
 return table.freeze(K)

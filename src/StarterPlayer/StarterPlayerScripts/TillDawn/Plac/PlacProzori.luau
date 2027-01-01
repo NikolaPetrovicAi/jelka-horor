@@ -211,6 +211,7 @@ local RAZLOZI = {
 	NijeGotovo = "It's still growing.",
 	NemaNovcica = "Not enough coins. Find some in the snow at night.",
 	VecSkraceno = "Coins work once per tree.",
+	Imas = "You already have this skin.",
 	Zabranjeno = "This is not available for your account.",
 	Uskoro = "Coming soon.",
 	Proba = "Finish the test tutorial first.",
@@ -653,6 +654,7 @@ type Predmet = {
 	uzmi: string, -- tekst dugmeta kad nije uzet
 	jeste: string, -- tekst dugmeta kad jeste
 	akcija: () -> (),
+	cena: number?, -- skin koji igrač još nema: cena u novčićima
 }
 local otvorena: { [string]: string } = {} -- tab -> id tegle čiji je papir otvoren
 
@@ -687,6 +689,19 @@ local function tegla(x: Predmet, red: number, tab: string, roditelj: Instance)
 	Stil.slika("j_" .. x.retkost, { 0, 0, 150, 175 }, g, { ZIndex = 3 })
 	-- ime u dva reda da bude čitljivo i na telefonu; retkost kaže prsten tegle i papir
 	Stil.debelo(Stil.stani(Stil.slovo(x.ime, ETIKETA, 23, g, imeStil, false)))
+	if x.cena then
+		local c = Stil.napravi("Frame", {
+			Name = "Cena",
+			Position = UDim2.fromOffset(22, 2),
+			Size = UDim2.fromOffset(106, 32),
+			BackgroundColor3 = Color3.fromRGB(12, 10, 14),
+			BackgroundTransparency = 0.15,
+			BorderSizePixel = 0,
+			ZIndex = 5,
+		}, g)
+		Stil.uglovi(c, UDim.new(0, 12))
+		cenaRed(x.cena, { 0, 3, 106, 26 }, 25, c)
+	end
 	if x.uzet then
 		Stil.slika("fx_kvacica", { 4, 30, 44, 44 }, g, { ZIndex = 5 })
 	end
@@ -709,6 +724,11 @@ local function polica(ime: string, y: number, tekst: string, boja: Color3, tab: 
 	end
 end
 
+local function mojiNovcici(): number
+	local p = ProfilKlijent.pregled()
+	return if p then p.novcici else 0
+end
+
 local function papir(x: Predmet)
 	local f = grupa({ 794, 146, 268, 476 }, sadrzaj) -- preko ivica ormara, da slova budu krupna
 	f.ZIndex = 3
@@ -724,6 +744,14 @@ local function papir(x: Predmet)
 	Stil.debelo(Stil.stani(Stil.slovo(x.ime, { 28, 226, 212, 42 }, 35, f, { TextColor3 = B.mastilo }, false)), 0.9)
 	Stil.debelo(Stil.slovo(x.retkost, { 16, 266, 236, 30 }, 28, f, { TextColor3 = BOJA_NA_PAPIRU[x.retkost] }, false))
 	Stil.debelo(Stil.stani(Stil.slovo(x.opis, { 24, 298, 220, 34 }, 28, f, { TextColor3 = B.mastilo, TextWrapped = true }, false)))
+	if x.cena then
+		-- kupovina: dugme je cena, zeleno kad igrač ima dovoljno
+		local dovoljno = mojiNovcici() >= x.cena
+		local d = Stil.dugmeSlika(if dovoljno then "d_zeleno" else "d_drvo", { 30, 376, 208, 84 }, "", 1, f, x.akcija)
+		Stil.slovo("Buy", { 0, 10, 208, 34 }, 31, d, { ZIndex = 3 })
+		cenaRed(x.cena, { 0, 43, 208, 30 }, 28, d)
+		return
+	end
 	Stil.dugmeSlika(if x.uzet then "d_zeleno" else "d_drvo", { 30, 384, 208, 72 }, if x.uzet then x.jeste else x.uzmi, 34, f, x.akcija)
 end
 
@@ -789,7 +817,7 @@ local function prviZaPapir(lista: { Predmet }): string?
 	return if lista[1] then lista[1].id else nil
 end
 
--- cela koliba: skupi(polica, sekcija) vraća predmete koje igrač ima
+-- cela koliba: skupi(polica, sekcija) vraća predmete na toj polici
 local function kolibaPoSekcijama(tab: string, skupi: (string, string) -> { Predmet })
 	local police = { Gore = {}, Dole = {} } :: { [string]: { [string]: { Predmet } } }
 	local otvorene: { [string]: string } = {}
@@ -820,7 +848,7 @@ local function kolibaPoSekcijama(tab: string, skupi: (string, string) -> { Predm
 		local y = if ime == "Gore" then 184 else 389
 		local naslov = if ime == "Gore" then "When you hide" else "When you are the Listener"
 		local boja = if ime == "Gore" then B.zlato else ROZE
-		polica(ime .. "_" .. otvorene[ime], y, naslov, boja, tab, police[ime][otvorene[ime]], "Open trees to get some", 290)
+		polica(ime .. "_" .. otvorene[ime], y, naslov, boja, tab, police[ime][otvorene[ime]], "Coming soon", 290)
 		for i, sek in sekcije do
 			local lista = police[ime][sek.id]
 			local da = sek.id == otvorene[ime]
@@ -937,10 +965,13 @@ prikaziSkinove = function()
 	if not p then
 		return
 	end
+	-- svi skinovi koji se prodaju, i oni koje igrač već ima (Nikola 1.1.2027: kupuju se novčićima)
 	kolibaPoSekcijama("Skinovi", function(_ime: string, slot: string): { Predmet }
 		local izlaz: { Predmet } = {}
 		for _, x in KS.SKINOVI do
-			if x.slot == slot and (p.skinovi.posedovani[x.id] or 0) > 0 then
+			local ima = (p.skinovi.posedovani[x.id] or 0) > 0
+			local cena = if ima then nil else KS.cena(x)
+			if x.slot == slot and (ima or cena) then
 				local jeste = p.skinovi.obuceni[slot] == x.id
 				local slika = SlikeUI.skin(x.id)
 				table.insert(izlaz, {
@@ -952,7 +983,15 @@ prikaziSkinove = function()
 					uzet = jeste,
 					uzmi = "Wear",
 					jeste = "Wearing",
+					cena = cena,
 					akcija = function()
+						if cena then
+							if zovi("Skin_Kupi", x.id) == true then
+								otvorena.Skinovi = x.id
+								poruka(x.ime .. " is yours!", "Nagrada")
+							end
+							return
+						end
 						Remotes.dogadjaj("Skin_Obuci"):FireServer(slot, if jeste then "" else x.id)
 					end,
 				})
@@ -960,6 +999,8 @@ prikaziSkinove = function()
 		end
 		return izlaz
 	end)
+	Stil.slovo("You have", { 500, 181, 130, 32 }, 27, sadrzaj, { TextXAlignment = Enum.TextXAlignment.Right })
+	cenaRed(p.novcici, { 636, 181, 140, 32 }, 30, sadrzaj)
 end
 
 function M.koliba(tab: string)

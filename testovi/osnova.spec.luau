@@ -658,6 +658,28 @@ test("v2: powerupi (stak, upotrebe, izbor za rundu)", function()
 	jednako(Inventar.izaberiPowerup(p, nil), true)
 end)
 
+test("v2: kupovina skina novčićima", function()
+	local p = ProfilSema.novi(0)
+	p.novcici = 120
+	local ok, razlog = Inventar.kupiSkin(p, "CrowTracks", "Otisci", 50)
+	jednako(ok, true)
+	jednako(p.novcici, 70)
+	jednako(p.skinovi.obuceni.Otisci, "CrowTracks")
+	ok, razlog = Inventar.kupiSkin(p, "CrowTracks", "Otisci", 50)
+	jednako(ok, false)
+	jednako(razlog, "Imas")
+	ok, razlog = Inventar.kupiSkin(p, "BirchBarkPack", "Ranac", 150)
+	jednako(razlog, "NemaNovcica")
+	for _, cena in { 0, -5, 0 / 0 } do
+		ok, razlog = Inventar.kupiSkin(p, "BirchBarkPack", "Ranac", cena)
+		jednako(razlog, "Zahtev")
+	end
+	ok, razlog = Inventar.kupiSkin(p, "BirchBarkPack", "Kapa", 10)
+	jednako(razlog, "Zahtev")
+	jednako(p.novcici, 70)
+	jednako(Inventar.imaSkin(p, "BirchBarkPack"), false)
+end)
+
 test("v2: pity i skinovi", function()
 	local p = ProfilSema.novi(1)
 	jednako(Inventar.pity(p, "Skin_Mythic"), 0)

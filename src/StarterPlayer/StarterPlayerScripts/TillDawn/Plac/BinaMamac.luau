@@ -19,7 +19,6 @@ local TD = RS:WaitForChild("TillDawn")
 local FX = require(TD:WaitForChild("OtvaranjeFX"):WaitForChild("KonfigFX"))
 local KO = require(TD:WaitForChild("Otvaranje"):WaitForChild("KonfigOtvaranja"))
 local KP = require(TD:WaitForChild("Powerupi"):WaitForChild("KonfigPowerupa"))
-local KS = require(TD:WaitForChild("Skinovi"):WaitForChild("KonfigSkinova"))
 local L = require(TD:WaitForChild("Plac"):WaitForChild("SpajanjeLogika"))
 local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
 
@@ -60,23 +59,18 @@ export type Mamac = {
 
 local M = {}
 
--- Od svega iz jele: najređi powerup za skrivanje, najređi za Listener-a i ranac (jasna silueta). Poslednja ima zlatan sjaj.
+-- Od svega iz jele: srednji powerup za skrivanje, pa najjači za Listener-a i za skrivanje. Poslednja ima zlatan sjaj.
 function M.nagrade(biom: string): { string }
 	local slike: { string } = {}
-	for _, s in KS.SKINOVI do
-		if s.komplet == biom and s.slot == "Ranac" then
-			table.insert(slike, SlikeUI.skin(s.id))
-		end
-	end
-	for _, strana in { "Cuvar", "Tragac" } do
-		local najbolji: any = nil
-		for _, p in KP.POWERUPI do
-			if p.strana == strana and p.biom == biom and (not najbolji or KO.RANG[p.retkost] > KO.RANG[najbolji.retkost]) then
-				najbolji = p
+	for _, x in { { "Tragac", 2 }, { "Cuvar", 3 }, { "Tragac", 3 } } do
+		local jacina = 0
+		for _, p in KP.POWERUPI do -- u konfigu su po biomu i strani poređani od slabog ka jakom
+			if p.strana == x[1] and p.biom == biom then
+				jacina += 1
+				if jacina == x[2] then
+					table.insert(slike, SlikeUI.powerup(p.id))
+				end
 			end
-		end
-		if najbolji then
-			table.insert(slike, SlikeUI.powerup(najbolji.id))
 		end
 	end
 	return slike

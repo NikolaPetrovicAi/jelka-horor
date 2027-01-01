@@ -41,19 +41,18 @@ test("24 powerupa, jedinstveni id-jevi, engleski ASCII tekst", function()
 	end
 end)
 
-test("svaka jela: šanse su 100%, svih 6 powerupa i 7 skinova, udeo grupa isti na svakom nivou", function()
+test("svaka jela: šanse su 100%, samo 6 powerupa, bez skinova, na svakom nivou", function()
 	for _, b in BIOMI do
 		for nivo = 1, 20 do
 			local l = L.ishodi(b, nivo)
-			jednako(#l, 13, b)
-			local zbir, skin = 0, 0
+			jednako(#l, 6, b)
+			local zbir = 0
 			for _, i in l do
 				assert(i.sansa > 0, i.id)
 				zbir += i.sansa
-				skin += if i.tip == "Skin" then i.sansa else 0
+				jednako(i.tip, "Powerup")
 			end
 			assert(math.abs(zbir - 100) < 1e-6, b .. " zbir " .. zbir)
-			assert(math.abs(skin - KO.UDEO.Skin) < 1e-6, b .. " skin " .. skin)
 			local poRetkosti = 0
 			for _, x in L.poRetkosti(l) do
 				poRetkosti += x.sansa
@@ -65,9 +64,9 @@ test("svaka jela: šanse su 100%, svih 6 powerupa i 7 skinova, udeo grupa isti n
 end)
 
 test("nivo 1 daje brojke iz konfiga puta udeo", function()
-	jednako(L.procenat(sansa("Sever", 1, "LostPath")), "1.2%")
-	jednako(L.procenat(sansa("Zapad", 1, "LastBreath")), "0.2%")
-	jednako(L.procenat(sansa("Jug", 1, "Rush")), "25%")
+	jednako(L.procenat(sansa("Sever", 1, "LostPath")), "1.59%")
+	jednako(L.procenat(sansa("Zapad", 1, "LastBreath")), "0.265%")
+	jednako(L.procenat(sansa("Jug", 1, "Rush")), "34%")
 end)
 
 test("spajanje se uvek isplati: jak powerup bar duplo češći, slab sve ređi", function()
@@ -93,9 +92,9 @@ test("spajanje se uvek isplati: jak powerup bar duplo češći, slab sve ređi",
 		assert(L.sansaJakih(b, 4.5) > L.sansaJakih(b, 4))
 	end
 	jednako(L.putaBolje("Sever", 1, 2), 4)
-	jednako(L.kratko(L.sansaJakih("Sever", 1)), "2.2%")
-	jednako(L.kratko(L.sansaJakih("Sever", 2)), "9%")
-	jednako(L.kratko(L.sansaJakih("Sever", 4)), "46%")
+	jednako(L.kratko(L.sansaJakih("Sever", 1)), "3%")
+	jednako(L.kratko(L.sansaJakih("Sever", 2)), "12%")
+	jednako(L.kratko(L.sansaJakih("Sever", 4)), "62%")
 	jednako(#L.jaki("Mars"), 0)
 end)
 
@@ -130,7 +129,7 @@ test("pity: Rare najkasnije u 10. otvaranju, i kad je sreća najgora, kroz sve b
 		assert(ishod)
 		jednako(L.barem(ishod.retkost, "Rare"), n == 10)
 		jednako(pogodak, n == 10)
-		L.upisiPity(pity, jela, ishod.retkost, false)
+		L.upisiPity(pity, jela, ishod.retkost)
 	end
 	jednako(L.stanjePity(pity, "Sever")[1].preostalo, 10, "resetovan")
 end)
@@ -150,7 +149,7 @@ test("pity: pravila po biomu, retkost iz pravila stvarno postoji u jeli", functi
 	end
 	jednako(opis("Sever"), "Jela_Rare,Jela_Sever_Legendary")
 	jednako(opis("Istok"), "Jela_Rare,Jela_Istok_Mythic")
-	jednako(opis("Zapad"), "Jela_Rare,Jela_Zapad_Legendary")
+	jednako(opis("Zapad"), "Jela_Rare")
 end)
 
 test("pity: najgora sreća ipak stigne do Legendary i Mythic; Secret nema garanciju", function()
@@ -160,7 +159,7 @@ test("pity: najgora sreća ipak stigne do Legendary i Mythic; Secret nema garanc
 		for n = 1, 500 do
 			local ishod = L.izvuci(jela, pity, 0)
 			assert(ishod)
-			L.upisiPity(pity, jela, ishod.retkost, false)
+			L.upisiPity(pity, jela, ishod.retkost)
 			if L.barem(ishod.retkost, cilj) then
 				return n
 			end
@@ -169,38 +168,21 @@ test("pity: najgora sreća ipak stigne do Legendary i Mythic; Secret nema garanc
 	end
 	jednako(doRetkosti("Sever", "Legendary"), 60)
 	jednako(doRetkosti("Jug", "Legendary"), 60)
-	jednako(doRetkosti("Zapad", "Legendary"), 60)
 	jednako(doRetkosti("Istok", "Mythic"), 100)
 	jednako(doRetkosti("Zapad", "Secret"), -1)
 end)
 
-test("pity ne menja šansu za Secret i ravnomerno bira među dovoljno retkim", function()
-	local N, secret, broj = 200000, 0, {} :: { [string]: number }
+test("pity ne menja šansu za Secret", function()
+	local N, secret = 200000, 0
 	for i = 0, N - 1 do
-		local ishod, pogodak = L.izvuci({ biom = "Zapad", nivo = 1 }, { Jela_Zapad_Legendary = 59 }, (i + 0.5) / N)
-		assert(ishod and L.barem(ishod.retkost, "Legendary"))
+		local ishod, pogodak = L.izvuci({ biom = "Zapad", nivo = 1 }, { Jela_Rare = 9 }, (i + 0.5) / N)
+		assert(ishod and L.barem(ishod.retkost, "Rare"))
 		if ishod.retkost == "Secret" then
 			secret += 1
 			jednako(pogodak, false)
-		else
-			broj[ishod.retkost] = (broj[ishod.retkost] or 0) + 1
 		end
 	end
-	local pravo = 0
-	for _, i in L.ishodi("Zapad", 1) do
-		pravo += if i.retkost == "Secret" then i.sansa / 100 else 0
-	end
-	assert(math.abs(secret / N - pravo) < 0.0002, "Secret " .. secret / N)
-	assert(math.abs(broj.Legendary / broj.Mythic - 1.65 / 0.3) < 0.1, "odnos " .. broj.Legendary / broj.Mythic)
-end)
-
-test("duplikat skina puni pity duplo", function()
-	local pity = {}
-	L.upisiPity(pity, { biom = "Sever", nivo = 1 }, "Common", true)
-	jednako(pity.Jela_Rare, 2)
-	jednako(pity.Jela_Sever_Legendary, 2)
-	L.upisiPity(pity, { biom = "Sever", nivo = 1 }, "Common", false)
-	jednako(pity.Jela_Rare, 3)
+	assert(math.abs(secret / N - 0.005) < 0.0002, "Secret " .. secret / N)
 end)
 
 test("najređa poslednja", function()

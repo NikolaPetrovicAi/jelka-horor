@@ -19,10 +19,10 @@ K.RANG = table.freeze(rang)
 K.NAJVISE_ODJEDNOM = 3 -- "Open 3"
 
 ------------------------------------------------------------------ osnovne težine (jela nivoa 1)
--- Jela jednog bioma nosi sav njegov loot: 3 powerupa za skrivanje, 3 za Listener-a i skinove (Nikola 1.1.2027).
+-- Jela jednog bioma nosi sav njegov loot: 3 powerupa za skrivanje i 3 za Listener-a.
+-- Skinovi NISU u jelama: kupuju se novčićima (Nikola 1.1.2027, Skinovi.KonfigSkinova.CENA).
 -- UDEO = koliko od 100 jela da koju grupu, isto na svim nivoima (nivo menja samo retkost unutar grupe).
--- Odnos je isti kao ranije u šumi, kad su to bile tri posebne jele.
-K.UDEO = table.freeze({ Tragac = 40, Cuvar = 35, Skin = 25 })
+K.UDEO = table.freeze({ Tragac = 53, Cuvar = 47 })
 -- Powerupi jedne strane, po zvezdicama jele (red 1 = jedna zvezdica): { slab, srednji, jak }, zbir reda je 100.
 -- Nikola 1.1.2027: spajanje mora da daje DOSTA veću šansu za jake powerupe. Svako spajanje (2 jele -> 1) bar duplo
 -- diže šansu za jak powerup, pa se uvek više isplati spojiti nego otvoriti obe; slabih na 4 zvezdice skoro da nema.
@@ -41,26 +41,6 @@ K.TEZINE_POWERUP = table.freeze({
 	},
 } :: { [string]: { retkosti: { string }, poNivou: { { number } } } })
 
--- Skinovi: komplet bioma + 2 Secret skina. Predlog skinova (55/25/12/6/1,7/0,3, Secret 1/2000);
--- Epic više nema skin (jakne izbačene 22.12.), pa je njegovih 6% prešlo u Rare.
-K.TEZINE_SKIN = table.freeze({
-	Common = 55,
-	Uncommon = 25,
-	Rare = 18,
-	Legendary = 1.65,
-	Mythic = 0.3,
-	Secret = 0.05,
-} :: { [string]: number })
-
--- SAMO SKINOVI: svaki nivo iznad 1 množi težinu retkosti ovim brojem (pa se sve svede na 100%).
-K.MNOZILAC_NIVOA = table.freeze({
-	Common = 1,
-	Uncommon = 1.1,
-	Rare = 1.5,
-	Legendary = 3,
-	Mythic = 3,
-	Secret = 3,
-} :: { [string]: number })
 K.NIVO_MAX_SRECA = 5 -- 4 zvezdice + bonus od druga; iznad ovoga sreća više ne raste
 
 ------------------------------------------------------------------ pity
@@ -73,9 +53,8 @@ K.PITY = table.freeze({
 	Sever = { RARE, LEGENDARY },
 	Jug = { RARE, LEGENDARY },
 	Istok = { RARE, { retkost = "Mythic", prag = 100, poBiomu = true } }, -- najređi powerup je Mythic
-	Zapad = { RARE, LEGENDARY }, -- najređi powerup je Secret, pa garancija daje retki skin
+	Zapad = { RARE }, -- najređi powerup je Secret, a on nema garanciju
 } :: { [string]: { Pity } })
-K.PITY_DUPLIKAT = 2 -- skin koji već imaš puni pity duplo
 
 ------------------------------------------------------------------ objave
 K.OBJAVA_OD = "Legendary" -- od ove retkosti vidi ceo server (četa + stub svetla)

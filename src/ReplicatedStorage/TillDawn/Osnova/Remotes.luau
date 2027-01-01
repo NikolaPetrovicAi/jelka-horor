@@ -47,6 +47,7 @@ local LISTA: { [string]: Opis } = {
 	Plac_DrugStavi = { vrsta = "RE", smer = "KS", vlasnik = "Spajanje", argumenti = "(vlasnikUserId: number, jelaId: string) \"\" = skini" },
 	Plac_DrugPotvrdi = { vrsta = "RE", smer = "KS", vlasnik = "Spajanje", argumenti = "(vlasnikUserId: number, potvrda: boolean)" },
 	Plac_Powerup = { vrsta = "RE", smer = "KS", vlasnik = "Spajanje", argumenti = "(strana: \"Tragac\" | \"Cuvar\", id: string) \"\" = nijedan" },
+	Skin_Kupi = { vrsta = "RF", smer = "KS", vlasnik = "Skinovi", argumenti = "(id: string) -> (ok: boolean, razlog: string?)" },
 	Skin_Obuci = { vrsta = "RE", smer = "KS", vlasnik = "Skinovi", argumenti = "(slot: string, id: string) \"\" = skini" },
 	Oprema_Opremi = { vrsta = "RE", smer = "KS", vlasnik = "T7", argumenti = "(opremaId: string)" },
 

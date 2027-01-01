@@ -53,6 +53,7 @@
 	  Skinovi
 	  Inventar.dodajSkin(p, id) -> boolean                       true = nov (prvi put), false = duplikat ili loš id
 	  Inventar.imaSkin(p, id) -> boolean
+	  Inventar.kupiSkin(p, id, slot, cena) -> (boolean, razlog?)  skine novčiće, doda skin i obuče ga; "Imas" | "NemaNovcica" | "Zahtev"
 	  Inventar.obuci(p, slot, id?) -> boolean                    nil = skini
 ]]
 
@@ -386,6 +387,21 @@ function I.dodajSkin(p: Profil, id: string): boolean
 	local n = p.skinovi.posedovani[id] or 0
 	p.skinovi.posedovani[id] = n + 1
 	return n == 0
+end
+
+function I.kupiSkin(p: Profil, id: string, slot: string, cena: number): (boolean, string?)
+	if not (cena > 0) or not K.JE_SKIN_SLOT[slot] or not I.ispravanId(id) then
+		return false, "Zahtev"
+	end
+	if I.imaSkin(p, id) then
+		return false, "Imas" -- dupli klik ne naplaćuje dva puta
+	end
+	if p.novcici < cena then
+		return false, "NemaNovcica"
+	end
+	p.novcici -= cena
+	I.dodajSkin(p, id)
+	return I.obuci(p, slot, id), nil
 end
 
 function I.obuci(p: Profil, slot: string, id: string?): boolean

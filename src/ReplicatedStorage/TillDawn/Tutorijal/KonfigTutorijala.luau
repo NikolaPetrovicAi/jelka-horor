@@ -36,7 +36,7 @@ K.TEKST = table.freeze({
 	Cucni = { naslov = "Crouch to stay quiet", opis = "{cucni} Running is loud." },
 	Prezivi = { naslov = "Stay alive until dawn", opis = "You can carry 3 trees. Stay quiet." },
 	Spoji = { naslov = "Merge 2 trees", opis = "Put a pair on an empty stump. More stars, stronger powerups." },
-	Gotovo = { naslov = "You know the woods now", opis = "You got 20 coins. Use them to cut a tree's wait by 25%." },
+	Gotovo = { naslov = "You know the woods now", opis = "You got 20 coins. Save them up to buy skins in your cabin!" },
 	CuvarSlusaj = { naslov = "Stand still and listen", opis = "You hear farther when you don't move." },
 	CuvarTalasi = { naslov = "Rings are sounds", opis = "Louder hiders make bigger rings." },
 	CuvarZgrabi = { naslov = "Grab them up close", opis = "{zgrabi} If you miss, you freeze for 2 seconds." },

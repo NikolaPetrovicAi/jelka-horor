@@ -432,7 +432,6 @@ local function nagrada(r: L.Rezultat): any
 		ime = r.ime,
 		opis = r.opis,
 		nov = r.nov,
-		slot = r.slot,
 		smePreskok = p ~= nil and L.smePreskok(p.tutorijal, r.retkost),
 	}
 end
