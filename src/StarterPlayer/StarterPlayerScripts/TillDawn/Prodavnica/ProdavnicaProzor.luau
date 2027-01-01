@@ -127,7 +127,7 @@ local function scena(slika: string, s: Slika, m: { number }, ugao: number, zraci
 	Stil.napravi("UIGradient", {
 		Rotation = 12,
 		Color = ColorSequence.new(s.boja:Lerp(CRNA, 0.62), s.boja),
-		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.18), NumberSequenceKeypoint.new(0.45, 0.5), NumberSequenceKeypoint.new(1, 0.72) }),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.18), NumberSequenceKeypoint.new(0.45, 0.6), NumberSequenceKeypoint.new(1, 0.85) }),
 	}, boja)
 	for _, z in zraci do
 		Efekti.zraci(g, z[1], z[2], z[3], s.boja)

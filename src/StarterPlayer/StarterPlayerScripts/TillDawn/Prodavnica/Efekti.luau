@@ -19,7 +19,9 @@
 local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
-local K = require(RS:WaitForChild("TillDawn"):WaitForChild("OtvaranjeFX"):WaitForChild("KonfigFX"))
+local TD = RS:WaitForChild("TillDawn")
+local K = require(TD:WaitForChild("OtvaranjeFX"):WaitForChild("KonfigFX"))
+local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
 
 local E = {}
@@ -92,7 +94,7 @@ local function slika(ime: string, strana: number, boja: Color3, z: number, rodit
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Size = UDim2.fromOffset(strana, strana),
-		Image = K.TEKSTURE[ime],
+		Image = if ime == "Cest_Sjaj" then SlikeUI.id("fx_sjaj") else K.TEKSTURE[ime], -- fx_sjaj je jači, vidi se i na slici
 		ImageColor3 = boja,
 		ZIndex = z,
 	}, roditelj) :: ImageLabel
@@ -102,12 +104,12 @@ end
 type Vrsta = { slika: string, boje: { Color3 }, velicina: { number }, brzina: { number }, ljulja: number, vrti: number, treperi: boolean, providno: number }
 local VRSTE: { [string]: Vrsta } = {
 	-- brzina: + pada, - diže se (tačaka u s)
-	Sever = { slika = "Cest_Pahulja", boje = { BELA, Color3.fromRGB(150, 225, 255) }, velicina = { 14, 34 }, brzina = { 22, 50 }, ljulja = 16, vrti = 50, treperi = false, providno = 0.05 },
-	Istok = { slika = "Cest_Sjaj", boje = { Color3.fromRGB(255, 190, 60), Color3.fromRGB(255, 110, 30), Color3.fromRGB(200, 110, 255) }, velicina = { 10, 30 }, brzina = { -75, -35 }, ljulja = 10, vrti = 0, treperi = true, providno = 0 },
+	Sever = { slika = "Cest_Pahulja", boje = { BELA, Color3.fromRGB(150, 225, 255) }, velicina = { 22, 46 }, brzina = { 22, 50 }, ljulja = 16, vrti = 50, treperi = false, providno = 0.05 },
+	Istok = { slika = "Cest_Sjaj", boje = { Color3.fromRGB(255, 190, 60), Color3.fromRGB(255, 110, 30), Color3.fromRGB(200, 110, 255) }, velicina = { 18, 54 }, brzina = { -75, -35 }, ljulja = 10, vrti = 0, treperi = true, providno = 0 },
 	Jug = { slika = "Cest_Grancica", boje = { Color3.fromRGB(130, 255, 90), Color3.fromRGB(255, 210, 70) }, velicina = { 18, 36 }, brzina = { 30, 60 }, ljulja = 26, vrti = 110, treperi = false, providno = 0.05 },
 	Zapad = { slika = "Cest_Dim", boje = { Color3.fromRGB(210, 130, 255), Color3.fromRGB(255, 130, 220) }, velicina = { 40, 95 }, brzina = { -34, -16 }, ljulja = 24, vrti = 25, treperi = true, providno = 0.35 },
-	Zlato = { slika = "Cest_Sjaj", boje = { Color3.fromRGB(255, 225, 100), BELA }, velicina = { 12, 34 }, brzina = { -40, -18 }, ljulja = 14, vrti = 0, treperi = true, providno = 0 },
-	Zar = { slika = "Cest_Sjaj", boje = { Color3.fromRGB(255, 60, 50), Color3.fromRGB(255, 150, 60) }, velicina = { 10, 28 }, brzina = { -80, -35 }, ljulja = 14, vrti = 0, treperi = true, providno = 0 },
+	Zlato = { slika = "Cest_Sjaj", boje = { Color3.fromRGB(255, 225, 100), BELA }, velicina = { 20, 56 }, brzina = { -40, -18 }, ljulja = 14, vrti = 0, treperi = true, providno = 0 },
+	Zar = { slika = "Cest_Sjaj", boje = { Color3.fromRGB(255, 60, 50), Color3.fromRGB(255, 150, 60) }, velicina = { 18, 50 }, brzina = { -80, -35 }, ljulja = 14, vrti = 0, treperi = true, providno = 0 },
 }
 
 function E.cestice(o: GuiObject, w: number, h: number, vrsta: string, broj: number)
@@ -243,7 +245,7 @@ function E.lampice(o: GuiObject, mesta: { { number } })
 	local sve = {}
 	for i, m in mesta do
 		local boja = SARENO[(i - 1) % #SARENO + 1]
-		local sjaj = slika("Cest_Sjaj", 64, boja, 8, o)
+		local sjaj = slika("Cest_Sjaj", 84, boja, 8, o)
 		sjaj.Position = UDim2.fromOffset(m[1], m[2])
 		local l = Stil.napravi("Frame", {
 			AnchorPoint = Vector2.new(0.5, 0.5),
