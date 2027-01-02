@@ -20,6 +20,7 @@ O.__index = O
 
 O.SIRINA = 210
 O.VISINA = 150
+local VELICINA = 1.35 -- Nikola 2.1.2027: malo više mesta nego u prvoj verziji
 local POCETAK = 0.25 -- s posle otkrivanja
 
 local MRAZ = Vector2.new(512, 384) -- prava veličina slike; negativan isečak je ogledalo za desni ugao
@@ -49,7 +50,7 @@ function O.nov(strana: string, roditelj: Instance): Okvir
 	for i = 1, 2 do
 		local desno = i == 2
 		local smer = if desno then -1 else 1
-		local ugao = Stil.napravi("Frame", {
+		local spolja = Stil.napravi("Frame", {
 			Name = "Ugao" .. i,
 			AnchorPoint = Vector2.new(if desno then 1 else 0, 0),
 			Position = UDim2.fromScale(if desno then 1 else 0, 0),
@@ -57,8 +58,16 @@ function O.nov(strana: string, roditelj: Instance): Okvir
 			BackgroundTransparency = 1,
 			ZIndex = 1,
 		}, roditelj) :: Frame
-		Stil.dodajSkalu(ugao)
-		table.insert(self.uglovi, ugao)
+		Stil.dodajSkalu(spolja)
+		table.insert(self.uglovi, spolja)
+		local ugao = Stil.napravi("Frame", {
+			Name = "Sadrzaj",
+			AnchorPoint = spolja.AnchorPoint,
+			Position = spolja.Position,
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+		}, spolja) :: Frame
+		Stil.napravi("UIScale", { Scale = VELICINA }, ugao)
 		local function slika(ime: string, sidro: Vector2, z: number, prati: (number, number, any) -> ()): ImageLabel
 			local s = Stil.slika(ime, { 0, 0, 0, 0 }, ugao, { AnchorPoint = sidro, ZIndex = z, ImageTransparency = 1 })
 			table.insert(self.delovi, { g = s, prati = prati })
