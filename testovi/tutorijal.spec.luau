@@ -32,7 +32,10 @@ local function s(promene: any): any
 		uTorbi = 0,
 		moze = true,
 		bliziJele = false,
+		novcica = 0,
+		imaNovcica = true,
 		cucao = false,
+		od = {},
 		uUlozi = 60,
 		jelaURancu = false,
 		imaPar = false,
@@ -64,8 +67,15 @@ test("prva runda", function()
 	end
 	jednako(r({}), "Nadji")
 	jednako(r({ bliziJele = true }), "Izvadi")
-	jednako(r({ uTorbi = 1 }), "Cucni")
-	jednako(r({ uTorbi = 1, cucao = true }), "Prezivi")
+	jednako(r({ uTorbi = 1 }), "Novcici")
+	jednako(r({ uTorbi = 1, novcica = K.NOVCICA }), "Zasto")
+	jednako(r({ uTorbi = 1, imaNovcica = false }), "Cucni")
+	jednako(r({ uTorbi = 1, od = { Novcici = K.TRAJE.Novcici } }), "Cucni") -- nije našao: ne smaramo ga
+	local video = { Novcici = 20, Zasto = K.TRAJE.Zasto }
+	jednako(r({ uTorbi = 1, novcica = 4, od = video }), "Cucni")
+	jednako(r({ uTorbi = 1, novcica = 4, od = video, cucao = true }), "Prezivi")
+	video = { Novcici = 20, Zasto = 9, Cucni = K.TRAJE.Cucni, Prezivi = K.TRAJE.Prezivi }
+	jednako(r({ uTorbi = 1, novcica = 4, od = video }), nil) -- tekst ne stoji celu noć
 	jednako(r({ moze = false, cucao = true, faza = "Svitanje" }), "Prezivi")
 	jednako(r({ aktivan = false }), nil)
 	jednako(r({ faza = "Kraj" }), nil)
@@ -171,6 +181,7 @@ local remote: any
 local proba: any
 local pravi: { [any]: any } = {}
 local vlasnik: any = nil
+local novciciBlizu: { [any]: number } = {}
 local Promenjen = signal()
 local LAZNO: any = {
 	Profili = {
@@ -216,6 +227,10 @@ local LAZNO: any = {
 		end,
 	},
 	Runda = { Preskocio = signal() },
+	Novcici = { dodajBlizu = function(i)
+		novciciBlizu[i] = (novciciBlizu[i] or 0) + 1
+		return true
+	end },
 }
 local M = (function(): any
 	--@MODUL@
@@ -290,6 +305,20 @@ test("ceo put: runda, poklon za par, spajanje, novčići jednom", function()
 	jednako(p.novcici, K.NAGRADA_NOVCICA)
 	spoji(i)
 	jednako(p.novcici, K.NAGRADA_NOVCICA)
+end)
+test("prva jela u torbi: novčići blizu, jednom po rundi i samo u prvoj rundi", function()
+	local i = igrac()
+	i:SetAttribute("TD_Uloga", "Tragac")
+	i:SetAttribute("TD_RundaJele", "")
+	jednako(novciciBlizu[i], nil)
+	i:SetAttribute("TD_RundaJele", "a")
+	i:SetAttribute("TD_RundaJele", "a,b")
+	jednako(novciciBlizu[i], 1)
+	i:SetAttribute("TD_Uloga", "Plac")
+	pusti()
+	i:SetAttribute("TD_Uloga", "Tragac")
+	i:SetAttribute("TD_RundaJele", "a")
+	jednako(novciciBlizu[i], 1)
 end)
 test("prazan ranac: dve jele; već ima par: ništa", function()
 	local i, p = igrac()

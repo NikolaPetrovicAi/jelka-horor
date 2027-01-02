@@ -23,7 +23,10 @@ export type Stanje = {
 	uTorbi: number, -- jela izvađeno u ovoj rundi
 	moze: boolean, -- ima mesta u torbi i ima jela u šumi
 	bliziJele: boolean,
+	novcica: number, -- nađeno u snegu u ovoj rundi
+	imaNovcica: boolean, -- ima ih dovoljno blizu
 	cucao: boolean, -- čučnuo bar jednom u ovoj rundi
+	od: { [string]: number }, -- korak -> s otkad je prvi put prikazan u ovoj rundi (nil = još nije)
 	uUlozi: number, -- s od početka uloge
 	jelaURancu: boolean,
 	imaPar: boolean, -- par u rancu i slobodno mesto
@@ -47,6 +50,10 @@ local function cuvar(s: Stanje): string?
 	return if i < 1 then "CuvarSlusaj" elseif i < 2 then "CuvarTalasi" else "CuvarZgrabi"
 end
 
+local function traje(s: Stanje, korak: string): boolean
+	return (s.od[korak] or 0) < (K.TRAJE :: any)[korak]
+end
+
 local function tragac(s: Stanje): string?
 	if s.tutorijal[K.RUNDA] or not s.aktivan or (s.faza ~= "Noc" and s.faza ~= "Svitanje") then
 		return nil -- oborenom igraču govori ekran Skrivanja
@@ -57,7 +64,18 @@ local function tragac(s: Stanje): string?
 	if s.uTorbi == 0 and s.uUlozi < K.POSLE_ULOGE then
 		return nil -- jele iz prvog talasa se još stvaraju
 	end
-	return if s.cucao then "Prezivi" else "Cucni"
+	if s.uTorbi > 0 then
+		if s.novcica < K.NOVCICA and s.imaNovcica and traje(s, "Novcici") then
+			return "Novcici"
+		end
+		if s.novcica > 0 and traje(s, "Zasto") then
+			return "Zasto"
+		end
+	end
+	if not s.cucao and traje(s, "Cucni") then
+		return "Cucni"
+	end
+	return if traje(s, "Prezivi") then "Prezivi" else nil
 end
 
 local function plac(s: Stanje): string?
@@ -98,8 +116,9 @@ local PRELAZI: { [string]: { [string]: boolean } } = {
 	Otvori = { Powerup = true, Glasaj = true, Cekaj = true, CekaNoc = true },
 	Powerup = { Cekaj = true, CekaNoc = true },
 	Glasaj = { Cekaj = true, Powerup = true },
-	Izvadi = { Cucni = true, Prezivi = true },
+	Izvadi = { Novcici = true, Zasto = true, Cucni = true, Prezivi = true },
 	Nadji = { Izvadi = true },
+	Novcici = { Zasto = true },
 	Cucni = { Prezivi = true },
 	Spoji = { Gotovo = true },
 }

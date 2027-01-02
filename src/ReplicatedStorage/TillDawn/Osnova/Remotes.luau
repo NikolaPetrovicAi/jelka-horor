@@ -67,6 +67,7 @@ local LISTA: { [string]: Opis } = {
 
 	-------------------------------------------------- Skrivalica: novčići
 	Novcici_Mesta = { vrsta = "RE", smer = "SK", vlasnik = "Novcici", argumenti = "(mesta: { Vector3 }) {} = nema ih" },
+	Novcici_Jos = { vrsta = "RE", smer = "SK", vlasnik = "Novcici", argumenti = "({ Vector3 }) dopuna na kraj spiska mesta" },
 	Novcici_Uzet = { vrsta = "RE", smer = "SK", vlasnik = "Novcici", argumenti = "(redniBroj: number, userId: number)" },
 	Novcici_Nagrada = { vrsta = "RE", smer = "SK", vlasnik = "Novcici", argumenti = "(iznos: number) ukupno upisano posle runde" },
 

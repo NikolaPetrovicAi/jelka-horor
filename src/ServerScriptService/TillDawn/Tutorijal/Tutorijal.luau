@@ -32,6 +32,7 @@ local smeProbu = require(TD:WaitForChild("Tutorijal"):WaitForChild("SmeProbu"))
 
 local TDS = SSS:WaitForChild("TillDawn")
 local Profili = require(TDS:WaitForChild("Osnova"):WaitForChild("Profili"))
+local Novcici = require(TDS:WaitForChild("Novcici"):WaitForChild("Novcici"))
 local RemotesServer = require(TDS:WaitForChild("Osnova"):WaitForChild("RemotesServer"))
 
 type Profil = Tipovi.Profil
@@ -42,6 +43,7 @@ local rnd = Random.new()
 local pokrenut = false
 local uloge: { [Player]: string } = {} -- poslednja uloga
 local ulogaOd: { [Player]: number } = {} -- os.clock() poslednje promene uloge
+local dobioNovcice: { [Player]: boolean } = {} -- u ovoj rundi
 local izasao: { [Player]: boolean } = {} -- sam je izašao iz ove runde (Leave round): ne računa se
 
 local function dodaj(p: Profil, o: L.Opis): boolean
@@ -98,6 +100,7 @@ local function ulogaPromenjena(igrac: Player)
 	local bila = uloge[igrac]
 	uloge[igrac] = if type(nova) == "string" then nova else "Plac"
 	ulogaOd[igrac] = os.clock()
+	dobioNovcice[igrac] = nil
 	if nova ~= "Plac" then
 		izasao[igrac] = nil
 		return
@@ -117,6 +120,17 @@ local function ulogaPromenjena(igrac: Player)
 			end
 		end)
 	end
+end
+
+-- Prva jela u torbi: novčići blizu, da nov igrač odmah nauči da ih skuplja (Nikola 2.1.).
+local function jelaUTorbi(igrac: Player)
+	local jele = igrac:GetAttribute("TD_RundaJele")
+	local p = Profili.dohvati(igrac)
+	if not p or jele == nil or jele == "" or dobioNovcice[igrac] or uloge[igrac] ~= "Tragac" or not L.prvaRunda(p.tutorijal) then
+		return
+	end
+	dobioNovcice[igrac] = true
+	Novcici.dodajBlizu(igrac)
 end
 
 -- Prvo spajanje posle prve runde je kraj tutorijala.
@@ -174,6 +188,9 @@ function M.pokreni()
 		igrac:GetAttributeChangedSignal("TD_Uloga"):Connect(function()
 			ulogaPromenjena(igrac)
 		end)
+		igrac:GetAttributeChangedSignal("TD_RundaJele"):Connect(function()
+			jelaUTorbi(igrac)
+		end)
 		ucitan(igrac) -- ako je profil stigao pre ove skripte
 	end
 	Players.PlayerAdded:Connect(prati)
@@ -181,7 +198,7 @@ function M.pokreni()
 		prati(igrac)
 	end
 	Players.PlayerRemoving:Connect(function(igrac)
-		uloge[igrac], ulogaOd[igrac], izasao[igrac] = nil, nil, nil
+		uloge[igrac], ulogaOd[igrac], izasao[igrac], dobioNovcice[igrac] = nil, nil, nil, nil
 	end)
 
 	task.spawn(function()

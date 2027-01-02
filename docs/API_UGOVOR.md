@@ -379,6 +379,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - `profil.tutorijal`: `Tut_Poklon` (nov igrač, dobio prvu jelu), `Tut_Runda` (prva runda kao tragač), `Tut_Cuvar` (bio Listener), `Tut_Kraj`.
   Ko je igrao pre tutorijala dobije sve odmah i ne vidi ništa.
 - Runda: `TutorijalLogika.prvaRunda(tutorijal)` = težina za čuvara 0 (Listener može da bude samo ako su svi u rundi novi).
+- Prva runda: posle prve jele korak „Grab the coins“ (server preko `Novcici.dodajBlizu(igrac)` stavi grupu blizu), pa objašnjenje; svaki tekst u rundi ima rok (`KonfigTutorijala.TRAJE`).
 - Posle prve runde server dopuni ranac do jednog para; prvo spajanje (`PrvoSpajanje`) = 20 novčića i kraj. `Tutorijal_Preskoci()` = kraj bez nagrade.
 - Proba u Studiju: `workspace.TD_BezCuvanja = true` pre Play-a (svaki put nov profil).
 - Dugme "Test tutorial" (privremeno, samo Studio i vlasnik igre): `Tutorijal_Proba(da)` -> `Profili.proba(igrac, da)`. Dok traje, igrač ima prazan profil koji se ne čuva, a pravi čeka i samo se on čuva. Gasi se sa `KonfigTutorijala.PROBA_DUGME = false`. Kad stigne prodaja za Robux, kupovina u probi mora u pravi profil.

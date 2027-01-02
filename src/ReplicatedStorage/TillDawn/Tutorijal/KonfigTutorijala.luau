@@ -11,6 +11,10 @@ local K = {}
 K.PROBA_DUGME = true -- privremeno dugme "Test tutorial" (samo Studio i vlasnik igre)
 K.NAGRADA_NOVCICA = 20 -- na kraju; dovoljno da se skrate bar 2 spajanja do Lv 2 (najviše 8 po jeli)
 K.BLIZU_JELE = 16 -- studova: odavde kartica kaže "Pull it out"
+K.NOVCICA = 2 -- toliko novčića iz snega završava korak "Novcici"
+K.NOVCICI_KRUG = 250 -- studova: dalje od ovoga ne šaljemo igrača po novčiće
+-- s najduže po koraku u prvoj rundi, da tekst ne stoji celu noć (Nikola 2.1.)
+K.TRAJE = table.freeze({ Novcici = 40, Zasto = 8, Cucni = 15, Prezivi = 6 })
 K.CUVAR_OD = 14 -- s posle početka runde (natpis uloge do ~6,8 s, pa uputstvo iz Cuvar.client još 7 s)
 K.CUVAR_SAVET = 9 -- s po jednom savetu za Listener-a
 K.POSLE_ULOGE = 4 -- s posle promene uloge dok server ne upiše stanje (poklon, jele u šumi)
@@ -33,6 +37,8 @@ K.TEKST = table.freeze({
 	CekaNoc = { naslov = "A night is on", opis = "You join the next one." },
 	Nadji = { naslov = "Find a cursed tree", opis = "Follow the arrow. They glow." },
 	Izvadi = { naslov = "Pull it out", opis = "{drzi}" },
+	Novcici = { naslov = "Grab the coins", opis = "Follow the arrow. Run through them." },
+	Zasto = { naslov = "Coins buy skins", opis = "Spend them in your cabin. They also make your trees grow faster." },
 	Cucni = { naslov = "Crouch to stay quiet", opis = "{cucni} Running is loud." },
 	Prezivi = { naslov = "Stay alive until dawn", opis = "You can carry 3 trees. Stay quiet." },
 	Spoji = { naslov = "Merge 2 trees", opis = "Put a pair on an empty stump. More stars, stronger powerups." },

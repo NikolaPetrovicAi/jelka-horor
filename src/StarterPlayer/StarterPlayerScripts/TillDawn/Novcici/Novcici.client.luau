@@ -150,6 +150,11 @@ Remotes.dogadjaj("Novcici_Mesta").OnClientEvent:Connect(function(nova: { Vector3
 	mesta = nova
 end)
 
+Remotes.dogadjaj("Novcici_Jos").OnClientEvent:Connect(function(jos: { Vector3 })
+	mesta = table.clone(mesta)
+	table.move(jos, 1, #jos, #mesta + 1, mesta)
+end)
+
 Remotes.dogadjaj("Novcici_Uzet").OnClientEvent:Connect(function(i: number, userId: number)
 	uzeto[i] = true
 	local v = vidovi[i]
