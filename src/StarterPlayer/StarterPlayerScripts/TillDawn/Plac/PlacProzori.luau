@@ -342,8 +342,13 @@ local function redJakih(stara: L.OpisJele, nova: L.OpisJele, y: number, roditelj
 	local LEVO = { TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 3 }
 	local d = Stil.slika("daska_red", { 36, y, 860, 134 }, roditelj, { ZIndex = 2 })
 	Stil.slovo(puta(stara, nova), { 12, 32, 92, 66 }, 60, d, { TextColor3 = ZELENA, ZIndex = 3 })
-	Stil.slovo("better chance", { 104, 36, 156, 30 }, 27, d, LEVO)
-	Stil.slovo("for the best", { 104, 65, 156, 30 }, 27, d, LEVO)
+	if Stil.telefon() then -- manje reči, krupnija slova
+		Stil.slovo("better", { 108, 27, 150, 38 }, 38, d, LEVO)
+		Stil.slovo("chance", { 108, 63, 150, 38 }, 38, d, LEVO)
+	else
+		Stil.slovo("better chance", { 104, 36, 156, 30 }, 27, d, LEVO)
+		Stil.slovo("for the best", { 104, 65, 156, 30 }, 27, d, LEVO)
+	end
 	for i, x in OL.jaki(nova.biom) do
 		-- na telefonu je prozor upola manji: samo ime, krupno (šta radi piše u kolibi)
 		local opis = if Stil.telefon() then nil else KP.KRATKO[x.id]

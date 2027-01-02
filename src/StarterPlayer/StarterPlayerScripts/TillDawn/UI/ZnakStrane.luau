@@ -103,7 +103,7 @@ function M.traka(strana: string, slika: string, ime: string, opis: string?, m: {
 	local x = if siroka then 100 else 90
 	local sirina = m[3] - x - 12
 	local LEVO = { TextXAlignment = Enum.TextXAlignment.Left, ZIndex = red + 1 }
-	M.rec(strana, { x, 21, sirina, 26 }, 24, f, false, { ZIndex = red + 1, TextColor3 = BOJA_REC[strana] })
+	M.rec(strana, { x, if opis then 21 else 18, sirina, 28 }, if opis or not siroka then 24 else 30, f, false, { ZIndex = red + 1, TextColor3 = BOJA_REC[strana] })
 	if opis then
 		Stil.stani(Stil.slovo(ime, { x, 45, sirina, 32 }, 31, f, LEVO))
 		Stil.stani(Stil.slovo(opis, { x, 75, sirina, 26 }, 25, f, LEVO))
