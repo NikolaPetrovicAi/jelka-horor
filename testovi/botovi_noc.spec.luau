@@ -315,7 +315,7 @@ local function noc(biom, tragaca, seme)
 			c.koren.Position = v3(j.x, 0, j.z)
 			c.koren.Anchored, c.juri = false, nil
 			c.sledeci = math.max(c.sledeci or 0, sat + KC.JURI.HVATA_POSLE)
-			c.juriOd = sat + CL.juriHladjenje(TRAGACA, KC.JURI, TRAGACA)
+			c.juriOd = CL.juriSpremno(sat, CL.juriHladjenje(TRAGACA, KC.JURI, TRAGACA), KRunde.NOC_SEKUNDI, KC.JURI)
 		end
 		korakPomoci(c)
 		-- Open Eyes: vidi najbližeg tačno, odmah posle toga može da juri do njega

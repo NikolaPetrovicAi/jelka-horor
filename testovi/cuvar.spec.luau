@@ -209,6 +209,15 @@ test("malo tragača na početku runde: ređi znak i juriš, šunjanje ih još od
 	jednako(p.tragOd, 10 * (1 - K.TRAG_SUNJANJE))
 end)
 
+test("juriš nije spreman tek pred sam kraj runde", function()
+	local J = K.JURI
+	jednako(L.juriSpremno(20, 55, 180, J), 75)
+	jednako(L.juriSpremno(120, 55, 180, J), 180 - J.POSLEDNJI)
+	jednako(L.juriSpremno(140, 55, 180, J), 195) -- posle kraja: ne dobija još jedan
+	jednako(L.juriSpremno(150, 20, 180, J), 170) -- već je u poslednjim sekundama
+	jednako(L.juriSpremno(1000, 55, 0, J), 1055) -- proba bez runde
+end)
+
 test("trag nikad nije tačno na tragaču", function()
 	for _ = 1, 200 do
 		local x, z = L.tragOko(100, -50, math.random, K)

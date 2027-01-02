@@ -119,7 +119,7 @@ K.TRAG_PO_TRAGACU = 1.5 -- s manje za svakog sledećeg
 K.TRAG_NAJMANJE = 8
 -- Malo tragača na početku runde (Nikola 1.1.: čuvar je protiv 2 skoro uvek pobeđivao): mnogo ređi znak, i dok se
 -- najbliži tragač šunja, vreme do sledećeg znaka teče sporije, pa može da pobegne i nastavi. Od 4 važi formula gore.
-K.TRAG_MALO = { 45, 40, 30 } :: { number } -- s, za 1, 2 i 3 tragača
+K.TRAG_MALO = { 40, 35, 28 } :: { number } -- s, za 1, 2 i 3 tragača
 K.TRAG_SUNJANJE = 0.5 -- 1 = šunjanje ne pomaže, 0 = vreme stoji
 K.TRAG_TISINA = 3 -- s: ako je upravo nešto čuo, znak sačeka da se ne preklope...
 K.TRAG_KASNI = 6 -- ...ali najviše ovoliko
@@ -143,7 +143,8 @@ K.JURI = {
 	HLADJENJE = 35, -- s posle dolaska, kad je u rundi jedan tragač
 	HLADJENJE_PO_TRAGACU = 2.5, -- s manje za svakog sledećeg: protiv više igrača juri češće
 	HLADJENJE_NAJMANJE = 15,
-	HLADJENJE_MALO = { 80, 70, 55 }, -- s kad je na početku runde bio 1, 2 ili 3 tragača (Nikola 1.1.)
+	HLADJENJE_MALO = { 60, 55, 50 }, -- s kad je na početku runde bio 1, 2 ili 3 tragača (Nikola 1.1., ojačano 2.1.)
+	POSLEDNJI = 35, -- s pre kraja runde: juriš koji bi bio spreman kasnije od ovoga, spreman je već tad (Nikola 2.1.)
 	PRVI = 10, -- s od početka noći do prvog juriša
 	PRVI_MALO = 25, -- isto, za rundu sa 1-3 tragača
 	NAJBLIZE = 40, -- studova: bliže od ovoga nema smisla

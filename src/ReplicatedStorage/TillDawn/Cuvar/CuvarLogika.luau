@@ -13,7 +13,7 @@
 	  CuvarLogika.tragUspori(pomoc, dt, sunjaSe, k, ukupno)   najbliži tragač se šunja: znak stiže kasnije
 	  CuvarLogika.tragOko(x, z, rnd, k) -> x, z   mesto blizu tragača (TRAG_MIN..TRAG_MAX)
 	  CuvarLogika.uzIvicu(x, y, iza, sirina, visina, ivica) -> x, y   tačka na ekranu, ili uz ivicu ako se ne vidi
-	  CuvarLogika.juriTrajanje(daljina, k.JURI), juriHladjenje(tragaca, k.JURI, ukupno?), juriPrvi(k.JURI, ukupno?), juriDeo(t) -> 0..1   juriš preko mape
+	  CuvarLogika.juriTrajanje(daljina, k.JURI), juriHladjenje(tragaca, k.JURI, ukupno?), juriPrvi(k.JURI, ukupno?), juriSpremno(sada, hladjenje, kraj, k.JURI), juriDeo(t) -> 0..1   juriš preko mape
 	  CuvarLogika.uglacaj(visine) -> visine   putanja juriša: preko brda, bez trzaja
 	  CuvarLogika.osaBioma(x, z, ose) -> biom;  CuvarLogika.naMapu(osa, x, z, k.MAPA) -> u, v (0..1);  CuvarLogika.saMape(osa, u, v, k.MAPA) -> x, z
 	  CuvarLogika.izaberiObrise(kandidati, najvise, radijus) -> granica   (sortira i skrati listu)
@@ -151,6 +151,16 @@ end
 
 function L.juriPrvi(j: any, ukupno: number?): number
 	return if j.HLADJENJE_MALO[ukupno or 0] then j.PRVI_MALO else j.PRVI
+end
+
+-- Kad juriš posle hlađenja opet sme. Ako bi to bilo pred sam kraj runde, pomera se ranije, da čuvar stigne da ga iskoristi.
+function L.juriSpremno(sada: number, hladjenje: number, kraj: number, j: any): number
+	local spremno = sada + hladjenje
+	local najkasnije = kraj - j.POSLEDNJI
+	if spremno > najkasnije and spremno < kraj and sada < najkasnije then
+		return najkasnije
+	end
+	return spremno
 end
 
 -- Pređeni deo puta u delu vremena t (0..1): ubrza u prvoj petini, uspori u poslednjoj.

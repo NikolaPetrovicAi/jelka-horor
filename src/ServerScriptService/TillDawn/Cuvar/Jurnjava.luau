@@ -173,13 +173,14 @@ local function zavrsi(igrac: Player, s: Juris)
 		return
 	end
 	jurisi[igrac] = nil
+	local kraj = workspace:GetAttribute("TD_Runda_Kraj")
 	local tragaca = 0
 	for _, p in Ucesnici.svi() do
 		if p:GetAttribute("TD_Uloga") == "Tragac" then
 			tragaca += 1
 		end
 	end
-	igrac:SetAttribute("TD_JuriSpremno", sada() + L.juriHladjenje(tragaca, J, naPocetku()))
+	igrac:SetAttribute("TD_JuriSpremno", L.juriSpremno(sada(), L.juriHladjenje(tragaca, J, naPocetku()), if type(kraj) == "number" then kraj else 0, J))
 	Cuvar.juri(igrac, false, J.HVATA_POSLE)
 	s.lik:SetAttribute("TD_KorakZvuk", nil)
 	M.Stigao:Fire(igrac)
