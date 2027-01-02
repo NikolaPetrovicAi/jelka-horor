@@ -448,7 +448,8 @@ function S.dodajSkalu(o: Instance, osnova: Vector2?, bezUvecanja: boolean?): UIS
 end
 
 -- UIScale za veliki prozor sa slikom: na telefonu skoro ceo ekran, na većem ekranu ostane prostora oko njega.
-function S.skalaProzora(o: Instance, velicina: Vector2)
+-- Vraća funkciju za novu veličinu, za prozor koji se proširi (slika pored njega).
+function S.skalaProzora(o: Instance, velicina: Vector2): (Vector2) -> ()
 	local u = S.napravi("UIScale", {}, o) :: UIScale
 	local function namesti()
 		local e = ekran()
@@ -457,6 +458,10 @@ function S.skalaProzora(o: Instance, velicina: Vector2)
 	end
 	namesti()
 	S.Promenjeno:Connect(namesti)
+	return function(nova: Vector2)
+		velicina = nova
+		namesti()
+	end
 end
 
 -- Klik ili dodir pored prozora ga zatvara (Nikola 2.1.2027: ne mora samo na X). senka = okvir preko celog ekrana iza prozora.
