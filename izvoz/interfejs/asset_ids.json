@@ -132,8 +132,15 @@
  "UI_Mapa_Istok": 88130720092168,
  "UI_Mapa_Jug": 131184881998103,
  "UI_Mapa_Zapad": 114211325620378,
-  "UI_medalja_Cuvar": 140474140204788,
-  "UI_medalja_Tragac": 89565932563414,
+  "UI_grana": 76550843070976,
+  "UI_iskra": 77836790765188,
+  "UI_kap": 135153988175880,
+  "UI_karta_Cuvar": 89330766256749,
+  "UI_karta_Tragac": 77155829813950,
+  "UI_mraz_ugao": 120309222212123,
+  "UI_plocica_Cuvar": 114432162721726,
+  "UI_plocica_Tragac": 112608255714653,
+  "UI_suza": 74231050704617,
   "UI_znak_Cuvar": 134395591137551,
   "UI_znak_Tragac": 73874222267240
 }

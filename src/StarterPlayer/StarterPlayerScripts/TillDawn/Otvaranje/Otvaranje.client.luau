@@ -104,8 +104,8 @@ local gui = Stil.napravi("ScreenGui", {
 local rundaNatpis = Stil.napravi("Frame", {
 	BackgroundTransparency = 1,
 	Name = "DoRunde",
-	AnchorPoint = Vector2.new(1, 0), -- desno: na sredini gornje ivice je znak Hider / Listener
-	Position = UDim2.new(1, -24, 0, 10),
+	AnchorPoint = Vector2.new(1, 1), -- dole desno: gore su znak Hider / Listener i mraz ili suze u uglovima
+	Position = UDim2.new(1, -24, 1, -34),
 	Size = UDim2.fromOffset(430, 40),
 	Visible = false,
 }, gui)

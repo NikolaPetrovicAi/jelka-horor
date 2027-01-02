@@ -3,11 +3,12 @@
 	ZNAK STRANE  (ModuleScript, klijent, StarterPlayerScripts.TillDawn.UI)
 
 	Za koga je powerup (Nikola 2.1.2027: mora odmah da se vidi, i kad se bira, i kad se spaja, i kad se jela otvara).
-	Iza slike powerupa stoji medalja: Hider = plav krug, Listener = crvena i nazubljena (drugi oblik, da se vidi i kad je
-	slika mala). Isto svuda; boje i reči samo ovde.
+	Izgled "Mraz i crne suze" (Nikola izabrao 2.1.2027): Hider = plava pločica, gore grana jele sa ledenicama i kuglicama;
+	Listener = crvena pločica niz koju cure crne suze. Isto svuda; boje i reči samo ovde.
 
 	  Znak.ime(strana) -> string                       strana kao u KonfigPowerupa: "Tragac" | "Cuvar"
-	  Znak.powerup(strana, slika, mere, roditelj, z?)  medalja i na njoj slika powerupa
+	  Znak.powerup(strana, slika, mere, roditelj, z?)  mala pločica i na njoj slika powerupa
+	  Znak.kartica(strana) -> string                   ime slike za veliku karticu (236x262) u kolibi
 	  Znak.rec(strana, mere, velicina, roditelj, naPapiru?, osobine?)   "Hider" / "Listener" u svojoj boji
 	  Znak.krug(strana, mere, roditelj, z?)            lice te strane (tabovi, natpis)
 	  Znak.natpis(strana, visina, roditelj, z?)        lice + velika reč, u sredini roditelja (otvaranje jele)
@@ -34,18 +35,22 @@ end
 
 function M.powerup(strana: string, slika: string, m: { number }, roditelj: Instance?, z: number?): ImageLabel
 	local red = z or 3
-	local medalja = Stil.slika("medalja_" .. strana, m, roditelj, { ScaleType = Enum.ScaleType.Fit, ZIndex = red })
+	local plocica = Stil.slika("plocica_" .. strana, m, roditelj, { ScaleType = Enum.ScaleType.Fit, ZIndex = red })
 	Stil.napravi("ImageLabel", {
 		Name = "Slika",
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.49),
-		Size = UDim2.fromScale(0.7, 0.7),
+		Position = UDim2.fromScale(0.5, 0.575),
+		Size = UDim2.fromScale(0.74, 0.74),
 		ScaleType = Enum.ScaleType.Fit,
 		Image = slika,
 		ZIndex = red + 1,
-	}, medalja)
-	return medalja
+	}, plocica)
+	return plocica
+end
+
+function M.kartica(strana: string): string
+	return "karta_" .. strana
 end
 
 function M.rec(strana: string, m: { number }, velicina: number, roditelj: Instance?, naPapiru: boolean?, osobine: { [string]: any }?): TextLabel
@@ -70,8 +75,7 @@ function M.natpis(strana: string, visina: number, roditelj: Instance?, z: number
 		BackgroundTransparency = 1,
 		ZIndex = red,
 	}, nil) :: Frame
-	Stil.slika("medalja_" .. strana, { 0, 0, visina, visina }, f, { ZIndex = red })
-	M.krug(strana, { visina * 0.18, visina * 0.18, visina * 0.64, visina * 0.64 }, f, red + 1)
+	M.krug(strana, { visina * 0.08, visina * 0.08, visina * 0.84, visina * 0.84 }, f, red + 1)
 	local x = visina * 1.15
 	M.rec(strana, { x, 0, IZGLED[strana].sirina * visina - x, visina }, math.floor(visina * 0.8), f, false, { ZIndex = red + 1 })
 	f.Parent = roditelj

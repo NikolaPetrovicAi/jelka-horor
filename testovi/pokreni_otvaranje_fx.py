@@ -6,7 +6,7 @@ import os, re, shutil, subprocess, sys, tempfile
 KOREN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TD = os.path.join(KOREN, "src", "ReplicatedStorage", "TillDawn"); KL = os.path.join(KOREN, "src", "StarterPlayer", "StarterPlayerScripts", "TillDawn")
 MODULI = {**{m: os.path.join(TD, "OtvaranjeFX") for m in ("KonfigFX", "TokFX", "MereFX", "ModelJele")},
-          **{m: os.path.join(KL, "OtvaranjeFX") for m in ("OtvaranjeFX", "ScenaFX", "NatpisFX", "NagradaFX", "ZvukFX", "StubFX")},
+          **{m: os.path.join(KL, "OtvaranjeFX") for m in ("OtvaranjeFX", "ScenaFX", "NatpisFX", "OkvirFX", "NagradaFX", "ZvukFX", "StubFX")},
           "Signal": os.path.join(TD, "Osnova"), "KonfigSkinova": os.path.join(TD, "Skinovi"), "Stil": os.path.join(KL, "UI"), "ZnakStrane": os.path.join(KL, "UI"), "KonfigPowerupa": os.path.join(TD, "Powerupi"), "SlikeUI": os.path.join(TD, "UI")}
 luau = sys.argv[1] if len(sys.argv) > 1 else (shutil.which("luau") or "luau")
 with tempfile.TemporaryDirectory() as tmp:

@@ -634,16 +634,6 @@ end
 ------------------------------------------------------------------ koliba: powerupi i skinovi
 
 -- Boje retkosti tamnije od KS.BOJA_RETKOSTI, za tekst na papiru.
-local BOJA_NA_PAPIRU = {
-	Common = Color3.fromRGB(92, 102, 112),
-	Uncommon = Color3.fromRGB(47, 122, 60),
-	Rare = Color3.fromRGB(42, 90, 168),
-	Epic = Color3.fromRGB(109, 59, 176),
-	Legendary = Color3.fromRGB(160, 92, 8),
-	Mythic = Color3.fromRGB(165, 30, 34),
-	Secret = Color3.fromRGB(30, 28, 38),
-} :: { [string]: Color3 }
-
 local prikaziPowerupe: Prikaz
 local prikaziSkinove: Prikaz
 
@@ -705,7 +695,7 @@ prikaziPowerupe = function()
 		prazno("No powerups yet", "Open trees to get some")
 		return
 	end
-	local redova = math.ceil(#ima / 2)
+	local redova = math.ceil(#ima / 4)
 	local k = Stil.napravi("ScrollingFrame", {
 		Name = "Kartice",
 		Position = UDim2.fromOffset(62, 204),
@@ -714,38 +704,51 @@ prikaziPowerupe = function()
 		BorderSizePixel = 0,
 		ScrollBarThickness = 8,
 		ScrollBarImageColor3 = B.zlato,
-		CanvasSize = UDim2.fromOffset(0, 8 + redova * 106),
+		CanvasSize = UDim2.fromOffset(0, 8 + redova * 270),
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 	}, sadrzaj) :: ScrollingFrame
 	klizaci["Kartice_" .. strana] = k
 	Stil.napravi("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingTop = UDim.new(0, 8) }, k)
 	Stil.napravi("UIGridLayout", {
-		CellSize = UDim2.fromOffset(495, 98),
-		CellPadding = UDim2.fromOffset(10, 8),
+		CellSize = UDim2.fromOffset(236, 262),
+		CellPadding = UDim2.fromOffset(14, 8),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, k)
 	for i, x in ima do
 		local stak = p.powerupi[x.id]
 		local da = izabran == x.id
-		local g = Stil.dugmePloca(if da then "pl_zlatna" else "pl_papir", 98, { Name = x.id, LayoutOrder = i }, "", 1, k, function()
+		local g = Stil.dugmeSlika(Znak.kartica(x.strana), { 0, 0, 236, 262 }, "", 1, k, function()
 			Remotes.dogadjaj("Plac_Powerup"):FireServer(strana, if da then "" else x.id)
 		end)
-		Znak.powerup(x.strana, SlikeUI.powerup(x.id), { 14, 4, 90, 90 }, g, 1)
-		local function red(tekst: string, y: number, visina: number, velicina: number, naPapiru: Color3)
-			local t = Stil.slovo(tekst, { 112, y, 306, visina }, velicina, g, {
-				TextColor3 = if da then B.slonovaca else naPapiru,
-				TextXAlignment = Enum.TextXAlignment.Left,
-			}, da)
-			if not da then
-				Stil.debelo(t)
-			end
+		g.Name = x.id
+		g.LayoutOrder = i
+		if da then -- zlatan okvir oko tela kartice (10, 22, 216 x 236 na slici)
+			local okvir = Stil.napravi("Frame", {
+				Name = "Izabran",
+				Position = UDim2.fromOffset(12, 24),
+				Size = UDim2.fromOffset(212, 232),
+				BackgroundTransparency = 1,
+				ZIndex = 4,
+			}, g)
+			Stil.uglovi(okvir, UDim.new(0, 18))
+			Stil.ivica(okvir, Color3.fromRGB(255, 206, 84), 5, 0)
 		end
-		red(x.ime, 12, 38, 34, BOJA_NA_PAPIRU[x.retkost])
-		red(KP.KRATKO[x.id] or x.opis, 50, 34, 28, B.mastilo)
-		local pecat = Stil.slika("znacka", { 426, 22, 54, 54 }, g)
-		Stil.slovo(tostring(stak.upotrebe + (stak.broj - 1) * x.upotrebe), { 0, 0, 54, 52 }, 30, pecat)
+		Stil.slika("Slika", { 54, 46, 128, 128 }, g, { Image = SlikeUI.powerup(x.id), ScaleType = Enum.ScaleType.Fit, ZIndex = 2 })
+		local boja = if x.retkost == "Secret" then Color3.fromRGB(205, 195, 230) else KS.BOJA_RETKOSTI[x.retkost]
+		Stil.uglovi(Stil.napravi("Frame", {
+			Name = "Retkost",
+			Position = UDim2.fromOffset(73, 178),
+			Size = UDim2.fromOffset(90, 6),
+			BackgroundColor3 = boja,
+			BorderSizePixel = 0,
+			ZIndex = 3,
+		}, g), UDim.new(0, 3))
+		Stil.stani(Stil.slovo(x.ime, { 18, 184, 200, 38 }, 34, g, { TextColor3 = boja:Lerp(Color3.new(1, 1, 1), 0.55), ZIndex = 3 }))
+		Stil.stani(Stil.slovo(KP.KRATKO[x.id] or x.opis, { 18, 220, 200, 30 }, 26, g, { ZIndex = 3 }))
+		local pecat = Stil.slika("znacka", { 170, 126, 50, 50 }, g, { ZIndex = 3 })
+		Stil.slovo(tostring(stak.upotrebe + (stak.broj - 1) * x.upotrebe), { 0, 0, 50, 48 }, 29, pecat)
 		if da then
-			Stil.slika("fx_kvacica", { -8, -8, 44, 44 }, g, { ZIndex = 3 })
+			Stil.slika("fx_kvacica", { 18, 128, 46, 46 }, g, { ZIndex = 5 })
 		end
 	end
 end

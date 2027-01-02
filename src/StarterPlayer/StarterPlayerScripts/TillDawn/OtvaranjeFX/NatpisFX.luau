@@ -16,6 +16,7 @@ local T = require(FX:WaitForChild("TokFX"))
 local Nagrada = require(script.Parent:WaitForChild("NagradaFX"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
 local Znak = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("ZnakStrane"))
+local Okvir = require(script.Parent:WaitForChild("OkvirFX"))
 local KP = require(TD:WaitForChild("Powerupi"):WaitForChild("KonfigPowerupa"))
 
 local C = {}
@@ -39,6 +40,8 @@ type Polja = {
 	opis: TextLabel,
 	strana: Frame, -- drži natpis "Hider" / "Listener" uz gornju ivicu, da ne pokrije powerup (Nikola 2.1.2027)
 	plocica: Frame?,
+	okvir: Okvir.Okvir?, -- mraz ili crne suze u gornjim uglovima
+	vreme: number,
 	imaNov: boolean,
 }
 export type Natpis = typeof(setmetatable({} :: Polja, C))
@@ -124,7 +127,7 @@ function C.nova(): Natpis
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local polja: Polja = {
 		gui = gui, dugme = dugme, crno = crno, blesakF = blesakF, gore = gore, dole = dole, uputstvo = uputstvo, tacke = tacke,
-		natpis = natpis, nov = nov, ime = ime, retkost = retkost, opis = opis, strana = strana, plocica = nil, imaNov = false,
+		natpis = natpis, nov = nov, ime = ime, retkost = retkost, opis = opis, strana = strana, plocica = nil, okvir = nil, vreme = 0, imaNov = false,
 	}
 	return setmetatable(polja, C)
 end
@@ -139,11 +142,16 @@ function C.popuni(self: Natpis, n: Nagrada.Nagrada)
 		self.plocica:Destroy()
 		self.plocica = nil
 	end
+	if self.okvir then
+		self.okvir:unisti()
+		self.okvir = nil
+	end
 	local p = KP.powerup(n.id)
 	if p then
 		local f = Znak.natpis(p.strana, 50, self.strana, 7)
 		Znak.providnost(f, 1)
 		self.plocica = f
+		self.okvir = Okvir.nov(p.strana, self.natpis)
 	end
 end
 
@@ -155,6 +163,7 @@ end
 
 -- t = s od otkrivanja; ime tresne na mesto, pa retkost i opis
 function C.nacrtaj(self: Natpis, t: number)
+	self.vreme = t
 	self.natpis.Visible = t > 0.1
 	if t <= 0.1 then
 		return
@@ -170,6 +179,9 @@ function C.nacrtaj(self: Natpis, t: number)
 	self.retkost.Position = UDim2.fromScale(0.5, 0.575 + 0.02 * (1 - b))
 	if self.plocica then
 		Znak.providnost(self.plocica, 1 - b)
+	end
+	if self.okvir then
+		self.okvir:nacrtaj(t, 1)
 	end
 	local c = T.glatko((t - 0.5) / 0.3)
 	self.opis.TextTransparency = 1 - c
@@ -189,6 +201,9 @@ function C.odlazak(self: Natpis, u: number)
 	end
 	if self.plocica and p > 0 then
 		Znak.providnost(self.plocica, p)
+	end
+	if self.okvir then
+		self.okvir:nacrtaj(self.vreme, 1 - p)
 	end
 	self.nov.Visible = false
 end
