@@ -113,7 +113,8 @@ K.SKIN_BOJA = {
 K.SLUSA_POSLE = 2 -- s mirnog stajanja do pojačanog sluha
 K.SLUSA_MNOZILAC = 2.5 -- trk ~300 studova, hod ~120, čučanj ~14
 K.SLUSA_BRZINA = 1.5 -- studova/s: sporije od ovoga = stoji
--- Trag ("You sense someone out there."): stiže stalno; protiv manje tragača ređe, protiv više češće (Nikola 28.12.).
+-- Trag ("You sense someone out there."): stiže čim se juriš otključa, nikad dok ne može da juri (Nikola 2.1.).
+-- Ako ga ne iskoristi, stiže opet na svakih TRAG_PAUZA; protiv manje tragača ređe, protiv više češće (Nikola 28.12.).
 K.TRAG_PAUZA = 20 -- s između dva znaka kad je u rundi jedan tragač
 K.TRAG_PO_TRAGACU = 1.5 -- s manje za svakog sledećeg
 K.TRAG_NAJMANJE = 8

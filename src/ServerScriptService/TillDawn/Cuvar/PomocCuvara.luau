@@ -6,7 +6,8 @@
 	  1. Slušanje: stoji SLUSA_POSLE s -> čuje SLUSA_MNOZILAC puta dalje, dok ne krene. Igrač atribut TD_Slusa = true.
 	     Zvuk sa zadatim dometom (vrana, pucanje jele) se ne množi.
 	  2. Pucanje jele: tema JeleSuma prijavi Buka "Pucanje" kad jela izađe iz zemlje (KonfigSuma.PUCANJE_DOMET).
-	  3. Trag: na svakih CuvarLogika.tragPauza s (manje tragača = duže) znak blizu najbližeg tragača, nikad tačno na njemu.
+	  3. Trag: čim se juriš otključa (Nikola 2.1.: dok ne može da juri, ništa ne oseća), pa dok ga ne iskoristi na svakih
+	     CuvarLogika.tragPauza s (manje tragača = duže) znak blizu najbližeg tragača, nikad tačno na njemu.
 	     Runda sa 1-3 tragača: dok se najbliži šunja (TD_Cucanj), vreme do znaka teče sporije.
 	     Powerupi tragača (Dead Air, Not Me) važe i ovde, preko Buka.filter.
 	Brojke: KonfigCuvara (SLUSA_*, TRAG_*), pravila: CuvarLogika (pomocNova, pomocKorak, tragPauza, tragOko).
@@ -122,15 +123,17 @@ local function korak(dt: number)
 		local lik = p.Character
 		local ometen = (type(doKad) == "number" and workspace:GetServerTimeNow() < doKad)
 			or (lik ~= nil and (lik:GetAttribute("TD_PodZemljom") == true or lik:GetAttribute("TD_Juri") == true))
-		if not noc() then
-			s.p.tragOd = sada -- pauza se broji samo u rundi
-		end
+		local spremno = p:GetAttribute("TD_JuriSpremno")
+		local mozeJuris = noc()
+			and type(spremno) == "number"
+			and workspace:GetServerTimeNow() >= spremno
+			and not (lik ~= nil and lik:GetAttribute("TD_Juri") == true)
 		local lista = najblizi(p, poz)
 		local prvi = lista[1]
 		-- čučanj važi samo ako zaista ide sporo (isto kao u Buka)
 		local sunjaSe = prvi ~= nil and prvi.p:GetAttribute("TD_Cucanj") == true and Buka.brzina(prvi.p) <= KB.CUCANJ_MAX_BRZINA
 		L.tragUspori(s.p, dt, sunjaSe, K, naPocetku)
-		local slusa, vremeZaTrag = L.pomocKorak(s.p, brzina, ometen, sada, K, tragaca, naPocetku)
+		local slusa, vremeZaTrag = L.pomocKorak(s.p, brzina, ometen, sada, K, tragaca, naPocetku, mozeJuris)
 		if (p:GetAttribute("TD_Slusa") == true) ~= slusa then
 			p:SetAttribute("TD_Slusa", if slusa then true else nil)
 		end
@@ -138,6 +141,7 @@ local function korak(dt: number)
 			local mesto = mestoTraga(lista)
 			if mesto then
 				s.p.tragOd = sada
+				s.p.javljeno = true
 				M.Trag:Fire(p, mesto)
 				if not Ucesnici.jeBot(p) then
 					RemotesServer.posalji("Cuvar_Znak", p, "Trag", mesto)
