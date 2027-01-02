@@ -35,6 +35,7 @@ local RK = require(TD:WaitForChild("Runda"):WaitForChild("RundaKlijent"))
 local UIDogadjaji = require(TD:WaitForChild("UI"):WaitForChild("UIDogadjaji"))
 local Biomi = require(RS:WaitForChild("Biomi"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
+local Znak = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("ZnakStrane"))
 local UIFormat = require(TD:WaitForChild("UI"):WaitForChild("UIFormat"))
 local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
 local PlacSvet = require(script.Parent:WaitForChild("PlacSvet"))
@@ -341,8 +342,9 @@ local function redJakih(stara: L.OpisJele, nova: L.OpisJele, y: number, roditelj
 	for i, x in OL.jaki(nova.biom) do
 		local lx = 300 + (i - 1) * 286
 		slikaPowerupa(x.id, { lx, y - 2, 66, 66 }, roditelj)
-		Stil.slovo(x.ime, { lx + 72, y + 2, 214, 32 }, 28, roditelj, LEVO).TextColor3 = B.zlato
-		Stil.slovo(KP.KRATKO[x.id], { lx + 72, y + 33, 214, 28 }, 23, roditelj, LEVO)
+		Znak.plocica(x.strana, lx + 74, y - 10, 24, roditelj)
+		Stil.slovo(x.ime, { lx + 72, y + 14, 214, 30 }, 28, roditelj, LEVO).TextColor3 = B.zlato
+		Stil.slovo(KP.KRATKO[x.id], { lx + 72, y + 42, 214, 26 }, 23, roditelj, LEVO)
 	end
 end
 
@@ -350,8 +352,8 @@ end
 local function trakaJakih(stara: L.OpisJele, nova: L.OpisJele)
 	local f = Stil.napravi("Frame", {
 		Name = "Jaki",
-		Position = UDim2.fromOffset(170, 478),
-		Size = UDim2.fromOffset(390, 118),
+		Position = UDim2.fromOffset(170, 466),
+		Size = UDim2.fromOffset(390, 130),
 		BackgroundColor3 = Color3.fromRGB(12, 10, 14),
 		BackgroundTransparency = 0.25,
 		BorderSizePixel = 0,
@@ -361,8 +363,9 @@ local function trakaJakih(stara: L.OpisJele, nova: L.OpisJele)
 	Stil.slovo(puta(stara, nova) .. " better chance", { 0, 6, 390, 36 }, 32, f, { TextColor3 = ZELENA })
 	for i, x in OL.jaki(nova.biom) do
 		local lx = 8 + (i - 1) * 190
-		slikaPowerupa(x.id, { lx, 46, 62, 62 }, f)
-		Stil.slovo(x.ime, { lx + 64, 48, 122, 58 }, 25, f, { TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, TextColor3 = B.zlato })
+		slikaPowerupa(x.id, { lx, 54, 62, 62 }, f)
+		Znak.plocica(x.strana, lx + 66, 46, 24, f)
+		Stil.slovo(x.ime, { lx + 64, 71, 122, 54 }, 25, f, { TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, TextColor3 = B.zlato })
 	end
 end
 
@@ -688,6 +691,7 @@ prikaziPowerupe = function()
 		if not da then
 			Stil.natpisDugmeta(d).TextColor3 = Color3.fromRGB(181, 170, 164)
 		end
+		Znak.krug(t[1], { 128, 12, 46, 46 }, d, 3)
 		if (if i == 1 then p.izabraniPowerup else p.izabraniCuvar) then
 			Stil.slika("fx_kvacica", { 444, 17, 34, 34 }, d, { ZIndex = 3 }) -- za ovu stranu je već nešto izabrano
 		end
@@ -737,6 +741,7 @@ prikaziPowerupe = function()
 			ScaleType = Enum.ScaleType.Fit,
 			Image = SlikeUI.powerup(x.id),
 		}, g)
+		Znak.krug(x.strana, { 10, 58, 34, 34 }, g)
 		local function red(tekst: string, y: number, visina: number, velicina: number, naPapiru: Color3)
 			local t = Stil.slovo(tekst, { 112, y, 306, visina }, velicina, g, {
 				TextColor3 = if da then B.slonovaca else naPapiru,

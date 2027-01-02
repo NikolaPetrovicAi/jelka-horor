@@ -141,6 +141,8 @@ local ID: { [string]: number } = {
 	tab_ne = 119561052721577,
 	zaklj = 81193326574095,
 	znacka = 73988552165626,
+	znak_Cuvar = 134395591137551,
+	znak_Tragac = 73874222267240,
 }
 
 local S = {}

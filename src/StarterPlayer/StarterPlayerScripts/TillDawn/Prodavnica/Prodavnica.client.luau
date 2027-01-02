@@ -21,6 +21,7 @@ local Remotes = require(Osnova:WaitForChild("Remotes"))
 local KonfigProfila = require(Osnova:WaitForChild("KonfigProfila"))
 local K = require(TD:WaitForChild("Prodavnica"):WaitForChild("KonfigProdavnice"))
 local L = require(TD:WaitForChild("Prodavnica"):WaitForChild("ProdavnicaLogika"))
+local KP = require(TD:WaitForChild("Powerupi"):WaitForChild("KonfigPowerupa"))
 local KO = require(TD:WaitForChild("Otvaranje"):WaitForChild("KonfigOtvaranja"))
 local OL = require(TD:WaitForChild("Otvaranje"):WaitForChild("OtvaranjeLogika"))
 local RK = require(TD:WaitForChild("Runda"):WaitForChild("RundaKlijent"))
@@ -158,7 +159,8 @@ local function sanse(s: K.Stavka): ({ Prozor.Red }, { string })
 		if slika == "" then
 			slika = SlikeUI.powerup(i.id) -- čula Listener-a su skinovi, a slika im je među powerupima
 		end
-		table.insert(redovi, { tekst = i.ime, retkost = i.retkost, sansa = L.sansa(i.sansa), slika = slika })
+		local pow = KP.powerup(i.id)
+		table.insert(redovi, { tekst = i.ime, retkost = i.retkost, sansa = L.sansa(i.sansa), slika = slika, strana = if pow then pow.strana else nil })
 	end
 	local napomene: { string } = {}
 	local p = ProfilKlijent.pregled()

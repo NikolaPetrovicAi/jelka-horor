@@ -18,6 +18,7 @@ local RS = game:GetService("ReplicatedStorage")
 local TD = RS:WaitForChild("TillDawn")
 local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
+local Znak = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("ZnakStrane"))
 
 local Model3D = require(script.Parent:WaitForChild("Model3D"))
 local Efekti = require(script.Parent:WaitForChild("Efekti"))
@@ -26,7 +27,7 @@ local B = Stil.BOJE
 
 -- jela = jela iz `biom`; skin = id skina; slika = rezerva dok 3D modela nema
 export type Slika = { jela: boolean?, skin: string?, zlatniFenjer: boolean?, dole: number?, biom: string, nivo: number, boja: Color3, slika: string? }
-export type Red = { tekst: string, retkost: string, sansa: string, slika: string }
+export type Red = { tekst: string, retkost: string, sansa: string, slika: string, strana: string? }
 export type Dugme = { kljuc: string, tekst: string, radi: boolean }
 export type Podaci = {
 	ime: string,
@@ -678,9 +679,9 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 			-- nagrade kao pločice sa slikom, 3 u redu (Nikola 1.1.2027: da se vidi šta se dobija); lista se pomera
 			local NAP = 21
 			local dno = 384 - 10 - NAP * #p.napomene
-			local KOL, PW, PH, SLOVA = 3, 137, 130, 21
+			local KOL, PW, PH, SLOVA = 3, 137, 142, 21
 			if Stil.telefon() then -- mali ekran: 2 u redu, krupnija slova
-				KOL, PW, PH, SLOVA = 2, 208, 144, 31
+				KOL, PW, PH, SLOVA = 2, 208, 156, 31
 			end
 			local lista = Stil.napravi("ScrollingFrame", {
 				Name = "Lista",
@@ -720,10 +721,13 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 				elseif r.retkost == "Mythic" or r.retkost == "Legendary" then
 					Efekti.odsjaj(f, ugao)
 				end
-				Stil.slika("fx_sjaj", { PW / 2 - 52, -12, 104, 104 }, f, { ImageTransparency = 0.45, ZIndex = 2 })
-				Stil.slika("Slika", { PW / 2 - 39, 3, 78, 78 }, f, { Image = r.slika, ScaleType = Enum.ScaleType.Fit, ZIndex = 3 })
-				red(r.tekst, { 5, 79, PW - 10, SLOVA + 3 }, SLOVA, BELA, {}, f)
-				red(r.sansa, { 5, 80 + SLOVA, PW - 10, PH - 82 - SLOVA }, SLOVA + 3, Color3.fromRGB(255, 232, 110), {}, f)
+				Stil.slika("fx_sjaj", { PW / 2 - 52, 2, 104, 104 }, f, { ImageTransparency = 0.45, ZIndex = 2 })
+				Stil.slika("Slika", { PW / 2 - 34, 24, 68, 68 }, f, { Image = r.slika, ScaleType = Enum.ScaleType.Fit, ZIndex = 3 })
+				if r.strana then
+					Znak.plocica(r.strana, (PW - Znak.sirina(r.strana, 22)) / 2, 5, 22, f)
+				end
+				red(r.tekst, { 5, 91, PW - 10, SLOVA + 3 }, SLOVA, BELA, {}, f)
+				red(r.sansa, { 5, 92 + SLOVA, PW - 10, PH - 94 - SLOVA }, SLOVA + 3, Color3.fromRGB(255, 232, 110), {}, f)
 			end
 			for i, t in p.napomene do
 				red(t, { 20, dno + (i - 1) * NAP, DW - 40, NAP }, 18, B.slonovaca, LEVO)

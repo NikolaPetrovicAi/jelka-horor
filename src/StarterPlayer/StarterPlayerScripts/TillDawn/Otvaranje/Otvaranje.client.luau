@@ -33,6 +33,7 @@ local UIDogadjaji = require(TD:WaitForChild("UI"):WaitForChild("UIDogadjaji"))
 local Biomi = require(RS:WaitForChild("Biomi"))
 local TDK = script.Parent.Parent
 local Stil = require(TDK:WaitForChild("UI"):WaitForChild("Stil"))
+local Znak = require(TDK:WaitForChild("UI"):WaitForChild("ZnakStrane"))
 local Hud = require(TDK:WaitForChild("UI"):WaitForChild("Hud"))
 local RanacProzor = require(TDK:WaitForChild("Ranac"):WaitForChild("RanacProzor"))
 local SP = require(TD:WaitForChild("Plac"):WaitForChild("SpajanjeLogika"))
@@ -236,7 +237,7 @@ local function osvezi()
 	local lestvica: { string } = {}
 	if g then
 		for _, x in L.jaki(g.biom) do
-			table.insert(jaki, { ime = x.ime, kratko = KP.KRATKO[x.id], slika = SlikeUI.powerup(x.id) })
+			table.insert(jaki, { ime = x.ime, kratko = KP.KRATKO[x.id], slika = SlikeUI.powerup(x.id), strana = x.strana })
 		end
 		for n = 1, KonfigProfila.NIVO_MAX do -- izabrana jela sa svojim bonusom od druga
 			lestvica[n] = L.kratko(L.sansaJakih(g.biom, if n == g.nivo then L.nivoSrece(g) else n))
@@ -366,7 +367,8 @@ end
 -- nagrade koje je server dao, a karta nije stigla da se pokaže
 local function javiNeprikazane()
 	for _, r in neprikazane do
-		poruka(("You got %s (%s)."):format(r.ime, r.retkost), "Nagrada")
+		local x = KP.powerup(r.id)
+		poruka(("You got %s (%s%s)."):format(r.ime, if x then Znak.ime(x.strana) .. ", " else "", r.retkost), "Nagrada")
 	end
 	table.clear(neprikazane)
 end
