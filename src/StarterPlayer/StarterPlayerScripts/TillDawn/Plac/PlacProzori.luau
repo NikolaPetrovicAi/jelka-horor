@@ -375,8 +375,8 @@ local function nacrtajDeset(nova: L.OpisJele, roditelj: Frame)
 		SliceCenter = Rect.new(118, 118, 752, 432),
 		SliceScale = 0.45,
 	})
-	local tabla = Stil.slika("tab_da", { 97, -34, 400, 84 }, ram, { ZIndex = 3 })
-	Stil.stani(Stil.slovo(("10 %ss give you"):format(KO.IME_JELE[nova.biom] or "tree"), { 34, 20, 332, 44 }, 37, tabla, { ZIndex = 4 }))
+	local tabla = Stil.slika("tab_da", { 157, -34, 280, 84 }, ram, { ZIndex = 3 })
+	Stil.slovo("In 10 trees", { 0, 20, 280, 44 }, 38, tabla, { ZIndex = 4 })
 	for nivo = 1, KonfigProfila.NIVO_MAX do
 		local moj = nivo == nova.nivo
 		local r = Stil.napravi("Frame", {
