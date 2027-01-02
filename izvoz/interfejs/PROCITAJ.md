@@ -13,4 +13,4 @@ Izvor i skripte: /mnt/project-files/till_dawn/interfejs/v2 (paket.py pravi ovaj 
 - `UI_Mapa_<Biom>` mapa bioma za čuvarev juriš (1024x594), pravi je `alati/mapa_cuvara.py`
 - `UI_pl_*` ploče koje se rastežu (9-slice, `Stil.obuci` / `plocaSlika` / `dugmePloca`), `UI_pl_tabla` tabla prozora Settings, `UI_pl_dugme` ručka klizača; izvor ekrani_v2/slike_3d/png
 - `UI_znak_Tragac` / `UI_znak_Cuvar` znak za koga je powerup (Hider plavo, Listener crveno), izvor `znak_*.svg`; crta ga `UI/ZnakStrane.luau`
-- `UI_medalja_Tragac` (plavi krug) / `UI_medalja_Cuvar` (crvena, nazubljena) stoji iza slike powerupa
+- "Mraz i crne suze" (2.1.2027): `UI_karta_<strana>` velika kartica u kolibi, `UI_plocica_<strana>` pločica iza slike powerupa; kod otvaranja jele `UI_mraz_ugao`, `UI_grana`, `UI_iskra` (Hider) i `UI_suza`, `UI_kap` (Listener), crta ih `OtvaranjeFX/OkvirFX.luau`. Izvor: /mnt/project-files/till_dawn/interfejs/znak_strane/v5_izrada/izvor (ruke4.py, pa slike.py, pa r.js)
