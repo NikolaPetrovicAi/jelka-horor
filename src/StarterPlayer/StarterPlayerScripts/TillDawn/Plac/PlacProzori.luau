@@ -347,9 +347,9 @@ local function redJakih(stara: L.OpisJele, nova: L.OpisJele, y: number, roditelj
 	for i, x in OL.jaki(nova.biom) do
 		local lx = 276 + (i - 1) * 286
 		Znak.powerup(x.strana, SlikeUI.powerup(x.id), { lx, -3, 104, 104 }, d, 4)
-		Znak.rec(x.strana, { lx + 108, 8, 172, 28 }, 27, d, false, { ZIndex = 3 })
-		Stil.stani(Stil.slovo(x.ime, { lx + 108, 34, 172, 34 }, 32, d, LEVO))
-		Stil.stani(Stil.slovo(KP.KRATKO[x.id], { lx + 108, 66, 172, 28 }, 26, d, LEVO))
+		Znak.rec(x.strana, { lx + 108, 12, 164, 26 }, 27, d, false, { ZIndex = 3 })
+		Stil.stani(Stil.slovo(x.ime, { lx + 108, 35, 164, 34 }, 32, d, LEVO))
+		Stil.stani(Stil.slovo(KP.KRATKO[x.id], { lx + 108, 66, 164, 28 }, 26, d, LEVO))
 	end
 end
 
@@ -613,7 +613,7 @@ local function prikaziRast(n: number, p: Tipovi.ProfilPregled, m: Tipovi.Mesto)
 	local ostalo = m.kraj - sada()
 	Stil.slika("nisa", { 150, 145, 430, 470 }, sadrzaj)
 	Stil.sjaj({ 165, 170, 400, 420 }, boja, 0.5, sadrzaj)
-	jelaSlika(nova, { 210, 158, 310, 330 }, sadrzaj)
+	jelaSlika(nova, { 226, 152, 278, 300 }, sadrzaj)
 	trakaJakih(m.jele[1], nova)
 	Stil.slovo(KO.IME_JELE[nova.biom] or nova.biom, { 600, 150, 400, 52 }, 46, sadrzaj, { TextColor3 = boja })
 	Stil.slovo(UIFormat.zvezdice(nova.nivo) .. (if nova.sreca then "  lucky" else ""), { 600, 202, 400, 38 }, 32, sadrzaj)
@@ -694,7 +694,7 @@ function M.uzmi(n: number)
 		local boja = KO.BOJA_JELE[nova.biom] or B.zlato
 		Stil.slika("nisa_zlato", { 150, 145, 430, 470 }, sadrzaj)
 		Stil.sjaj({ 165, 170, 400, 420 }, boja, 0.35, sadrzaj)
-		jelaSlika(nova, { 210, 158, 310, 330 }, sadrzaj)
+		jelaSlika(nova, { 226, 152, 278, 300 }, sadrzaj)
 		trakaJakih(m.jele[1], nova)
 		Stil.slovo(KO.IME_JELE[nova.biom] or nova.biom, { 600, 170, 400, 52 }, 46, sadrzaj, { TextColor3 = boja })
 		Stil.slovo(UIFormat.zvezdice(nova.nivo) .. (if nova.sreca then "  lucky" else ""), { 600, 226, 400, 42 }, 36, sadrzaj)
