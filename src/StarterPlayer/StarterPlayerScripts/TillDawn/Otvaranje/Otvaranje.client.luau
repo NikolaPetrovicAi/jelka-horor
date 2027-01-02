@@ -104,13 +104,14 @@ local gui = Stil.napravi("ScreenGui", {
 local rundaNatpis = Stil.napravi("Frame", {
 	BackgroundTransparency = 1,
 	Name = "DoRunde",
-	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, 10),
+	AnchorPoint = Vector2.new(1, 0), -- desno: na sredini gornje ivice je znak Hider / Listener
+	Position = UDim2.new(1, -24, 0, 10),
 	Size = UDim2.fromOffset(430, 40),
 	Visible = false,
 }, gui)
 Stil.dodajSkalu(rundaNatpis, Vector2.new(430, 40))
 local rundaTekst = Stil.cist("", { 0, 0, 430, 39 }, 22, rundaNatpis)
+rundaTekst.TextXAlignment = Enum.TextXAlignment.Right
 
 -- ispod nagrade: pity + Open next / Done (donjih 18% ekrana je slobodno za ovo)
 local dno = Stil.napravi("Frame", {
