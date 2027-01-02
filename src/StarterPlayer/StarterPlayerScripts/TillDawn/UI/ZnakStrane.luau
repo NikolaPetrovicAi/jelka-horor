@@ -18,8 +18,8 @@ local Stil = require(script.Parent:WaitForChild("Stil"))
 
 type Izgled = { ime: string, svetla: Color3, naPapiru: Color3, sirina: number }
 local IZGLED: { [string]: Izgled } = {
-	Tragac = { ime = "Hider", svetla = Color3.fromRGB(159, 210, 255), naPapiru = Color3.fromRGB(22, 76, 168), sirina = 3.4 },
-	Cuvar = { ime = "Listener", svetla = Color3.fromRGB(255, 156, 142), naPapiru = Color3.fromRGB(160, 20, 26), sirina = 4.6 },
+	Tragac = { ime = "Hider", svetla = Color3.fromRGB(159, 210, 255), naPapiru = Color3.fromRGB(22, 76, 168), sirina = 2.75 },
+	Cuvar = { ime = "Listener", svetla = Color3.fromRGB(255, 156, 142), naPapiru = Color3.fromRGB(160, 20, 26), sirina = 3.25 },
 }
 
 local M = {}
