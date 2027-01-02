@@ -10,6 +10,8 @@
 	  L.isporuci(profil, kljuc, kupovinaId, sada, noviId) -> "Novo" | "Vec" | "Nepoznato"     MENJA profil; ista kupovina samo jednom
 	  L.red(cekaju) -> { T }                         ko čeka "Be The Listener", prvi je kupio najranije
 	  L.sansa(procenat) -> string                    "17.39%", sitne "0.013%"
+	  L.usteda(cena, redovna) -> number              popust u celim %, naniže; 0 = nema popusta
+	  L.visak(kol, cena, kol1, cena1) -> number      koliko % više dobija po Robuxu nego u prvom paketu, naniže
 ]]
 
 local Osnova = script.Parent.Parent.Osnova
@@ -118,6 +120,17 @@ end
 
 function L.sansa(procenat: number): string
 	return (if procenat >= 0.1 then "%.2f" else "%.2g"):format(procenat) .. "%"
+end
+
+function L.usteda(cena: number, redovna: number): number
+	return if redovna > cena and cena > 0 then math.floor((1 - cena / redovna) * 100) else 0
+end
+
+function L.visak(kol: number, cena: number, kol1: number, cena1: number): number
+	if cena <= 0 or cena1 <= 0 or kol1 <= 0 then
+		return 0
+	end
+	return math.max(0, math.floor(((kol * cena1) / (cena * kol1) - 1) * 100))
 end
 
 return table.freeze(L)
