@@ -368,13 +368,14 @@ end
 -- Slika pored prozora za spajanje (Nikola 2.1.2027): šta otprilike ispadne iz 10 jela, po zvezdicama. Više zvezdica =
 -- više zlatnih. Brojevi su iz istih šansi po kojima server izvlači (OtvaranjeLogika.odDeset).
 -- Jedna jela = jedan red od 10 sličica, tabla je niža od prozora (Nikola 2.1.2027 15:21).
+-- Uvek ista slika, jela sa sekirom, ne prati par koji se gleda (Nikola 2.1.2027 15:31).
+local BIOM_NA_SLICI = "Jug"
 local POREDJENJE_X = 1106
 local POREDJENJE = Vector2.new(594, 400)
 local SIRINA_SA_SLIKOM = POREDJENJE_X + POREDJENJE.X
 local BOJA_SNAGE = { Color3.fromRGB(139, 146, 156), Color3.fromRGB(78, 148, 232), Color3.fromRGB(255, 190, 58) }
-local function nacrtajDeset(nova: L.OpisJele, roditelj: Frame)
-	roditelj:ClearAllChildren()
-	local boja = KO.BOJA_JELE[nova.biom] or B.zlato
+local function nacrtajDeset(roditelj: Frame)
+	local boja = KO.BOJA_JELE[BIOM_NA_SLICI]
 	local ram = Stil.slika("pl_tabla", { 0, 172, POREDJENJE.X, POREDJENJE.Y }, roditelj, {
 		ScaleType = Enum.ScaleType.Slice,
 		SliceCenter = Rect.new(118, 118, 752, 432),
@@ -383,24 +384,20 @@ local function nacrtajDeset(nova: L.OpisJele, roditelj: Frame)
 	local tabla = Stil.slika("tab_da", { 157, -34, 280, 84 }, ram, { ZIndex = 3 })
 	Stil.slovo("In 10 trees", { 0, 20, 280, 44 }, 38, tabla, { ZIndex = 4 })
 	for nivo = 1, KonfigProfila.NIVO_MAX do
-		local moj = nivo == nova.nivo
 		local r = Stil.napravi("Frame", {
 			Name = "Nivo" .. nivo,
 			Position = UDim2.fromOffset(28, 50 + (nivo - 1) * 80),
 			Size = UDim2.fromOffset(538, 77),
-			BackgroundColor3 = if moj then Color3.fromRGB(150, 104, 24) else Color3.fromRGB(10, 8, 12),
-			BackgroundTransparency = if moj then 0.45 else 0.55,
+			BackgroundColor3 = Color3.fromRGB(10, 8, 12),
+			BackgroundTransparency = 0.55,
 			BorderSizePixel = 0,
 			ZIndex = 2,
 		}, ram) :: Frame
 		Stil.uglovi(r, UDim.new(0, 14))
-		if moj then
-			Stil.ivica(r, BOJA_SNAGE[3], 3, 0)
-		end
-		jelaSlika({ biom = nova.biom, nivo = nivo } :: any, { 17, 1, 50, 58 }, r)
+		jelaSlika({ biom = BIOM_NA_SLICI, nivo = nivo } :: any, { 17, 1, 50, 58 }, r)
 		Stil.slovo(UIFormat.zvezdice(nivo), { 0, 56, 84, 20 }, 19, r, { TextColor3 = boja, ZIndex = 3 })
 		local broj = 0
-		for snaga, x in OL.odDeset(nova.biom, nivo) do
+		for snaga, x in OL.odDeset(BIOM_NA_SLICI, nivo) do
 			for _ = 1, x.broj do
 				local polje = Stil.napravi("Frame", {
 					Name = x.id,
@@ -433,29 +430,11 @@ local function prikaziParove(mesto: number): Prikaz
 		sirina(SIRINA_SA_SLIKOM)
 		local prvo = p ~= nil and p.tutorijal[KSp.KLJUC_PRVO] ~= true
 		local lista = klizac("Parovi", { 105, 136, 945, 480 }, false, 4, #ponude * (RED_PARA + 4))
-		local pored = grupa({ POREDJENJE_X, 0, 490, VISINA }, sadrzaj)
-		local naSlici = 0
-		local function pokazi(i: number) -- slika pored prati par koji se gleda
-			if i ~= naSlici and ponude[i] then
-				naSlici = i
-				nacrtajDeset(ponude[i].nova, pored)
-			end
-		end
-		pokazi(1)
-		lista:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
-			-- na vrhu prvi par, na dnu poslednji; CanvasPosition je u pravim pikselima ekrana, pa i dužina mora
-			local put = lista.AbsoluteCanvasSize.Y - lista.AbsoluteWindowSize.Y
-			if put > 0 then
-				pokazi(1 + math.floor(math.clamp(lista.CanvasPosition.Y / put, 0, 1) * (#ponude - 1) + 0.5))
-			end
-		end)
+		nacrtajDeset(grupa({ POREDJENJE_X, 0, POREDJENJE.X, VISINA }, sadrzaj))
 		for i, x in ponude do
 			local boja = KO.BOJA_JELE[x.nova.biom] or B.zlato
 			local f = grupa({ 0, 0, 930, RED_PARA }, lista)
 			f.LayoutOrder = i
-			f.MouseEnter:Connect(function()
-				pokazi(i)
-			end)
 			Stil.slika("red", { 0, 0, 930, RED_PARA }, f)
 			jelaSlika(x.a, { 50, 0, 150, 166 }, f)
 			Stil.slovo("x2", { 196, 62, 80, 56 }, 52, f)
