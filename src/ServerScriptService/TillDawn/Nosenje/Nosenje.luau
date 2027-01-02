@@ -885,7 +885,14 @@ local function noviIgrac(igrac: Player)
 	igrac:GetAttributeChangedSignal("TD_Skin_Fenjer"):Connect(noviFenjer)
 	igrac:GetAttributeChangedSignal("TD_VIP"):Connect(noviFenjer)
 	-- ulazak u rundu / povratak na trg: ruka <-> pojas
+	-- Tragač ulazi u rundu sa upaljenim fenjerom (Nikola 2.1.), gasi ga sam ako hoće; na trgu se sam ugasi.
 	igrac:GetAttributeChangedSignal("TD_Uloga"):Connect(function()
+		local uloga = igrac:GetAttribute("TD_Uloga")
+		if uloga == "Tragac" then
+			igrac:SetAttribute("TD_Fenjer", true)
+		elseif uloga == "Plac" then
+			igrac:SetAttribute("TD_Fenjer", false)
+		end
 		osveziFenjer(igrac)
 	end)
 	if igrac.Character then
