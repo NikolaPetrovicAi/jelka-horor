@@ -22,6 +22,7 @@ local Znak = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("ZnakS
 
 local Model3D = require(script.Parent:WaitForChild("Model3D"))
 local Efekti = require(script.Parent:WaitForChild("Efekti"))
+local NovciciModel = require(script.Parent:WaitForChild("NovciciModel"))
 
 local B = Stil.BOJE
 
@@ -84,25 +85,6 @@ local LEVO = { TextXAlignment = Enum.TextXAlignment.Left }
 local LEVO_GORE = { TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true }
 
 local M = {}
-
--- piramida novčića sa `redova` redova; novčić na vrhu se okreće oko svoje ose (slika se sužava i širi)
-local function gomila(m: { number }, redova: number, roditelj: GuiObject)
-	local d = math.min(72, m[3] / (0.74 * (redova - 1) + 1), m[4] / (0.42 * (redova - 1) + 1))
-	local cx, dno = m[1] + m[3] / 2, m[2] + m[4] - d / 2
-	for r = redova, 1, -1 do -- r = koliko ih je u redu; donji red je ispred
-		for i = 1, r do
-			local n = SlikeUI.novcic(roditelj, 3 + r)
-			n.AnchorPoint = Vector2.new(0.5, 0.5)
-			n.Position = UDim2.fromOffset(cx + (i - (r + 1) / 2) * d * 0.74, dno - (redova - r) * d * 0.42)
-			n.Size = UDim2.fromOffset(d, d)
-			if r == 1 then
-				Efekti.dodaj(n, function(t)
-					n.Size = UDim2.fromOffset(d * math.max(0.12, math.abs(math.cos(t * 1.6))), d)
-				end)
-			end
-		end
-	end
-end
 
 -- 3D model, a ako ga nema, stara slika
 local function crtaj(s: Slika, m: { number }, roditelj: GuiObject, faza: number)
@@ -428,7 +410,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 		end)
 	end
 
-	-- COINS: riznica. 4 paketa, gomila raste sa cenom; najisplativiji ima dugin okvir
+	-- COINS: riznica. 4 paketa u 3D: kesa, bure, kovčeg, jela (NovciciModel); najisplativiji ima dugin okvir
 	local function karticaNovcici(k: Kartica, m: { number })
 		local w, h = m[3], m[4]
 		local ZLATNO = Color3.fromRGB(255, 206, 60)
@@ -467,12 +449,12 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 				Efekti.okvir(ivica, Efekti.SARENO, c)
 				Efekti.odsjaj(c, UDim.new(0, 18))
 			end
-			Stil.slika("fx_sjaj", { pw / 2 - 110, -40, 220, 220 }, c, { ImageColor3 = ZLATNO, ImageTransparency = 0.35, ZIndex = 2 })
-			gomila({ 10, 22, pw - 20, 104 }, i + 1, c)
+			Stil.slika("fx_sjaj", { pw / 2 - 130, -22, 260, 260 }, c, { ImageColor3 = ZLATNO, ImageTransparency = 0.35, ZIndex = 2 })
+			NovciciModel.napravi(c, { 6, 20, pw - 12, 176 }, math.min(i, 4), i * 0.23)
 			if x.radi then
 				klikPreko(c, klik)
 			end
-			uBoji(natpis(x.broj, { 8, 124, pw - 16, 52 }, 50, c), Color3.fromRGB(255, 250, 200), ZLATNO)
+			uBoji(natpis(x.broj, { 8, 192, pw - 16, 52 }, 50, c), Color3.fromRGB(255, 250, 200), ZLATNO)
 			dugme(x.cena, { 14, h - 16 - y - 70, pw - 28, 58 }, 34, c, if x.radi then klik else nil, DUGME.zeleno).Name = "Cena"
 			if x.visak > 0 then
 				local nal = Stil.napravi("Frame", {
@@ -586,7 +568,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 				visina = 356
 				karticaStarter(k, { 8, y, CELA, visina })
 			elseif k.vrsta == "Novcici" then
-				visina = 344
+				visina = 412
 				karticaNovcici(k, { 8, y, CELA, visina })
 			elseif k.vrsta == "VIP" then
 				visina = 262
