@@ -6,7 +6,7 @@
 	  Plac_Spoji(mesto, idA, idB)      2 jele iz ranca na slobodno mesto; tajmer je kraj = os.time() + trajanje (radi i offline)
 	  Plac_SpojiSve()                  popuni sva slobodna mesta parovima iz ranca
 	  Plac_Ubrzaj(mesto)               novčići skrate 25 % čekanja, jednom po jeli; celu završi samo Robux (Prodavnica_Zavrsi)
-	  Plac_Uzmi(mesto, otvori)         gotova jela u ranac; otvori = true sme i kad je ranac pun (klijent je odmah otvara)
+	  Plac_Uzmi(mesto, otvori)         gotova jela u ranac; otvori = true sme i kad je ranac pun ili preko granice (klijent je odmah otvara)
 	  Plac_DrugStavi / Plac_DrugPotvrdi   spajanje sa drugom na panjevima kod ulaza
 	  Plac_Powerup(strana, id | "")    powerup za sledeću rundu, posebno za tragača i za čuvara
 	Van runde. Otvaranje jela je tema Otvaranje, skinovi Skinovi.
@@ -203,9 +203,9 @@ function M.uzmi(igrac: Player, mesto: any, otvori: any): (Jela?, string?)
 			razlog = "NijeGotovo"
 			return
 		end
-		-- "Open now" sme preko punog ranca za jednu jelu, jer se odmah otvara
-		local mestaURancu = Inventar.ranacMax(p) - #p.ranac + (if otvori == true then 1 else 0)
-		if mestaURancu < 1 then
+		-- "Open" uvek sme, jer se jela odmah otvara. Ranac ume da bude i nekoliko preko granice (jele iz runde
+		-- uvek stanu), pa ovde nema brojanja. Ne može da se gomila: u panj su ušle dve jele, izlazi jedna.
+		if otvori ~= true and not Inventar.imaMestaURancu(p) then
 			razlog = "RanacPun"
 			return
 		end

@@ -290,7 +290,7 @@ test("spoji sve: puni samo slobodna mesta; najviši nivo se ne spaja", function(
 	jednako(select(2, handleri.Plac_Spoji(b, 1, id(b, 1), id(b, 2))), "NajviseNivo")
 end)
 
-test("pun ranac: To backpack ne može, Open now može za jednu preko", function()
+test("pun ranac: To backpack ne može, Open može i kad je ranac već preko granice", function()
 	local MAX = require("./KonfigProfila").RANAC_MAX
 	local a = igrac(MAX)
 	profili[a].brojMesta = 4
@@ -301,7 +301,11 @@ test("pun ranac: To backpack ne može, Open now može za jednu preko", function(
 	vreme += 60
 	jednako(select(2, handleri.Plac_Uzmi(a, 1, false)), "RanacPun")
 	assert(handleri.Plac_Uzmi(a, 1, true))
-	jednako(select(2, handleri.Plac_Uzmi(a, 2, true)), "RanacPun")
+	-- ranac je sad preko granice (isto se desi kad jele iz runde uđu u pun ranac)
+	jednako(#profili[a].ranac, MAX + 1)
+	jednako(select(2, handleri.Plac_Uzmi(a, 2, false)), "RanacPun")
+	assert(handleri.Plac_Uzmi(a, 2, true))
+	jednako(profili[a].mesta["2"], nil)
 end)
 
 test("spajanje sa drugom: obojica dobiju jelu sa srećom", function()
