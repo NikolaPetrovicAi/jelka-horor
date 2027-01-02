@@ -11,6 +11,7 @@
 	  Znak.rec(strana, mere, velicina, roditelj, naPapiru?, osobine?)   "Hider" / "Listener" u svojoj boji
 	  Znak.krug(strana, mere, roditelj, z?)            lice te strane (tabovi, natpis)
 	  Znak.natpis(strana, visina, roditelj, z?)        lice + velika reč, u sredini roditelja (otvaranje jele)
+	  Znak.traka(strana, slika, ime, opis?, mere, roditelj, z?)  široka kartica: slika i tekst na pozadini te strane
 	  Znak.providnost(natpis, t)                       0 = vidi se, 1 = ne vidi se
 ]]
 
@@ -89,6 +90,29 @@ function M.providnost(f: Frame, t: number)
 			d.TextTransparency = t
 		end
 	end
+end
+
+-- Pozadina strane ide i iza teksta, ne samo iza slike (Nikola 2.1.2027, ekran za spajanje). Dve slike: 290x112 i uža
+-- 214x112; visina je uvek 112, širina bira sliku. opis = nil: ime sme u dva reda.
+local BOJA_REC = { Tragac = Color3.fromRGB(198, 240, 158), Cuvar = Color3.fromRGB(255, 172, 158) } :: { [string]: Color3 }
+function M.traka(strana: string, slika: string, ime: string, opis: string?, m: { number }, roditelj: Instance?, z: number?): ImageLabel
+	local red = z or 3
+	local siroka = m[3] >= 250
+	local f = Stil.slika((if siroka then "traka_" else "trakica_") .. strana, m, roditelj, { ZIndex = red })
+	Stil.slika("Slika", if siroka then { 14, 23, 78, 78 } else { 11, 26, 74, 74 }, f, { Image = slika, ScaleType = Enum.ScaleType.Fit, ZIndex = red + 1 })
+	local x = if siroka then 100 else 90
+	local sirina = m[3] - x - 12
+	local LEVO = { TextXAlignment = Enum.TextXAlignment.Left, ZIndex = red + 1 }
+	M.rec(strana, { x, 21, sirina, 26 }, 24, f, false, { ZIndex = red + 1, TextColor3 = BOJA_REC[strana] })
+	if opis then
+		Stil.stani(Stil.slovo(ime, { x, 45, sirina, 32 }, 31, f, LEVO))
+		Stil.stani(Stil.slovo(opis, { x, 75, sirina, 26 }, 25, f, LEVO))
+	else
+		local t = Stil.slovo(ime, { x, 45, sirina, 58 }, if siroka then 30 else 25, f, LEVO)
+		t.TextWrapped = true
+		t.TextYAlignment = Enum.TextYAlignment.Top
+	end
+	return f
 end
 
 return table.freeze(M)

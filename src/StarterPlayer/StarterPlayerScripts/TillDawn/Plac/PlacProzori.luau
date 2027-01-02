@@ -340,63 +340,49 @@ end
 -- Dva najjača powerupa te jele, kartice preko svetlije daske (Nikola 2.1.2027). "4x" i tekst nemaju svoju podlogu.
 local function redJakih(stara: L.OpisJele, nova: L.OpisJele, y: number, roditelj: Instance)
 	local LEVO = { TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 3 }
-	local d = Stil.slika("daska_red", { 38, y, 854, 104 }, roditelj, { ZIndex = 2 })
-	Stil.slovo(puta(stara, nova), { 14, 18, 92, 66 }, 60, d, { TextColor3 = ZELENA, ZIndex = 3 })
-	Stil.slovo("better chance", { 106, 22, 160, 30 }, 28, d, LEVO)
-	Stil.slovo("for the best", { 106, 51, 160, 30 }, 28, d, LEVO)
+	local d = Stil.slika("daska_red", { 36, y, 860, 134 }, roditelj, { ZIndex = 2 })
+	Stil.slovo(puta(stara, nova), { 12, 32, 92, 66 }, 60, d, { TextColor3 = ZELENA, ZIndex = 3 })
+	Stil.slovo("better chance", { 104, 36, 156, 30 }, 27, d, LEVO)
+	Stil.slovo("for the best", { 104, 65, 156, 30 }, 27, d, LEVO)
 	for i, x in OL.jaki(nova.biom) do
-		local lx = 276 + (i - 1) * 286
-		Znak.powerup(x.strana, SlikeUI.powerup(x.id), { lx, -3, 104, 104 }, d, 4)
-		Znak.rec(x.strana, { lx + 108, 12, 164, 26 }, 27, d, false, { ZIndex = 3 })
-		if Stil.telefon() then -- prozor je upola manji: samo ime, krupno u dva reda (šta radi piše u kolibi)
-			local t = Stil.slovo(x.ime, { lx + 108, 33, 172, 64 }, 33, d, LEVO)
-			t.TextWrapped = true
-			t.TextYAlignment = Enum.TextYAlignment.Top
-		else
-			Stil.stani(Stil.slovo(x.ime, { lx + 108, 35, 164, 34 }, 32, d, LEVO))
-			Stil.stani(Stil.slovo(KP.KRATKO[x.id], { lx + 108, 66, 164, 28 }, 26, d, LEVO))
-		end
+		-- na telefonu je prozor upola manji: samo ime, krupno (šta radi piše u kolibi)
+		local opis = if Stil.telefon() then nil else KP.KRATKO[x.id]
+		Znak.traka(x.strana, SlikeUI.powerup(x.id), x.ime, opis, { 260 + (i - 1) * 293, 9, 290, 112 }, d, 3)
 	end
 end
 
 -- Isto, preko dna velike slike jele (raste / gotova je).
 local function trakaJakih(stara: L.OpisJele, nova: L.OpisJele)
-	local d = Stil.slika("daska_dva", { 142, 452, 446, 168 }, sadrzaj, { ZIndex = 3 })
-	Stil.slovo(puta(stara, nova) .. " better chance", { 0, 10, 446, 40 }, 35, d, { TextColor3 = ZELENA, ZIndex = 4 })
+	local d = Stil.slika("daska_dva", { 132, 442, 466, 184 }, sadrzaj, { ZIndex = 3 })
+	Stil.slovo(puta(stara, nova) .. " better chance", { 0, 11, 466, 40 }, 35, d, { TextColor3 = ZELENA, ZIndex = 4 })
 	for i, x in OL.jaki(nova.biom) do
-		local lx = 16 + (i - 1) * 208
-		Znak.powerup(x.strana, SlikeUI.powerup(x.id), { lx, 52, 96, 96 }, d, 4)
-		Znak.rec(x.strana, { lx + 98, 56, 112, 26 }, 24, d, false, { ZIndex = 4 })
-		Stil.slovo(x.ime, { lx + 98, 82, 112, 56 }, 25, d, {
-			TextXAlignment = Enum.TextXAlignment.Left,
-			TextYAlignment = Enum.TextYAlignment.Top,
-			TextWrapped = true,
-			ZIndex = 4,
-		})
+		Znak.traka(x.strana, SlikeUI.powerup(x.id), x.ime, nil, { 16 + (i - 1) * 220, 52, 214, 112 }, d, 4)
 	end
 end
 
 -- Slika pored prozora za spajanje (Nikola 2.1.2027): šta otprilike ispadne iz 10 jela, po zvezdicama. Više zvezdica =
 -- više zlatnih. Brojevi su iz istih šansi po kojima server izvlači (OtvaranjeLogika.odDeset).
-local POREDJENJE_X = 1122
-local SIRINA_SA_SLIKOM = 1612
+-- Jedna jela = jedan red od 10 sličica, tabla je niža od prozora (Nikola 2.1.2027 15:21).
+local POREDJENJE_X = 1106
+local POREDJENJE = Vector2.new(594, 400)
+local SIRINA_SA_SLIKOM = POREDJENJE_X + POREDJENJE.X
 local BOJA_SNAGE = { Color3.fromRGB(139, 146, 156), Color3.fromRGB(78, 148, 232), Color3.fromRGB(255, 190, 58) }
 local function nacrtajDeset(nova: L.OpisJele, roditelj: Frame)
 	roditelj:ClearAllChildren()
 	local boja = KO.BOJA_JELE[nova.biom] or B.zlato
-	local ram = Stil.slika("pl_tabla", { 0, 70, 490, 604 }, roditelj, {
+	local ram = Stil.slika("pl_tabla", { 0, 172, POREDJENJE.X, POREDJENJE.Y }, roditelj, {
 		ScaleType = Enum.ScaleType.Slice,
 		SliceCenter = Rect.new(118, 118, 752, 432),
-		SliceScale = 0.52,
+		SliceScale = 0.45,
 	})
-	local tabla = Stil.slika("tab_da", { 50, -30, 390, 84 }, ram, { ZIndex = 3 })
-	Stil.stani(Stil.slovo(("10 %ss give you"):format(KO.IME_JELE[nova.biom] or "tree"), { 34, 20, 322, 44 }, 36, tabla, { ZIndex = 4 }))
+	local tabla = Stil.slika("tab_da", { 97, -34, 400, 84 }, ram, { ZIndex = 3 })
+	Stil.stani(Stil.slovo(("10 %ss give you"):format(KO.IME_JELE[nova.biom] or "tree"), { 34, 20, 332, 44 }, 37, tabla, { ZIndex = 4 }))
 	for nivo = 1, KonfigProfila.NIVO_MAX do
 		local moj = nivo == nova.nivo
 		local r = Stil.napravi("Frame", {
 			Name = "Nivo" .. nivo,
-			Position = UDim2.fromOffset(38, 52 + (nivo - 1) * 129),
-			Size = UDim2.fromOffset(414, 125),
+			Position = UDim2.fromOffset(28, 50 + (nivo - 1) * 80),
+			Size = UDim2.fromOffset(538, 77),
 			BackgroundColor3 = if moj then Color3.fromRGB(150, 104, 24) else Color3.fromRGB(10, 8, 12),
 			BackgroundTransparency = if moj then 0.45 else 0.55,
 			BorderSizePixel = 0,
@@ -406,30 +392,30 @@ local function nacrtajDeset(nova: L.OpisJele, roditelj: Frame)
 		if moj then
 			Stil.ivica(r, BOJA_SNAGE[3], 3, 0)
 		end
-		jelaSlika({ biom = nova.biom, nivo = nivo } :: any, { 9, 0, 84, 98 }, r)
-		Stil.slovo(UIFormat.zvezdice(nivo), { 0, 94, 102, 28 }, 24, r, { TextColor3 = boja, ZIndex = 3 })
+		jelaSlika({ biom = nova.biom, nivo = nivo } :: any, { 17, 1, 50, 58 }, r)
+		Stil.slovo(UIFormat.zvezdice(nivo), { 0, 56, 84, 20 }, 19, r, { TextColor3 = boja, ZIndex = 3 })
 		local broj = 0
 		for snaga, x in OL.odDeset(nova.biom, nivo) do
 			for _ = 1, x.broj do
 				local polje = Stil.napravi("Frame", {
 					Name = x.id,
-					Position = UDim2.fromOffset(106 + (broj % 5) * 61, 4 + (broj // 5) * 60),
-					Size = UDim2.fromOffset(57, 57),
+					Position = UDim2.fromOffset(84 + broj * 45, 17),
+					Size = UDim2.fromOffset(42, 42),
 					BackgroundColor3 = BOJA_SNAGE[snaga]:Lerp(Color3.new(0, 0, 0), 0.62),
 					BackgroundTransparency = 0.1,
 					BorderSizePixel = 0,
 					ZIndex = 2,
 				}, r) :: Frame
-				Stil.uglovi(polje, UDim.new(0, 11))
+				Stil.uglovi(polje, UDim.new(0, 9))
 				Stil.ivica(polje, BOJA_SNAGE[snaga], 2.5, 0)
-				Stil.slika("Slika", { 4, 4, 49, 49 }, polje, { Image = SlikeUI.powerup(x.id), ScaleType = Enum.ScaleType.Fit, ZIndex = 3 })
+				Stil.slika("Slika", { 2, 2, 38, 38 }, polje, { Image = SlikeUI.powerup(x.id), ScaleType = Enum.ScaleType.Fit, ZIndex = 3 })
 				broj += 1
 			end
 		end
 	end
 end
 
-local RED_PARA = 284
+local RED_PARA = 310
 local function prikaziParove(mesto: number): Prikaz
 	return function()
 		okvirGaja("Pick a pair")
@@ -484,7 +470,7 @@ local function prikaziParove(mesto: number): Prikaz
 					zatvori()
 				end
 			end)
-			redJakih(x.a, x.nova, 173, f)
+			redJakih(x.a, x.nova, 170, f)
 		end
 	end
 end
