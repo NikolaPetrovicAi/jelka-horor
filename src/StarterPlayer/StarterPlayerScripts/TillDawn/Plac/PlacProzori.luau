@@ -128,9 +128,7 @@ local function osvezi()
 			mesta[ime] = k.CanvasPosition
 		end
 		ocisti()
-		if not SIRI[prikaz] then
-			sirina(SIRINA)
-		end
+		sirina(SIRINA)
 		prikaz()
 		for ime, k in klizaci do
 			k.CanvasPosition = mesta[ime] or Vector2.zero
@@ -387,7 +385,7 @@ local function nacrtajDeset(nova: L.OpisJele, roditelj: Frame)
 	})
 	local tabla = Stil.slika("tab_da", { 50, -30, 390, 84 }, ram, { ZIndex = 3 })
 	Stil.stani(Stil.slovo(("10 %ss give you"):format(KO.IME_JELE[nova.biom] or "tree"), { 34, 20, 322, 44 }, 36, tabla, { ZIndex = 4 }))
-	for nivo = 1, KSp.NIVO_MAX do
+	for nivo = 1, KonfigProfila.NIVO_MAX do
 		local moj = nivo == nova.nivo
 		local r = Stil.napravi("Frame", {
 			Name = "Nivo" .. nivo,
@@ -432,7 +430,6 @@ local function prikaziParove(mesto: number): Prikaz
 		local p = ProfilKlijent.pregled()
 		local ponude = if p then L.ponude(p.ranac) else {}
 		if #ponude == 0 then
-			sirina(SIRINA)
 			prazno("No pairs yet", "You need 2 of the same tree with the same stars.")
 			return
 		end

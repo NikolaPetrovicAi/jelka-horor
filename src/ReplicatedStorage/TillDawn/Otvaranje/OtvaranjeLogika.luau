@@ -9,6 +9,7 @@
 	  L.jaki(biom) -> { Powerup }                        najjači powerup za skrivanje, pa najjači za Listener-a
 	  L.sansaJakih(biom, nivo) -> number                 % da iz jele ispadne jedan od ta dva
 	  L.putaBolje(biom, od, do_) -> number               koliko puta je ta šansa veća (ceo broj, za "4x")
+	  L.odDeset(biom, nivo) -> { { id, broj } }          otprilike šta ispadne iz 10 jela: { slab, srednji, jak }, zbir 10
 	  L.kratko(sansa) -> string                          "47%", "4.5%", "0.4%" (L.procenat je tačniji)
 	  L.nivoSrece(jela) -> number                        nivo + jela.sreca (bonus od spajanja sa drugom), za L.ishodi
 	  L.izvuci(jela, pity, r) -> (Ishod?, boolean)        r = nasumičan broj [0,1); true = pity je odlučio
@@ -168,6 +169,44 @@ end
 
 function L.putaBolje(biom: string, od: number, do_: number): number
 	return math.floor(L.sansaJakih(biom, do_) / L.sansaJakih(biom, od) + 0.5)
+end
+
+-- Za sliku "10 trees give you". Šanse po snazi zaokružene na 10 sličica (najveći ostatak dobija sličicu koja fali).
+-- Primer za srednji je Listener powerup, za druga dva Hider, da se na slici vide obe strane.
+function L.odDeset(biom: string, nivo: number): { { id: string, broj: number } }
+	local izlaz: { { id: string, broj: number } } = {}
+	local t = KO.TEZINE_POWERUP[biom]
+	if not t then
+		return izlaz
+	end
+	local ostaci: { number } = {}
+	local fali = 10
+	local poRetkosti = L.poRetkosti(L.ishodi(biom, nivo))
+	for i, retkost in t.retkosti do
+		local id = ""
+		for _, p in KP.POWERUPI do
+			if p.biom == biom and p.retkost == retkost and p.strana == (if i == 2 then "Cuvar" else "Tragac") then
+				id = p.id
+			end
+		end
+		local tacno = 0
+		for _, x in poRetkosti do
+			tacno += if x.retkost == retkost then x.sansa / 10 else 0
+		end
+		local broj = math.floor(tacno + 1e-9)
+		ostaci[i] = tacno - broj
+		fali -= broj
+		table.insert(izlaz, { id = id, broj = broj })
+	end
+	for _ = 1, fali do
+		local naj = 1
+		for i, o in ostaci do
+			naj = if o > ostaci[naj] + 1e-9 then i else naj
+		end
+		izlaz[naj].broj += 1
+		ostaci[naj] = -1
+	end
+	return izlaz
 end
 
 function L.kratko(sansa: number): string

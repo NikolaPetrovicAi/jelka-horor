@@ -98,6 +98,25 @@ test("spajanje se uvek isplati: jak powerup bar duplo češći, slab sve ređi",
 	jednako(#L.jaki("Mars"), 0)
 end)
 
+test("10 jela: uvek 10 sličica, više zvezdica = ne manje jakih i ne više slabih", function()
+	for _, b in BIOMI do
+		local preJakih, preSlabih = 0, 10
+		for nivo = 1, 4 do
+			local d = L.odDeset(b, nivo)
+			jednako(#d, 3)
+			jednako(d[1].broj + d[2].broj + d[3].broj, 10, b .. nivo)
+			jednako(d[3].id, L.jaki(b)[1].id)
+			for _, x in d do
+				assert(x.id ~= "" and x.broj >= 0)
+			end
+			assert(d[3].broj >= preJakih and d[1].broj <= preSlabih, b .. nivo)
+			preJakih, preSlabih = d[3].broj, d[1].broj
+		end
+		assert(preJakih >= 1, b)
+	end
+	jednako(#L.odDeset("Mars", 1), 0)
+end)
+
 test("izvlačenje prati šanse", function()
 	local broj: { [string]: number } = {}
 	local N = 100000
