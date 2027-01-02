@@ -136,7 +136,7 @@ M.VRH = {
 	Sever = { deo = "Vrh_Listener", mesto = { 0.05, 2.94, 0.005 } },
 	Istok = { deo = "Vrh_Seeker", mesto = { 0.06, 2.94, 0.034 } },
 	Jug = { deo = "Vrh_Axe", mesto = { 0.01, 2.94, 0.066 } },
-	Zapad = { deo = "Vrh_Wardrobe", mesto = { -0.041, 2.85, 0.039 } },
+	Zapad = { deo = "Vrh_Ghost", mesto = { -0.041, 2.9, 0.039 } },
 } :: { [string]: { deo: string, mesto: { number } } }
 
 -- 34 mesta po biomu, spiralno od dna ka vrhu
