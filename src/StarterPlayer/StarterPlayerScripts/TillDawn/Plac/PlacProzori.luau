@@ -341,15 +341,15 @@ end
 local function redJakih(stara: L.OpisJele, nova: L.OpisJele, y: number, roditelj: Instance)
 	local LEVO = { TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 3 }
 	local d = Stil.slika("daska_red", { 38, y, 854, 104 }, roditelj, { ZIndex = 2 })
-	Stil.slovo(puta(stara, nova), { 20, 18, 92, 66 }, 60, d, { TextColor3 = ZELENA, ZIndex = 3 })
-	Stil.slovo("better chance", { 114, 22, 160, 30 }, 28, d, LEVO)
-	Stil.slovo("for the best", { 114, 51, 160, 30 }, 28, d, LEVO)
+	Stil.slovo(puta(stara, nova), { 14, 18, 92, 66 }, 60, d, { TextColor3 = ZELENA, ZIndex = 3 })
+	Stil.slovo("better chance", { 106, 22, 160, 30 }, 28, d, LEVO)
+	Stil.slovo("for the best", { 106, 51, 160, 30 }, 28, d, LEVO)
 	for i, x in OL.jaki(nova.biom) do
-		local lx = 272 + (i - 1) * 288
+		local lx = 276 + (i - 1) * 286
 		Znak.powerup(x.strana, SlikeUI.powerup(x.id), { lx, -3, 104, 104 }, d, 4)
-		Znak.rec(x.strana, { lx + 108, 11, 176, 26 }, 24, d, false, { ZIndex = 3 })
-		Stil.stani(Stil.slovo(x.ime, { lx + 108, 36, 176, 32 }, 29, d, LEVO))
-		Stil.stani(Stil.slovo(KP.KRATKO[x.id], { lx + 108, 66, 176, 26 }, 23, d, LEVO))
+		Znak.rec(x.strana, { lx + 108, 8, 172, 28 }, 27, d, false, { ZIndex = 3 })
+		Stil.stani(Stil.slovo(x.ime, { lx + 108, 34, 172, 34 }, 32, d, LEVO))
+		Stil.stani(Stil.slovo(KP.KRATKO[x.id], { lx + 108, 66, 172, 28 }, 26, d, LEVO))
 	end
 end
 
