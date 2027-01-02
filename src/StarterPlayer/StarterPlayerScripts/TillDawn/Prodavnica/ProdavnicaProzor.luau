@@ -402,7 +402,11 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 			Stil.uglovi(u, UDim.new(0, 6))
 		end
 		local zt = Stil.slovo(k.nalepnica or "", { 8, 12, 88, 80 }, 34, z, { TextWrapped = true, ZIndex = 3 })
-		zt.TextColor3 = BELA
+		zt.TextColor3 = Color3.fromRGB(205, 0, 36)
+		local zi = zt:FindFirstChildOfClass("UIStroke")
+		if zi then
+			zi.Color = BELA
+		end
 		Efekti.dodaj(z, function(t)
 			z.Rotation = -10 + 6 * math.sin(t * 2.2)
 			local v = 104 * (1 + 0.05 * math.sin(t * 4.4))
@@ -557,7 +561,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 		end
 		staraPocetna = o
 		pocetna:ClearAllChildren()
-		local W, H, RAZMAK, OBICNA = 467, 274, 14, 186
+		local W, H, RAZMAK, OBICNA = 461, 274, 14, 186
 		local CELA = W * 2 + RAZMAK
 		local y, i = 8, 1
 		while i <= #kartice do
@@ -660,7 +664,8 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 			red("Chances are rounded.", { DW - 210, 14, 190, 24 }, 18, B.slonovaca, { TextXAlignment = Enum.TextXAlignment.Right })
 			-- nagrade kao pločice sa slikom, 3 u redu (Nikola 1.1.2027: da se vidi šta se dobija); lista se pomera
 			local NAP = 21
-			local dno = 384 - 10 - NAP * #p.napomene
+			local PO = if Stil.telefon() then 1 else 2 -- napomene: na računaru 2 u redu, pa staju cela 2 reda nagrada
+			local dno = 384 - 10 - NAP * math.ceil(#p.napomene / PO)
 			local KOL, PW, PH, SLOVA = 3, 137, 142, 21
 			if Stil.telefon() then -- mali ekran: 2 u redu, krupnija slova
 				KOL, PW, PH, SLOVA = 2, 208, 156, 31
@@ -714,7 +719,8 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 				red(r.sansa, { 5, 92 + SLOVA, PW - 10, PH - 94 - SLOVA }, SLOVA + 3, Color3.fromRGB(255, 232, 110), {}, f)
 			end
 			for i, t in p.napomene do
-				red(t, { 20, dno + (i - 1) * NAP, DW - 40, NAP }, 18, B.slonovaca, LEVO)
+				local nw = (DW - 40) / PO
+				red(t, { 20 + (i - 1) % PO * nw, dno + (i - 1) // PO * NAP, nw - 6, NAP }, 18, B.slonovaca, LEVO)
 			end
 		end
 

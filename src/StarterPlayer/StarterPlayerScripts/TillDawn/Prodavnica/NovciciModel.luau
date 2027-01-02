@@ -84,7 +84,7 @@ function M.napravi(roditelj: GuiObject, mere: { number }, vrsta: number, faza: n
 			local u = t - od
 			if u > traje then
 				od = t + nasumice:NextNumber(0.1, 0.9)
-				vx, vy, d = nasumice:NextNumber(-70, 70), nasumice:NextNumber(-150, -95), nasumice:NextNumber(18, 28)
+				vx, vy, d = nasumice:NextNumber(-70, 70), nasumice:NextNumber(-150, -95), nasumice:NextNumber(26, 38)
 				u = -1
 			end
 			n.Visible = u >= 0 and vy < 0
