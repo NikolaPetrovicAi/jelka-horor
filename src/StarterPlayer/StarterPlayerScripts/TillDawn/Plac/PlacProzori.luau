@@ -676,7 +676,7 @@ prikaziPowerupe = function()
 	end
 	zaglavljeKolibe("Powerupi")
 	Stil.slika("pl_tabla", { 20, 84, 1100, 596 }, sadrzaj)
-	for i, t in { { "Tragac", "When you hide" }, { "Cuvar", "When you are the Listener" } } do
+	for i, t in { { "Tragac", "Hider" }, { "Cuvar", "Listener" } } do
 		local da = stranaPowerupa == t[1]
 		local d = Stil.dugmePloca(if da then "pl_zlatna" else "pl_tamna", 70, {
 			Position = UDim2.fromOffset(if i == 1 then 70 else 580, 128),
@@ -759,8 +759,8 @@ end
 -- Skinovi kao 3D kartice, jedna vrsta odjednom; levo su dugmad vrsta (Nikola 1.1.2027).
 -- Kupuju se novčićima: tu su svi koji se prodaju i oni koje igrač već ima.
 local SEKCIJE = {
-	{ naslov = "When you hide", vrste = { { slot = "Otisci", ime = "Footprints" }, { slot = "Ranac", ime = "Backpacks" }, { slot = "Fenjer", ime = "Lanterns" } } },
-	{ naslov = "As the Listener", vrste = { { slot = "ListenerTelo", ime = "Skins" }, { slot = "ListenerCulo", ime = "Senses" } } },
+	{ naslov = "Hider", vrste = { { slot = "Otisci", ime = "Footprints" }, { slot = "Ranac", ime = "Backpacks" }, { slot = "Fenjer", ime = "Lanterns" } } },
+	{ naslov = "Listener", vrste = { { slot = "ListenerTelo", ime = "Skins" }, { slot = "ListenerCulo", ime = "Senses" } } },
 }
 local otvorenSlot = "Fenjer"
 
@@ -802,9 +802,13 @@ prikaziSkinove = function()
 	for _, x in KS.SKINOVI do
 		local moj = (p.skinovi.posedovani[x.id] or 0) > 0
 		if x.slot == otvorenSlot and (moj or KS.cena(x)) then
-			table.insert(lista, { skin = x, moj = moj })
+			table.insert(lista, { skin = x, moj = moj, red = #lista })
 		end
 	end
+	table.sort(lista, function(a, b) -- jeftiniji prvi, Secret na kraju
+		local ca, cb = KS.CENA[a.skin.retkost] or 0, KS.CENA[b.skin.retkost] or 0
+		return if ca == cb then a.red < b.red else ca < cb
+	end)
 	if #lista == 0 then
 		Stil.slovo("Coming soon", { 290, 350, 780, 50 }, 42, sadrzaj, { TextColor3 = B.tekstSlab })
 		return
@@ -979,6 +983,7 @@ end
 ------------------------------------------------------------------ veze
 
 zatvoriDugme.Activated:Connect(zatvori)
+Stil.klikPored(senka, prozor, zatvori)
 ProfilKlijent.Promenjen:Connect(osvezi)
 UIDogadjaji.OtvorenProzor:Connect(function(ime: any)
 	if ime ~= nil and ime ~= IME and prozor.Visible then

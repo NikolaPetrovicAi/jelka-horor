@@ -165,6 +165,21 @@ local prozor = napravi("Frame", {
 	Visible = false,
 }, gui)
 Stil.dodajSkalu(prozor, PROZOR)
+-- providna podloga preko celog ekrana (i preko gornje trake): klik pored prozora ga zatvara
+local pored = napravi("Frame", {
+	Name = "Pored",
+	Position = UDim2.fromOffset(-200, -200),
+	Size = UDim2.new(1, 400, 1, 400),
+	BackgroundTransparency = 1,
+	Visible = false,
+	ZIndex = 0,
+}, gui)
+Stil.klikPored(pored, prozor, function()
+	prozor.Visible = false
+end)
+prozor:GetPropertyChangedSignal("Visible"):Connect(function()
+	pored.Visible = prozor.Visible
+end)
 -- na niskom ekranu (telefon) prozor ide preko cele visine, i ispod gornje Roblox trake, da se ne odseče dole
 local function namestiVisinu()
 	local traka = game:GetService("GuiService"):GetGuiInset().Y

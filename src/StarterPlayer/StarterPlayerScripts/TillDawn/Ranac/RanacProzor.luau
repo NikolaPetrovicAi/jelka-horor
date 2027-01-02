@@ -132,6 +132,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 		ZIndex = 2,
 	}, gui) :: Frame
 	Stil.skalaProzora(prozor, Vector2.new(SIRINA, VISINA))
+	Stil.klikPored(senka, prozor, akcije.zatvori)
 	SlikeJela.pripremi()
 	Stil.slika("grove", { 20, 10, 1100, 670 }, prozor)
 	local naslov = Stil.slovo("Backpack", { 320, 60, 500, 52 }, 44, prozor)

@@ -12,6 +12,7 @@ def stavi(t,W,H,mx,my,dno):
     s=min(mx/t.width,my/t.height); t=t.resize((round(t.width*s),round(t.height*s)),Image.LANCZOS)
     v=Image.new('RGBA',(W,H)); v.paste(t,((W-t.width)//2,H-dno-t.height)); return v
 for n,c in GLOW.items():
+    if len(sys.argv)>4 and n not in sys.argv[4:]: continue
     t=Image.open(f'{R}/r_{n}.png').convert('RGBA'); t=t.crop(t.getchannel('A').point(lambda v:255 if v>20 else 0).getbbox())
     W,H=Image.open(f'{STARO}/UI_Jela_{n}.png').size
     v=stavi(t,W,H,W-44,H-44,22); Image.alpha_composite(sloj(v.getchannel('A').filter(ImageFilter.GaussianBlur(11)),c,.9),v).save(f'{O}/UI_Jela_{n}.png')

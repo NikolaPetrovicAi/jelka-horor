@@ -3,7 +3,8 @@
 	KONFIG SKINOVA  (ModuleScript "KonfigSkinova" u ReplicatedStorage.TillDawn.Skinovi)
 
 	Spisak svih skinova skrivalice (dokument skinova, odobren 21.12., jakne izbačene 22.12.):
-	4 kompleta po biomu × 5 (Otisci, Ranac, Fenjer, Listener čulo, Listener telo) + 2 Secret = 22.
+	4 kompleta po biomu × 5 (Otisci, Ranac, Fenjer, Listener čulo, Listener telo) + 2 posebna (komplet "Secret") = 22.
+	Retkost ne zavisi od kompleta: Pine Listener je Secret, Gingerbread Listener je Mythic (Nikola 2.1.2027).
 	id = ključ u profilu (profil.skinovi.posedovani[id]) i ime modela u Studiju.
 	slot = KonfigProfila.SKIN_SLOTOVI. ime = engleski, igrač ga vidi.
 	Skinovi se kupuju novčićima (Nikola 1.1.2027): cena zavisi samo od retkosti. Iz jela ne ispadaju.
@@ -84,7 +85,7 @@ K.SKINOVI = table.freeze({
 	s("HollowLogPack", "Hollow Log Pack", "Ranac", "Uncommon", "Sever"),
 	s("StarjarLantern", "Starjar Lantern", "Fenjer", "Rare", "Sever"),
 	s("StarfallSense", "Starfall Sense", "ListenerCulo", "Legendary", "Sever"),
-	s("PineListener", "Pine Listener", "ListenerTelo", "Mythic", "Sever"),
+	s("PineListener", "Pine Listener", "ListenerTelo", "Secret", "Sever"),
 
 	s("HobnailTracks", "Hobnail Tracks", "Otisci", "Common", "Istok"),
 	s("OreCartPack", "Ore Cart Pack", "Ranac", "Uncommon", "Istok"),
@@ -104,7 +105,7 @@ K.SKINOVI = table.freeze({
 	s("CandlelightSense", "Candlelight Sense", "ListenerCulo", "Legendary", "Zapad"),
 	s("BirchListener", "Birch Listener", "ListenerTelo", "Mythic", "Zapad"),
 
-	s("GingerbreadListener", "Gingerbread Listener", "ListenerTelo", "Secret", "Secret"),
+	s("GingerbreadListener", "Gingerbread Listener", "ListenerTelo", "Mythic", "Secret"),
 	s("SnowGlobeLantern", "Snow Globe Lantern", "Fenjer", "Secret", "Secret"),
 } :: { Skin })
 

@@ -264,6 +264,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 		ZIndex = 2,
 	}, gui) :: Frame
 	Stil.skalaProzora(prozor, Vector2.new(SIRINA, VISINA))
+	Stil.klikPored(senka, prozor, akcije.zatvori)
 	Stil.slika("grove", { 20, 10, 1100, 670 }, prozor)
 	local naslov = Stil.cist("Shop", { 320, 58, 500, 56 }, 50, prozor)
 	naslov.TextColor3 = BELA
