@@ -325,10 +325,6 @@ end
 
 local ZELENA = Color3.fromRGB(150, 232, 120)
 
-local function slikaPowerupa(id: string, m: { number }, roditelj: Instance)
-	Stil.slika("Pow_" .. id, m, roditelj, { ScaleType = Enum.ScaleType.Fit, ZIndex = 3 })
-end
-
 local function puta(stara: L.OpisJele, nova: L.OpisJele): string
 	return ("%dx"):format(OL.putaBolje(nova.biom, OL.nivoSrece(stara), OL.nivoSrece(nova)))
 end
@@ -341,8 +337,8 @@ local function redJakih(stara: L.OpisJele, nova: L.OpisJele, y: number, roditelj
 	Stil.slovo("for the best", { 130, y + 31, 170, 30 }, 27, roditelj, LEVO)
 	for i, x in OL.jaki(nova.biom) do
 		local lx = 300 + (i - 1) * 286
-		slikaPowerupa(x.id, { lx, y - 2, 66, 66 }, roditelj)
-		Znak.plocica(x.strana, lx + 74, y - 10, 24, roditelj)
+		Znak.powerup(x.strana, SlikeUI.powerup(x.id), { lx - 12, y - 9, 80, 80 }, roditelj)
+		Znak.rec(x.strana, { lx + 72, y - 11, 214, 26 }, 24, roditelj)
 		Stil.slovo(x.ime, { lx + 72, y + 14, 214, 30 }, 28, roditelj, LEVO).TextColor3 = B.zlato
 		Stil.slovo(KP.KRATKO[x.id], { lx + 72, y + 42, 214, 26 }, 23, roditelj, LEVO)
 	end
@@ -363,9 +359,9 @@ local function trakaJakih(stara: L.OpisJele, nova: L.OpisJele)
 	Stil.slovo(puta(stara, nova) .. " better chance", { 0, 6, 390, 36 }, 32, f, { TextColor3 = ZELENA })
 	for i, x in OL.jaki(nova.biom) do
 		local lx = 8 + (i - 1) * 190
-		slikaPowerupa(x.id, { lx, 54, 62, 62 }, f)
-		Znak.plocica(x.strana, lx + 66, 46, 24, f)
-		Stil.slovo(x.ime, { lx + 64, 71, 122, 54 }, 25, f, { TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, TextColor3 = B.zlato })
+		Znak.powerup(x.strana, SlikeUI.powerup(x.id), { lx - 5, 49, 70, 70 }, f)
+		Znak.rec(x.strana, { lx + 68, 44, 120, 26 }, 24, f)
+		Stil.slovo(x.ime, { lx + 68, 70, 118, 54 }, 25, f, { TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, TextColor3 = B.zlato })
 	end
 end
 
@@ -734,14 +730,7 @@ prikaziPowerupe = function()
 		local g = Stil.dugmePloca(if da then "pl_zlatna" else "pl_papir", 98, { Name = x.id, LayoutOrder = i }, "", 1, k, function()
 			Remotes.dogadjaj("Plac_Powerup"):FireServer(strana, if da then "" else x.id)
 		end)
-		Stil.napravi("ImageLabel", {
-			BackgroundTransparency = 1,
-			Position = UDim2.fromOffset(18, 9),
-			Size = UDim2.fromOffset(80, 80),
-			ScaleType = Enum.ScaleType.Fit,
-			Image = SlikeUI.powerup(x.id),
-		}, g)
-		Znak.krug(x.strana, { 10, 58, 34, 34 }, g)
+		Znak.powerup(x.strana, SlikeUI.powerup(x.id), { 14, 4, 90, 90 }, g, 1)
 		local function red(tekst: string, y: number, visina: number, velicina: number, naPapiru: Color3)
 			local t = Stil.slovo(tekst, { 112, y, 306, visina }, velicina, g, {
 				TextColor3 = if da then B.slonovaca else naPapiru,

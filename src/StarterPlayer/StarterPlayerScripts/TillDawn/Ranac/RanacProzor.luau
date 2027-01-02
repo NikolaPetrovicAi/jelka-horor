@@ -232,16 +232,10 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 			-- zašto se spaja: najjači powerupi ove jele i koliko šansa raste sa svakom zvezdicom (Nikola 1.1.2027)
 			for i, j in p.jaki do
 				local lx = 28 + (i - 1) * 196
-				Znak.plocica(j.strana, lx + 4, y, 23, desno)
-				Stil.napravi("ImageLabel", {
-					BackgroundTransparency = 1,
-					Position = UDim2.fromOffset(lx, y + 26),
-					Size = UDim2.fromOffset(52, 60),
-					ScaleType = Enum.ScaleType.Fit,
-					Image = j.slika,
-				}, desno)
-				red(j.ime, { lx + 55, y + 24, 142, 28 }, if #j.ime > 11 then 20 else 25, B.crvenilo) -- "Murder of Crows" staje u red
-				local opis = red(j.kratko, { lx + 55, y + 49, 142, 44 }, 22, B.mastilo)
+				Znak.powerup(j.strana, j.slika, { lx - 6, y + 14, 62, 62 }, desno)
+				Znak.rec(j.strana, { lx + 62, y - 1, 134, 26 }, 25, desno, true)
+				red(j.ime, { lx + 62, y + 24, 136, 28 }, if #j.ime > 11 then 20 else 25, B.mastilo) -- "Murder of Crows" staje u red
+				local opis = red(j.kratko, { lx + 62, y + 49, 136, 44 }, 22, B.mastilo)
 				opis.TextWrapped = true
 				opis.TextYAlignment = Enum.TextYAlignment.Top
 			end

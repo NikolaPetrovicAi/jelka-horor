@@ -722,9 +722,11 @@ function M.napravi(gui: ScreenGui, akcije: Akcije)
 					Efekti.odsjaj(f, ugao)
 				end
 				Stil.slika("fx_sjaj", { PW / 2 - 52, 2, 104, 104 }, f, { ImageTransparency = 0.45, ZIndex = 2 })
-				Stil.slika("Slika", { PW / 2 - 34, 24, 68, 68 }, f, { Image = r.slika, ScaleType = Enum.ScaleType.Fit, ZIndex = 3 })
-				if r.strana then
-					Znak.plocica(r.strana, (PW - Znak.sirina(r.strana, 22)) / 2, 5, 22, f)
+				if not r.strana then
+					Stil.slika("Slika", { PW / 2 - 34, 24, 68, 68 }, f, { Image = r.slika, ScaleType = Enum.ScaleType.Fit, ZIndex = 3 })
+				else
+					Znak.powerup(r.strana, r.slika, { PW / 2 - 34, 24, 68, 68 }, f, 3)
+					Znak.rec(r.strana, { 0, 3, PW, 22 }, 21, f, false, { TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = BELA, ZIndex = 4 })
 				end
 				red(r.tekst, { 5, 91, PW - 10, SLOVA + 3 }, SLOVA, BELA, {}, f)
 				red(r.sansa, { 5, 92 + SLOVA, PW - 10, PH - 94 - SLOVA }, SLOVA + 3, Color3.fromRGB(255, 232, 110), {}, f)

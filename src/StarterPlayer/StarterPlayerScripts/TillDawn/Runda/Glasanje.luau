@@ -179,9 +179,10 @@ function M.napravi(kolona: Frame, red: number): Glasanje
 		end)
 		d.ZIndex = 2
 		local papir = osobine(LEVO, { TextColor3 = B.mastilo })
-		Znak.plocica(strana, 42, 5, 15, d)
+		Stil.slika("medalja_" .. strana, { 4, 3, 37, 37 }, d)
+		Znak.rec(strana, { 42, 5, 98, 16 }, 16, d, true)
 		return {
-			slika = Stil.slika("", { 9, 5, 30, 32 }, d, { Name = "Slika", ScaleType = Enum.ScaleType.Fit }),
+			slika = Stil.slika("", { 10, 8, 25, 25 }, d, { Name = "Slika", ScaleType = Enum.ScaleType.Fit }),
 			ime = Stil.slovo("", { 42, 21, 100, 18 }, 17, d, osobine(papir, { Name = "Ime" }), false),
 			radnja = Stil.slovo("", { 142, 5, 48, 34 }, 15, d, { Name = "Radnja", TextColor3 = B.crvenilo }, false),
 			id = nil,

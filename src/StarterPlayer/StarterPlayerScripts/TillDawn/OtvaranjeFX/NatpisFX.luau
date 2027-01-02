@@ -37,7 +37,7 @@ type Polja = {
 	ime: TextLabel,
 	retkost: TextLabel,
 	opis: TextLabel,
-	strana: Frame, -- drži pločicu "Hider" / "Listener"; skala prati ekran
+	strana: Frame, -- drži natpis "Hider" / "Listener" uz gornju ivicu, da ne pokrije powerup (Nikola 2.1.2027)
 	plocica: Frame?,
 	imaNov: boolean,
 }
@@ -101,7 +101,7 @@ function C.nova(): Natpis
 		BackgroundColor3 = Color3.fromRGB(214, 48, 40), TextColor3 = Color3.fromRGB(255, 244, 230), Rotation = -7, ZIndex = 8,
 	}, 40, natpis)
 	Stil.uglovi(nov, UDim.new(0.3, 0))
-	local strana = okvir("Strana", 7, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.567), Size = UDim2.fromOffset(200, 40), BackgroundTransparency = 1 })
+	local strana = okvir("Strana", 7, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.03), Size = UDim2.fromOffset(240, 50), BackgroundTransparency = 1 })
 	strana.Parent = natpis
 	Stil.dodajSkalu(strana)
 
@@ -141,7 +141,7 @@ function C.popuni(self: Natpis, n: Nagrada.Nagrada)
 	end
 	local p = KP.powerup(n.id)
 	if p then
-		local f = Znak.plocica(p.strana, 100 - Znak.sirina(p.strana, 40) / 2, 0, 40, self.strana, 7)
+		local f = Znak.natpis(p.strana, 50, self.strana, 7)
 		Znak.providnost(f, 1)
 		self.plocica = f
 	end

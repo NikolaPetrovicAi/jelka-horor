@@ -74,7 +74,7 @@ function M.pusti(_podaci: any): any
 			red(94, 90, 17, n.opis, Stil.BOJE.tekstSlab)
 			local x = KP.powerup(n.id)
 			if x then
-				Znak.plocica(x.strana, 150 - Znak.sirina(x.strana, 30) / 2, 184, 30, karta)
+				Znak.natpis(x.strana, 40, karta).Position = UDim2.fromOffset(150, -26)
 			end
 			p.Karta:Fire()
 		end)
