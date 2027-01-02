@@ -105,7 +105,7 @@ LAZNO.BotKretanje = { naTlu = function(x, z, y)
 	return v3(x, 0, z)
 end }
 -- pomoć čuvaru: ista pravila kao PomocCuvara (CuvarLogika), bez Roblox-a
-local BEZ_POMOCI = false
+local BEZ_POMOCI, BEZ_JURISA = false, false
 local TRAGACA = 1 -- na početku runde
 local DT = 0.125
 local workspace = { GetAttribute = function(_, ime)
@@ -141,10 +141,10 @@ local function korakPomoci(c)
 		end
 	end
 	CL.tragUspori(pomoc, DT, naj ~= nil and naj.a.TD_Cucanj == true and naj.brz <= KB.CUCANJ_MAX_BRZINA, KC, TRAGACA)
-	local _, trag = CL.pomocKorak(pomoc, c.brz, c.koren.Anchored, sat, KC, tragaca, TRAGACA)
+	local _, trag = CL.pomocKorak(pomoc, c.brz, c.koren.Anchored, sat, KC, tragaca, TRAGACA, not BEZ_JURISA and not c.juri and sat >= c.juriOd)
 	if naj and trag and not BEZ_POMOCI then
 		local x, z = CL.tragOko(naj.koren.Position.X, naj.koren.Position.Z, math.random, KC)
-		pomoc.tragOd = sat
+		pomoc.tragOd, pomoc.javljeno = sat, true
 		stat.trag += 1
 		LAZNO.PomocCuvara.Trag:Fire(c, v3(x, 0, z))
 	end
@@ -195,7 +195,6 @@ function LAZNO.Cuvar.zgrabi(c)
 end
 
 -- juriš preko mape: ista pravila kao Jurnjava (CuvarLogika), bez Roblox-a
-local BEZ_JURISA = false
 -- grubo: svaki treći tragač ima Dead Air, Quiet Hands ili Last Breath, čuvar Open Eyes
 local POWERUPI = false
 LAZNO.Jurnjava = {

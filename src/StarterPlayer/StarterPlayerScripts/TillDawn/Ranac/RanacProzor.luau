@@ -17,12 +17,13 @@ local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
 local KO = require(TD:WaitForChild("Otvaranje"):WaitForChild("KonfigOtvaranja"))
 local UIFormat = require(TD:WaitForChild("UI"):WaitForChild("UIFormat"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
+local Znak = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("ZnakStrane"))
 
 local B = Stil.BOJE
 
 export type Polje = { kljuc: string, biom: string, imeBioma: string, nivo: number, sreca: boolean, broj: number }
 export type Red = { tekst: string, retkost: string, sansa: string }
-export type Jak = { ime: string, kratko: string, slika: string }
+export type Jak = { ime: string, kratko: string, slika: string, strana: string }
 export type Podaci = {
 	polja: { Polje },
 	izabrana: string?,
@@ -132,6 +133,7 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 		ZIndex = 2,
 	}, gui) :: Frame
 	Stil.skalaProzora(prozor, Vector2.new(SIRINA, VISINA))
+	Stil.klikPored(senka, prozor, akcije.zatvori)
 	SlikeJela.pripremi()
 	Stil.slika("grove", { 20, 10, 1100, 670 }, prozor)
 	local naslov = Stil.slovo("Backpack", { 320, 60, 500, 52 }, 44, prozor)
@@ -230,36 +232,31 @@ function M.napravi(gui: ScreenGui, akcije: Akcije): Prozor
 			-- zašto se spaja: najjači powerupi ove jele i koliko šansa raste sa svakom zvezdicom (Nikola 1.1.2027)
 			for i, j in p.jaki do
 				local lx = 28 + (i - 1) * 196
-				Stil.napravi("ImageLabel", {
-					BackgroundTransparency = 1,
-					Position = UDim2.fromOffset(lx, y),
-					Size = UDim2.fromOffset(52, 60),
-					ScaleType = Enum.ScaleType.Fit,
-					Image = j.slika,
-				}, desno)
-				red(j.ime, { lx + 55, y, 142, 30 }, if #j.ime > 11 then 20 else 25, B.crvenilo) -- "Murder of Crows" staje u red
-				local opis = red(j.kratko, { lx + 55, y + 27, 142, 44 }, 22, B.mastilo)
+				Znak.powerup(j.strana, j.slika, { lx - 6, y + 14, 62, 62 }, desno)
+				Znak.rec(j.strana, { lx + 62, y - 1, 134, 26 }, 25, desno, true)
+				red(j.ime, { lx + 62, y + 24, 136, 28 }, if #j.ime > 11 then 20 else 25, B.mastilo) -- "Murder of Crows" staje u red
+				local opis = red(j.kratko, { lx + 62, y + 49, 136, 44 }, 22, B.mastilo)
 				opis.TextWrapped = true
 				opis.TextYAlignment = Enum.TextYAlignment.Top
 			end
-			y += 72
-			red("More stars, better chance", { 30, y, 396, 30 }, 27, B.mastilo)
-			y += 32
+			y += 94
+			red("More stars, better chance", { 30, y, 396, 28 }, 26, B.mastilo)
+			y += 29
 			for n, sansa in p.lestvica do
 				local ova = n == x.nivo
 				local c = Stil.napravi("Frame", {
 					Name = "Zvezdice" .. n,
 					Position = UDim2.fromOffset(28 + (n - 1) * 101, y),
-					Size = UDim2.fromOffset(97, 70),
+					Size = UDim2.fromOffset(97, 60),
 					BackgroundColor3 = if ova then Color3.fromRGB(122, 74, 20) else Color3.fromRGB(70, 48, 30),
 					BackgroundTransparency = if ova then 0 else 0.82,
 					BorderSizePixel = 0,
 				}, desno) :: Frame
 				Stil.uglovi(c, UDim.new(0, 12))
-				Stil.debelo(Stil.slovo(UIFormat.zvezdice(n), { 0, 5, 97, 24 }, 22, c, { TextColor3 = if ova then B.zlato else B.mastilo }, false))
-				Stil.debelo(Stil.slovo(sansa, { 0, 29, 97, 36 }, 32, c, { TextColor3 = if ova then B.slonovaca else B.mastilo }, false))
+				Stil.debelo(Stil.slovo(UIFormat.zvezdice(n), { 0, 3, 97, 22 }, 22, c, { TextColor3 = if ova then B.zlato else B.mastilo }, false))
+				Stil.debelo(Stil.slovo(sansa, { 0, 24, 97, 34 }, 32, c, { TextColor3 = if ova then B.slonovaca else B.mastilo }, false))
 			end
-			y += 74
+			y += 62
 			if p.pity[1] then
 				red(p.pity[1], { 30, y, 396, 28 }, 24, B.mastilo)
 			end

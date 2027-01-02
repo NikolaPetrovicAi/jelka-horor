@@ -379,6 +379,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - `profil.tutorijal`: `Tut_Poklon` (nov igrač, dobio prvu jelu), `Tut_Runda` (prva runda kao tragač), `Tut_Cuvar` (bio Listener), `Tut_Kraj`.
   Ko je igrao pre tutorijala dobije sve odmah i ne vidi ništa.
 - Runda: `TutorijalLogika.prvaRunda(tutorijal)` = težina za čuvara 0 (Listener može da bude samo ako su svi u rundi novi).
+- Prva runda: posle prve jele korak „Grab the coins“ (server preko `Novcici.dodajBlizu(igrac)` stavi grupu blizu), pa objašnjenje; svaki tekst u rundi ima rok (`KonfigTutorijala.TRAJE`).
 - Posle prve runde server dopuni ranac do jednog para; prvo spajanje (`PrvoSpajanje`) = 20 novčića i kraj. `Tutorijal_Preskoci()` = kraj bez nagrade.
 - Proba u Studiju: `workspace.TD_BezCuvanja = true` pre Play-a (svaki put nov profil).
 - Dugme "Test tutorial" (privremeno, samo Studio i vlasnik igre): `Tutorijal_Proba(da)` -> `Profili.proba(igrac, da)`. Dok traje, igrač ima prazan profil koji se ne čuva, a pravi čeka i samo se on čuva. Gasi se sa `KonfigTutorijala.PROBA_DUGME = false`. Kad stigne prodaja za Robux, kupovina u probi mora u pravi profil.
@@ -571,7 +572,7 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
   - Slušanje: stoji 2 s -> `Buka.sluh` = 2,5x domet (trk ~300, hod ~120, čučanj ~14), dok ne krene. Player atribut `TD_Slusa`.
     Ne važi dok stoji posle hvatanja/promašaja ni pod zemljom; zvuk sa zadatim dometom se ne množi.
   - Pucanje jele: `JeleSuma` prijavi `Buka.prijavi(poz, 1, ko, "Pucanje", KonfigSuma.PUCANJE_DOMET)` (350) kad jela izađe. Quiet Hands ga utiša.
-  - Trag: na svakih `CuvarLogika.tragPauza(tragača)` s (1 tragač 20 s, minus 1,5 s za svakog sledećeg, najmanje 8; svež zvuk ga odloži do 6 s; samo Noc i Svitanje; runda koja je počela sa 1/2/3 tragača: 40/35/28 s (`TRAG_MALO`), i dok se najbliži šunja vreme teče upola sporije (`TRAG_SUNJANJE`)) -> `Cuvar_Znak("Trag")` 20–40 studova od najbližeg tragača na nogama;
+  - Trag: **čim se juriš otključa** (`TD_JuriSpremno`), nikad dok ne može da juri (Nikola 2.1.). Ako juriš ne iskoristi, opet na svakih `CuvarLogika.tragPauza(tragača)` s (1 tragač 20 s, minus 1,5 s za svakog sledećeg, najmanje 8; svež zvuk ga odloži do 6 s; samo Noc i Svitanje; runda koja je počela sa 1/2/3 tragača: 40/35/28 s (`TRAG_MALO`), i dok se najbliži šunja vreme teče upola sporije (`TRAG_SUNJANJE`)) -> `Cuvar_Znak("Trag")` 20–40 studova od najbližeg tragača na nogama;
     ide kroz `Buka.filter` (Dead Air, Not Me). Signal `PomocCuvara.Trag(cuvar, pozicija)` za bota.
   - Ko računa šta čuvar čuje zove `Buka.cuje(cuvar, pozCuvara, pozicija, jacina, domet?)`, ne `BukaLogika.cuje`.
 - **Juriš preko mape** (`Jurnjava`, Nikola 27.12., kao Jason; važi i za bot čuvara; brojke `KonfigCuvara.JURI`, `MAPA`):
@@ -649,8 +650,8 @@ Novi remote = novi red u `Osnova/Remotes.luau` (`LISTA`) + red ovde, u istom com
 - Kupljena jela ima `kupljena = true`: otvara se i spaja kao svaka, ali ne sa drugom. Oznaka ostaje i posle spajanja.
 - Profil: `kupovine, starterKupljen, velikiRanac, cuvarZeton, prodavnicaBiom`. Veličinu ranca UVEK čitati sa `Inventar.ranacMax(profil)` (30, sa Big Backpack 60).
 - `Profili.sacuvajSada` vraća true samo ako je stvarno upisano.
-- Starter Pack (Nikola 1.1.2027): 12 jela, po 3 iz svakog bioma (`sviBiomi`), jednom. Predlog cene 149.
-- Novčići (Nikola 1.1.2027): `NovciciMalo` 300 i `NovciciMnogo` 1500, idu u `profil.novcici`. Predlog cena 49 i 199. Ne nude se ako `TD_ShopSreca` nije true, jer ubrzavaju jele sa slučajnom nagradom.
+- Starter Pack (Nikola 1.1.2027): 12 jela, po 3 iz svakog bioma (`sviBiomi`), jednom. Sve kupljene jele imaju najviše zvezdica (`K.NIVO` = `KonfigProfila.NIVO_MAX`). Predlozi svih cena: `K.PREDLOG_CENA`.
+- Novčići (Nikola 1.1. i 2.1.2027): `Novcici1`..`Novcici4` (300 / 800 / 2000 / 6000), idu u `profil.novcici`; najskuplji se najviše isplati. Ne nude se ako `TD_ShopSreca` nije true, jer ubrzavaju jele sa slučajnom nagradom.
 - Be The Listener: `cuvarZeton` = vreme kupovine. `Runda` pita `Prodavnica.uzmiCuvara(lista)`; ne ide dve noći zaredom, prva noć novog igrača ostaje tragač.
 - Atributi igrača: `TD_Shop` (vidi dugme), `TD_ShopSreca` (Roblox mu dozvoljava plaćenu sreću), `TD_VIP`, `TD_CuvarRed`. Na workspace: `TD_CuvarCeka`.
 - `TextChatService.OnIncomingMessage` koristi klijent prodavnice ([VIP]); drugi neka dopune tu funkciju, ne nov callback.

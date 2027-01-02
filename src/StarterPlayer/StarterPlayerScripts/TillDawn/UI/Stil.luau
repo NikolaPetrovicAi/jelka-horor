@@ -459,6 +459,25 @@ function S.skalaProzora(o: Instance, velicina: Vector2)
 	S.Promenjeno:Connect(namesti)
 end
 
+-- Klik ili dodir pored prozora ga zatvara (Nikola 2.1.2027: ne mora samo na X). senka = okvir preko celog ekrana iza prozora.
+-- Dva nevidljiva dugmeta: jedno preko senke zatvara, drugo ispod sadržaja prozora hvata klik u prazno unutar njega
+-- (Active na Frame-u ne zaustavi klik, probano u Studiju).
+function S.klikPored(senka: GuiObject, prozor: GuiObject, zatvori: () -> ())
+	local function nevidljivo(ime: string, z: number, roditelj: Instance): TextButton
+		return S.napravi("TextButton", {
+			Name = ime,
+			Text = "",
+			BackgroundTransparency = 1,
+			AutoButtonColor = false,
+			Selectable = false,
+			Size = UDim2.fromScale(1, 1),
+			ZIndex = z,
+		}, roditelj) :: TextButton
+	end
+	nevidljivo("Podloga", 0, prozor)
+	nevidljivo("Pored", senka.ZIndex, senka).Activated:Connect(zatvori)
+end
+
 function S.osveziSve()
 	for i = #skale, 1, -1 do
 		local y = skale[i]

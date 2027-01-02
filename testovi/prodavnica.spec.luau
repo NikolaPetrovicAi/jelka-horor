@@ -191,6 +191,29 @@ test("svaka stavka ima proizvod ili pas, i natpis za svako dugme", function()
 	end
 end)
 
+test("kupljene jele imaju najviše zvezdica; skuplji paket novčića se više isplati", function()
+	jednako(K.NIVO, KP.NIVO_MAX)
+	for _, s in K.STAVKE do
+		if s.id == "Novcici" then
+			local pre, prvi = -1, s.kupi[1]
+			for i, k in s.kupi do
+				local n, n1 = K.PROIZVODI[k].novcici :: number, K.PROIZVODI[prvi].novcici :: number
+				jednako((s.natpisi[i]:gsub(",", "")), tostring(n), "natpis = količina")
+				local v = L.visak(n, K.PREDLOG_CENA[k], n1, K.PREDLOG_CENA[prvi])
+				assert(v > pre, k)
+				pre = v
+			end
+		end
+		for _, k in s.kupi do
+			assert(K.PREDLOG_CENA[k], k)
+		end
+	end
+	jednako(L.usteda(249, 12 * 299 / 5), 65)
+	jednako(L.usteda(100, 100), 0)
+	jednako(L.usteda(100, 50), 0)
+	jednako(L.visak(5, 0, 1, 1), 0)
+end)
+
 test("isporuka: jele u izabranom biomu, isti račun samo jednom", function()
 	igraci = {}
 	local a = igrac(1)
@@ -202,7 +225,7 @@ test("isporuka: jele u izabranom biomu, isti račun samo jednom", function()
 	jednako(racun(a, "Jela5", "r1"), "DA")
 	jednako(#profili[a].ranac, 5)
 	for _, j in profili[a].ranac do
-		jednako(j.biom .. j.nivo .. tostring(j.kupljena), "Zapad3true")
+		jednako(j.biom .. j.nivo .. tostring(j.kupljena), "Zapad4true")
 	end
 	jednako(racun(a, "Jela5", "r2"), "DA")
 	jednako(#profili[a].ranac, 10)
@@ -233,7 +256,7 @@ test("ko ne sme: prekidač, Roblox zabrana, runda, loši podaci", function()
 	local a = igrac(1)
 	zabranjeno = false
 	jednako(a.atr.TD_ShopSreca, false)
-	for _, k in { "Jela1", "Starter", "Listener", "NovciciMalo" } do
+	for _, k in { "Jela1", "Starter", "Listener", "Novcici1" } do
 		jednako(select(2, handler(a, k, "Sever")), "Zabranjeno", k)
 	end
 	jednako(handler(a, "VIP", "Sever"), true, "Game Pass sme")
@@ -284,15 +307,15 @@ test("novčići: jednom po računu, i sa punim rancem, do granice", function()
 	for i = 1, KP.RANAC_MAX + 2 do
 		table.insert(profili[a].ranac, { id = "n" .. i, biom = "Sever", nivo = 1 })
 	end
-	jednako(handler(a, "NovciciMalo", "Sever"), true)
+	jednako(handler(a, "Novcici1", "Sever"), true)
 	jednako(profili[a].novcici, pre, "ništa pre plaćanja")
-	jednako(racun(a, "NovciciMalo", "c1"), "DA")
-	jednako(racun(a, "NovciciMalo", "c1"), "DA")
+	jednako(racun(a, "Novcici1", "c1"), "DA")
+	jednako(racun(a, "Novcici1", "c1"), "DA")
 	jednako(profili[a].novcici, pre + 300)
-	jednako(racun(a, "NovciciMnogo", "c2"), "DA")
-	jednako(profili[a].novcici, pre + 1800)
+	jednako(racun(a, "Novcici3", "c2"), "DA")
+	jednako(profili[a].novcici, pre + 2300)
 	profili[a].novcici = KP.NOVCICA_MAX - 1
-	jednako(racun(a, "NovciciMalo", "c3"), "DA")
+	jednako(racun(a, "Novcici1", "c3"), "DA")
 	jednako(profili[a].novcici, KP.NOVCICA_MAX)
 	jednako(#profili[a].ranac, KP.RANAC_MAX + 2, "ranac isti")
 end)

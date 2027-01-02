@@ -22,6 +22,7 @@ local KP = require(TD:WaitForChild("Powerupi"):WaitForChild("KonfigPowerupa"))
 local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
 local Biomi = require(RS:WaitForChild("Biomi"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
+local Znak = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("ZnakStrane"))
 
 local B = Stil.BOJE
 local LP = Players.LocalPlayer
@@ -170,7 +171,7 @@ function M.napravi(kolona: Frame, red: number): Glasanje
 		kartice[i] = k
 	end
 
-	local function redPowerupa(x: number, kad: string): Red
+	local function redPowerupa(x: number, strana: string): Red
 		local d = Stil.dugmeSlika("gl_red", { x, 160, 202, 44 }, "", 1, prozor, function()
 			-- tek na klik: prozori placa se prave u svojoj skripti
 			local plac = script.Parent.Parent:WaitForChild("Plac")
@@ -178,16 +179,17 @@ function M.napravi(kolona: Frame, red: number): Glasanje
 		end)
 		d.ZIndex = 2
 		local papir = osobine(LEVO, { TextColor3 = B.mastilo })
-		Stil.slovo(kad, { 42, 8, 98, 14 }, 14, d, papir, false)
+		Stil.slika("medalja_" .. strana, { 4, 3, 37, 37 }, d)
+		Znak.rec(strana, { 42, 5, 98, 16 }, 16, d, true)
 		return {
-			slika = Stil.slika("", { 9, 5, 30, 32 }, d, { Name = "Slika", ScaleType = Enum.ScaleType.Fit }),
+			slika = Stil.slika("", { 10, 8, 25, 25 }, d, { Name = "Slika", ScaleType = Enum.ScaleType.Fit }),
 			ime = Stil.slovo("", { 42, 21, 100, 18 }, 17, d, osobine(papir, { Name = "Ime" }), false),
 			radnja = Stil.slovo("", { 142, 5, 48, 34 }, 15, d, { Name = "Radnja", TextColor3 = B.crvenilo }, false),
 			id = nil,
 		}
 	end
-	local tragac = redPowerupa(13, "If you hide")
-	local cuvar = redPowerupa(223, "If you listen")
+	local tragac = redPowerupa(13, "Tragac")
+	local cuvar = redPowerupa(223, "Cuvar")
 
 	Stil.dugmeSlika("pecat", { PROZOR.X - 34, -8, 42, 42 }, "×", 26, prozor, function()
 		prikazi(true)

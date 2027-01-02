@@ -63,9 +63,11 @@ end)
 ------------------------------------------------------------------ uloga
 local ulogaOd = os.clock()
 local cucao = false
+local prviPut: { [string]: number } = {} -- korak -> kad je prvi put prikazan u ovoj ulozi
 LP:GetAttributeChangedSignal("TD_Uloga"):Connect(function()
 	ulogaOd = os.clock()
 	cucao = false
+	table.clear(prviPut)
 end)
 LP:GetAttributeChangedSignal("TD_Cucanj"):Connect(function()
 	if LP:GetAttribute("TD_Cucanj") == true then
@@ -106,6 +108,33 @@ local function slobodneJele(): { BasePart }
 	return t
 end
 
+-- Novčići u snegu: isti spisak koji crta Novcici.client
+local novcici: { Vector3 } = {}
+local uzeti: { [number]: boolean } = {}
+Remotes.dogadjaj("Novcici_Mesta").OnClientEvent:Connect(function(nova: { Vector3 })
+	novcici = table.clone(nova)
+	table.clear(uzeti)
+end)
+Remotes.dogadjaj("Novcici_Jos").OnClientEvent:Connect(function(jos: { Vector3 })
+	table.move(jos, 1, #jos, #novcici + 1, novcici)
+end)
+Remotes.dogadjaj("Novcici_Uzet").OnClientEvent:Connect(function(i: number)
+	uzeti[i] = true
+end)
+local function najbliziNovcic(): Vector3?
+	local ja = mojePoz()
+	local naj: Vector3?, d = nil, K.NOVCICI_KRUG
+	if ja then
+		for i, m in novcici do
+			local dx = (m - ja).Magnitude
+			if dx < d and not uzeti[i] then
+				naj, d = m, dx
+			end
+		end
+	end
+	return naj
+end
+
 -- Delovi mog placa kojima ime počinje sa `ime` i koji prolaze uslov.
 local function naPlacu(ime: string, uslov: ((Instance) -> boolean)?): { BasePart }
 	local t: { BasePart } = {}
@@ -140,6 +169,8 @@ local function ciljKoraka(korak: string?): Vector3?
 		end)), 3
 	elseif korak == "Nadji" then
 		poz, iznad = najblizi(slobodneJele()), 8
+	elseif korak == "Novcici" then
+		poz, iznad = najbliziNovcic(), 2
 	end
 	return if poz then poz + Vector3.new(0, iznad, 0) else nil
 end
@@ -168,6 +199,11 @@ local function stanje(p: Tipovi.ProfilPregled): L.Stanje
 	local max = LP:GetAttribute("TD_RundaMax")
 	local jele: { BasePart } = if uloga == "Tragac" then slobodneJele() else {}
 	local _, d = najblizi(jele)
+	local od: { [string]: number } = {}
+	for k, t in prviPut do
+		od[k] = os.clock() - t
+	end
+	local novcica = LP:GetAttribute("TD_RundaNovcici")
 	return {
 		tutorijal = p.tutorijal,
 		uloga = uloga,
@@ -176,7 +212,10 @@ local function stanje(p: Tipovi.ProfilPregled): L.Stanje
 		uTorbi = uTorbi(),
 		moze = #jele > 0 and type(max) == "number" and max > 0,
 		bliziJele = d <= K.BLIZU_JELE,
+		novcica = if type(novcica) == "number" then novcica else 0,
+		imaNovcica = uloga == "Tragac" and najbliziNovcic() ~= nil,
 		cucao = cucao,
+		od = od,
 		uUlozi = os.clock() - ulogaOd,
 		jelaURancu = #p.ranac > 0,
 		imaPar = p.tutorijal[KSp.KLJUC_PRVO] ~= true and Inventar.slobodnoMesto(p :: any) ~= nil and #SpajanjeLogika.ponude(p.ranac) > 0,
@@ -220,6 +259,7 @@ local function osvezi(p: Tipovi.ProfilPregled)
 	if korak and not prozor and not kartica.pokriven() then
 		local naslov, opis = L.tekst(korak, uredjaj())
 		kartica.prikazi(naslov, opis, L.uradjen(prosli, korak))
+		prviPut[korak] = prviPut[korak] or os.clock()
 	else
 		kartica.prikazi(nil, "", false)
 	end

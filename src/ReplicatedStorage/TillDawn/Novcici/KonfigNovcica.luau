@@ -20,6 +20,8 @@ K.SKRETANJE = 22 -- najviše stepeni skretanja po novčiću
 K.POKUSAJA = 25 -- po grupi
 K.NAJMANJE_U_GROZDU = 2 -- manje slobodnih mesta = grupa se traži drugde
 K.VISINA = 2.2 -- sredina novčića iznad snega
+K.BLIZU = { 22, 45 } :: { number } -- studova od igrača (od, do) za dodatnu grupu u tutorijalu
+K.BLIZU_VISINA = 12 -- najviše toliko iznad ili ispod igrača
 K.MAX_SKOK = 3 -- visinska razlika između dva susedna novčića
 
 ------------------------------------------------------------------ skupljanje (server)

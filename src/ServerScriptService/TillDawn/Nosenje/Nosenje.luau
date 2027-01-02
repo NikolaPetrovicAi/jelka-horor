@@ -230,11 +230,13 @@ end
 local ZLATO = Color3.fromRGB(255, 190, 70)
 local function pozlati(m: Model)
 	for _, d in m:GetDescendants() do
-		if d:IsA("SurfaceAppearance") then
-			d.Color = ZLATO
-		elseif d:IsA("BasePart") and not jePlamen(d) and d.Transparency < 0.3 then
+		if d:IsA("BasePart") and not jePlamen(d) and d.Transparency < 0.3 and not string.find(d.Name, "Staklo") then
 			d.Color = ZLATO
 			d.Material = Enum.Material.Metal
+			local sa = d:FindFirstChildOfClass("SurfaceAppearance")
+			if sa then
+				sa:Destroy() -- tekstura je crno gvožđe: preko nje se zlato ne vidi
+			end
 		end
 	end
 end

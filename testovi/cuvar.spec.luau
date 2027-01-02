@@ -160,14 +160,14 @@ end)
 
 test("slušanje: tek posle 2 s mira, prestaje čim krene ili je ometen", function()
 	local p = L.pomocNova(0)
-	jednako((L.pomocKorak(p, 0, false, 0, K, 1)), false)
-	jednako((L.pomocKorak(p, 0.3, false, K.SLUSA_POSLE - 0.1, K, 1)), false)
-	jednako((L.pomocKorak(p, 0, false, K.SLUSA_POSLE, K, 1)), true)
-	jednako((L.pomocKorak(p, 12, false, K.SLUSA_POSLE + 0.1, K, 1)), false)
-	jednako((L.pomocKorak(p, 0, false, 5, K, 1)), false)
-	jednako((L.pomocKorak(p, 0, true, 8, K, 1)), false)
-	jednako((L.pomocKorak(p, 0, false, 9, K, 1)), false)
-	jednako((L.pomocKorak(p, 0, false, 9 + K.SLUSA_POSLE, K, 1)), true)
+	jednako((L.pomocKorak(p, 0, false, 0, K, 1, 0, false)), false)
+	jednako((L.pomocKorak(p, 0.3, false, K.SLUSA_POSLE - 0.1, K, 1, 0, false)), false)
+	jednako((L.pomocKorak(p, 0, false, K.SLUSA_POSLE, K, 1, 0, false)), true)
+	jednako((L.pomocKorak(p, 12, false, K.SLUSA_POSLE + 0.1, K, 1, 0, false)), false)
+	jednako((L.pomocKorak(p, 0, false, 5, K, 1, 0, false)), false)
+	jednako((L.pomocKorak(p, 0, true, 8, K, 1, 0, false)), false)
+	jednako((L.pomocKorak(p, 0, false, 9, K, 1, 0, false)), false)
+	jednako((L.pomocKorak(p, 0, false, 9 + K.SLUSA_POSLE, K, 1, 0, false)), true)
 end)
 
 test("trag: na svakih tragPauza s; svež zvuk ga odloži najviše TRAG_KASNI", function()
@@ -175,7 +175,8 @@ test("trag: na svakih tragPauza s; svež zvuk ga odloži najviše TRAG_KASNI", f
 	local function trag(tisinaOd: number, sada: number): boolean
 		local p = L.pomocNova(0)
 		p.tisinaOd = tisinaOd
-		local _, t = L.pomocKorak(p, 12, false, sada, K, 3)
+		p.javljeno = true
+		local _, t = L.pomocKorak(p, 12, false, sada, K, 3, 0, true)
 		return t
 	end
 	jednako(trag(0, pauza - 0.1), false)
@@ -216,6 +217,22 @@ test("juriš nije spreman tek pred sam kraj runde", function()
 	jednako(L.juriSpremno(140, 55, 180, J), 195) -- posle kraja: ne dobija još jedan
 	jednako(L.juriSpremno(150, 20, 180, J), 170) -- već je u poslednjim sekundama
 	jednako(L.juriSpremno(1000, 55, 0, J), 1055) -- proba bez runde
+end)
+
+test("trag stiže tek kad se juriš otključa, i to odmah", function()
+	local p = L.pomocNova(0)
+	local function trag(sada: number, moze: boolean): boolean
+		local _, t = L.pomocKorak(p, 12, false, sada, K, 2, 2, moze)
+		return t
+	end
+	jednako(trag(100, false), false)
+	p.tisinaOd = 101 -- i kad je upravo nešto čuo
+	jednako(trag(101, true), true)
+	p.tragOd, p.javljeno = 101, true
+	jednako(trag(102, true), false)
+	jednako(trag(101 + L.tragPauza(2, K, 2), true), true) -- nije ga iskoristio: opet posle pauze
+	jednako(trag(200, false), false)
+	jednako(trag(201, true), true) -- sledeće otključavanje
 end)
 
 test("trag nikad nije tačno na tragaču", function()

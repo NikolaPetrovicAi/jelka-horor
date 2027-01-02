@@ -35,6 +35,7 @@ local RK = require(TD:WaitForChild("Runda"):WaitForChild("RundaKlijent"))
 local UIDogadjaji = require(TD:WaitForChild("UI"):WaitForChild("UIDogadjaji"))
 local Biomi = require(RS:WaitForChild("Biomi"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
+local Znak = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("ZnakStrane"))
 local UIFormat = require(TD:WaitForChild("UI"):WaitForChild("UIFormat"))
 local SlikeUI = require(TD:WaitForChild("UI"):WaitForChild("SlikeUI"))
 local PlacSvet = require(script.Parent:WaitForChild("PlacSvet"))
@@ -324,10 +325,6 @@ end
 
 local ZELENA = Color3.fromRGB(150, 232, 120)
 
-local function slikaPowerupa(id: string, m: { number }, roditelj: Instance)
-	Stil.slika("Pow_" .. id, m, roditelj, { ScaleType = Enum.ScaleType.Fit, ZIndex = 3 })
-end
-
 local function puta(stara: L.OpisJele, nova: L.OpisJele): string
 	return ("%dx"):format(OL.putaBolje(nova.biom, OL.nivoSrece(stara), OL.nivoSrece(nova)))
 end
@@ -340,9 +337,10 @@ local function redJakih(stara: L.OpisJele, nova: L.OpisJele, y: number, roditelj
 	Stil.slovo("for the best", { 130, y + 31, 170, 30 }, 27, roditelj, LEVO)
 	for i, x in OL.jaki(nova.biom) do
 		local lx = 300 + (i - 1) * 286
-		slikaPowerupa(x.id, { lx, y - 2, 66, 66 }, roditelj)
-		Stil.slovo(x.ime, { lx + 72, y + 2, 214, 32 }, 28, roditelj, LEVO).TextColor3 = B.zlato
-		Stil.slovo(KP.KRATKO[x.id], { lx + 72, y + 33, 214, 28 }, 23, roditelj, LEVO)
+		Znak.powerup(x.strana, SlikeUI.powerup(x.id), { lx - 12, y - 9, 80, 80 }, roditelj)
+		Znak.rec(x.strana, { lx + 72, y - 11, 214, 26 }, 24, roditelj)
+		Stil.slovo(x.ime, { lx + 72, y + 14, 214, 30 }, 28, roditelj, LEVO).TextColor3 = B.zlato
+		Stil.slovo(KP.KRATKO[x.id], { lx + 72, y + 42, 214, 26 }, 23, roditelj, LEVO)
 	end
 end
 
@@ -350,8 +348,8 @@ end
 local function trakaJakih(stara: L.OpisJele, nova: L.OpisJele)
 	local f = Stil.napravi("Frame", {
 		Name = "Jaki",
-		Position = UDim2.fromOffset(170, 478),
-		Size = UDim2.fromOffset(390, 118),
+		Position = UDim2.fromOffset(170, 466),
+		Size = UDim2.fromOffset(390, 130),
 		BackgroundColor3 = Color3.fromRGB(12, 10, 14),
 		BackgroundTransparency = 0.25,
 		BorderSizePixel = 0,
@@ -361,8 +359,9 @@ local function trakaJakih(stara: L.OpisJele, nova: L.OpisJele)
 	Stil.slovo(puta(stara, nova) .. " better chance", { 0, 6, 390, 36 }, 32, f, { TextColor3 = ZELENA })
 	for i, x in OL.jaki(nova.biom) do
 		local lx = 8 + (i - 1) * 190
-		slikaPowerupa(x.id, { lx, 46, 62, 62 }, f)
-		Stil.slovo(x.ime, { lx + 64, 48, 122, 58 }, 25, f, { TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, TextColor3 = B.zlato })
+		Znak.powerup(x.strana, SlikeUI.powerup(x.id), { lx - 5, 49, 70, 70 }, f)
+		Znak.rec(x.strana, { lx + 68, 44, 120, 26 }, 24, f)
+		Stil.slovo(x.ime, { lx + 68, 70, 118, 54 }, 25, f, { TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true, TextColor3 = B.zlato })
 	end
 end
 
@@ -676,7 +675,7 @@ prikaziPowerupe = function()
 	end
 	zaglavljeKolibe("Powerupi")
 	Stil.slika("pl_tabla", { 20, 84, 1100, 596 }, sadrzaj)
-	for i, t in { { "Tragac", "When you hide" }, { "Cuvar", "When you are the Listener" } } do
+	for i, t in { { "Tragac", "Hider" }, { "Cuvar", "Listener" } } do
 		local da = stranaPowerupa == t[1]
 		local d = Stil.dugmePloca(if da then "pl_zlatna" else "pl_tamna", 70, {
 			Position = UDim2.fromOffset(if i == 1 then 70 else 580, 128),
@@ -688,6 +687,7 @@ prikaziPowerupe = function()
 		if not da then
 			Stil.natpisDugmeta(d).TextColor3 = Color3.fromRGB(181, 170, 164)
 		end
+		Znak.krug(t[1], { 128, 12, 46, 46 }, d, 3)
 		if (if i == 1 then p.izabraniPowerup else p.izabraniCuvar) then
 			Stil.slika("fx_kvacica", { 444, 17, 34, 34 }, d, { ZIndex = 3 }) -- za ovu stranu je već nešto izabrano
 		end
@@ -730,13 +730,7 @@ prikaziPowerupe = function()
 		local g = Stil.dugmePloca(if da then "pl_zlatna" else "pl_papir", 98, { Name = x.id, LayoutOrder = i }, "", 1, k, function()
 			Remotes.dogadjaj("Plac_Powerup"):FireServer(strana, if da then "" else x.id)
 		end)
-		Stil.napravi("ImageLabel", {
-			BackgroundTransparency = 1,
-			Position = UDim2.fromOffset(18, 9),
-			Size = UDim2.fromOffset(80, 80),
-			ScaleType = Enum.ScaleType.Fit,
-			Image = SlikeUI.powerup(x.id),
-		}, g)
+		Znak.powerup(x.strana, SlikeUI.powerup(x.id), { 14, 4, 90, 90 }, g, 1)
 		local function red(tekst: string, y: number, visina: number, velicina: number, naPapiru: Color3)
 			local t = Stil.slovo(tekst, { 112, y, 306, visina }, velicina, g, {
 				TextColor3 = if da then B.slonovaca else naPapiru,
@@ -759,8 +753,8 @@ end
 -- Skinovi kao 3D kartice, jedna vrsta odjednom; levo su dugmad vrsta (Nikola 1.1.2027).
 -- Kupuju se novčićima: tu su svi koji se prodaju i oni koje igrač već ima.
 local SEKCIJE = {
-	{ naslov = "When you hide", vrste = { { slot = "Otisci", ime = "Footprints" }, { slot = "Ranac", ime = "Backpacks" }, { slot = "Fenjer", ime = "Lanterns" } } },
-	{ naslov = "As the Listener", vrste = { { slot = "ListenerTelo", ime = "Skins" }, { slot = "ListenerCulo", ime = "Senses" } } },
+	{ naslov = "Hider", vrste = { { slot = "Otisci", ime = "Footprints" }, { slot = "Ranac", ime = "Backpacks" }, { slot = "Fenjer", ime = "Lanterns" } } },
+	{ naslov = "Listener", vrste = { { slot = "ListenerTelo", ime = "Skins" }, { slot = "ListenerCulo", ime = "Senses" } } },
 }
 local otvorenSlot = "Fenjer"
 
@@ -802,9 +796,13 @@ prikaziSkinove = function()
 	for _, x in KS.SKINOVI do
 		local moj = (p.skinovi.posedovani[x.id] or 0) > 0
 		if x.slot == otvorenSlot and (moj or KS.cena(x)) then
-			table.insert(lista, { skin = x, moj = moj })
+			table.insert(lista, { skin = x, moj = moj, red = #lista })
 		end
 	end
+	table.sort(lista, function(a, b) -- jeftiniji prvi, Secret na kraju
+		local ca, cb = KS.CENA[a.skin.retkost] or 0, KS.CENA[b.skin.retkost] or 0
+		return if ca == cb then a.red < b.red else ca < cb
+	end)
 	if #lista == 0 then
 		Stil.slovo("Coming soon", { 290, 350, 780, 50 }, 42, sadrzaj, { TextColor3 = B.tekstSlab })
 		return
@@ -979,6 +977,7 @@ end
 ------------------------------------------------------------------ veze
 
 zatvoriDugme.Activated:Connect(zatvori)
+Stil.klikPored(senka, prozor, zatvori)
 ProfilKlijent.Promenjen:Connect(osvezi)
 UIDogadjaji.OtvorenProzor:Connect(function(ime: any)
 	if ime ~= nil and ime ~= IME and prozor.Visible then

@@ -12,7 +12,8 @@
 	U svetu nema delova: klijent dobije spisak mesta i crta samo bliske. Dodir meri server, klijent ništa ne traži.
 
 	  Novcici.pokreni()
-	Remote (SK): Novcici_Mesta({ Vector3 }) samo tragačima ({} = nema ih), Novcici_Uzet(redni broj, userId)
+	  Novcici.dodajBlizu(igrac) -> boolean      još jedna grupa blizu tragača (Tutorijal: nov igrač uči da ih skuplja)
+	Remote (SK): Novcici_Mesta({ Vector3 }) samo tragačima ({} = nema ih), Novcici_Jos({ Vector3 }) dopuna na kraj, Novcici_Uzet(redni broj, userId)
 	Botovi ne skupljaju. Listener ih ne vidi.
 ]]
 
@@ -140,6 +141,35 @@ local function rasporedi(biom: string, moja: number)
 	for igrac in nadjeno do
 		RemotesServer.posalji("Novcici_Mesta", igrac, nova)
 	end
+end
+
+-- Mesta se samo dodaju na kraj, pa redni brojevi kod klijenata ostaju isti.
+function M.dodajBlizu(igrac: Player): boolean
+	local koren = igrac.Character and igrac.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not nadjeno[igrac] or #mesta == 0 or not koren then
+		return false -- nije tragač ili raspored još nije gotov
+	end
+	local p = koren.Position
+	local biom = Biomi.uTacki(p.X, p.Z).biom
+	local q = zraci()
+	for _ = 1, K.POKUSAJA * 2 do
+		local ugao, d = rng() * 2 * math.pi, K.BLIZU[1] + rng() * (K.BLIZU[2] - K.BLIZU[1])
+		local t: { Vector3 } = {}
+		for _, m in L.grozd(p.X + math.cos(ugao) * d, p.Z + math.sin(ugao) * d, rng) do
+			local poz = mesto(biom, m.x, m.z, q)
+			if poz and math.abs(poz.Y - (if #t == 0 then p.Y else t[#t].Y)) <= (if #t == 0 then K.BLIZU_VISINA else K.MAX_SKOK) then
+				table.insert(t, poz)
+			end
+		end
+		if #t >= K.NAJMANJE_U_GROZDU then
+			table.move(t, 1, #t, #mesta + 1, mesta)
+			for ko in nadjeno do
+				RemotesServer.posalji("Novcici_Jos", ko, t)
+			end
+			return true
+		end
+	end
+	return false
 end
 
 ------------------------------------------------------------------ skupljanje

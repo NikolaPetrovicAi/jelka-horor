@@ -21,6 +21,7 @@ local Remotes = require(Osnova:WaitForChild("Remotes"))
 local KonfigProfila = require(Osnova:WaitForChild("KonfigProfila"))
 local K = require(TD:WaitForChild("Prodavnica"):WaitForChild("KonfigProdavnice"))
 local L = require(TD:WaitForChild("Prodavnica"):WaitForChild("ProdavnicaLogika"))
+local KP = require(TD:WaitForChild("Powerupi"):WaitForChild("KonfigPowerupa"))
 local KO = require(TD:WaitForChild("Otvaranje"):WaitForChild("KonfigOtvaranja"))
 local OL = require(TD:WaitForChild("Otvaranje"):WaitForChild("OtvaranjeLogika"))
 local RK = require(TD:WaitForChild("Runda"):WaitForChild("RundaKlijent"))
@@ -104,7 +105,7 @@ local function imeBioma(b: string): string
 end
 
 -- biom u kom je slikana kartica koja nije jela (jela ima svoj); isti je izabran kad se kartica otvori
-local BIOM_KARTICE = { Novcici = "Istok", Starter = "Sever", Listener = "Sever", VelikiRanac = "Jug", VIP = "Zapad" } :: { [string]: string }
+local BIOM_KARTICE = { Starter = "Sever", Listener = "Sever", VelikiRanac = "Jug", VIP = "Zapad" } :: { [string]: string }
 local CRVENA = Color3.fromRGB(255, 70, 76)
 
 local function slikaStavke(s: K.Stavka, b: string): Prozor.Slika
@@ -114,15 +115,17 @@ local function slikaStavke(s: K.Stavka, b: string): Prozor.Slika
 		return { biom = b, nivo = 1, boja = Stil.BOJE.zlato, skin = "StarjarLantern", zlatniFenjer = true, slika = SlikeUI.skin("StarjarLantern") }
 	elseif s.id == "Listener" then
 		return { biom = b, nivo = 1, boja = CRVENA, dole = 0.42, skin = "PineListener", slika = SlikeUI.skin("PineListener") }
-	elseif s.id == "Novcici" then
-		return { novcic = true, biom = b, nivo = 1, boja = Stil.BOJE.zlato }
 	end
 	return { jela = true, biom = b, nivo = s.nivo, boja = KO.BOJA_JELE[b] or Stil.BOJE.zlato }
 end
 
 local function vidljive(): { K.Stavka }
 	local t: { K.Stavka } = {}
+	local p = ProfilKlijent.pregled()
 	for _, s in K.STAVKE do
+		if s.id == "Starter" and p and p.starterKupljen then
+			continue -- jednom u životu: posle kupovine ne zauzima vrh prodavnice
+		end
 		if s.pas or LP:GetAttribute("TD_ShopSreca") == true then
 			table.insert(t, s)
 		end
@@ -156,7 +159,8 @@ local function sanse(s: K.Stavka): ({ Prozor.Red }, { string })
 		if slika == "" then
 			slika = SlikeUI.powerup(i.id) -- čula Listener-a su skinovi, a slika im je među powerupima
 		end
-		table.insert(redovi, { tekst = i.ime, retkost = i.retkost, sansa = L.sansa(i.sansa), slika = slika })
+		local pow = KP.powerup(i.id)
+		table.insert(redovi, { tekst = i.ime, retkost = i.retkost, sansa = L.sansa(i.sansa), slika = slika, strana = if pow then pow.strana else nil })
 	end
 	local napomene: { string } = {}
 	local p = ProfilKlijent.pregled()
@@ -166,40 +170,81 @@ local function sanse(s: K.Stavka): ({ Prozor.Red }, { string })
 	return redovi, napomene
 end
 
+-- cena sa Roblox-a; u Studiju predlog dok proizvod ne postoji
+local function cenaBroj(kljuc: string): number?
+	traziCenu(kljuc)
+	if idZa(kljuc) == 0 and RunService:IsStudio() then
+		return K.PREDLOG_CENA[kljuc]
+	end
+	return cene[kljuc]
+end
+
 -- šta piše na dugmetu; drugi podatak = može li da se klikne
 local function cenaZa(kljuc: string, ispred: string): (string, boolean)
-	traziCenu(kljuc)
+	local cena = cenaBroj(kljuc)
 	local razlog = razlogZa(kljuc)
-	local cena = cene[kljuc]
 	if razlog then
 		return NA_DUGMETU[razlog] or "Not now", false
-	elseif idZa(kljuc) == 0 then
-		local studio = RunService:IsStudio()
-		return ispred .. (if studio then "test" else "Soon"), studio
 	elseif cena then
 		return ("%s%s%d"):format(ispred, ROBUX, cena), true
+	elseif idZa(kljuc) == 0 then
+		return ispred .. "Soon", false
 	end
 	return ispred .. "...", false
 end
 
+-- paketi novčića; "+32%" i "BEST VALUE" se računaju iz pravih cena, pa nikad ne lažu
+local function paketi(s: K.Stavka): { Prozor.Paket }
+	local t: { Prozor.Paket } = {}
+	local prvi = s.kupi[1]
+	local cena1 = cenaBroj(prvi)
+	local najbolji, najvise = 0, 0
+	for i, kljuc in s.kupi do
+		local tekst, radi = cenaZa(kljuc, "")
+		local cena = cenaBroj(kljuc)
+		local visak = if cena and cena1 then L.visak(K.PROIZVODI[kljuc].novcici or 0, cena, K.PROIZVODI[prvi].novcici or 0, cena1) else 0
+		if visak > najvise then
+			najbolji, najvise = i, visak
+		end
+		table.insert(t, { kljuc = kljuc, broj = s.natpisi[i], cena = tekst, radi = radi, visak = visak, najbolji = false })
+	end
+	if najbolji > 0 then
+		t[najbolji].najbolji = true
+	end
+	return t
+end
+
+-- popust Starter Pack-a prema najjeftinijem drugom načinu da se kupi isto toliko jela
+local function nalepnica(): string
+	local cena, jedna, pet = cenaBroj("Starter"), cenaBroj("Jela1"), cenaBroj("Jela5")
+	local posto = if cena and jedna and pet then L.usteda(cena, L.brojJela("Starter") * math.min(jedna, pet / L.brojJela("Jela5"))) else 0
+	return if posto > 0 then `SAVE\n{posto}%` else `{L.brojJela("Starter")}\nTREES`
+end
+
 local function pocetnaStrana(lista: { K.Stavka })
 	local kartice: { Prozor.Kartica } = {}
-	lista = table.clone(lista)
-	table.sort(lista, function(a, b) -- Starter Pack prvi, ostalo istim redom
-		local ra, rb = if a.id == "Starter" then 0 else table.find(K.STAVKE, a) or 99, if b.id == "Starter" then 0 else table.find(K.STAVKE, b) or 99
-		return ra < rb
-	end)
 	for _, s in lista do
 		local b = s.biom or BIOM_KARTICE[s.id] or biom
-		local slike = { slikaStavke(s, b) }
-		if s.id == "Starter" then
-			slike = {} -- po jedna od svake jele koja stiže
+		local cena, radi = cenaZa(s.kupi[1], "")
+		local k: Prozor.Kartica = { id = s.id, vrsta = "Obicna", ime = s.ime, kratko = s.kratko, pozadina = SlikeUI.id("Glas_" .. b), slike = {}, cena = cena, radi = radi }
+		if s.id == "Starter" then -- po jedna od svake jele koja stiže
+			k.vrsta = "Starter"
+			k.puta = L.brojJela("Starter") // #KonfigProfila.BIOMI
+			k.nalepnica = nalepnica()
 			for _, x in KonfigProfila.BIOMI do
-				table.insert(slike, slikaStavke(s, x))
+				table.insert(k.slike, slikaStavke(s, x))
+			end
+		elseif s.id == "Novcici" then
+			k.vrsta = "Novcici"
+			k.paketi = paketi(s)
+		else
+			table.insert(k.slike, slikaStavke(s, b))
+			if s.id == "VIP" then
+				k.vrsta = "VIP"
+				k.stavke = { "[VIP] " .. LP.DisplayName, "VIP badge at camp", "Golden lantern" }
 			end
 		end
-		local cena, radi = cenaZa(s.kupi[1], "")
-		table.insert(kartice, { id = s.id, ime = s.ime, kratko = s.kratko, pozadina = SlikeUI.id("Glas_" .. b), slike = slike, cena = cena, radi = radi, traka = s.id == "Starter", puta = if s.id == "Starter" then L.brojJela("Starter") // #KonfigProfila.BIOMI else nil })
+		table.insert(kartice, k)
 	end
 	prozor.napuniPocetnu(kartice)
 end

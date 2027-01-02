@@ -12,3 +12,5 @@ Izvor i skripte: /mnt/project-files/till_dawn/interfejs/v2 (paket.py pravi ovaj 
 - `UI_gl_*` prozor glasanja (tabla, ram, zlatni ram, papir), `UI_Glas_<Biom>` slika bioma; pravi ih glasanje.py iz ekrani_v2
 - `UI_Mapa_<Biom>` mapa bioma za čuvarev juriš (1024x594), pravi je `alati/mapa_cuvara.py`
 - `UI_pl_*` ploče koje se rastežu (9-slice, `Stil.obuci` / `plocaSlika` / `dugmePloca`), `UI_pl_tabla` tabla prozora Settings, `UI_pl_dugme` ručka klizača; izvor ekrani_v2/slike_3d/png
+- `UI_znak_Tragac` / `UI_znak_Cuvar` znak za koga je powerup (Hider plavo, Listener crveno), izvor `znak_*.svg`; crta ga `UI/ZnakStrane.luau`
+- `UI_medalja_Tragac` (plavi krug) / `UI_medalja_Cuvar` (crvena, nazubljena) stoji iza slike powerupa

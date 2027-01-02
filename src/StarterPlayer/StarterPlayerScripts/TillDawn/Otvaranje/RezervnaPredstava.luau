@@ -11,8 +11,10 @@ local RS = game:GetService("ReplicatedStorage")
 
 local TD = RS:WaitForChild("TillDawn")
 local Signal = require(TD:WaitForChild("Osnova"):WaitForChild("Signal"))
+local KP = require(TD:WaitForChild("Powerupi"):WaitForChild("KonfigPowerupa"))
 local KS = require(TD:WaitForChild("Skinovi"):WaitForChild("KonfigSkinova"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
+local Znak = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("ZnakStrane"))
 
 local M = {}
 
@@ -70,6 +72,10 @@ function M.pusti(_podaci: any): any
 			red(14, 22, 16, string.upper(n.retkost) .. (if n.nov then "  ·  NEW" else ""), boja, Stil.FONT_JAK)
 			red(42, 44, 32, n.ime, nil, Stil.FONT_NASLOV)
 			red(94, 90, 17, n.opis, Stil.BOJE.tekstSlab)
+			local x = KP.powerup(n.id)
+			if x then
+				Znak.natpis(x.strana, 40, karta).Position = UDim2.fromOffset(150, -26)
+			end
 			p.Karta:Fire()
 		end)
 	end

@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory() as tmp:
         print("luau-analyze:", "OK" if r.returncode == 0 else "GREŠKE")
         kod |= r.returncode
     src = citaj(KOREN, "src", "ServerScriptService", "TillDawn", "Tutorijal", "Tutorijal.luau").replace("--!strict", "")
-    src = re.sub(r'require\([^\n]*WaitForChild\("(Profili|RemotesServer|Runda|SmeProbu)"\)\)', r"LAZNO.\1", src)
+    src = re.sub(r'require\([^\n]*WaitForChild\("(Profili|RemotesServer|Runda|SmeProbu|Novcici)"\)\)', r"LAZNO.\1", src)
     src = re.sub(r'require\([^\n]*WaitForChild\("(\w+)"\)\)', r'require("./\1")', src)
     profili = citaj(KOREN, "src", "ServerScriptService", "TillDawn", "Osnova", "Profili.luau").replace("--!strict", "")
     profili = re.sub(r'require\([^\n]*WaitForChild\("(RemotesServer|Signal)"\)\)', r"LAZNO.\1", profili)

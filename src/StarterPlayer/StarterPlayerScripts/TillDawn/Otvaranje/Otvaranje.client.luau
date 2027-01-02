@@ -33,6 +33,7 @@ local UIDogadjaji = require(TD:WaitForChild("UI"):WaitForChild("UIDogadjaji"))
 local Biomi = require(RS:WaitForChild("Biomi"))
 local TDK = script.Parent.Parent
 local Stil = require(TDK:WaitForChild("UI"):WaitForChild("Stil"))
+local Znak = require(TDK:WaitForChild("UI"):WaitForChild("ZnakStrane"))
 local Hud = require(TDK:WaitForChild("UI"):WaitForChild("Hud"))
 local RanacProzor = require(TDK:WaitForChild("Ranac"):WaitForChild("RanacProzor"))
 local SP = require(TD:WaitForChild("Plac"):WaitForChild("SpajanjeLogika"))
@@ -103,13 +104,14 @@ local gui = Stil.napravi("ScreenGui", {
 local rundaNatpis = Stil.napravi("Frame", {
 	BackgroundTransparency = 1,
 	Name = "DoRunde",
-	AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, 10),
+	AnchorPoint = Vector2.new(1, 0), -- desno: na sredini gornje ivice je znak Hider / Listener
+	Position = UDim2.new(1, -24, 0, 10),
 	Size = UDim2.fromOffset(430, 40),
 	Visible = false,
 }, gui)
 Stil.dodajSkalu(rundaNatpis, Vector2.new(430, 40))
 local rundaTekst = Stil.cist("", { 0, 0, 430, 39 }, 22, rundaNatpis)
+rundaTekst.TextXAlignment = Enum.TextXAlignment.Right
 
 -- ispod nagrade: pity + Open next / Done (donjih 18% ekrana je slobodno za ovo)
 local dno = Stil.napravi("Frame", {
@@ -236,7 +238,7 @@ local function osvezi()
 	local lestvica: { string } = {}
 	if g then
 		for _, x in L.jaki(g.biom) do
-			table.insert(jaki, { ime = x.ime, kratko = KP.KRATKO[x.id], slika = SlikeUI.powerup(x.id) })
+			table.insert(jaki, { ime = x.ime, kratko = KP.KRATKO[x.id], slika = SlikeUI.powerup(x.id), strana = x.strana })
 		end
 		for n = 1, KonfigProfila.NIVO_MAX do -- izabrana jela sa svojim bonusom od druga
 			lestvica[n] = L.kratko(L.sansaJakih(g.biom, if n == g.nivo then L.nivoSrece(g) else n))
@@ -366,7 +368,8 @@ end
 -- nagrade koje je server dao, a karta nije stigla da se pokaže
 local function javiNeprikazane()
 	for _, r in neprikazane do
-		poruka(("You got %s (%s)."):format(r.ime, r.retkost), "Nagrada")
+		local x = KP.powerup(r.id)
+		poruka(("You got %s (%s%s)."):format(r.ime, if x then Znak.ime(x.strana) .. ", " else "", r.retkost), "Nagrada")
 	end
 	table.clear(neprikazane)
 end

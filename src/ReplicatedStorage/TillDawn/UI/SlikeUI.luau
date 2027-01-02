@@ -26,7 +26,7 @@ local ID: { [string]: number } = {
 	Jela_Istok = 77218118285669,
 	Jela_Jug = 139087628317812,
 	Jela_Sever = 118118374310598,
-	Jela_Zapad = 85687995186140,
+	Jela_Zapad = 75306094868472,
 	Krug_pred_2 = 71890050589346,
 	Krug_pred_3 = 70891136538027,
 	Krug_pred_4 = 119199015318519,
@@ -110,6 +110,8 @@ local ID: { [string]: number } = {
 	j_Rare = 111810532987813,
 	j_Secret = 127065942311737,
 	j_Uncommon = 117582422767861,
+	medalja_Cuvar = 140474140204788,
+	medalja_Tragac = 89565932563414,
 	mesec_faze = 110439878698269, -- 4x4 po 256: 0-14 faze meseca, 15 sunce (tajmer iznad jele)
 	natpis = 81567747662181,
 	nisa = 107079481218950,
@@ -141,6 +143,8 @@ local ID: { [string]: number } = {
 	tab_ne = 119561052721577,
 	zaklj = 81193326574095,
 	znacka = 73988552165626,
+	znak_Cuvar = 134395591137551,
+	znak_Tragac = 73874222267240,
 }
 
 local S = {}

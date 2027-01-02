@@ -3,7 +3,7 @@
 	NATPIS FX  (ModuleScript u StarterPlayerScripts.TillDawn.OtvaranjeFX) — sve što je na ekranu, ne u svetu
 
 	ScreenGui TillDawn_OtvaranjeFX (DisplayOrder 90): dodir preko celog ekrana, "Tap the tree!" sa 3 tačke, filmske trake dok je
-	nagrada crna, blesak, zatamnjenje i natpis ispod otkrivenog modela (retkost, ime, opis, NEW).
+	nagrada crna, blesak, zatamnjenje i natpis ispod otkrivenog modela (za koga je, retkost, ime, opis, NEW).
 	Donjih 18 % ekrana ostaje prazno za dugmad teme Otvaranje. Tekst je na engleskom, slova i boje iz UI/Stil.
 ]]
 
@@ -15,6 +15,8 @@ local K = require(FX:WaitForChild("KonfigFX"))
 local T = require(FX:WaitForChild("TokFX"))
 local Nagrada = require(script.Parent:WaitForChild("NagradaFX"))
 local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
+local Znak = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("ZnakStrane"))
+local KP = require(TD:WaitForChild("Powerupi"):WaitForChild("KonfigPowerupa"))
 
 local C = {}
 C.__index = C
@@ -35,6 +37,8 @@ type Polja = {
 	ime: TextLabel,
 	retkost: TextLabel,
 	opis: TextLabel,
+	strana: Frame, -- drži natpis "Hider" / "Listener" uz gornju ivicu, da ne pokrije powerup (Nikola 2.1.2027)
+	plocica: Frame?,
 	imaNov: boolean,
 }
 export type Natpis = typeof(setmetatable({} :: Polja, C))
@@ -97,6 +101,9 @@ function C.nova(): Natpis
 		BackgroundColor3 = Color3.fromRGB(214, 48, 40), TextColor3 = Color3.fromRGB(255, 244, 230), Rotation = -7, ZIndex = 8,
 	}, 40, natpis)
 	Stil.uglovi(nov, UDim.new(0.3, 0))
+	local strana = okvir("Strana", 7, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.03), Size = UDim2.fromOffset(240, 50), BackgroundTransparency = 1 })
+	strana.Parent = natpis
+	Stil.dodajSkalu(strana)
 
 	local uputstvo = tekst({
 		Name = "Uputstvo", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 0.79), Size = UDim2.fromScale(0.6, 0.06),
@@ -117,7 +124,7 @@ function C.nova(): Natpis
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local polja: Polja = {
 		gui = gui, dugme = dugme, crno = crno, blesakF = blesakF, gore = gore, dole = dole, uputstvo = uputstvo, tacke = tacke,
-		natpis = natpis, nov = nov, ime = ime, retkost = retkost, opis = opis, imaNov = false,
+		natpis = natpis, nov = nov, ime = ime, retkost = retkost, opis = opis, strana = strana, plocica = nil, imaNov = false,
 	}
 	return setmetatable(polja, C)
 end
@@ -128,6 +135,16 @@ function C.popuni(self: Natpis, n: Nagrada.Nagrada)
 	self.ime.Text = n.ime
 	self.opis.Text = n.opis
 	self.imaNov = n.nov == true
+	if self.plocica then
+		self.plocica:Destroy()
+		self.plocica = nil
+	end
+	local p = KP.powerup(n.id)
+	if p then
+		local f = Znak.natpis(p.strana, 50, self.strana, 7)
+		Znak.providnost(f, 1)
+		self.plocica = f
+	end
 end
 
 -- filmske trake dok je nagrada crna, u 0..1
@@ -151,6 +168,9 @@ function C.nacrtaj(self: Natpis, t: number)
 	self.retkost.TextTransparency = 1 - b
 	self.retkost.TextStrokeTransparency = 1 - 0.65 * b
 	self.retkost.Position = UDim2.fromScale(0.5, 0.575 + 0.02 * (1 - b))
+	if self.plocica then
+		Znak.providnost(self.plocica, 1 - b)
+	end
 	local c = T.glatko((t - 0.5) / 0.3)
 	self.opis.TextTransparency = 1 - c
 	self.opis.TextStrokeTransparency = 1 - 0.6 * c
@@ -166,6 +186,9 @@ function C.odlazak(self: Natpis, u: number)
 	for _, x in { self.ime, self.retkost, self.opis } do
 		x.TextTransparency = math.max(x.TextTransparency, p)
 		x.TextStrokeTransparency = math.max(x.TextStrokeTransparency, p)
+	end
+	if self.plocica and p > 0 then
+		Znak.providnost(self.plocica, p)
 	end
 	self.nov.Visible = false
 end

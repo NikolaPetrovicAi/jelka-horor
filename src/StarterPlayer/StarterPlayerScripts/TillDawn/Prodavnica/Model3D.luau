@@ -109,9 +109,14 @@ local function nadji(o: Opis): (Model?, number)
 			d.Anchored = true
 			if o.zlatniFenjer and d.Transparency < 0.3 and not string.find(d.Name, "Plamen") then
 				d.Color = ZLATO
+				if not string.find(d.Name, "Staklo") then -- tekstura je crno gvožđe: preko nje se zlato ne vidi
+					d.Material = Enum.Material.SmoothPlastic
+					local sa = d:FindFirstChildOfClass("SurfaceAppearance")
+					if sa then
+						sa:Destroy()
+					end
+				end
 			end
-		elseif o.zlatniFenjer and d:IsA("SurfaceAppearance") then
-			d.Color = ZLATO
 		elseif d:IsA("LuaSourceContainer") or d:IsA("Highlight") then
 			d:Destroy()
 		end
