@@ -7,8 +7,7 @@
 	  NovciciModel.napravi(roditelj, mere, vrsta 1..4, faza)
 ]]
 
-local RS = game:GetService("ReplicatedStorage")
-local SlikeUI = require(RS:WaitForChild("TillDawn"):WaitForChild("UI"):WaitForChild("SlikeUI"))
+local Stil = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("Stil"))
 local Oblici = require(script.Parent:WaitForChild("NovciciOblici"))
 local Efekti = require(script.Parent:WaitForChild("Efekti"))
 
@@ -76,22 +75,25 @@ function M.napravi(roditelj: GuiObject, mere: { number }, vrsta: number, faza: n
 	local izvor = Vector2.new(mere[1] + w / 2, mere[2] + h * o.vrh)
 	local nasumice = Random.new()
 	for i = 1, vrsta + 1 do
-		local n = SlikeUI.novcic(roditelj, 5)
-		n.AnchorPoint = Vector2.new(0.5, 0.5)
-		n.Visible = false
+		-- iste boje kao 3D novčići (slika novčića iz igre je previše tamna ovde)
+		local n = Stil.napravi("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Color3.fromRGB(255, 184, 28), Visible = false, ZIndex = 5 }, roditelj) :: Frame
+		Stil.uglovi(n, UDim.new(0.5, 0))
+		Stil.ivica(n, Color3.fromRGB(150, 84, 0), 1.5, 0)
+		local lice = Stil.napravi("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = LICE, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.72, 0.72) }, n)
+		Stil.uglovi(lice, UDim.new(0.5, 0))
 		local od, traje, vx, vy, d = os.clock() + i * 0.45, 1.3, 0, 0, 20
 		Efekti.dodaj(v, function(t)
 			local u = t - od
 			if u > traje then
 				od = t + nasumice:NextNumber(0.1, 0.9)
-				vx, vy, d = nasumice:NextNumber(-70, 70), nasumice:NextNumber(-150, -95), nasumice:NextNumber(26, 38)
+				vx, vy, d = nasumice:NextNumber(-70, 70), nasumice:NextNumber(-150, -95), nasumice:NextNumber(20, 30)
 				u = -1
 			end
 			n.Visible = u >= 0 and vy < 0
 			if n.Visible then
 				n.Position = UDim2.fromOffset(izvor.X + vx * u, izvor.Y + vy * u + 150 * u * u)
-				n.Size = UDim2.fromOffset(d * math.max(0.15, math.abs(math.cos(u * 9 + i))), d)
-				n.ImageTransparency = math.clamp((u - traje + 0.35) / 0.35, 0, 1)
+				local v2 = d * math.min(1, (traje - u) / 0.3) -- na kraju se smanji
+				n.Size = UDim2.fromOffset(v2 * math.max(0.15, math.abs(math.cos(u * 9 + i))), v2)
 			end
 		end)
 	end
