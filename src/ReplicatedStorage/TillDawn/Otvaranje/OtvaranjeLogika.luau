@@ -201,7 +201,7 @@ function L.odDeset(biom: string, nivo: number): { { id: string, broj: number } }
 	for _ = 1, fali do
 		local naj = 1
 		for i, o in ostaci do
-			naj = if o > ostaci[naj] + 1e-9 then i else naj
+			naj = if o > ostaci[naj] - 1e-9 then i else naj -- isto fali: dobija jači
 		end
 		izlaz[naj].broj += 1
 		ostaci[naj] = -1

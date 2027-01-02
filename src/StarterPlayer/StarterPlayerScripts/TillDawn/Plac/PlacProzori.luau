@@ -348,8 +348,14 @@ local function redJakih(stara: L.OpisJele, nova: L.OpisJele, y: number, roditelj
 		local lx = 276 + (i - 1) * 286
 		Znak.powerup(x.strana, SlikeUI.powerup(x.id), { lx, -3, 104, 104 }, d, 4)
 		Znak.rec(x.strana, { lx + 108, 12, 164, 26 }, 27, d, false, { ZIndex = 3 })
-		Stil.stani(Stil.slovo(x.ime, { lx + 108, 35, 164, 34 }, 32, d, LEVO))
-		Stil.stani(Stil.slovo(KP.KRATKO[x.id], { lx + 108, 66, 164, 28 }, 26, d, LEVO))
+		if Stil.telefon() then -- prozor je upola manji: samo ime, krupno u dva reda (šta radi piše u kolibi)
+			local t = Stil.slovo(x.ime, { lx + 108, 33, 172, 64 }, 33, d, LEVO)
+			t.TextWrapped = true
+			t.TextYAlignment = Enum.TextYAlignment.Top
+		else
+			Stil.stani(Stil.slovo(x.ime, { lx + 108, 35, 164, 34 }, 32, d, LEVO))
+			Stil.stani(Stil.slovo(KP.KRATKO[x.id], { lx + 108, 66, 164, 28 }, 26, d, LEVO))
+		end
 	end
 end
 
@@ -446,7 +452,8 @@ local function prikaziParove(mesto: number): Prikaz
 		end
 		pokazi(1)
 		lista:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
-			local put = #ponude * (RED_PARA + 4) - 480 -- na vrhu prvi par, na dnu poslednji
+			-- na vrhu prvi par, na dnu poslednji; CanvasPosition je u pravim pikselima ekrana, pa i dužina mora
+			local put = lista.AbsoluteCanvasSize.Y - lista.AbsoluteWindowSize.Y
 			if put > 0 then
 				pokazi(1 + math.floor(math.clamp(lista.CanvasPosition.Y / put, 0, 1) * (#ponude - 1) + 0.5))
 			end
