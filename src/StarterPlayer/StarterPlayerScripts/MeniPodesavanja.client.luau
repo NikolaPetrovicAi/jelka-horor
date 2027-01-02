@@ -172,7 +172,7 @@ local pored = napravi("Frame", {
 	Size = UDim2.new(1, 400, 1, 400),
 	BackgroundTransparency = 1,
 	Visible = false,
-	ZIndex = 0,
+	ZIndex = -1,
 }, gui)
 Stil.klikPored(pored, prozor, function()
 	prozor.Visible = false

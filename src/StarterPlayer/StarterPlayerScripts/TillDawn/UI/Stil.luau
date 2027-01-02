@@ -460,19 +460,22 @@ function S.skalaProzora(o: Instance, velicina: Vector2)
 end
 
 -- Klik ili dodir pored prozora ga zatvara (Nikola 2.1.2027: ne mora samo na X). senka = okvir preko celog ekrana iza prozora.
--- Prozor je Active, pa klik u prazno unutar njega ne stigne do senke; Activated traži i pritisak i puštanje pored prozora.
+-- Dva nevidljiva dugmeta: jedno preko senke zatvara, drugo ispod sadržaja prozora hvata klik u prazno unutar njega
+-- (Active na Frame-u ne zaustavi klik, probano u Studiju).
 function S.klikPored(senka: GuiObject, prozor: GuiObject, zatvori: () -> ())
-	prozor.Active = true
-	local d = S.napravi("TextButton", {
-		Name = "Pored",
-		Text = "",
-		BackgroundTransparency = 1,
-		AutoButtonColor = false,
-		Selectable = false,
-		Size = UDim2.fromScale(1, 1),
-		ZIndex = senka.ZIndex,
-	}, senka) :: TextButton
-	d.Activated:Connect(zatvori)
+	local function nevidljivo(ime: string, z: number, roditelj: Instance): TextButton
+		return S.napravi("TextButton", {
+			Name = ime,
+			Text = "",
+			BackgroundTransparency = 1,
+			AutoButtonColor = false,
+			Selectable = false,
+			Size = UDim2.fromScale(1, 1),
+			ZIndex = z,
+		}, roditelj) :: TextButton
+	end
+	nevidljivo("Podloga", 0, prozor)
+	nevidljivo("Pored", senka.ZIndex, senka).Activated:Connect(zatvori)
 end
 
 function S.osveziSve()
